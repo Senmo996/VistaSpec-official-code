@@ -1,0 +1,72 @@
+diff --git a/hivis/model/model_hivis.py b/hivis/model/model_hivis.py
+index f1f2383..87b1f5a 100644
+--- a/hivis/model/model_hivis.py
++++ b/hivis/model/model_hivis.py
+@@ -153,6 +153,7 @@ class EaModel(nn.Module):
+     ):
+         #assert Type=="LLaMA" or "Mixtral"
+         Type=AutoConfig.from_pretrained(base_model_path).architectures[0]
++        kwargs["output_loading_info"] = True
+         # print("Type: ", Type)
+         # Type='LlavaNextForConditionalGeneration'
+         if Type=='LlamaForCausalLM':
+@@ -178,6 +179,13 @@ class EaModel(nn.Module):
+             # for name, param in base_model.named_parameters():
+             #     print(name)
+ 
++        base_model, loading_info = base_model
++        failures = {key: loading_info[key] for key in
++                    ("missing_keys", "unexpected_keys", "mismatched_keys", "error_msgs")
++                    if loading_info.get(key)}
++        if failures:
++            raise RuntimeError(f"target checkpoint failed strict loading: {failures}")
++
+         configpath=os.path.join(ea_model_path,"config.json")
+         if not os.path.exists(configpath):
+             configpath = hf_hub_download(ea_model_path, "config.json")
+diff --git a/hivis/model/utils_hivis.py b/hivis/model/utils_hivis.py
+index 5b8c541..1e679b7 100644
+--- a/hivis/model/utils_hivis.py
++++ b/hivis/model/utils_hivis.py
+@@ -19,22 +19,28 @@ from transformers.generation.logits_process import (
+ 
+ 
+ def build_mask(input_ids: torch.Tensor):
++    """Prune every image span, preserving upstream's one following-token shift.
++
++    This mask is for the HiViS drafter only. Target input always stays complete.
++    The original single-image code omitted vision_start, image tokens, vision_end,
++    and the next token; retain that rule independently for each complete span.
++    """
+     VISION_START = 151652
+     IMAGE_TOKEN  = 151655
+-    # IMAGE_TOKEN  = 151656
+-
++    VISION_END = 151653
++    if input_ids.ndim != 1:
++        raise ValueError("vision pruning requires a one-dimensional token sequence")
+     mask = torch.ones_like(input_ids, dtype=torch.bool)
+-
+-    pos = (input_ids == VISION_START).nonzero(as_tuple=False).squeeze(-1)
+-    if len(pos) == 0:
+-        return mask
+-
+-    start = pos.item()
+-    count = int((input_ids == IMAGE_TOKEN).sum().item())
+-    end = min(start + count + 1, input_ids.numel() - 1)
+-
+-    mask[start:end+2] = False
+-
++    ids = input_ids.tolist()
++    for start, token in enumerate(ids):
++        if token != VISION_START:
++            continue
++        end = start + 1
++        while end < len(ids) and ids[end] == IMAGE_TOKEN:
++            end += 1
++        if end == start + 1 or end >= len(ids) or ids[end] != VISION_END:
++            raise ValueError("malformed or unsupported vision span in HiViS draft input")
++        mask[start:min(end + 2, len(ids))] = False
+     return mask
+ 
+ def prune_image_tokens(

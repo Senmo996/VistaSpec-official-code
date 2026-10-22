@@ -1,0 +1,12 @@
+from pathlib import Path
+import subprocess,sys,os,json
+root=Path.cwd();run=Path(sys.argv[1]);target=root/'envs/interlv-retriever'
+subprocess.run([sys.executable,'-m','venv',str(target)],check=True)
+site=target/'lib/python3.12/site-packages';(site/'readonly_gemma_base.pth').write_text(str(root/'envs/gemma/lib/python3.12/site-packages')+'\n')
+env=os.environ.copy();env['PIP_CACHE_DIR']=str(root/'outputs/cache/pip');env['PIP_DISABLE_PIP_VERSION_CHECK']='1'
+py=target/'bin/python';subprocess.run([str(py),'-m','pip','install','--no-deps','--retries','1','--timeout','30','qwen-vl-utils==0.0.14','av==16.0.1'],env=env,check=True,timeout=300)
+code="import sys; sys.path.insert(0,'third_party/Qwen3-VL-Embedding'); from src.models.qwen3_vl_embedding import Qwen3VLEmbedder; import torch,transformers,qwen_vl_utils,av; print('import passed',torch.__version__,transformers.__version__,av.__version__)"
+subprocess.run([str(py),'-c',code],env=env,check=True,timeout=60)
+packages=subprocess.check_output([str(py),'-m','pip','freeze'],text=True,env=env);(run/'packages.txt').write_text(packages)
+(target/'README.md').write_text('# InterLV retrieval environment\n\nPython3.12 venv with read-only .pth reuse of ../gemma/lib/python3.12/site-packages (Torch2.9.1, Transformers5.10.2). Only qwen-vl-utils0.0.14 and av16.0.1 are installed locally. No packages are changed in existing decoding environments. The bin/python entry is for offline retrieval/indexing, not target decoding. Generated bin/lib/include directories are managed by venv.\n')
+(run/'summary.json').write_text(json.dumps({'run_tag':run.name,'run_type':'smoke','status':'passed','exit_code':0,'environment':'envs/interlv-retriever','base_reused_readonly':'envs/gemma','scope':'import only, no GPU or model loading'},indent=2)+'\n')

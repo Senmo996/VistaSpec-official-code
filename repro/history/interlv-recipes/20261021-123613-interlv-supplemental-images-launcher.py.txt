@@ -1,0 +1,118 @@
+from pathlib import Path
+from datetime import datetime
+from email.utils import parsedate_to_datetime
+from concurrent.futures import ThreadPoolExecutor,as_completed
+import requests,json,sys,time,hashlib,collections,urllib.parse,os,io,warnings,threading,zipfile,unicodedata,signal
+from PIL import Image
+root=Path.cwd();sys.path.insert(0,str(root));from sdbench.interlv_data import audit_assets
+run=Path(sys.argv[1]);summary={'run_tag':run.name,'run_type':'smoke','status':'running','exit_code':None}
+deadline=min(time.monotonic()+3500,time.monotonic()+datetime.fromisoformat('2026-10-21T13:38:00+08:00').timestamp()-time.time())
+out=root/'outputs/data/interlv-search/mkgw-original-wikimedia-v5';images=out/'images'
+lock=threading.Lock();local=threading.local();next_request=0.;host_wait={};stop=threading.Event();new_bytes=0
+provenance=[];failures=[];rate_events=[];all_download_events=[]
+def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+def session():
+ if not hasattr(local,'session'):
+  local.session=requests.Session();local.session.headers['User-Agent']='InterLV-offline-resource-prep/1.0 (contact: zhuhengjie@iie.ac.cn)'
+ return local.session
+def gate(host):
+ global next_request
+ while True:
+  if stop.is_set() or time.monotonic()>deadline:raise TimeoutError('download resource deadline')
+  with lock:
+   now=time.monotonic();wait=max(next_request,host_wait.get(host,0))-now
+   if wait<=0:next_request=now+.4;return
+  stop.wait(min(wait,5))
+def decode(data):
+ with warnings.catch_warnings():
+  warnings.simplefilter('error',Image.DecompressionBombWarning)
+  with Image.open(io.BytesIO(data)) as im:im.verify()
+  with Image.open(io.BytesIO(data)) as im:im.load();return im.format,list(im.size)
+def fetch(item):
+ global new_bytes
+ i=item['row_index'];errors=[]
+ candidates=[c for c in item['candidates'] if not c['prior_url_attempts_exhausted']][:3]
+ for candidate in candidates:
+  url=candidate['url'];host=urllib.parse.urlsplit(url).hostname
+  if host not in {'upload.wikimedia.org','thumb.wikimedia.org'}:raise ValueError('unexpected download host')
+  for attempt in range(2):
+   try:
+    gate(host)
+    with session().get(url,stream=True,timeout=(10,20)) as response:
+     with lock:all_download_events.append({'row_index':i,'url':url,'attempt':attempt+1,'status':response.status_code,'at':datetime.now().astimezone().isoformat()})
+     if response.status_code in (429,503):
+      raw=response.headers.get('Retry-After','60')
+      try:wait=float(raw)
+      except ValueError:wait=max(0,parsedate_to_datetime(raw).timestamp()-time.time())
+      with lock:
+       host_wait[host]=max(host_wait.get(host,0),time.monotonic()+wait)
+       rate_events.append({'row_index':i,'host':host,'status':response.status_code,'wait_seconds':wait,'at':datetime.now().astimezone().isoformat()})
+       print('rate_limit_pause',host,wait,flush=True)
+      response.raise_for_status()
+     response.raise_for_status();body=bytearray()
+     for block in response.iter_content(65536):
+      if time.monotonic()>deadline:raise TimeoutError('image read deadline')
+      body.extend(block)
+      if len(body)>8*1024**2:raise ValueError('image exceeds 8 MiB')
+    data=bytes(body);fmt,size=decode(data)
+    with lock:
+     if new_bytes+len(data)>2*1024**3:raise RuntimeError('download disk budget')
+     new_bytes+=len(data)
+    name=Path(rows[i]['local_image_path']).name
+    with (images/name).open('xb') as stream:stream.write(data)
+    return {'row_index':i,'image_basename':name,'source_method':candidate['source_method'],'source_url':url,'candidate':candidate,'sha256':hashlib.sha256(data).hexdigest(),'bytes':len(data),'format':fmt,'size':size,'fetched_at':datetime.now().astimezone().isoformat()},None
+   except (requests.RequestException,OSError,ValueError,TimeoutError,RuntimeError) as error:
+    errors.append({'url':url,'attempt':attempt+1,'reason':type(error).__name__,'detail':str(error)})
+    if isinstance(error,(ValueError,RuntimeError,TimeoutError)):break
+    if attempt==0:stop.wait(2)
+ return None,{'row_index':i,'reason':'no_unexhausted_candidate' if not candidates else 'all_candidates_failed','attempts':errors}
+def interrupted(signum,frame):stop.set();raise KeyboardInterrupt('resource recovery stopped')
+signal.signal(signal.SIGTERM,interrupted);signal.signal(signal.SIGINT,interrupted)
+try:
+ source=root/'outputs/data/interlv-search/mkgw-original-wikimedia-v4';source_status=root/'outputs/logs/data/smoke/20261021-122131-interlv-recovery-download.20261021-122131-initial.status'
+ while not source_status.exists():
+  if time.monotonic()>deadline:raise TimeoutError('source recovery wait budget')
+  print('waiting_for_primary_image_recovery',flush=True);stop.wait(30)
+ if 'exit_code=0' not in source_status.read_text():raise RuntimeError('primary recovery did not finish successfully')
+ old=json.loads((source/'manifest.json').read_text());old_progress=json.loads((source/'recovery-progress.json').read_text())
+ out.mkdir(exist_ok=False);images.mkdir();(out/'kgdb.jsonl').write_bytes((source/'kgdb.jsonl').read_bytes());rows=[json.loads(s) for s in (out/'kgdb.jsonl').read_text().splitlines()]
+ (out/'README.md').write_text('# Supplemental image snapshot v5\n\n[kgdb.jsonl](kgdb.jsonl) retains every official KB row. [images/](images/README.md) reuses verified v4 images and adds attributable supplemental sources. manifest.json provides complete-image audit; missing images block Agent execution. No official accuracy claims.\n')
+ (images/'README.md').write_text('# Local images\n\nRead-only source hardlinks and verified supplemental downloads. Parent/source manifests contain attribution and hashes. No subdirectories; do not overwrite.\n')
+ for item in old['audit']['verified_images']:
+  i=item['row_index'];name=Path(rows[i]['local_image_path']).name;path=source/'images'/name
+  if sha(path)!=item['sha256']:raise ValueError('parent image hash differs')
+  os.link(path,images/name)
+ clean=lambda u:urllib.parse.urlsplit(u)._replace(query='',fragment='').geturl()
+ v1=json.loads((root/'outputs/data/interlv-search/mkgw-recovery-candidates-v1/candidates.json').read_text());forbidden={clean(c['url']) for x in v1['items'] for c in x['candidates'] if c['prior_url_attempts_exhausted']};forbidden.update(clean(a['url']) for x in old_progress['failures'] for a in x.get('attempts',[]) if a['attempt']>=2)
+ candidates=collections.defaultdict(list);candidate_sources=[]
+ for version in (2,3,4,5):
+  path=root/f'outputs/data/interlv-search/mkgw-recovery-candidates-v{version}/candidates.json'
+  if not path.is_file():raise ValueError('supplemental metadata is incomplete')
+  data=json.loads(path.read_text());candidate_sources.append({'path':str(path.relative_to(root)),'sha256':sha(path)})
+  for item in data['items']:
+   for c in item.get('supplemental_candidates',item.get('candidates',[])):
+    if not c.get('prior_url_attempts_exhausted') and clean(c['url']) not in forbidden:candidates[item['row_index']].append(dict(c,candidate_manifest=str(path.relative_to(root))))
+ pending=[]
+ for i,row in enumerate(rows):
+  if not (row.get('image_path') or row.get('local_image_path')) or (images/Path(row['local_image_path']).name).exists():continue
+  seen=set();unique=[]
+  for c in candidates[i]:
+   key=clean(c['url'])
+   if key not in seen:seen.add(key);unique.append(c)
+  pending.append({'row_index':i,'candidates':unique})
+ print('remaining_declared_images',len(pending),'rows_with_new_sources',sum(bool(x['candidates']) for x in pending),flush=True)
+ with ThreadPoolExecutor(max_workers=2) as pool:
+  for start in range(0,len(pending),20):
+   if time.monotonic()>deadline:raise TimeoutError('supplemental download deadline')
+   for future in as_completed([pool.submit(fetch,x) for x in pending[start:start+20]]):
+    ok,error=future.result()
+    if ok:provenance.append(ok)
+    else:failures.append(error)
+   (out/'recovery-progress.json').write_text(json.dumps({'recovered':provenance,'failures':failures,'rate_events':rate_events,'download_events':all_download_events},indent=2)+'\n');print('processed',min(start+20,len(pending)),'of',len(pending),'recovered',len(provenance),'failed',len(failures),flush=True)
+ audit=audit_assets(rows,image_root=images)
+ manifest={'variant':'original-selected-plus-wikimedia-supplements-v5','kb_sha256':sha(out/'kgdb.jsonl'),'parent_manifest':str((source/'manifest.json').relative_to(root)),'parent_manifest_sha256':sha(source/'manifest.json'),'candidate_manifests':candidate_sources,'matches_official_selected_images':'unverified','official_accuracy_eligible':False,'recovered_images':provenance,'failures':failures,'audit':audit}
+ (out/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n');missing_rows=[i for i,row in enumerate(rows) if (row.get('image_path') or row.get('local_image_path')) and not (images/Path(row['local_image_path']).name).is_file()];(out/'missing-assets.json').write_text(json.dumps({'kb_sha256':manifest['kb_sha256'],'rows':[{'row_index':i,'image_basename':Path(rows[i]['local_image_path']).name,'reason':next((x['reason'] for x in failures if x['row_index']==i),'unresolved')} for i in missing_rows]},indent=2)+'\n');summary.update(status='assets_ready' if audit['ready_for_index'] else 'recovery_completed_assets_missing',exit_code=0,asset_counts={k:v for k,v in audit.items() if k!='verified_images'},newly_recovered=len(provenance),new_download_bytes=new_bytes,rate_limit_events=len(rate_events),missing_assets=str((out/'missing-assets.json').relative_to(root)))
+except BaseException as error:
+ stop.set();summary.update(status='interrupted' if isinstance(error,KeyboardInterrupt) else 'failed',exit_code=130 if isinstance(error,KeyboardInterrupt) else 1,error_type=type(error).__name__,error=str(error));raise
+finally:
+ (run/'summary.json').write_text(json.dumps(summary,indent=2)+'\n');print(json.dumps(summary),flush=True)

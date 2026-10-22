@@ -1,0 +1,18 @@
+from pathlib import Path
+import sys,os,json,time,numpy as np
+root=Path.cwd();sys.path.insert(0,str(root));from sdbench.interlv_retrieval import QwenEmbedder
+from scripts.run_decode_matrix import wait_gpu
+run=Path(sys.argv[1]);metadata=json.loads((run/'run.json').read_text());summary={'run_tag':run.name,'run_type':'smoke','status':'running','exit_code':None,'scope':'four generic/public resource encoder requests; no Agent benchmark execution'}
+try:
+ with (root/metadata['wait_log']).open('x') as f:wait_gpu(metadata['gpu_uuid'],65000,60,f)
+ import torch
+ torch.backends.cuda.matmul.allow_tf32=False
+ start=time.monotonic();encoder=QwenEmbedder(root/'models/Qwen3-VL-Embedding-2B',device='cuda:0');load_seconds=time.monotonic()-start
+ inputs=json.loads((run/'results/inputs.json').read_text())['inputs'];start=time.monotonic();out=encoder.encode(inputs);torch.cuda.synchronize();elapsed=time.monotonic()-start
+ with (run/'results/embeddings.npy').open('xb') as f:np.save(f,out,allow_pickle=False)
+ norms=np.linalg.norm(out,axis=1)
+ if out.shape!=(4,2048) or not np.isfinite(out).all() or not np.allclose(norms,1,atol=1e-5):raise RuntimeError('embedding check failed')
+ summary.update(status='passed',exit_code=0,shape=list(out.shape),norms=norms.tolist(),load_seconds=load_seconds,encode_seconds=elapsed,peak_memory_gib=torch.cuda.max_memory_allocated()/1024**3,encoder=encoder.metadata,network_namespace=os.readlink('/proc/self/ns/net'))
+except BaseException as e:
+ summary.update(status='failed',exit_code=1,error_type=type(e).__name__,error=str(e));(run/'summary.json').write_text(json.dumps(summary,indent=2)+'\n');raise
+(run/'summary.json').write_text(json.dumps(summary,indent=2)+'\n');print(json.dumps({k:v for k,v in summary.items() if k!='encoder'}),flush=True)

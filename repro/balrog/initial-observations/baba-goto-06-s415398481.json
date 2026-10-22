@@ -1,0 +1,33 @@
+{
+  "text": {
+    "long_term_context": "Active rules:\nball is win\nbaba is you\n\nObjects on the map:\nrule `ball` 4 step up\nrule `is` 1 step to the right and 4 step up\nrule `win` 2 steps to the right and 4 step up\nrule `baba` 1 step down\nrule `is` 1 step to the right and 1 step down\nrule `you` 2 steps to the right and 1 step down\nball 3 steps to the right and 1 step down",
+    "short_term_context": ""
+  },
+  "mission": null,
+  "metadata": {
+    "profile": {
+      "key": "baba-goto",
+      "family": "babaisai",
+      "task": "env/goto_win",
+      "difficulty": "introductory",
+      "selected_by_default": true,
+      "kwargs": {},
+      "steps": "environment_default",
+      "deployment_actions": [
+        "up",
+        "right"
+      ]
+    },
+    "seed": 415398481,
+    "max_steps": 64,
+    "actions": [
+      "idle",
+      "up",
+      "right",
+      "down",
+      "left"
+    ],
+    "reset_info": {},
+    "instructions": "Baba Is You is a puzzle game where you can manipulate the rules of each level. The following are the possible actions you can take in the game, followed by a short description of each action:\n\nidle: wait for one step,\nup: take one step up,\nright: take one step to the right,\ndown: take one step down,\nleft: take one step to the left.\n\nTips:\n- Examine the level carefully, noting all objects and text blocks present.\n- Identify the current rules, which are formed by text blocks in the format \"[Subject] IS [Property]\" (e.g. \"BABA IS YOU\").\n- Consider how you can change or create new rules by moving text blocks around.\n- Remember that you can only move objects or text that are not defined as \"STOP\" or similar immovable properties.\n- Your goal is usually to reach an object defined as \"WIN\", but this can be changed.\n- Think creatively about how changing rules can alter the properties and behaviors of objects in unexpected ways.\n- If stuck, try breaking apart existing rules or forming completely new ones.\n- Sometimes the solution involves making yourself a different object or changing what counts as the win condition.\n\nPLAY!"
+  }
+}

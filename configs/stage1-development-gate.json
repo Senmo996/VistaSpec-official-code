@@ -1,0 +1,136 @@
+{
+  "controller_python": "envs/interlv-retriever/bin/python",
+  "workers": [
+    {
+      "name": "gemma-ar",
+      "python": "envs/gemma/bin/python",
+      "config": {
+        "backend": "gemma",
+        "method": "ar",
+        "model_id": "google/gemma-4-12B-it",
+        "target_path": "models/gemma-4-12B-it",
+        "target_revision": "707f0a3b8a3c7ad586ed01e27eafbad8a27dd0f7",
+        "device": "cuda:0",
+        "dtype": "float32",
+        "attention": "sdpa",
+        "max_context_tokens": 65536,
+        "vision_dtype": "bfloat16",
+        "sdpa_backend": "efficient",
+        "cache_implementation": "sliding_rollback",
+        "target_feature_mode": "selected",
+        "timing_detail": "aggregate",
+        "enable_thinking": true,
+        "native_tool_protocol": true
+      },
+      "min_free_mib": 65000
+    },
+    {
+      "name": "gemma-eagle3",
+      "python": "envs/gemma/bin/python",
+      "config": {
+        "backend": "gemma",
+        "method": "eagle3",
+        "model_id": "google/gemma-4-12B-it",
+        "target_path": "models/gemma-4-12B-it",
+        "target_revision": "707f0a3b8a3c7ad586ed01e27eafbad8a27dd0f7",
+        "device": "cuda:0",
+        "dtype": "float32",
+        "attention": "sdpa",
+        "max_context_tokens": 65536,
+        "draft_path": "models/eagle3_gemma4_12b_ttt7",
+        "draft_revision": "0bc24c312350910419cf371e54082f040d65cc82",
+        "vision_dtype": "bfloat16",
+        "sdpa_backend": "efficient",
+        "cache_implementation": "sliding_rollback",
+        "target_feature_mode": "selected",
+        "timing_detail": "aggregate",
+        "enable_thinking": true,
+        "native_tool_protocol": true
+      },
+      "min_free_mib": 65000
+    },
+    {
+      "name": "gemma-dflash",
+      "python": "envs/gemma/bin/python",
+      "config": {
+        "backend": "gemma",
+        "method": "dflash",
+        "model_id": "google/gemma-4-12B-it",
+        "target_path": "models/gemma-4-12B-it",
+        "target_revision": "707f0a3b8a3c7ad586ed01e27eafbad8a27dd0f7",
+        "device": "cuda:0",
+        "dtype": "float32",
+        "attention": "sdpa",
+        "max_context_tokens": 65536,
+        "draft_path": "models/dflash_gemma4_12b_block7",
+        "draft_revision": "7490ce60c7630107917fe558e2bbe3dcec6195cb",
+        "vision_dtype": "bfloat16",
+        "sdpa_backend": "efficient",
+        "cache_implementation": "sliding_rollback",
+        "target_feature_mode": "selected",
+        "timing_detail": "aggregate",
+        "enable_thinking": true,
+        "native_tool_protocol": true
+      },
+      "min_free_mib": 65000
+    }
+  ],
+  "tool_resources": {
+    "interlv": {
+      "index_dir": "outputs/data/interlv-search/mkgw-qwen3-index-v2",
+      "kb_file": "outputs/data/interlv-search/mkgw-reconstructed-v6/kgdb.jsonl",
+      "image_root": "outputs/data/interlv-search/mkgw-reconstructed-v6/images",
+      "asset_manifest": "outputs/data/interlv-search/mkgw-exclusion-v7/manifest.json",
+      "model_path": "models/Qwen3-VL-Embedding-2B",
+      "device": "cuda:0",
+      "attention": "sdpa",
+      "input_sha256": {
+        "outputs/data/interlv-search/mkgw-qwen3-index-v2/manifest.json": "15267109b92ffd1155725906cf84153d58eee3727baddef8dc9eac09a6b8c4e8",
+        "outputs/data/interlv-search/mkgw-exclusion-v7/manifest.json": "207d246957890b5346e147a9bd8aa33dd093bf495ab0c739c5019bf4b9b664b1",
+        "outputs/data/interlv-search/mkgw-reconstructed-v6/kgdb.jsonl": "812850e67e2a93aecb8e526129524baf66747a831406dd933e705efac54031e5",
+        "outputs/data/interlv-search/mkgw-qwen3-index-v2/records.jsonl": "9eb930b7ee031d89b4aeead5b6f7d8bf505b1378b2b7a5896c264093ba811a3e",
+        "outputs/data/interlv-search/mkgw-qwen3-index-v2/text_vectors.npy": "fb5f73c2f68a19d93b05fbb14993cc06a0456dae511fdfa034f0143f882a121a",
+        "outputs/data/interlv-search/mkgw-qwen3-index-v2/image_vectors.npy": "49756f483aaafb623bb94b18a0bef1aaa1306c70b85f6653e35062d7f6c00fce",
+        "outputs/data/interlv-search/mkgw-reconstructed-v6/manifest.json": "600f03fd999990e265c92878f0a9d239bbec23cc72c957f0d5f6b9da15b39351"
+      },
+      "offload_between_calls": true
+    },
+    "swe": {
+      "pins": "outputs/data/swe-oci/dev-v1/pins.json",
+      "pins_sha256": "c83fbe2da6f42ba4f826723b512e172ff03db7e6f39b335064558fa663d773cf"
+    }
+  },
+  "validation": {
+    "status": "pending_full_gate",
+    "configuration_source": "outputs/experiments/smoke/decode-consistency/20261022-004750-gemma-32k-capacity/run.json"
+  },
+  "warmup_requests": [
+    {
+      "benchmark": "synthetic-warmup",
+      "task_id": "vision-gradient",
+      "turn_id": 0,
+      "request_id": "warmup-image",
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "image",
+              "path": "/data4/zhuhengjie/Project/multi_agent_spec/outputs/data/stage1-gate/fixtures-v1/gradient.png",
+              "sha256": "ccba1cc0ae860ac784661a684aad08a373d6dcafab363b99755f8f48aa15a3a3"
+            },
+            {
+              "type": "text",
+              "text": "Describe the colors briefly."
+            }
+          ]
+        }
+      ],
+      "generation": {
+        "max_new_tokens": 8,
+        "temperature": 0.0,
+        "eos_token_ids": []
+      }
+    }
+  ]
+}

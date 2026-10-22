@@ -1,0 +1,47 @@
+#!/usr/bin/env python3
+from pathlib import Path
+from datetime import datetime
+import hashlib,json,sys
+root=Path.cwd();sys.path.insert(0,str(root))
+from sdbench.interlv_data import KB_SHA256,LEVEL2_ORIGINAL_SHA256,missing_image_question_filter,validate_image_exclusion_policy
+run_dir=Path(sys.argv[1]);run=json.loads((run_dir/'run.json').read_text())
+def digest(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+parent=root/'outputs/data/interlv-search/mkgw-reconstructed-v6/manifest.json'
+old=json.loads(parent.read_text());audit=old['audit']
+assert old['kb_sha256']==KB_SHA256 and audit['kb_rows']==14943 and audit['present']==12372 and audit['missing']==1 and audit['corrupt']==0
+kb=root/'outputs/data/interlv-search/mkgw-reconstructed-v6/kgdb.jsonl'
+images=kb.parent/'images'
+assert digest(kb)==KB_SHA256
+with kb.open() as stream: rows=[json.loads(line) for line in stream if line.strip()]
+assert rows[10405]['qid']=='Q5628230'
+assert not (images/Path(rows[10405]['local_image_path']).name).exists()
+original=root/'outputs/data/interlv-search/307187ff12ce-level2-dev-v1/private/level2.original.json'
+assert digest(original)==LEVEL2_ORIGINAL_SHA256
+policy={'schema_version':1,'excluded_missing_qids':['Q5628230'],'kb_sha256':KB_SHA256,
+        'level2_original_sha256':LEVEL2_ORIGINAL_SHA256,
+        'question_filter':missing_image_question_filter(json.loads(original.read_text()))}
+validate_image_exclusion_policy(policy,development_id=169)
+source_manifest=root/'outputs/data/interlv-search/307187ff12ce-level2-dev-v1/manifest.json'
+dataset=json.loads(source_manifest.read_text())
+assert dataset['split']['dev_ids']==[169]
+assert dataset['outputs']['level2.original.json']['sha256']==LEVEL2_ORIGINAL_SHA256
+derived={**audit,'excluded_missing_images':[{'row_index':10405,'qid':'Q5628230'}],'ready_for_subset_index':True}
+dest=root/run['output_version'];dest.mkdir()
+manifest={'variant':'reconstructed-explicit-exclusion-v7','kb_sha256':KB_SHA256,
+          'kb_file':str(kb.relative_to(root)),'image_root':str(images.relative_to(root)),
+          'parent_manifest':str(parent.relative_to(root)),'parent_manifest_sha256':digest(parent),
+          'dataset_manifest':str(source_manifest.relative_to(root)),'dataset_manifest_sha256':digest(source_manifest),
+          'image_exclusion_policy':policy,'audit':derived,'official_accuracy_eligible':False,
+          'matches_official_selected_images':'unverified','full_pipeline_ready':False,
+          'audit_basis':'Immutable v6 full image audit; index construction revalidates all image bytes and pixels before loading encoder',
+          'authorization':{'date':'2026-10-21','user_instruction':'实在没有就算了，把需要这张图的题目排除即可'},
+          'created_at':datetime.now().astimezone().isoformat()}
+(dest/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=True,indent=2)+'\n')
+(dest/'README.md').write_text('# 单项缺图排除版本v7\n\n[manifest.json](manifest.json)冻结用户授权、题目预筛与来源哈希。复用[v6知识库](../mkgw-reconstructed-v6/kgdb.jsonl)和[图片](../mkgw-reconstructed-v6/images/README.md)，不复制或修改原始文件。\n\n保留14943实体及全部文本，12372张有效图进入图片索引；Q5628230仍记录missing=1。当前225题直接引用筛选排除0题，开发ID169不变；无法证明无间接依赖，运行中命中该实体则终止并排除。索引阶段重新验证全部图片，不报告官方准确率。\n\n无子目录；新来源恢复或规则调整另建版本。\n')
+summary={'run_tag':run['run_tag'],'run_type':'smoke','status':'exclusion_manifest_prepared','exit_code':0,
+         'eligible_questions':len(policy['question_filter']['eligible_ids']),'excluded_questions':len(policy['question_filter']['excluded']),
+         'development_id':169,'kb_rows':14943,'present_images':12372,'missing_images':1,
+         'manifest':str((dest/'manifest.json').relative_to(root)),'manifest_sha256':digest(dest/'manifest.json'),
+         'image_bytes_changed':False,'index_created':False,'agent_started':False,
+         'launcher_log':run['launcher_log'],'status_file':run['status_file'],'finished_at':datetime.now().astimezone().isoformat()}
+(run_dir/'summary.json').write_text(json.dumps(summary,indent=2)+'\n');print(json.dumps(summary),flush=True)

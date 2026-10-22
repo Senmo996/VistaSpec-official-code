@@ -1,0 +1,14 @@
+from pathlib import Path
+import subprocess, json, hashlib, sys
+root=Path.cwd(); run=Path(sys.argv[1]); dest=root/'third_party/InterLV-Search-Bench'
+commit='307187ff12ce86c2329c81708424f80abf850d14'
+if not dest.exists():
+    subprocess.run(['git','clone','--depth','1','https://github.com/hbhalpha/InterLV-Search-Bench.git',str(dest)],check=True,timeout=180)
+actual=subprocess.check_output(['git','-C',str(dest),'rev-parse','HEAD'],text=True).strip()
+if actual != commit:
+    subprocess.run(['git','-C',str(dest),'fetch','--depth','1','origin',commit],check=True,timeout=180)
+    subprocess.run(['git','-C',str(dest),'checkout','--detach',commit],check=True)
+rows=[json.loads(l) for l in (dest/'data/interlv_search_kgdb.jsonl').read_text().splitlines() if l.strip()]
+meta={'run_tag':run.name,'run_type':'smoke','status':'resource_audit_only','exit_code':0,'commit':commit,'kb_rows':len(rows),'kb_fields':sorted(set().union(*(r.keys() for r in rows))),'image_references':sum(bool(r.get('image_path') or r.get('local_image_path')) for r in rows),'bundled_image_files':sum(p.is_file() for p in (dest/'data').rglob('*') if p.suffix.lower() in ['.jpg','.png','.jpeg','.webp']),'missing_readme_paths':[p for p in ['data/ent_links.txt','examples/build_local_kb.py'] if not (dest/p).exists()],'sha256':{str(p.relative_to(dest)):hashlib.sha256(p.read_bytes()).hexdigest() for p in [dest/'data/level2.json.enc',dest/'data/interlv_search_kgdb.jsonl']}}
+(run/'summary.json').write_text(json.dumps(meta,indent=2)+'\n')
+print(json.dumps(meta,indent=2))

@@ -1,0 +1,21 @@
+from pathlib import Path
+import requests,json,sys,collections,urllib.parse,time
+root=Path.cwd();run=Path(sys.argv[1]);out=root/'outputs/data/interlv-search/mkgw-recovery-candidates-v5';prior=json.loads((root/'outputs/data/interlv-search/mkgw-recovery-candidates-v4/candidates.json').read_text());probe=next((root/'outputs/experiments/debug/interlv-resources').glob('*entity-redirect-probe'));entities=json.loads((probe/'response.json').read_text())['entities'];v1=json.loads((root/'outputs/data/interlv-search/mkgw-recovery-candidates-v1/candidates.json').read_text());clean=lambda u:urllib.parse.urlsplit(u)._replace(query='',fragment='').geturl();forbidden={clean(c['url']) for x in v1['items'] for c in x['candidates'] if c['prior_url_attempts_exhausted']};items=[dict(row_index=x['row_index'],qid=x['qid'],candidates=[]) for x in prior['items'] if not x['candidates']];counts=collections.Counter();skip={'commonswiki','specieswiki','enwiki','dewiki','frwiki','eswiki','itwiki','ptwiki','ruwiki','jawiki','zhwiki'}
+for item in items:
+ for site in entities.get(item['qid'],{}).get('sitelinks',{}):
+  if site.endswith('wiki') and site not in skip:counts[site]+=1
+s=requests.Session();s.headers['User-Agent']='InterLV-offline-resource-prep/1.0 (contact: zhuhengjie@iie.ac.cn)';calls=0;errors=[]
+for site,count in counts.most_common(30):
+ batch=[x for x in items if not x['candidates'] and site in entities.get(x['qid'],{}).get('sitelinks',{})]
+ if not batch:continue
+ titles=[entities[x['qid']]['sitelinks'][site]['title'] for x in batch];calls+=1;time.sleep(.3)
+ try:
+  url='https://'+site[:-4].replace('_','-')+'.wikipedia.org/w/api.php';params={'action':'query','format':'json','titles':'|'.join(titles),'prop':'pageimages','piprop':'thumbnail|name','pithumbsize':500,'pilicense':'any','redirects':1};r=s.get(url,params=params,timeout=(10,20));record={'url':url,'params':params,'status':r.status_code};record['data']=r.json() if r.status_code==200 else {}; (out/'metadata'/f'{calls:04d}.json').write_text(json.dumps(record,indent=2)+'\n');r.raise_for_status();q=record['data'].get('query',{});aliases={x['from']:x['to'] for x in q.get('normalized',[])+q.get('redirects',[])};pages={x.get('title'):x for x in q.get('pages',{}).values()}
+  for item,title in zip(batch,titles):
+   seen=set()
+   while title in aliases and title not in seen:seen.add(title);title=aliases[title]
+   page=pages.get(title,{});u=page.get('thumbnail',{}).get('source')
+   if u and clean(u) not in forbidden and urllib.parse.urlsplit(u).hostname in {'upload.wikimedia.org','thumb.wikimedia.org'}:item['candidates'].append({'source_method':'wikidata_linked_'+site+'_pageimages','url':u,'page_title':title,'pageimage':page.get('pageimage'),'metadata_file':f'metadata/{calls:04d}.json','prior_url_attempts_exhausted':False})
+ except requests.RequestException as error:errors.append({'site':site,'reason':type(error).__name__})
+ print('languages_checked',calls,'rows_with_candidate',sum(bool(x['candidates']) for x in items),flush=True)
+result={'items':items,'identity_metadata':str((probe/'response.json').relative_to(root)),'official_accuracy_eligible':False};(out/'candidates.json').write_text(json.dumps(result,indent=2)+'\n');summary={'run_tag':run.name,'run_type':'smoke','status':'metadata_completed','exit_code':0,'rows':len(items),'rows_with_candidates':sum(bool(x['candidates']) for x in items),'metadata_calls':calls,'errors':errors};(run/'summary.json').write_text(json.dumps(summary,indent=2)+'\n');print(json.dumps(summary))

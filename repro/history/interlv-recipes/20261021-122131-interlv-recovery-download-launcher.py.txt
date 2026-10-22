@@ -1,0 +1,126 @@
+from pathlib import Path
+from datetime import datetime
+from email.utils import parsedate_to_datetime
+from concurrent.futures import ThreadPoolExecutor,as_completed
+import requests,json,sys,time,hashlib,collections,urllib.parse,os,io,warnings,threading,zipfile,unicodedata,signal
+from PIL import Image
+root=Path.cwd();sys.path.insert(0,str(root));from sdbench.interlv_data import audit_assets
+run=Path(sys.argv[1]);summary={'run_tag':run.name,'run_type':'smoke','status':'running','exit_code':None}
+deadline=min(time.monotonic()+4400,time.monotonic()+datetime.fromisoformat('2026-10-21T13:38:00+08:00').timestamp()-time.time())
+out=root/'outputs/data/interlv-search/mkgw-original-wikimedia-v4';images=out/'images'
+lock=threading.Lock();local=threading.local();next_request=0.;host_wait={};stop=threading.Event();new_bytes=0
+provenance=[];failures=[];rate_events=[];all_download_events=[]
+def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+def session():
+ if not hasattr(local,'session'):
+  local.session=requests.Session();local.session.headers['User-Agent']='InterLV-offline-resource-prep/1.0 (contact: zhuhengjie@iie.ac.cn)'
+ return local.session
+def gate(host):
+ global next_request
+ while True:
+  if stop.is_set() or time.monotonic()>deadline:raise TimeoutError('download resource deadline')
+  with lock:
+   now=time.monotonic();wait=max(next_request,host_wait.get(host,0))-now
+   if wait<=0:next_request=now+.4;return
+  stop.wait(min(wait,5))
+def decode(data):
+ with warnings.catch_warnings():
+  warnings.simplefilter('error',Image.DecompressionBombWarning)
+  with Image.open(io.BytesIO(data)) as im:im.verify()
+  with Image.open(io.BytesIO(data)) as im:im.load();return im.format,list(im.size)
+def fetch(item):
+ global new_bytes
+ i=item['row_index'];errors=[]
+ candidates=[c for c in item['candidates'] if not c['prior_url_attempts_exhausted']][:3]
+ for candidate in candidates:
+  url=candidate['url'];host=urllib.parse.urlsplit(url).hostname
+  if host not in {'upload.wikimedia.org','thumb.wikimedia.org'}:raise ValueError('unexpected download host')
+  for attempt in range(2):
+   try:
+    gate(host)
+    with session().get(url,stream=True,timeout=(10,20)) as response:
+     with lock:all_download_events.append({'row_index':i,'url':url,'attempt':attempt+1,'status':response.status_code,'at':datetime.now().astimezone().isoformat()})
+     if response.status_code in (429,503):
+      raw=response.headers.get('Retry-After','60')
+      try:wait=float(raw)
+      except ValueError:wait=max(0,parsedate_to_datetime(raw).timestamp()-time.time())
+      with lock:
+       host_wait[host]=max(host_wait.get(host,0),time.monotonic()+wait)
+       rate_events.append({'row_index':i,'host':host,'status':response.status_code,'wait_seconds':wait,'at':datetime.now().astimezone().isoformat()})
+       print('rate_limit_pause',host,wait,flush=True)
+      response.raise_for_status()
+     response.raise_for_status();body=bytearray()
+     for block in response.iter_content(65536):
+      if time.monotonic()>deadline:raise TimeoutError('image read deadline')
+      body.extend(block)
+      if len(body)>8*1024**2:raise ValueError('image exceeds 8 MiB')
+    data=bytes(body);fmt,size=decode(data)
+    with lock:
+     if new_bytes+len(data)>2*1024**3:raise RuntimeError('download disk budget')
+     new_bytes+=len(data)
+    name=Path(rows[i]['local_image_path']).name
+    with (images/name).open('xb') as stream:stream.write(data)
+    return {'row_index':i,'image_basename':name,'source_method':candidate['source_method'],'source_url':url,'candidate':candidate,'sha256':hashlib.sha256(data).hexdigest(),'bytes':len(data),'format':fmt,'size':size,'fetched_at':datetime.now().astimezone().isoformat()},None
+   except (requests.RequestException,OSError,ValueError,TimeoutError,RuntimeError) as error:
+    errors.append({'url':url,'attempt':attempt+1,'reason':type(error).__name__,'detail':str(error)})
+    if isinstance(error,(ValueError,RuntimeError,TimeoutError)):break
+    if attempt==0:stop.wait(2)
+ return None,{'row_index':i,'reason':'no_unexhausted_candidate' if not candidates else 'all_candidates_failed','attempts':errors}
+def interrupted(signum,frame):stop.set();raise KeyboardInterrupt('resource recovery stopped')
+signal.signal(signal.SIGTERM,interrupted);signal.signal(signal.SIGINT,interrupted)
+try:
+ source=root/'outputs/data/interlv-search/mkgw-original-selected-v1';old=json.loads((source/'manifest.json').read_text());progress_path=root/'outputs/data/interlv-search/mkgw-original-wikimedia-v3/refill-progress.json';progress=json.loads(progress_path.read_text())
+ candidate_path=root/'outputs/data/interlv-search/mkgw-recovery-candidates-v1/candidates.json';candidate_doc=json.loads(candidate_path.read_text())
+ if sha(progress_path)!=candidate_doc['source_progress_sha256']:raise ValueError('source progress changed')
+ out.mkdir(exist_ok=False);images.mkdir();(out/'kgdb.jsonl').write_bytes((source/'kgdb.jsonl').read_bytes());rows=[json.loads(s) for s in (out/'kgdb.jsonl').read_text().splitlines()]
+ (out/'README.md').write_text('# Recovered image snapshot v4\n\n[kgdb.jsonl](kgdb.jsonl) preserves the full pinned KB. [images/](images/README.md) contains verified source bytes and attributed Wikimedia recoveries. manifest.json records provenance and complete-image audit; incomplete coverage blocks Agent execution. Official selected-image identity remains unverified.\n')
+ (images/'README.md').write_text('# Verified local images\n\nSource bytes are hardlinked read-only by convention; new images have URLs, hashes and decode checks in ../manifest.json. No subdirectories; filenames match official image references. Do not overwrite.\n')
+ for directory,items in ((source,old['images']),(progress_path.parent,progress['downloaded'])):
+  for item in items:
+   path=directory/'images'/item['image_basename']
+   if sha(path)!=item['sha256']:raise ValueError('previous source hash differs')
+   os.link(path,images/item['image_basename'])
+ # Recover exact original archive names affected by URL path truncation or legacy ZIP filename decoding.
+ links={s.split('\t')[1].strip().rsplit('/',1)[-1]:urllib.parse.unquote(s.split('\t')[0].split('/resource/',1)[-1]) for s in (root/'outputs/data/interlv-search/mkgw-source-v1/ent_links').read_text().splitlines()}
+ norm=lambda s:''.join(c for c in unicodedata.normalize('NFKC',s).casefold() if c.isalnum())
+ with zipfile.ZipFile(root/'outputs/data/interlv-search/mkgw-source-v1/MKG-W_img.zip') as z:
+  folders=collections.defaultdict(list);names=collections.defaultdict(set)
+  for info in z.infolist():
+   parts=info.filename.split('/')
+   if len(parts)==3 and parts[0]=='DW_open' and parts[2] and Path(parts[2]).suffix.lower() in ('.jpg','.jpeg','.png','.gif','.webp','.bmp','.tiff'):folders[parts[1]].append(info)
+  for folder in folders:
+   variants={folder,urllib.parse.unquote(folder)}
+   for enc in ('cp437','cp1252','latin1'):
+    try:variants.add(folder.encode(enc).decode('utf8'))
+    except UnicodeError:pass
+   for name in variants:names[norm(name)].add(folder)
+  for item in candidate_doc['items']:
+   i=item['row_index'];name=Path(rows[i]['local_image_path']).name
+   if (images/name).exists():continue
+   titles={links[rows[i]['qid']],item['title'],item.get('current_title') or ''}|{c.get('title','') for c in item['candidates']};matches=set()
+   for title in titles:matches.update(names.get(norm(title),set()))
+   if len(matches)!=1:continue
+   for info in sorted(folders[next(iter(matches))],key=lambda x:x.filename):
+    if info.file_size>10*1024**2:continue
+    try:data=z.read(info);fmt,size=decode(data)
+    except (OSError,ValueError,SyntaxError):continue
+    with (images/name).open('xb') as stream:stream.write(data)
+    provenance.append({'row_index':i,'image_basename':name,'source_method':'original_archive_exact_alias_or_encoding','source_entry':info.filename,'sha256':hashlib.sha256(data).hexdigest(),'bytes':len(data),'format':fmt,'size':size});break
+ print('additional_archive_recoveries',len(provenance),flush=True)
+ pending=[x for x in candidate_doc['items'] if not (images/Path(rows[x['row_index']]['local_image_path']).name).exists()]
+ with ThreadPoolExecutor(max_workers=2) as pool:
+  for start in range(0,len(pending),40):
+   if time.monotonic()>deadline:raise TimeoutError('download deadline')
+   for future in as_completed([pool.submit(fetch,x) for x in pending[start:start+40]]):
+    ok,error=future.result()
+    if ok:provenance.append(ok)
+    else:failures.append(error)
+   (out/'recovery-progress.json').write_text(json.dumps({'recovered':provenance,'failures':failures,'rate_events':rate_events,'download_events':all_download_events},indent=2)+'\n')
+   print('processed',min(start+40,len(pending)),'of',len(pending),'recovered',len(provenance),'failed',len(failures),flush=True)
+ audit=audit_assets(rows,image_root=images)
+ manifest={'variant':'original-selected-plus-wikimedia-recovery-v4','kb_sha256':sha(out/'kgdb.jsonl'),'parent_manifest':str((source/'manifest.json').relative_to(root)),'parent_manifest_sha256':sha(source/'manifest.json'),'previous_refill_progress':str(progress_path.relative_to(root)),'previous_refill_progress_sha256':sha(progress_path),'candidate_manifest':str(candidate_path.relative_to(root)),'candidate_manifest_sha256':sha(candidate_path),'matches_official_selected_images':'unverified','official_accuracy_eligible':False,'recovered_images':provenance,'failures':failures,'audit':audit}
+ (out/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n');summary.update(status='assets_ready' if audit['ready_for_index'] else 'recovery_completed_assets_missing',exit_code=0,asset_counts={k:v for k,v in audit.items() if k!='verified_images'},newly_recovered=len(provenance),new_download_bytes=new_bytes,rate_limit_events=len(rate_events))
+except BaseException as error:
+ stop.set();summary.update(status='interrupted' if isinstance(error,KeyboardInterrupt) else 'failed',exit_code=130 if isinstance(error,KeyboardInterrupt) else 1,error_type=type(error).__name__,error=str(error));raise
+finally:
+ (run/'summary.json').write_text(json.dumps(summary,indent=2)+'\n');print(json.dumps(summary),flush=True)

@@ -1,0 +1,273 @@
+{
+  "controller_python": "envs/interlv-retriever/bin/python",
+  "workers": [
+    {
+      "name": "gemma-ar",
+      "python": "envs/gemma/bin/python",
+      "config": {
+        "backend": "gemma",
+        "method": "ar",
+        "model_id": "google/gemma-4-12B-it",
+        "target_path": "models/gemma-4-12B-it",
+        "target_revision": "707f0a3b8a3c7ad586ed01e27eafbad8a27dd0f7",
+        "device": "cuda:0",
+        "dtype": "float32",
+        "attention": "sdpa",
+        "max_context_tokens": 65536,
+        "vision_dtype": "bfloat16",
+        "sdpa_backend": "efficient",
+        "cache_implementation": "sliding_rollback",
+        "target_feature_mode": "selected",
+        "timing_detail": "aggregate",
+        "enable_thinking": true,
+        "native_tool_protocol": true
+      },
+      "min_free_mib": 65000
+    },
+    {
+      "name": "gemma-eagle3",
+      "python": "envs/gemma/bin/python",
+      "config": {
+        "backend": "gemma",
+        "method": "eagle3",
+        "model_id": "google/gemma-4-12B-it",
+        "target_path": "models/gemma-4-12B-it",
+        "target_revision": "707f0a3b8a3c7ad586ed01e27eafbad8a27dd0f7",
+        "device": "cuda:0",
+        "dtype": "float32",
+        "attention": "sdpa",
+        "max_context_tokens": 65536,
+        "draft_path": "models/eagle3_gemma4_12b_ttt7",
+        "draft_revision": "0bc24c312350910419cf371e54082f040d65cc82",
+        "vision_dtype": "bfloat16",
+        "sdpa_backend": "efficient",
+        "cache_implementation": "sliding_rollback",
+        "target_feature_mode": "selected",
+        "timing_detail": "aggregate",
+        "enable_thinking": true,
+        "native_tool_protocol": true
+      },
+      "min_free_mib": 65000
+    },
+    {
+      "name": "gemma-dflash",
+      "python": "envs/gemma/bin/python",
+      "config": {
+        "backend": "gemma",
+        "method": "dflash",
+        "model_id": "google/gemma-4-12B-it",
+        "target_path": "models/gemma-4-12B-it",
+        "target_revision": "707f0a3b8a3c7ad586ed01e27eafbad8a27dd0f7",
+        "device": "cuda:0",
+        "dtype": "float32",
+        "attention": "sdpa",
+        "max_context_tokens": 65536,
+        "draft_path": "models/dflash_gemma4_12b_block7",
+        "draft_revision": "7490ce60c7630107917fe558e2bbe3dcec6195cb",
+        "vision_dtype": "bfloat16",
+        "sdpa_backend": "efficient",
+        "cache_implementation": "sliding_rollback",
+        "target_feature_mode": "selected",
+        "timing_detail": "aggregate",
+        "enable_thinking": true,
+        "native_tool_protocol": true
+      },
+      "min_free_mib": 65000
+    }
+  ],
+  "tool_resources": {
+    "interlv": {
+      "index_dir": "outputs/data/interlv-search/mkgw-qwen3-index-v2",
+      "kb_file": "outputs/data/interlv-search/mkgw-reconstructed-v6/kgdb.jsonl",
+      "image_root": "outputs/data/interlv-search/mkgw-reconstructed-v6/images",
+      "asset_manifest": "outputs/data/interlv-search/mkgw-exclusion-v7/manifest.json",
+      "model_path": "models/Qwen3-VL-Embedding-2B",
+      "device": "cuda:0",
+      "attention": "sdpa",
+      "input_sha256": {
+        "outputs/data/interlv-search/mkgw-qwen3-index-v2/manifest.json": "15267109b92ffd1155725906cf84153d58eee3727baddef8dc9eac09a6b8c4e8",
+        "outputs/data/interlv-search/mkgw-exclusion-v7/manifest.json": "207d246957890b5346e147a9bd8aa33dd093bf495ab0c739c5019bf4b9b664b1",
+        "outputs/data/interlv-search/mkgw-reconstructed-v6/kgdb.jsonl": "812850e67e2a93aecb8e526129524baf66747a831406dd933e705efac54031e5",
+        "outputs/data/interlv-search/mkgw-qwen3-index-v2/records.jsonl": "9eb930b7ee031d89b4aeead5b6f7d8bf505b1378b2b7a5896c264093ba811a3e",
+        "outputs/data/interlv-search/mkgw-qwen3-index-v2/text_vectors.npy": "fb5f73c2f68a19d93b05fbb14993cc06a0456dae511fdfa034f0143f882a121a",
+        "outputs/data/interlv-search/mkgw-qwen3-index-v2/image_vectors.npy": "49756f483aaafb623bb94b18a0bef1aaa1306c70b85f6653e35062d7f6c00fce",
+        "outputs/data/interlv-search/mkgw-reconstructed-v6/manifest.json": "600f03fd999990e265c92878f0a9d239bbec23cc72c957f0d5f6b9da15b39351"
+      },
+      "offload_between_calls": true
+    },
+    "swe": {
+      "pins": "outputs/data/swe-oci/environments-v1/pins.json",
+      "pins_sha256": "9c7eb5975db0249b1d6cdc0a8fa11132012558d427e5ae2e69d0a7da861a908c"
+    }
+  },
+  "validation": {
+    "status": "passed",
+    "workers_sha256": "17acdcb87d0cc37d34ade94749abbd12acc7fb88708051af889707722a94c050",
+    "evidence": [
+      {
+        "path": "outputs/experiments/debug/formal-controller-tests/20261022-015143-smoke-max-turns-tdd-fd2d7d/summary.json",
+        "sha256": "fea40f64bf21245e28d8e3ab8e04c69c803f8eedd48c6a9604ba1fe8eea45f36"
+      },
+      {
+        "path": "outputs/experiments/debug/gemma-memory/20261022-022641-worker-idle-release-cpu/summary.json",
+        "sha256": "50b8919194969458b0121b336eb1f9efb2a3c7da5e217ffcdecf23afc6ff2558"
+      },
+      {
+        "path": "outputs/experiments/smoke/decode-consistency/20261022-004750-gemma-32k-capacity/summary.json",
+        "sha256": "db32ad29534b7455d168cdcf88c505ef04b854cb21040cd5a075594643f45cdf"
+      },
+      {
+        "path": "outputs/experiments/smoke/formal-tools/20261022-011012-interlv-retriever-offload-gpu/summary.json",
+        "sha256": "e51a478fa7d3b85ba79ebac795c227a701e0045808a23c22daf4f14d427857e6"
+      },
+      {
+        "path": "outputs/experiments/smoke/swe-oci-environments/20261022-010439-swe-official-sandbox-identity/summary.json",
+        "sha256": "6ae26ed1aacac3694569f04ce40b3a5c8cebe79260440427e5bb69a57b2d5c3e"
+      },
+      {
+        "path": "outputs/experiments/smoke/stage1-live-agent/20261022-015550-stage1-bounded-controller-gate/acceptance.json",
+        "sha256": "dc9e6a4a53ad3468546a97d0e22afe0cc7d2672587ead8656a5082e5dfec033f"
+      },
+      {
+        "path": "outputs/experiments/debug/gemma-memory/20261022-023053-target-retriever-handoff-fixed/summary.json",
+        "sha256": "5c221724572ea32501e604384545495124b70046a161e24d6e38e21dae4a39b1"
+      },
+      {
+        "path": "outputs/experiments/debug/gemma-memory/20261022-023053-target-retriever-handoff-fixed/results/baseline-comparison.json",
+        "sha256": "2371d4e0d8020c1db507466ae85654f8a3e22766c6f299d876ff2dcbf4ad945a"
+      },
+      {
+        "path": "outputs/experiments/smoke/decode-consistency/20261022-023053-gemma-idle-cleanup-replay/summary.json",
+        "sha256": "a5416686f63f0dbad2f5360996c627e4f870c441f2d6ce09b98b964b3fc91bff"
+      },
+      {
+        "path": "outputs/experiments/debug/formal-controller-tests/20261022-025859-official-setup-checkout-cpu/summary.json",
+        "sha256": "c600ba129440916beeb1d0edcee55da35aa721f2d7dd5be27ce0fa1f9cf6b594"
+      },
+      {
+        "path": "outputs/experiments/debug/formal-controller-tests/20261022-025859-official-setup-checkout-cpu/results/spec-review.json",
+        "sha256": "eef98a6c23f02d36fbc3a31250e0450e89cdfba36b5f7816850c649d1ab1df07"
+      },
+      {
+        "path": "outputs/experiments/debug/formal-controller-tests/20261022-025859-official-setup-checkout-cpu/results/quality-review.json",
+        "sha256": "f3929d15582762d7d46393d11aab4713f221c57f9ad12a3b748c474d80597a36"
+      },
+      {
+        "path": "outputs/experiments/smoke/swe-oci-environments/20261022-025927-swe-official-setup-checkout/summary.json",
+        "sha256": "0654f2fb96defdbdafe3f113bcc61a969f427afbf0434eb733cb42a78ef5bbe0"
+      },
+      {
+        "path": "outputs/experiments/debug/formal-controller-tests/20261022-101747-agent-budget-policy/summary.json",
+        "sha256": "dc940e31e58bbc5c387838743f4c885d070dda20856f4b6ee8d07449b70855ec"
+      },
+      {
+        "path": "outputs/experiments/debug/agent-action-policy/20261022-134531-gemma-repetition-cpu/summary.json",
+        "sha256": "3d6d4c9ce8e7f76b8a112292427df7c20d6c3b18730a472603f38e094cb286ec"
+      },
+      {
+        "path": "outputs/experiments/debug/agent-action-policy/20261022-134327-gemma-greedy-repetition/results/selection.json",
+        "sha256": "9f00584086ec8bfd8c759808083757f2e355f2adc31e739b8ea96f523f5d2a7b"
+      },
+      {
+        "path": "outputs/experiments/smoke/decode-consistency/20261022-134643-gemma-greedy-penalty-replay/summary.json",
+        "sha256": "2c1b4010622fecce250f37b2442f51ced3178203dca9eb5bd073c8b0418d3ed1"
+      },
+      {
+        "path": "outputs/experiments/smoke/decode-consistency/20261022-134643-gemma-greedy-penalty-replay/results/acceptance-audit.json",
+        "sha256": "e335f9ed1df774a5f1c0b14909d4ffd32e6fa0c4abc29ecc809d42ee03e1cfe7"
+      }
+    ],
+    "scope": "122 CPU tests plus fixed development SWE/InterLV replay: native AR, explicit AR, EAGLE3 and DFlash; 8 responses, 6/6 exact comparisons, temperature0 repetition_penalty1.08. FP32 text/draft and BF16 vision. Not task accuracy or universal non-repetition guarantee.",
+    "generation_overrides_sha256": "beaa8d3c23ec4f2b611f371bcd6ed54244100e1c465f50ab85e7f2d409fb6a76"
+  },
+  "warmup_requests": [
+    {
+      "benchmark": "synthetic-warmup",
+      "task_id": "vision-gradient",
+      "turn_id": 0,
+      "request_id": "warmup-image",
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "image",
+              "path": "/data4/zhuhengjie/Project/multi_agent_spec/outputs/data/stage1-gate/fixtures-v1/gradient.png",
+              "sha256": "ccba1cc0ae860ac784661a684aad08a373d6dcafab363b99755f8f48aa15a3a3"
+            },
+            {
+              "type": "text",
+              "text": "Describe the colors briefly."
+            }
+          ]
+        }
+      ],
+      "generation": {
+        "max_new_tokens": 8,
+        "temperature": 0.0,
+        "eos_token_ids": []
+      }
+    }
+  ],
+  "prior_run_budget": {
+    "original_budget_seconds": 259200,
+    "original_start": "2026-10-22T02:46:08.954052+08:00",
+    "conservative_original_deadline": "2026-10-25T02:46:08.954052+08:00",
+    "allocation_at": "2026-10-22T13:53:48.370227+08:00",
+    "prepare_verify_cleanup_reserve_seconds": 630,
+    "new_controller_budget_seconds": 218510,
+    "prior_runs": [
+      {
+        "path": "outputs/experiments/formal/stage1-live-agent/20261022-024608-stage1-gemma-live-agent",
+        "summary_sha256": "ad2ffe6c5982bf884888c02822604fbebbd636256ddb54a1cc88c2405a803366"
+      },
+      {
+        "path": "outputs/experiments/formal/stage1-live-agent/20261022-030353-stage1-gemma-setup-normalized",
+        "summary_sha256": "9bfdaa55b06e8c59f541018d41bc0fa1b92fd55eabfc8d5e4c6010ae2e6084ad"
+      },
+      {
+        "path": "outputs/experiments/formal/stage1-live-agent/20261022-102922-stage1-gemma-200-interlv-first",
+        "summary_sha256": "09e54a1b944e249c2a59b7aacfeca0840f6bdf6cb70aee81d1b18f4539f03af0"
+      },
+      {
+        "path": "outputs/experiments/formal/stage1-live-agent/20261022-110048-stage1-gemma-200-8192",
+        "summary_sha256": "f56e098396aebd05269275a5997b7ceb10e4b11e920ec4d6b7a20da24de366eb"
+      }
+    ],
+    "policy": "Original deadline unchanged. Charge all elapsed time since original start plus 630 seconds preparation reserve. Preparation capped at600 seconds with30 seconds cleanup."
+  },
+  "benchmark_order": [
+    "interlv-level2",
+    "swe-bench-verified"
+  ],
+  "execution_authorization": {
+    "status": "authorized_to_start",
+    "instruction": "开始正式实验",
+    "authorized_at": "2026-10-22T13:53:48.370227+08:00",
+    "scope": "New formal run, 200 InterLV then 200 SWE, AR/EAGLE3/DFlash on GPU3, temperature0 rep1.08 output8192, no request/trajectory deadline or retry; preserve metrics regardless success."
+  },
+  "budget": {
+    "request_seconds_by_benchmark": {
+      "swe-bench-verified": null,
+      "interlv-level2": null
+    },
+    "warmup_request_seconds": 120,
+    "load_seconds": 600,
+    "task_seconds": null,
+    "max_turns": null,
+    "timeout_retries": 0,
+    "max_new_tokens": 8192,
+    "max_context_tokens": 65536,
+    "gpu_wait_seconds": 600,
+    "shutdown_seconds": 10
+  },
+  "execution_policy": {
+    "stop_on_length": true,
+    "on_task_error": "continue_next_task",
+    "primary_metrics": "all_attempts"
+  },
+  "generation_overrides": {
+    "temperature": 0.0,
+    "repetition_penalty": 1.08
+  }
+}

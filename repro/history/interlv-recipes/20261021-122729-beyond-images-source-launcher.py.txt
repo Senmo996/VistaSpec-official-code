@@ -1,0 +1,21 @@
+from pathlib import Path
+import requests,json,sys,hashlib,time
+import pyarrow.parquet as pq
+run=Path(sys.argv[1]);out=Path('outputs/data/interlv-search/beyond-images-source-v1');rev='fd2ad996e990f45a4be0e6e4b3064a6eeb8544a9';url=f'https://huggingface.co/datasets/pengyu3/beyond-images-enriched/resolve/{rev}/image_metadata/mkg_w_new.parquet';expected='1c9e25017a9b74ccab49396299c88c1419660c28186d663ded3a52152613d42f';summary={'run_tag':run.name,'run_type':'smoke','exit_code':1}
+try:
+ for attempt in range(2):
+  try:
+   with requests.get(url,stream=True,timeout=(10,40)) as response:
+    response.raise_for_status();data=bytearray()
+    for block in response.iter_content(1048576):
+     data.extend(block)
+     if len(data)>33554432:raise ValueError('resource size budget')
+   if len(data)!=31230099 or hashlib.sha256(data).hexdigest()!=expected:raise ValueError('resource size/hash mismatch')
+   break
+  except requests.RequestException:
+   if attempt:raise
+   time.sleep(2)
+ with (out/'mkg_w_new.parquet').open('xb') as f:f.write(data)
+ table=pq.read_table(out/'mkg_w_new.parquet');source={'repository':'pengyu3/beyond-images-enriched','revision':rev,'url':url,'sha256':expected,'bytes':len(data),'rows':table.num_rows,'schema':str(table.schema),'paper':'https://arxiv.org/abs/2603.16974'};(out/'source.json').write_text(json.dumps(source,indent=2)+'\n');summary.update(status='verified',exit_code=0,rows=table.num_rows,columns=table.column_names,source_metadata=str(out/'source.json'));print(json.dumps(summary),flush=True)
+except BaseException as e:summary.update(status='failed',error_type=type(e).__name__,error=str(e));raise
+finally:(run/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')

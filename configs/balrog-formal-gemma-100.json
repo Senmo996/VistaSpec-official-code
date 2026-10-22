@@ -1,0 +1,63 @@
+{
+  "profile": "balrog-five-games-20-each-64-turns-8192-v2",
+  "samples_per_game": 20,
+  "game_order": [
+    "babyai-goto",
+    "babyai-pickup",
+    "babyai-open",
+    "baba-goto",
+    "baba-make-win"
+  ],
+  "block_size": 20,
+  "max_turns": 64,
+  "gpu_uuid": "GPU-fdfd67a7-e3ac-c30d-60dc-92a5a5878ea7",
+  "generation": {
+    "max_new_tokens": 8192,
+    "temperature": 0.0,
+    "repetition_penalty": 1.0
+  },
+  "absolute_deadline": "2026-10-25T02:46:08.954052+08:00",
+  "request_seconds": null,
+  "trajectory_seconds": null,
+  "automatic_retries": 0,
+  "sampler_seed": 20261022,
+  "excluded_development_seeds": [
+    42,
+    4242
+  ],
+  "warmup": {
+    "benchmark": "synthetic-warmup",
+    "task_id": "vision-gradient",
+    "turn_id": 0,
+    "request_id": "warmup-image",
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "image",
+            "path": "/data4/zhuhengjie/Project/multi_agent_spec/outputs/data/stage1-gate/fixtures-v1/gradient.png",
+            "sha256": "ccba1cc0ae860ac784661a684aad08a373d6dcafab363b99755f8f48aa15a3a3"
+          },
+          {
+            "type": "text",
+            "text": "Describe the colors briefly."
+          }
+        ]
+      }
+    ],
+    "generation": {
+      "max_new_tokens": 8,
+      "temperature": 0.0,
+      "eos_token_ids": [],
+      "repetition_penalty": 1.0
+    }
+  },
+  "policy": {
+    "history": "all observations and final answers; thinking archived and handled by native template",
+    "invalid_action": "feedback without environment step; consumes one model turn",
+    "repeated_legal_action": "execute normally",
+    "length_or_context_limit": "retain metrics and continue next sample",
+    "sampling": "no performance filtering; seeded procedural episodes, not unique puzzle templates"
+  }
+}

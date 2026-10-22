@@ -1,0 +1,18 @@
+{
+  "backend": "gemma",
+  "method": "ar",
+  "model_id": "google/gemma-4-12B-it",
+  "target_path": "models/gemma-4-12B-it",
+  "target_revision": "707f0a3b8a3c7ad586ed01e27eafbad8a27dd0f7",
+  "device": "cuda:0",
+  "dtype": "float32",
+  "attention": "sdpa",
+  "max_context_tokens": 65536,
+  "vision_dtype": "bfloat16",
+  "sdpa_backend": "efficient",
+  "cache_implementation": "sliding_rollback",
+  "target_feature_mode": "selected",
+  "timing_detail": "aggregate",
+  "enable_thinking": true,
+  "native_tool_protocol": false
+}

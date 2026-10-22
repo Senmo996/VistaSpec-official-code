@@ -1,0 +1,100 @@
+from pathlib import Path
+from datetime import datetime
+from email.utils import parsedate_to_datetime
+import requests, json, sys, urllib.parse, time, collections, hashlib
+
+root=Path.cwd(); run=Path(sys.argv[1]); out=root/'outputs/data/interlv-search/mkgw-recovery-candidates-v1'
+session=requests.Session();session.headers['User-Agent']='InterLV-offline-resource-prep/1.0 (contact: zhuhengjie@iie.ac.cn)'
+deadline=time.monotonic()+1150;calls=0
+summary={'run_tag':run.name,'run_type':'smoke','exit_code':None}
+def api(url,params):
+ global calls
+ for attempt in range(2):
+  if calls>=160 or time.monotonic()>deadline:raise TimeoutError('metadata budget')
+  calls+=1;time.sleep(.25)
+  response=session.get(url,params=params,timeout=(10,25))
+  record={'url':url,'params':params,'status':response.status_code,'headers':dict(response.headers),'fetched_at':datetime.now().astimezone().isoformat()}
+  if response.status_code==200:
+   record['data']=response.json()
+  (out/'metadata'/f'{calls:04d}.json').write_text(json.dumps(record,indent=2)+'\n')
+  if response.status_code in (429,503):
+   after=response.headers.get('Retry-After','60')
+   try:wait=float(after)
+   except ValueError:wait=max(0,parsedate_to_datetime(after).timestamp()-time.time())
+   response.close()
+   if not attempt and time.monotonic()+wait+30<deadline:
+    print('api_backoff_seconds',wait,flush=True);time.sleep(wait);continue
+  response.raise_for_status()
+  data=record['data']
+  if 'error' in data:raise RuntimeError('API returned error '+str(data['error'].get('code')))
+  return data
+ raise RuntimeError('metadata attempt exhausted')
+def pages(batch, titles, kind):
+ data=api('https://en.wikipedia.org/w/api.php',{'action':'query','format':'json','titles':'|'.join(dict.fromkeys(titles)),'prop':'pageimages','piprop':'thumbnail|name','pithumbsize':500,'pilicense':'any','redirects':1})
+ query=data.get('query',{});aliases={x['from']:x['to'] for x in query.get('normalized',[])+query.get('redirects',[])};found={x.get('title'):x for x in query.get('pages',{}).values()}
+ for item,title in zip(batch,titles):
+  canonical=title;seen=set()
+  while canonical in aliases and canonical not in seen:seen.add(canonical);canonical=aliases[canonical]
+  page=found.get(canonical,{});url=page.get('thumbnail',{}).get('source')
+  if url:
+   host=urllib.parse.urlsplit(url).hostname
+   if host not in {'upload.wikimedia.org','thumb.wikimedia.org'}:raise ValueError('unexpected image host')
+   item['candidates'].append({'source_method':kind,'url':url,'title':canonical,'pageimage':page.get('pageimage'),'metadata_file':f'metadata/{calls:04d}.json'})
+def canon(url):return urllib.parse.urlsplit(url)._replace(query='',fragment='').geturl()
+try:
+ old=json.loads((root/'outputs/data/interlv-search/mkgw-original-selected-v1/manifest.json').read_text())
+ progress_path=root/'outputs/data/interlv-search/mkgw-original-wikimedia-v3/refill-progress.json';progress=json.loads(progress_path.read_text())
+ rows=[json.loads(s) for s in (root/'outputs/data/interlv-search/mkgw-original-selected-v1/kgdb.jsonl').read_text().splitlines()]
+ links={s.split('\t')[1].strip().rsplit('/',1)[-1]:urllib.parse.unquote(s.split('\t')[0].split('/resource/',1)[-1]).replace('_',' ') for s in (root/'outputs/data/interlv-search/mkgw-source-v1/ent_links').read_text().splitlines()}
+ have={x['row_index'] for x in old['images']+progress['downloaded']}
+ exhausted={canon(x['detail'].split(' for url: ',1)[-1]) for x in progress['failures'] if x['reason']=='HTTPError'}
+ items=[{'row_index':i,'qid':row['qid'],'title':links[row['qid']],'candidates':[]} for i,row in enumerate(rows) if (row.get('image_path') or row.get('local_image_path')) and i not in have]
+ for start in range(0,len(items),40):
+  batch=items[start:start+40];pages(batch,[x['title'] for x in batch],'wikipedia_pageimages_500')
+  print('page_metadata',min(start+40,len(items)),'total',len(items),flush=True)
+  (out/'candidates.partial.json').write_text(json.dumps(items,indent=2)+'\n')
+ # Seek explicit entity image properties only for absent or exhausted candidates.
+ need=[x for x in items if not any(canon(c['url']) not in exhausted for c in x['candidates'])]
+ for start in range(0,len(need),30):
+  batch=need[start:start+30];data=api('https://www.wikidata.org/w/api.php',{'action':'wbgetentities','format':'json','ids':'|'.join(x['qid'] for x in batch),'props':'claims|sitelinks','sitefilter':'enwiki'})
+  source_file=f'metadata/{calls:04d}.json'
+  for item in batch:
+   entity=data.get('entities',{}).get(item['qid'],{});item['entity_metadata']=source_file;item['current_title']=entity.get('sitelinks',{}).get('enwiki',{}).get('title');files=[]
+   for prop in ('P18','P154','P41'):
+    for claim in entity.get('claims',{}).get(prop,[]):
+     value=claim.get('mainsnak',{}).get('datavalue',{}).get('value')
+     if claim.get('rank')!='deprecated' and isinstance(value,str):files.append({'property':prop,'file':value})
+   item['entity_files']=files[:3]
+  print('entity_metadata',min(start+30,len(need)),'total',len(need),flush=True)
+ renamed=[x for x in need if x.get('current_title') and x['current_title']!=x['title']]
+ for start in range(0,len(renamed),40):
+  batch=renamed[start:start+40];pages(batch,[x['current_title'] for x in batch],'wikidata_current_sitelink_pageimages_500')
+ files=sorted({f['file'] for x in need for f in x.get('entity_files',[])})
+ info={}
+ for start in range(0,len(files),40):
+  batch=files[start:start+40];data=api('https://commons.wikimedia.org/w/api.php',{'action':'query','format':'json','titles':'|'.join('File:'+f for f in batch),'prop':'imageinfo','iiprop':'url|size|mime','iiurlwidth':500,'redirects':1})
+  query=data.get('query',{});aliases={x['from']:x['to'] for x in query.get('normalized',[])+query.get('redirects',[])};found={p.get('title'):p for p in query.get('pages',{}).values()}
+  for file in batch:
+   title='File:'+file;seen=set()
+   while title in aliases and title not in seen:seen.add(title);title=aliases[title]
+   records=found.get(title,{}).get('imageinfo',[])
+   if records:
+    image=records[0];url=image.get('thumburl') or image.get('url')
+    if url and urllib.parse.urlsplit(url).hostname in {'upload.wikimedia.org','thumb.wikimedia.org'}:info[file]={'url':url,'commons_title':title,'metadata_file':f'metadata/{calls:04d}.json'}
+ for item in need:
+  for file in item.get('entity_files',[]):
+   if file['file'] in info:item['candidates'].append({'source_method':'wikidata_'+file['property'],**info[file['file']]})
+ for item in items:
+  seen=set();unique=[]
+  for c in item['candidates']:
+   url=canon(c['url'])
+   if url not in seen:
+    c['prior_url_attempts_exhausted']=url in exhausted;unique.append(c);seen.add(url)
+  item['candidates']=unique
+ doc={'kb_sha256':old['kb_sha256'],'source_progress':str(progress_path.relative_to(root)),'source_progress_sha256':hashlib.sha256(progress_path.read_bytes()).hexdigest(),'existing_original_images':len(old['images']),'existing_refill_images':len(progress['downloaded']),'items':items,'attempts_per_url':2,'selection':'PageImages 500; current Wikidata enwiki link; nondeprecated P18/P154/P41 first three; no questions or answers','official_accuracy_eligible':False}
+ (out/'candidates.json').write_text(json.dumps(doc,indent=2)+'\n')
+ summary.update(status='metadata_completed',exit_code=0,missing_image_rows=len(items),rows_with_candidates=sum(bool(x['candidates']) for x in items),rows_with_unexhausted_candidates=sum(any(not c['prior_url_attempts_exhausted'] for c in x['candidates']) for x in items),rows_without_candidates=sum(not x['candidates'] for x in items),metadata_calls=calls)
+except BaseException as error:
+ summary.update(status='failed',exit_code=1,error_type=type(error).__name__,error=str(error),metadata_calls=calls);raise
+finally:
+ (run/'summary.json').write_text(json.dumps(summary,indent=2)+'\n');print(json.dumps(summary),flush=True)

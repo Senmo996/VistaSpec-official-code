@@ -1,0 +1,100 @@
+{
+  "status": "ready",
+  "download_authorized": true,
+  "repositories": [
+    {
+      "name": "DeepSpec",
+      "url": "https://github.com/deepseek-ai/DeepSpec.git",
+      "commit": "005e03b81cec38b7da6399833d609ee89a2587f2",
+      "local_path": "third_party/DeepSpec",
+      "status": "ready"
+    },
+    {
+      "name": "ViSpec",
+      "url": "https://github.com/KangJialiang/ViSpec.git",
+      "commit": "49a33ff0ca31e281b9dc8803fd6f3041c6c0e135",
+      "local_path": "third_party/ViSpec",
+      "status": "ready"
+    },
+    {
+      "name": "HiViS",
+      "url": "https://github.com/lnn-ops/HiViS.git",
+      "commit": "6db36b241eaf733ec313cbc9b86206c0f20762c9",
+      "local_path": "third_party/HiViS",
+      "status": "ready"
+    },
+    {
+      "name": "MM-BrowseComp",
+      "url": "https://github.com/MMBrowseComp/MM-BrowseComp.git",
+      "commit": "cf82a2390aa7a7ed3d96f72969d22548eff3e101",
+      "local_path": "third_party/MM-BrowseComp",
+      "status": "ready"
+    },
+    {
+      "name": "SWE-bench",
+      "url": "https://github.com/SWE-bench/SWE-bench.git",
+      "commit": "02e7a74ffd0b707aab73d203fe87bdc7c76afc8e",
+      "local_path": "third_party/SWE-bench",
+      "status": "ready"
+    },
+    {
+      "name": "mini-swe-agent",
+      "url": "https://github.com/SWE-agent/mini-swe-agent.git",
+      "commit": "04d809ceab9df28f9adaed044884180159172930",
+      "local_path": "third_party/mini-swe-agent",
+      "status": "ready"
+    },
+    {
+      "name": "InterLV-Search-Bench",
+      "url": "https://github.com/hbhalpha/InterLV-Search-Bench.git",
+      "commit": "307187ff12ce86c2329c81708424f80abf850d14",
+      "local_path": "third_party/InterLV-Search-Bench",
+      "status": "code_ready_images_missing"
+    },
+    {
+      "name": "Qwen3-VL-Embedding",
+      "url": "https://github.com/QwenLM/Qwen3-VL-Embedding.git",
+      "commit": "393e2978d27852b0d0230d6994f37f9c15bed73c",
+      "local_path": "third_party/Qwen3-VL-Embedding",
+      "status": "ready"
+    },
+    {
+      "name": "BALROG",
+      "url": "https://github.com/balrog-ai/BALROG.git",
+      "commit": "b7afe79e3e4265811cfa985ed7c95c4d1a11e3f5",
+      "local_path": "third_party/BALROG",
+      "status": "source_ready",
+      "purpose": "BALROG/Crafter SGLang integration",
+      "version": "b7afe79e3e4265811cfa985ed7c95c4d1a11e3f5"
+    },
+    {
+      "name": "sglang",
+      "url": "https://github.com/sgl-project/sglang.git",
+      "commit": "0b3bb0cbe31873994c9f989fddfe2f87ca839fdd",
+      "local_path": "third_party/sglang",
+      "status": "source_ready",
+      "purpose": "BALROG/Crafter SGLang integration",
+      "version": "v0.5.15.post1"
+    },
+    {
+      "name": "Minigrid-BALROG",
+      "url": "https://github.com/BartekCupial/Minigrid.git",
+      "commit": "cf73dd148e51276bd675a37e3bfb0bf2b42329b2",
+      "local_path": "third_party/Minigrid-BALROG",
+      "agents_files": [],
+      "status": "installed_cpu_environment_verified",
+      "purpose": "offline easy BALROG game deployment",
+      "environment": "envs/balrog-games"
+    },
+    {
+      "name": "baba-is-ai",
+      "url": "https://github.com/nacloos/baba-is-ai.git",
+      "commit": "40ae1b29dbc67f2ecea06cc161ed5ca51719e5e3",
+      "local_path": "third_party/baba-is-ai",
+      "agents_files": [],
+      "status": "installed_cpu_environment_verified",
+      "purpose": "offline easy BALROG game deployment",
+      "environment": "envs/balrog-games"
+    }
+  ]
+}

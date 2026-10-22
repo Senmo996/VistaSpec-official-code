@@ -1,0 +1,80 @@
+from pathlib import Path
+import requests,json,sys,time,hashlib,collections,urllib.parse,os,io,warnings
+from concurrent.futures import ThreadPoolExecutor,as_completed
+from datetime import datetime
+from PIL import Image
+root=Path.cwd();sys.path.insert(0,str(root));from sdbench.interlv_data import audit_assets
+run=Path(sys.argv[1]);summary={'run_tag':run.name,'run_type':'smoke','status':'running','exit_code':None}
+def save(): (run/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
+headers={'User-Agent':'InterLV-offline-resource-prep/1.0 (contact: zhuhengjie@iie.ac.cn)'}
+started=time.monotonic();deadline=started+3500
+def get(url,**kw):
+ for attempt in range(2):
+  if time.monotonic()>deadline:raise TimeoutError('resource deadline')
+  try:
+   response=requests.get(url,headers=headers,timeout=(10,20),**kw);response.raise_for_status();return response
+  except requests.RequestException:
+   if attempt:raise
+   time.sleep(2)
+try:
+ status=root/'outputs/logs/data/smoke/20261021-115629-interlv-source-image-map.20261021-115629-initial.status'
+ while not status.exists():
+  if time.monotonic()-started>300:raise TimeoutError('source mapping wait')
+  print('waiting_for_source_mapping',flush=True);time.sleep(10)
+ if 'exit_code=0' not in status.read_text():raise RuntimeError('source mapping failed')
+ source=root/'outputs/data/interlv-search/mkgw-original-selected-v1';source_manifest=json.loads((source/'manifest.json').read_text())
+ out=root/'outputs/data/interlv-search/mkgw-original-wikimedia-v2';out.mkdir(exist_ok=False);images=out/'images';images.mkdir()
+ (out/'README.md').write_text('# Original images plus Wikimedia refill snapshot\n\n[kgdb.jsonl](kgdb.jsonl) preserves all official KB rows. [images/](images/README.md) reuses immutable source selections and fills only declared missing images using Wikipedia pageimages. manifest.json records sources/hashes/coverage. This reconstructed version cannot establish identity with official InterLV selected images and must not be used for official accuracy claims.\n')
+ (images/'README.md').write_text('# Local image snapshot\n\nFiles are immutable hard links to verified original selections or newly downloaded Wikimedia thumbnails. Basenames match official references; actual formats are decoded from content. Source and content hashes in ../manifest.json. No subdirectories.\n')
+ (out/'kgdb.jsonl').write_bytes((source/'kgdb.jsonl').read_bytes());rows=[json.loads(x) for x in (out/'kgdb.jsonl').read_text().splitlines()]
+ for item in source_manifest['images']:
+  p=source/'images'/item['image_basename']
+  if hashlib.sha256(p.read_bytes()).hexdigest()!=item['sha256']:raise RuntimeError('source image changed')
+  os.link(p,images/item['image_basename'])
+ links={line.split('\t')[1].strip().rsplit('/',1)[-1]:urllib.parse.unquote(line.split('\t')[0].split('/resource/',1)[-1]).replace('_',' ') for line in (root/'outputs/data/interlv-search/mkgw-source-v1/ent_links').read_text().splitlines()}
+ missing=[(i,row,links[row['qid']]) for i,row in enumerate(rows) if (row.get('image_path') or row.get('local_image_path')) and not (images/Path(row['local_image_path']).name).is_file()]
+ print('missing_declared_images',len(missing),flush=True)
+ provenance=[];failures=[];downloaded_bytes=0;no_candidate=0;network_failure_streak=0
+ def fetch(job):
+  i,row,title,url,returned=job
+  try:
+   response=get(url,stream=True);body=bytearray()
+   for block in response.iter_content(65536):
+    body.extend(block)
+    if len(body)>8*1024**2:raise ValueError('image exceeds 8 MiB')
+   response.close();data=bytes(body)
+   with warnings.catch_warnings():
+    warnings.simplefilter('error',Image.DecompressionBombWarning)
+    with Image.open(io.BytesIO(data)) as im:im.verify()
+    with Image.open(io.BytesIO(data)) as im:im.load();fmt=im.format;shape=im.size
+   name=Path(row['local_image_path']).name
+   with (images/name).open('xb') as f:f.write(data)
+   return {'row_index':i,'image_basename':name,'source_method':'wikipedia_pageimages_thumbnail','source_url':url,'requested_title':title,'returned_title':returned,'sha256':hashlib.sha256(data).hexdigest(),'bytes':len(data),'format':fmt,'size':list(shape),'fetched_at':datetime.now().astimezone().isoformat()},None
+  except Exception as e:return None,{'row_index':i,'reason':type(e).__name__,'detail':str(e)}
+ with ThreadPoolExecutor(max_workers=4) as pool:
+  for start in range(0,len(missing),40):
+   if time.monotonic()>deadline:raise TimeoutError('resource deadline')
+   batch=missing[start:start+40];titles=list(dict.fromkeys(x[2] for x in batch))
+   response=get('https://en.wikipedia.org/w/api.php',params={'action':'query','format':'json','titles':'|'.join(titles),'prop':'pageimages','piprop':'thumbnail|name','pithumbsize':512,'redirects':1})
+   data=response.json();query=data.get('query',{});aliases={x['from']:x['to'] for x in query.get('normalized',[])+query.get('redirects',[])};pages={x.get('title'):x for x in query.get('pages',{}).values()};jobs=[]
+   for i,row,title in batch:
+    canonical=title;seen=set()
+    while canonical in aliases and canonical not in seen:seen.add(canonical);canonical=aliases[canonical]
+    page=pages.get(canonical,{});url=page.get('thumbnail',{}).get('source')
+    if not url:failures.append({'row_index':i,'reason':'no_pageimage_thumbnail'});no_candidate+=1;continue
+    if urllib.parse.urlsplit(url).hostname!='upload.wikimedia.org':raise RuntimeError('unexpected thumbnail host')
+    jobs.append((i,row,title,url,canonical))
+   for future in as_completed([pool.submit(fetch,j) for j in jobs]):
+    ok,error=future.result()
+    if ok:provenance.append(ok);downloaded_bytes+=ok['bytes'];network_failure_streak=0
+    else:failures.append(error);network_failure_streak+=1
+    if downloaded_bytes>2*1024**3:raise RuntimeError('refill disk budget exceeded')
+    if network_failure_streak>=10:raise RuntimeError('ten consecutive refill download failures')
+   print('metadata_rows',min(start+40,len(missing)),'downloaded_images',len(provenance),'missing_or_failed',len(failures),flush=True)
+   (out/'refill-progress.json').write_text(json.dumps({'downloaded':provenance,'failures':failures},indent=2)+'\n')
+ audit=audit_assets(rows,image_root=images)
+ manifest={'variant':'original-selected-plus-wikipedia-pageimages-v2','parent_manifest':str((source/'manifest.json').relative_to(root)),'parent_manifest_sha256':hashlib.sha256((source/'manifest.json').read_bytes()).hexdigest(),'kb_sha256':hashlib.sha256((out/'kgdb.jsonl').read_bytes()).hexdigest(),'matches_official_selected_images':'unverified','official_accuracy_eligible':False,'refill_images':provenance,'failures':failures,'audit':audit}
+ (out/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n');summary.update(status='assets_ready' if audit['ready_for_index'] else 'refill_completed_assets_missing',exit_code=0,dataset=str(out.relative_to(root)),refill_downloaded=len(provenance),asset_counts={k:v for k,v in audit.items() if k!='verified_images'},failure_reasons=dict(collections.Counter(x['reason'] for x in failures)),new_bytes=downloaded_bytes)
+ save();print(json.dumps(summary),flush=True)
+except BaseException as e:
+ summary.update(status='failed',exit_code=1,error_type=type(e).__name__,error=str(e));save();raise

@@ -1,0 +1,34 @@
+from pathlib import Path
+import json,sys,os,hashlib,subprocess,requests
+root=Path.cwd();run=Path(sys.argv[1]);os.environ['HF_HOME']=str(root/'outputs/cache/huggingface')
+from huggingface_hub import HfApi,snapshot_download
+def digest(p):
+ h=hashlib.sha256()
+ with p.open('rb') as f:
+  for b in iter(lambda:f.read(8*1024*1024),b''):h.update(b)
+ return h.hexdigest()
+def save(p,x):p.write_text(json.dumps(x,indent=2)+'\n')
+out=root/'outputs/data/interlv-search/mkgw-source-v1';out.mkdir(parents=True,exist_ok=True)
+(out.parent/'README.md').write_text('# InterLV Search data\n\n[mkgw-source-v1](mkgw-source-v1/README.md) stores public MMRNS original mapping/source metadata. Derived task splits and image snapshots use separate version directories. No raw overwrite.\n')
+(out/'README.md').write_text('# MMRNS source metadata\n\nOriginal public MKG-W mapping from the source repository Google Drive folder. [ent_links](ent_links) is read-only source; [source.json](source.json) records URL and checksum. No question/answer data here.\n')
+u='https://drive.google.com/uc?export=download&id=1rW4hyqAFUoe5gv9gAKNnvCVunuZ-zuAC';resp=requests.get(u,timeout=40);resp.raise_for_status()
+if len(resp.content)>5*1024**2 or not resp.content.startswith(b'http://dbpedia.org/'):raise ValueError('invalid mapping payload')
+p=out/'ent_links'
+with p.open('xb') as f:f.write(resp.content)
+source={'source_repository':'https://github.com/quqxui/MMRNS','source_folder':'https://drive.google.com/drive/folders/1MoEJmhkwqD_CPAlfkD012pP4pBOH2Wrk','url':u,'sha256':digest(p),'bytes':p.stat().st_size};save(out/'source.json',source)
+print('mapping acquired bytes',p.stat().st_size,flush=True)
+repo=root/'third_party/Qwen3-VL-Embedding';commit='393e2978d27852b0d0230d6994f37f9c15bed73c'
+if not repo.exists():subprocess.run(['git','clone','--depth','1','https://github.com/QwenLM/Qwen3-VL-Embedding.git',str(repo)],check=True,timeout=180)
+if subprocess.check_output(['git','-C',str(repo),'rev-parse','HEAD'],text=True).strip()!=commit:raise RuntimeError('embedding code revision changed')
+api=HfApi();revision='9f2f7e710d6d81056aa5c0a4f04764fec6bb7bda';rid='Qwen/Qwen3-VL-Embedding-2B';info=api.model_info(rid,revision=revision,files_metadata=True)
+if sum(s.size or 0 for s in info.siblings)>5*1024**3:raise RuntimeError('model budget exceeded')
+path=root/'models/Qwen3-VL-Embedding-2B';snapshot_download(rid,revision=revision,local_dir=str(path),max_workers=4)
+files=[]
+for s in info.siblings:
+ p=path/s.rfilename;sha=digest(p)
+ if p.stat().st_size!=s.size or s.lfs and sha!=s.lfs.sha256:raise RuntimeError('checksum failed')
+ files.append({'path':s.rfilename,'size':s.size,'sha256':sha,'upstream_sha256':s.lfs.sha256 if s.lfs else None})
+model={'name':path.name,'repo_id':rid,'revision':revision,'role':'retriever','local_path':str(path.relative_to(root)),'status':'verified','files':files}
+p=root/'models/manifest.json';j=json.loads(p.read_text());j['models'].append(model);save(p,j)
+p=root/'third_party/manifest.json';j=json.loads(p.read_text());j['repositories'].append({'name':'Qwen3-VL-Embedding','url':'https://github.com/QwenLM/Qwen3-VL-Embedding.git','commit':commit,'local_path':str(repo.relative_to(root)),'status':'ready'});save(p,j)
+summary={'run_tag':run.name,'run_type':'smoke','status':'passed','exit_code':0,'mapping':source,'model':model,'embedding_code_commit':commit,'scope':'resource verification only, no model inference'};save(run/'summary.json',summary);print('verified retriever resources',flush=True)
