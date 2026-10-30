@@ -7,6 +7,7 @@
 - **没有运行中的实验。** 研究处于[三步规划](research/long-horizon-multimodal-agent-sd-plan.md)的第一步“现象验证”，两组现象实验均已完成。
 - **实验一**（Gemma 4 12B + AR / EAGLE-3 / DFlash）：BALROG、ALFWorld 各 100 个三方法均成功的任务，共 600 条正式轨迹已于 10-27 完成并通过核验。10-30 的[加速差距诊断](research/success-conditioned-agent.md#2026-10-30-实验一加速差距诊断)（零新增推理）显示，ALFWorld 总加速比偏低主要来自长输入/短输出和逐轮全量 prefill，纯解码收益两环境接近；跨轮缓存修改暂停。
 - **实验二**（Qwen2.5-VL-7B + AR / HiViS / HiViS＋ViSkip）：固定 100 题正式历史对照于 10-30 01:21 完成。模型总耗时加速比为 ScienceQA 静态约 1.54×、BALROG 完整历史 1.18×、去历史 1.57×；完整历史下 prefill 约占 80%。口径与限制见[多模态SD迁移方案](research/multimodal-agent-transfer.md)。
+- **进行中**：[BALROG 去图对照](research/balrog-image-ablation.md)，在同一批请求上比较带图与去图的 SD 收益；数据已冻结，smoke 运行中。[跨轮 KV 缓存](research/cross-turn-cache.md)：Qwen/HiViS 已有未验收实现且默认开启，重跑实验二前需先处理。
 - **公开复现主线**：[BALROG 跨服务器复现](research/cross-server-reproduction.md)（五种离线游戏、100 个固定种子、三种解码方法），可移植输入见 [repro/](../repro/README.md)。
 - **2026-10-30 脚本整理**：`scripts/` 已按实验主题分子目录，旧路径映射见 [scripts/README.md](../scripts/README.md#2026-10-30-目录整理与路径映射)。旧的 CPU/GPU 检查记录与新源码路径不再对应，下一次正式启动前需要重新运行检查。
 - 按时间排列的历次进度记录见[项目进度记录](research/progress-log.md)；实际本地状态以 [outputs 索引](../outputs/README.md)和对应 run.json/summary.json 为准。

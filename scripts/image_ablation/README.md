@@ -1,0 +1,22 @@
+# image_ablation —— BALROG 去图对照
+
+## 用途
+
+在同一批冻结的 BALROG 请求上，分别送入带图和去图（文本不变）两种输入，用 Gemma 4 12B 的 AR / EAGLE-3 / DFlash 测量投机解码收益，检验图片输入本身对 SD 的影响。协议、指标和事先固定的判定规则见[实验方案](../../docs/research/balrog-image-ablation.md)。
+
+## 组织方式
+
+本目录没有子目录，按文件名前缀区分职责：`prepare_` 冻结输入，`run_` 执行回放，其余为库模块。从项目根目录运行；脚本之间按包路径导入（`from scripts.image_ablation import ...`）。
+
+## 关键入口
+
+- [prepare_image_ablation.py](prepare_image_ablation.py)：CPU 冻结输入，零模型调用。`python3 -B scripts/image_ablation/prepare_image_ablation.py prepare [--development]` 创建并启动归档运行；`execute` 由 launcher 用 `envs/balrog-games/bin/python` 调用（从游戏读取合法动作）。固定集取实验一 BALROG 100 题全部 1051 轮 AR 源请求，逐条核对原始记录与图片哈希；`--development` 取 4 个不在队列内的开发任务的前 2 轮。
+- [run_image_ablation.py](run_image_ablation.py)：四组双卡回放。`prepare --run-type smoke --data-run <开发数据运行>`；正式运行用 `prepare --run-type formal --data-run <固定100题数据运行> --runner-check <已通过的smoke>`。worker 配置、卡组和预热请求复制自实验一成功子集运行；同一条件内三方法逐 token 对照，带图条件另核对源轨迹复现。
+- [image_ablation.py](image_ablation.py)：去图请求构造（保留全部文本、校验两条件文本逐字一致）、逐响应测量、方法对照、汇总矩阵和按任务配对的分层 bootstrap。
+- [ablation_runs.py](ablation_runs.py)：本主题的运行目录、launcher 与索引登记。
+
+测试：`python3 -B -m unittest tests.test_image_ablation -v`（16 项，CPU）。
+
+## 新增内容
+
+本实验的补充分析或闭环去图 Agent 运行放在本目录，并在此登记；同步更新 [scripts/README.md](../README.md) 的目录表。

@@ -33,6 +33,13 @@
 
 [资源盘点](stage1-resource-setup.md#第二组启动前的决策盘点2026-10-28)保留第二组启动前的历史决策；ViSpec/HiViS/DREAM 的选型记录见迁移方案。
 
+## 模态对照与跨轮缓存
+
+| 文档 | 内容 | 查阅时机 |
+| --- | --- | --- |
+| [BALROG 去图对照](balrog-image-ablation.md) | 同一冻结 BALROG 请求带图/去图的 AR/EAGLE-3/DFlash 回放；事先固定的主要指标与判定规则、预算 | 检验图片输入对 SD 收益的影响时 |
+| [跨轮 KV 缓存](cross-turn-cache.md) | Qwen/HiViS 已有但未验收的实现、默认开启风险、Gemma 实现要点、收益推算与验收顺序 | 减少 Agent 逐轮 prefill、或重跑实验二之前 |
+
 ## 第一组：SWE-bench / InterLV / MM-BrowseComp（已停止）
 
 | 文档 | 内容 | 查阅时机 |

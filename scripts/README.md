@@ -16,6 +16,7 @@
 | [alfworld/](alfworld/README.md) | 实验一 ALFWorld 文本 Agent：环境与数据准备、文本接口、开发检查和正式运行（8个） | [ALFWorld文本接入](../docs/research/alfworld-text-experiment.md) |
 | [success_subset/](success_subset/README.md) | 实验一扩充：成功任务筛选、复核、续跑和条件性能分析（7个） | [成功任务筛选](../docs/research/success-conditioned-agent.md) |
 | [multimodal_transfer/](multimodal_transfer/README.md) | 实验二 Qwen2.5-VL + HiViS / HiViS＋ViSkip（含历史 MSD）：资源、后端检查、ScienceQA 与 BALROG 历史回放（23个） | [多模态SD迁移方案](../docs/research/multimodal-agent-transfer.md) |
+| [image_ablation/](image_ablation/README.md) | BALROG 去图对照：同一冻结请求带图/去图的三方法回放、数据冻结与统计（4个） | [BALROG去图对照](../docs/research/balrog-image-ablation.md) |
 | [decode/](decode/README.md) | 跨实验的解码矩阵、固定请求回放、资源/环境准备与数值诊断（8个） | [持久worker](../docs/research/persistent-worker-client.md)、[实施计划](../docs/research/unified-sd-implementation-plan.md) |
 | [stage1/](stage1/README.md) | 第一组 SWE / InterLV / MM-BrowseComp 的数据、工具、Agent smoke 与正式控制器，均已停止（16个脚本及旧依赖草案） | [第一组正式规模实验](../docs/research/stage1-formal-evaluation.md) |
 | [balrog_sglang/](balrog_sglang/README.md) | BALROG/Crafter 与 SGLang 早期接入 smoke（3个） | [SGLang接入](../docs/research/balrog-sglang-integration.md) |

@@ -1215,3 +1215,15 @@ Pilot-1 gap diagnosis using archived formal results, no inference. [run](experim
 ### smoke: BALROG reproduction `20261030-103721-paired-layer-check-d54b92`
 
 Frozen five-task protocol; [run](experiments/smoke/balrog-reproduction/20261030-103721-paired-layer-check-d54b92/run.json), [summary](experiments/smoke/balrog-reproduction/20261030-103721-paired-layer-check-d54b92/summary.json), [log](logs/eval/smoke/20261030-103721-paired-layer-check-d54b92.20261030-103721-ae6f016b.launcher.log), [status](logs/eval/smoke/20261030-103721-paired-layer-check-d54b92.20261030-103721-ae6f016b.status).
+
+### smoke: balrog-image-ablation `20261030-113658-image-ablation-data-development-c0e7b5`
+
+Development BALROG replay inputs with and without images; zero model calls [run](experiments/smoke/balrog-image-ablation/20261030-113658-image-ablation-data-development-c0e7b5/run.json), [summary](experiments/smoke/balrog-image-ablation/20261030-113658-image-ablation-data-development-c0e7b5/summary.json), [log](logs/data/smoke/20261030-113658-image-ablation-data-development-c0e7b5.20261030-113658-42b9d4.launcher.log), [status](logs/data/smoke/20261030-113658-image-ablation-data-development-c0e7b5.20261030-113658-42b9d4.status).
+
+### smoke: balrog-image-ablation `20261030-113700-image-ablation-data-fixed100-f64252`
+
+Fixed 100-task BALROG replay inputs with and without images; zero model calls [run](experiments/smoke/balrog-image-ablation/20261030-113700-image-ablation-data-fixed100-f64252/run.json), [summary](experiments/smoke/balrog-image-ablation/20261030-113700-image-ablation-data-fixed100-f64252/summary.json), [log](logs/data/smoke/20261030-113700-image-ablation-data-fixed100-f64252.20261030-113700-436656.launcher.log), [status](logs/data/smoke/20261030-113700-image-ablation-data-fixed100-f64252.20261030-113700-436656.status).
+
+### smoke: balrog-image-ablation `20261030-113758-image-ablation-development-72da78`
+
+Paired AR/EAGLE-3/DFlash replay of 8 BALROG turns with and without images (4 development tasks); passed 48/48, exact method agreement and source reproduction; 5/8 text-only turns hit the 8192-token cap in repetition loops [run](experiments/smoke/balrog-image-ablation/20261030-113758-image-ablation-development-72da78/run.json), [summary](experiments/smoke/balrog-image-ablation/20261030-113758-image-ablation-development-72da78/summary.json), [log](logs/eval/smoke/20261030-113758-image-ablation-development-72da78.20261030-113758-e9a76f.launcher.log), [status](logs/eval/smoke/20261030-113758-image-ablation-development-72da78.20261030-113758-e9a76f.status).
