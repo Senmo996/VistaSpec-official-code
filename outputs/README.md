@@ -1235,3 +1235,7 @@ Paired AR/EAGLE-3/DFlash replay of 8 BALROG turns with and without images (4 dev
 ### debug: balrog-image-ablation `20261030-150646-repetition-stop-calibration`
 
 CPU calibration of the exact-loop stop rule for the image ablation; chosen rule has 0 triggers on 1552 natural outputs [run](experiments/debug/balrog-image-ablation/20261030-150646-repetition-stop-calibration/run.json), [summary](experiments/debug/balrog-image-ablation/20261030-150646-repetition-stop-calibration/summary.json), [log](logs/profile/debug/20261030-150646-repetition-stop-calibration.log).
+
+### formal (sequencer): balrog-image-ablation `20261030-152149-image-ablation-smoke-then-formal`
+
+Waits for all 8 reserved GPUs, runs the development smoke, and starts the fixed-100 formal run only if the smoke passes; the smoke and formal runs are indexed separately when created [log](logs/eval/formal/20261030-152149-image-ablation-smoke-then-formal.20261030-152149-14852.launcher.log), [wait log](logs/eval/formal/20261030-152149-image-ablation-smoke-then-formal.20261030-152149-14852.wait.log), [status](logs/eval/formal/20261030-152149-image-ablation-smoke-then-formal.20261030-152149-14852.status).
