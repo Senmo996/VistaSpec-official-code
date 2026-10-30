@@ -1,15 +1,17 @@
 # 模型权重
 
+2026-10-28第二组已选择Qwen2.5-VL目标及MSD草稿：权重下载和固定SHA-256校验已完成，完整GPU验收另行进行；MSD与MSD＋ViSkip共用该草稿。ViSpec/HiViS仅保留已有文件，不进入当前矩阵。真实状态见[第二组方案](../docs/research/multimodal-agent-transfer.md)，目录存在或旧verified字段本身不构成推理验收。
+
 Git 保存本说明和 [manifest.json](manifest.json)，权重由 [新复现入口](../docs/research/cross-server-reproduction.md) 下载、核验，clone 中尚未恢复的模型目录不会存在。manifest 内旧 source 路径仅作来源记录，安装器使用 repo_id/revision 和当前 clone 的相对目标。
 
-按上游名称保存目标与草稿模型。六份所需模型已下载或复用，并通过文件校验；版本及哈希以 [manifest.json](manifest.json) 和 [资源准备记录](../outputs/README.md) 为准。权重校验通过不代表已通过 GPU 解码。
+按上游名称保存目标与草稿模型。当前实验所需模型的下载及校验状态分别记录；版本及哈希以 [manifest.json](manifest.json) 和 [资源准备记录](../outputs/README.md) 为准。权重校验通过不代表已通过 GPU 解码。
 
 ## 内容与来源
 
 | 目录名 | 用途 | 来源 |
 | --- | --- | --- |
-| [Qwen2.5-VL-7B-Instruct](Qwen2.5-VL-7B-Instruct/README.md) | 第二组目标 | 只读软链接到 `/data4/zhuhengjie/Project/vlmprid/models/Qwen2.5-VL-7B-Instruct` |
-| [ViSpec-Qwen2.5-VL-7B-Instruct](ViSpec-Qwen2.5-VL-7B-Instruct/README.md) | ViSpec 草稿 | 只读软链接到同一共享模型根目录下的同名文件夹 |
+| [Qwen2.5-VL-7B-Instruct](Qwen2.5-VL-7B-Instruct/README.md) | 第二组目标 | `Qwen/Qwen2.5-VL-7B-Instruct`；本机独立副本 |
+| [ViSpec-Qwen2.5-VL-7B-Instruct](ViSpec-Qwen2.5-VL-7B-Instruct/README.md) | ViSpec 草稿 | 本机保留部分文件，当前不启用 |
 | [HiViS-Qwen2.5-VL-7B-Instruct](HiViS-Qwen2.5-VL-7B-Instruct/README.md) | HiViS 草稿 | `Irisssme/HiViS-Qwen2.5-VL-7B-Instruct` |
 | [gemma-4-12B-it](gemma-4-12B-it/README.md) | 第一组目标 | `google/gemma-4-12B-it` |
 | [eagle3_gemma4_12b_ttt7](eagle3_gemma4_12b_ttt7/README.md) | EAGLE-3 草稿 | `deepseek-ai/eagle3_gemma4_12b_ttt7` |
@@ -19,4 +21,8 @@ Git 保存本说明和 [manifest.json](manifest.json)，权重由 [新复现入�
 
 入口：[资源配置](../configs/resources.json)、[准备脚本](../scripts/prepare_resources.py)、[实施计划](../docs/research/unified-sd-implementation-plan.md)。本轮不下载已退出首轮的旧 EAGLE、DREAM 或其他目标模型。
 
-- [Qwen3-VL-Embedding-2B](Qwen3-VL-Embedding-2B/README.md)：InterLV 本地检索编码器，约 4.3 GB；已下载并校验固定 revision，属于检索资源，不属于目标/草稿方法矩阵。
+- Qwen3-VL-Embedding-2B（本机待恢复：`Qwen3-VL-Embedding-2B/README.md`）：InterLV 本地检索编码器，约 4.3 GB；已下载并校验固定 revision，属于检索资源，不属于目标/草稿方法矩阵。
+
+- [MSD-Qwen2.5-VL-7B-Instruct](MSD-Qwen2.5-VL-7B-Instruct/README.md)：Cloudriver/MMSpec草稿，revision `20715f9fee2a1b309b1a0a949ca71b530631fbc2`，MSD与MSD＋ViSkip共用。[下载续传与校验](../outputs/experiments/smoke/multimodal-agent-transfer/20261028-124622-msd-viskip-checkpoint-resume-132949/README.md)保留原失败记录；该权重属于第三方benchmark发布，不标为原作者Qwen2.5草稿。
+
+HiViS Qwen2.5官方草稿已完整恢复并通过固定SHA校验，见[资源收据](../outputs/experiments/smoke/multimodal-agent-transfer/20261028-160825-hivis-checkpoint-resume-63be14/results/model.json)。目标与草稿正式使用FP32，权威范围见[实验二](../docs/research/multimodal-agent-transfer.md)。

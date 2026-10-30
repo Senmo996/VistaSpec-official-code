@@ -52,7 +52,7 @@ def prepare(run_tag, validation):
         'game_order': list(GAMES), 'block_size': 20, 'max_turns': 64,
         'gpu_uuid': 'GPU-fdfd67a7-e3ac-c30d-60dc-92a5a5878ea7',
         'generation': {'max_new_tokens': 8192, 'temperature': 0.0, 'repetition_penalty': 1.0},
-        'absolute_deadline': old['prior_run_budget']['conservative_original_deadline'],
+        'absolute_deadline': None,
         'request_seconds': None, 'trajectory_seconds': None, 'automatic_retries': 0,
         'sampler_seed': 20261022, 'excluded_development_seeds': [42, 4242],
         'warmup': old['warmup_requests'][0],

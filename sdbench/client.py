@@ -52,7 +52,7 @@ class StreamWorkerClient:
     """
 
     def __init__(self, *, python, config, gpu_uuid, log_path, output_path, cwd,
-                 request_timeout=1200.0, shutdown_timeout=10.0):
+                 request_timeout=1200.0, shutdown_timeout=10.0, gpu_uuids=None):
         self.cwd = Path(cwd).absolute()
         def local(path):
             return Path(os.path.abspath(self.cwd / Path(path)))
@@ -66,6 +66,13 @@ class StreamWorkerClient:
                 or "," in gpu_uuid or any(char.isspace() for char in gpu_uuid):
             raise ValueError("gpu_uuid must explicitly select one GPU or MIG UUID")
         self.gpu_uuid = gpu_uuid
+        if gpu_uuids is not None:
+            if (not isinstance(gpu_uuids, (list, tuple)) or len(gpu_uuids) != 2
+                    or any(not isinstance(v, str) or not v.startswith('GPU-')
+                           or ',' in v or any(c.isspace() for c in v) for v in gpu_uuids)
+                    or len(set(gpu_uuids)) != 2 or gpu_uuids[0] != gpu_uuid):
+                raise ValueError('gpu_uuids must select two distinct full GPUs, primary first')
+        self.gpu_uuids = list(gpu_uuids) if gpu_uuids is not None else [gpu_uuid]
         for name, value in (("request_timeout", request_timeout),
                             ("shutdown_timeout", shutdown_timeout)):
             if name == "request_timeout" and value is None:
@@ -104,7 +111,7 @@ class StreamWorkerClient:
         self.log_path.parent.mkdir(parents=True, exist_ok=True)
         self._log = self.log_path.open("xb", buffering=0)
         environment = os.environ.copy()
-        environment.update(CUDA_VISIBLE_DEVICES=self.gpu_uuid, PYTHONUNBUFFERED="1")
+        environment.update(CUDA_VISIBLE_DEVICES=','.join(self.gpu_uuids), PYTHONUNBUFFERED="1")
         try:
             self.process = subprocess.Popen(
                 self.command, cwd=self.cwd, env=environment, stdin=subprocess.PIPE,

@@ -67,7 +67,7 @@ def compare_matrix(requests, records_by_name, references, *, worker_configs=None
                 validate_response(stopping_view, request=resolved, cycles=cycles)
                 if set(response["output_token_ids"]) & set(actual["suppress_tokens"]):
                     raise ValueError("output contains suppressed tokens")
-                if response["method"] in {"vispec", "hivis", "eagle3", "dflash"}:
+                if response["method"] in {"vispec", "hivis", "eagle3", "dflash", "msd", "msd_vskip"}:
                     sd_record_count += 1
                     request_proposals = sum(cycle["proposal_count"] for cycle in cycles)
                     proposal_count += request_proposals

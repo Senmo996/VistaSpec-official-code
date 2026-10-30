@@ -1,8 +1,13 @@
 # 实验产物索引
 
+**HiViS正式历史对照已完成（2026-10-30 01:21）**：[固定100题正式结果](experiments/formal/multimodal-agent-transfer/20261029-092511-balrog-hivis-history-100-8be71a/summary.json)退出0，28404/28404响应、18936/18936方法间对照通过；12个模型worker及4个卡组均正常退出，无重试。原Gemma成功100题对应Qwen源轨迹仍为28成功/72失败，两种历史条件和全部方法完整保留；ScienceQA100也已完成。[完成核验](experiments/formal/multimodal-agent-transfer/20261029-092511-balrog-hivis-history-100-8be71a/completion-verification.json)核对原始测量、配对输出及汇总。
+
+
 公开 Git clone 仅包含此索引说明，历史结果、日志、数据、缓存和临时文件保留在原服务器。下列历史产物链接需要本地归档；新复现运行由 [可移植入口](../docs/research/cross-server-reproduction.md) 创建并追加到本地索引。
 
 本目录用于归档实验结果及其日志、状态和汇总入口。组织规则见 [AGENTS.md](../AGENTS.md)，项目文档入口见 [文档索引](../docs/README.md)。
+
+**日志清理（2026-10-28）**：已授权删除527个过期控制台日志；[清理清单与核验](logs/index/20261028-194447-obsolete-log-cleanup/README.md)。退出状态、原始轨迹、正式结果和当前运行日志保留。
 
 现有子目录：[experiments](experiments/README.md) 保存独立运行，[logs](logs/README.md) 保存日志与退出状态，[data](data/README.md) 保存可复用数据与派生请求，[cache](cache/README.md) 保存可再生工具缓存，[tmp](tmp/README.md) 隔离单次运行临时文件。新增运行按类型和主题归档；运行状态以日志、进程及退出状态共同判断。
 
@@ -27,6 +32,117 @@
 正式矩阵已建立；当前状态见下方运行汇总和启动记录。
 
 ## Smoke
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+- reproduction-bootstrap / `20261024-192206-reproduction-paired-cpu-unit-checks-a547da3e`: paired-cpu-unit-checks, exit=0; [run](experiments/smoke/reproduction-bootstrap/20261024-192206-reproduction-paired-cpu-unit-checks-a547da3e/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261024-192206-reproduction-paired-cpu-unit-checks-a547da3e/summary.json), [log](logs/other/smoke/20261024-192206-reproduction-paired-cpu-unit-checks-a547da3e.20261024-192206-004a4e17.launcher.log), [status](logs/other/smoke/20261024-192206-reproduction-paired-cpu-unit-checks-a547da3e.20261024-192206-004a4e17.status).
+
+- reproduction-bootstrap / `20261023-112428-reproduction-official-sampling-config-check-de22a5f8`: official-sampling-config-check, exit=0; [run](experiments/smoke/reproduction-bootstrap/20261023-112428-reproduction-official-sampling-config-check-de22a5f8/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261023-112428-reproduction-official-sampling-config-check-de22a5f8/summary.json), [log](logs/other/smoke/20261023-112428-reproduction-official-sampling-config-check-de22a5f8.20261023-112428-b4e8af75.launcher.log), [status](logs/other/smoke/20261023-112428-reproduction-official-sampling-config-check-de22a5f8.20261023-112428-b4e8af75.status).
+
+- reproduction-bootstrap / `20261023-112428-reproduction-paired-cpu-unit-checks-58bf058c`: paired-cpu-unit-checks, exit=0; [run](experiments/smoke/reproduction-bootstrap/20261023-112428-reproduction-paired-cpu-unit-checks-58bf058c/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261023-112428-reproduction-paired-cpu-unit-checks-58bf058c/summary.json), [log](logs/other/smoke/20261023-112428-reproduction-paired-cpu-unit-checks-58bf058c.20261023-112428-561a050e.launcher.log), [status](logs/other/smoke/20261023-112428-reproduction-paired-cpu-unit-checks-58bf058c.20261023-112428-561a050e.status).
+
+- reproduction-bootstrap / `20261023-112144-reproduction-official-sampling-environment-check-6ea77249`: official-sampling-environment-check, exit=0; [run](experiments/smoke/reproduction-bootstrap/20261023-112144-reproduction-official-sampling-environment-check-6ea77249/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261023-112144-reproduction-official-sampling-environment-check-6ea77249/summary.json), [log](logs/other/smoke/20261023-112144-reproduction-official-sampling-environment-check-6ea77249.20261023-112144-dcfa2d51.launcher.log), [status](logs/other/smoke/20261023-112144-reproduction-official-sampling-environment-check-6ea77249.20261023-112144-dcfa2d51.status).
+
+- reproduction-bootstrap / `20261023-112108-reproduction-paired-cpu-unit-checks-60438fbc`: paired-cpu-unit-checks, exit=0; [run](experiments/smoke/reproduction-bootstrap/20261023-112108-reproduction-paired-cpu-unit-checks-60438fbc/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261023-112108-reproduction-paired-cpu-unit-checks-60438fbc/summary.json), [log](logs/other/smoke/20261023-112108-reproduction-paired-cpu-unit-checks-60438fbc.20261023-112108-203a80ec.launcher.log), [status](logs/other/smoke/20261023-112108-reproduction-paired-cpu-unit-checks-60438fbc.20261023-112108-203a80ec.status).
+
+- reproduction-bootstrap / `20261023-111827-reproduction-paired-cpu-unit-checks-fcd1fe0b`: paired-cpu-unit-checks, exit=0; [run](experiments/smoke/reproduction-bootstrap/20261023-111827-reproduction-paired-cpu-unit-checks-fcd1fe0b/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261023-111827-reproduction-paired-cpu-unit-checks-fcd1fe0b/summary.json), [log](logs/other/smoke/20261023-111827-reproduction-paired-cpu-unit-checks-fcd1fe0b.20261023-111827-ecfa558b.launcher.log), [status](logs/other/smoke/20261023-111827-reproduction-paired-cpu-unit-checks-fcd1fe0b.20261023-111827-ecfa558b.status).
+
+- reproduction-bootstrap / `20261023-104228-reproduction-paired-cpu-unit-checks-36132b9d`: paired-cpu-unit-checks, exit=0; [run](experiments/smoke/reproduction-bootstrap/20261023-104228-reproduction-paired-cpu-unit-checks-36132b9d/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261023-104228-reproduction-paired-cpu-unit-checks-36132b9d/summary.json), [log](logs/other/smoke/20261023-104228-reproduction-paired-cpu-unit-checks-36132b9d.20261023-104228-27822492.launcher.log), [status](logs/other/smoke/20261023-104228-reproduction-paired-cpu-unit-checks-36132b9d.20261023-104228-27822492.status).
+
+- reproduction-bootstrap / `20261023-100309-reproduction-paired-cpu-unit-checks-ca72328b`: paired-cpu-unit-checks, exit=0; [run](experiments/smoke/reproduction-bootstrap/20261023-100309-reproduction-paired-cpu-unit-checks-ca72328b/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261023-100309-reproduction-paired-cpu-unit-checks-ca72328b/summary.json), [log](logs/other/smoke/20261023-100309-reproduction-paired-cpu-unit-checks-ca72328b.20261023-100309-ca96d030.launcher.log), [status](logs/other/smoke/20261023-100309-reproduction-paired-cpu-unit-checks-ca72328b.20261023-100309-ca96d030.status).
+
+- reproduction-bootstrap / `20261023-100141-reproduction-paired-cpu-unit-checks-e2c45d45`: paired-cpu-unit-checks, exit=0; [run](experiments/smoke/reproduction-bootstrap/20261023-100141-reproduction-paired-cpu-unit-checks-e2c45d45/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261023-100141-reproduction-paired-cpu-unit-checks-e2c45d45/summary.json), [log](logs/other/smoke/20261023-100141-reproduction-paired-cpu-unit-checks-e2c45d45.20261023-100141-011ac5bf.launcher.log), [status](logs/other/smoke/20261023-100141-reproduction-paired-cpu-unit-checks-e2c45d45.20261023-100141-011ac5bf.status).
+
+- reproduction-bootstrap / `20261023-100117-reproduction-paired-cpu-unit-checks-af396a30`: paired-cpu-unit-checks, exit=0; [run](experiments/smoke/reproduction-bootstrap/20261023-100117-reproduction-paired-cpu-unit-checks-af396a30/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261023-100117-reproduction-paired-cpu-unit-checks-af396a30/summary.json), [log](logs/other/smoke/20261023-100117-reproduction-paired-cpu-unit-checks-af396a30.20261023-100117-0749d255.launcher.log), [status](logs/other/smoke/20261023-100117-reproduction-paired-cpu-unit-checks-af396a30.20261023-100117-0749d255.status).
+
+- reproduction-bootstrap / `20261023-095344-reproduction-paired-cpu-unit-checks-dbdd3a20`: paired-cpu-unit-checks, exit=0; [run](experiments/smoke/reproduction-bootstrap/20261023-095344-reproduction-paired-cpu-unit-checks-dbdd3a20/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261023-095344-reproduction-paired-cpu-unit-checks-dbdd3a20/summary.json), [log](logs/other/smoke/20261023-095344-reproduction-paired-cpu-unit-checks-dbdd3a20.20261023-095344-11883c18.launcher.log), [status](logs/other/smoke/20261023-095344-reproduction-paired-cpu-unit-checks-dbdd3a20.20261023-095344-11883c18.status).
+
+- reproduction-bootstrap / `20261023-001124-reproduction-paired-cpu-unit-checks-2ace52d8`: paired-cpu-unit-checks, exit=0; [run](experiments/smoke/reproduction-bootstrap/20261023-001124-reproduction-paired-cpu-unit-checks-2ace52d8/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261023-001124-reproduction-paired-cpu-unit-checks-2ace52d8/summary.json), [log](logs/other/smoke/20261023-001124-reproduction-paired-cpu-unit-checks-2ace52d8.20261023-001124-bef2a6f6.launcher.log), [status](logs/other/smoke/20261023-001124-reproduction-paired-cpu-unit-checks-2ace52d8.20261023-001124-bef2a6f6.status).
+
+- reproduction-bootstrap / `20261022-231630-reproduction-parallel-model-download-507031dc`: parallel-model-download, exit=0; [run](experiments/smoke/reproduction-bootstrap/20261022-231630-reproduction-parallel-model-download-507031dc/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261022-231630-reproduction-parallel-model-download-507031dc/summary.json), [log](logs/other/smoke/20261022-231630-reproduction-parallel-model-download-507031dc.20261022-231630-f61f53c7.launcher.log), [status](logs/other/smoke/20261022-231630-reproduction-parallel-model-download-507031dc.20261022-231630-f61f53c7.status).
+
+- reproduction-bootstrap / `20261022-234113-reproduction-paired-cpu-unit-checks-cd19fe0b`: paired-cpu-unit-checks, exit=0; [run](experiments/smoke/reproduction-bootstrap/20261022-234113-reproduction-paired-cpu-unit-checks-cd19fe0b/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261022-234113-reproduction-paired-cpu-unit-checks-cd19fe0b/summary.json), [log](logs/other/smoke/20261022-234113-reproduction-paired-cpu-unit-checks-cd19fe0b.20261022-234113-f2ab8fc3.launcher.log), [status](logs/other/smoke/20261022-234113-reproduction-paired-cpu-unit-checks-cd19fe0b.20261022-234113-f2ab8fc3.status).
+
+- reproduction-bootstrap / `20261022-233738-reproduction-download-io-yield-0961a241`: download-io-yield, exit=0; [run](experiments/smoke/reproduction-bootstrap/20261022-233738-reproduction-download-io-yield-0961a241/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261022-233738-reproduction-download-io-yield-0961a241/summary.json), [log](logs/other/smoke/20261022-233738-reproduction-download-io-yield-0961a241.20261022-233738-ba5d819d.launcher.log), [status](logs/other/smoke/20261022-233738-reproduction-download-io-yield-0961a241.20261022-233738-ba5d819d.status).
+
+- reproduction-bootstrap / `20261022-233056-reproduction-environments-28bb8b49`: environments, exit=0; [run](experiments/smoke/reproduction-bootstrap/20261022-233056-reproduction-environments-28bb8b49/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261022-233056-reproduction-environments-28bb8b49/summary.json), [log](logs/other/smoke/20261022-233056-reproduction-environments-28bb8b49.20261022-233056-34499a7e.launcher.log), [status](logs/other/smoke/20261022-233056-reproduction-environments-28bb8b49.20261022-233056-34499a7e.status).
+
+- reproduction-bootstrap / `20261022-231029-reproduction-environments-4ceeea90`: environments, exit=1; [run](experiments/smoke/reproduction-bootstrap/20261022-231029-reproduction-environments-4ceeea90/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261022-231029-reproduction-environments-4ceeea90/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/other/smoke/20261022-231029-reproduction-environments-4ceeea90.20261022-231029-8071d8f8.status).
+
+- reproduction-bootstrap / `20261022-231853-reproduction-paired-cpu-unit-checks-8b849e6e`: paired-cpu-unit-checks, exit=1; [run](experiments/smoke/reproduction-bootstrap/20261022-231853-reproduction-paired-cpu-unit-checks-8b849e6e/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261022-231853-reproduction-paired-cpu-unit-checks-8b849e6e/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/other/smoke/20261022-231853-reproduction-paired-cpu-unit-checks-8b849e6e.20261022-231853-366b2f2a.status).
+
+- reproduction-bootstrap / `20261022-223233-reproduction-parallel-model-download-811bc7a3`: parallel-model-download, exit=1; [run](experiments/smoke/reproduction-bootstrap/20261022-223233-reproduction-parallel-model-download-811bc7a3/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261022-223233-reproduction-parallel-model-download-811bc7a3/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/other/smoke/20261022-223233-reproduction-parallel-model-download-811bc7a3.20261022-223233-8955c38c.status).
+
+- reproduction-bootstrap / `20261022-224310-reproduction-environments-e87d834e`: environments, exit=1; [run](experiments/smoke/reproduction-bootstrap/20261022-224310-reproduction-environments-e87d834e/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261022-224310-reproduction-environments-e87d834e/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/other/smoke/20261022-224310-reproduction-environments-e87d834e.20261022-224310-98329b17.status).
+
+- reproduction-bootstrap / `20261022-230720-reproduction-cuda-wheel-cache-b32d88d7`: cuda-wheel-cache, exit=0; [run](experiments/smoke/reproduction-bootstrap/20261022-230720-reproduction-cuda-wheel-cache-b32d88d7/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261022-230720-reproduction-cuda-wheel-cache-b32d88d7/summary.json), [log](logs/other/smoke/20261022-230720-reproduction-cuda-wheel-cache-b32d88d7.20261022-230720-71a4bf89.launcher.log), [status](logs/other/smoke/20261022-230720-reproduction-cuda-wheel-cache-b32d88d7.20261022-230720-71a4bf89.status).
+
+- reproduction-bootstrap / `20261022-230629-reproduction-game-system-libraries-e7c9e931`: game-system-libraries, exit=0; [run](experiments/smoke/reproduction-bootstrap/20261022-230629-reproduction-game-system-libraries-e7c9e931/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261022-230629-reproduction-game-system-libraries-e7c9e931/summary.json), [log](logs/other/smoke/20261022-230629-reproduction-game-system-libraries-e7c9e931.20261022-230629-b67139c2.launcher.log), [status](logs/other/smoke/20261022-230629-reproduction-game-system-libraries-e7c9e931.20261022-230629-b67139c2.status).
+
+- reproduction-bootstrap / `20261022-230016-reproduction-environments-0415d3b1`: environments, exit=0; [run](experiments/smoke/reproduction-bootstrap/20261022-230016-reproduction-environments-0415d3b1/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261022-230016-reproduction-environments-0415d3b1/summary.json), [log](logs/other/smoke/20261022-230016-reproduction-environments-0415d3b1.20261022-230016-520947bb.launcher.log), [status](logs/other/smoke/20261022-230016-reproduction-environments-0415d3b1.20261022-230016-520947bb.status).
+
+- reproduction-bootstrap / `20261022-225256-reproduction-source-checkout-rebuild-49a1955a`: source-checkout-rebuild, exit=0; [run](experiments/smoke/reproduction-bootstrap/20261022-225256-reproduction-source-checkout-rebuild-49a1955a/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261022-225256-reproduction-source-checkout-rebuild-49a1955a/summary.json), [log](logs/other/smoke/20261022-225256-reproduction-source-checkout-rebuild-49a1955a.20261022-225256-bc28ac7b.launcher.log), [status](logs/other/smoke/20261022-225256-reproduction-source-checkout-rebuild-49a1955a.20261022-225256-bc28ac7b.status).
+
+- reproduction-bootstrap / `20261022-224719-reproduction-source-checkout-repair-964fc3ae`: source-checkout-repair, exit=1; [run](experiments/smoke/reproduction-bootstrap/20261022-224719-reproduction-source-checkout-repair-964fc3ae/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261022-224719-reproduction-source-checkout-repair-964fc3ae/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/other/smoke/20261022-224719-reproduction-source-checkout-repair-964fc3ae.20261022-224719-9e1e06c1.status).
+
+- reproduction-bootstrap / `20261022-224555-reproduction-paired-cpu-unit-checks-28ee1406`: paired-cpu-unit-checks, exit=0; [run](experiments/smoke/reproduction-bootstrap/20261022-224555-reproduction-paired-cpu-unit-checks-28ee1406/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261022-224555-reproduction-paired-cpu-unit-checks-28ee1406/summary.json), [log](logs/other/smoke/20261022-224555-reproduction-paired-cpu-unit-checks-28ee1406.20261022-224555-39d6aaa2.launcher.log), [status](logs/other/smoke/20261022-224555-reproduction-paired-cpu-unit-checks-28ee1406.20261022-224555-39d6aaa2.status).
+
+- reproduction-bootstrap / `20261022-224412-reproduction-source-checkout-repair-c7fe4006`: source-checkout-repair, exit=1; [run](experiments/smoke/reproduction-bootstrap/20261022-224412-reproduction-source-checkout-repair-c7fe4006/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261022-224412-reproduction-source-checkout-repair-c7fe4006/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/other/smoke/20261022-224412-reproduction-source-checkout-repair-c7fe4006.20261022-224412-82cbc3e4.status).
+
+- reproduction-bootstrap / `20261022-223952-reproduction-host-tools-a5ce2e38`: host-tools, exit=0; [run](experiments/smoke/reproduction-bootstrap/20261022-223952-reproduction-host-tools-a5ce2e38/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261022-223952-reproduction-host-tools-a5ce2e38/summary.json), [log](logs/other/smoke/20261022-223952-reproduction-host-tools-a5ce2e38.20261022-223952-4c66bb3b.launcher.log), [status](logs/other/smoke/20261022-223952-reproduction-host-tools-a5ce2e38.20261022-223952-4c66bb3b.status).
+
+- reproduction-bootstrap / `20261022-223304-reproduction-source-checkout-repair-2b796ae4`: source-checkout-repair, exit=1; [run](experiments/smoke/reproduction-bootstrap/20261022-223304-reproduction-source-checkout-repair-2b796ae4/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261022-223304-reproduction-source-checkout-repair-2b796ae4/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/other/smoke/20261022-223304-reproduction-source-checkout-repair-2b796ae4.20261022-223304-357234da.status).
+
+- reproduction-bootstrap / `20261022-223952-reproduction-environments-80071544`: environments, exit=1; [run](experiments/smoke/reproduction-bootstrap/20261022-223952-reproduction-environments-80071544/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261022-223952-reproduction-environments-80071544/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/other/smoke/20261022-223952-reproduction-environments-80071544.20261022-223952-d7aebc5d.status).
+
+- reproduction-bootstrap / `20261022-223544-reproduction-environments-35814cfa`: environments, exit=1; [run](experiments/smoke/reproduction-bootstrap/20261022-223544-reproduction-environments-35814cfa/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261022-223544-reproduction-environments-35814cfa/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/other/smoke/20261022-223544-reproduction-environments-35814cfa.20261022-223544-4da9b5e6.status).
+
+- reproduction-bootstrap / `20261022-222850-reproduction-host-tools-c572d1a1`: host-tools, exit=1; [run](experiments/smoke/reproduction-bootstrap/20261022-222850-reproduction-host-tools-c572d1a1/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261022-222850-reproduction-host-tools-c572d1a1/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/other/smoke/20261022-222850-reproduction-host-tools-c572d1a1.20261022-222850-d2033305.status).
+
+- reproduction-bootstrap / `20261022-222040-reproduction-parallel-model-download-87851735`: parallel-model-download, exit=1; [run](experiments/smoke/reproduction-bootstrap/20261022-222040-reproduction-parallel-model-download-87851735/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261022-222040-reproduction-parallel-model-download-87851735/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/other/smoke/20261022-222040-reproduction-parallel-model-download-87851735.20261022-222040-ac616ba4.status).
+
+- reproduction-bootstrap / `20261022-223037-reproduction-source-checkout-repair-3b0979ba`: source-checkout-repair, exit=1; [run](experiments/smoke/reproduction-bootstrap/20261022-223037-reproduction-source-checkout-repair-3b0979ba/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261022-223037-reproduction-source-checkout-repair-3b0979ba/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/other/smoke/20261022-223037-reproduction-source-checkout-repair-3b0979ba.20261022-223037-7ee1d1da.status).
+
+- reproduction-bootstrap / `20261022-222934-reproduction-environments-0799d5b1`: environments, exit=1; [run](experiments/smoke/reproduction-bootstrap/20261022-222934-reproduction-environments-0799d5b1/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261022-222934-reproduction-environments-0799d5b1/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/other/smoke/20261022-222934-reproduction-environments-0799d5b1.20261022-222934-21fd9ec9.status).
+
+- reproduction-bootstrap / `20261022-221832-reproduction-host-tools-3546bcfd`: host-tools, exit=1; [run](experiments/smoke/reproduction-bootstrap/20261022-221832-reproduction-host-tools-3546bcfd/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261022-221832-reproduction-host-tools-3546bcfd/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/other/smoke/20261022-221832-reproduction-host-tools-3546bcfd.20261022-221832-0728fb99.status).
+
+- reproduction-bootstrap / `20261022-221742-reproduction-sources-df88bb61`: sources, exit=1; [run](experiments/smoke/reproduction-bootstrap/20261022-221742-reproduction-sources-df88bb61/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261022-221742-reproduction-sources-df88bb61/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/other/smoke/20261022-221742-reproduction-sources-df88bb61.20261022-221742-942f823e.status).
 
 - balrog-agent / `20261022-155742-balrog-formal-controller-cpu`：测试模块路径错误，退出1；后续更正记录单独归档；[记录](experiments/smoke/balrog-agent/20261022-155742-balrog-formal-controller-cpu/README.md)、[日志](logs/eval/smoke/20261022-155742-balrog-formal-controller-cpu.20261022-155742-cpu.launcher.log)、[状态](logs/eval/smoke/20261022-155742-balrog-formal-controller-cpu.20261022-155742-cpu.status)。
 
@@ -599,3 +715,485 @@
 Frozen five-task protocol; [run](experiments/smoke/balrog-reproduction/20261022-190929-balrog-reproduction-check-3e7840/run.json), [summary](experiments/smoke/balrog-reproduction/20261022-190929-balrog-reproduction-check-3e7840/summary.json), [log](logs/eval/smoke/20261022-190929-balrog-reproduction-check-3e7840.20261022-190929-f99261e6.launcher.log), [status](logs/eval/smoke/20261022-190929-balrog-reproduction-check-3e7840.20261022-190929-f99261e6.status).
 
 - smoke / 20261022-191512-repository-reproduction: [run](experiments/smoke/repository-reproduction/20261022-191512-repository-reproduction/run.json), [summary](experiments/smoke/repository-reproduction/20261022-191512-repository-reproduction/summary.json); exported checkout and CPU environment validation, log/status referenced from run.
+
+### Network diagnostic (debug)
+
+- `20261022-230136-server-proxy-route`: [summary](experiments/debug/network-throughput/20261022-230136-server-proxy-route/summary.json), [log](logs/profile/debug/20261022-230136-server-proxy-route.20261022-230136-42d5f102.launcher.log), [status](logs/profile/debug/20261022-230136-server-proxy-route.20261022-230136-42d5f102.status).
+
+- debug / `20261022-230410-model-mirror-parallel`: [summary](experiments/debug/network-throughput/20261022-230410-model-mirror-parallel/summary.json), [log](logs/profile/debug/20261022-230410-model-mirror-parallel.20261022-230410-e6d10e.launcher.log), [status](logs/profile/debug/20261022-230410-model-mirror-parallel.20261022-230410-e6d10e.status).
+
+### smoke: BALROG reproduction `20261022-230534-balrog-reproduction-check-27d650`
+
+Frozen five-task protocol; [run](experiments/smoke/balrog-reproduction/20261022-230534-balrog-reproduction-check-27d650/run.json), [summary](experiments/smoke/balrog-reproduction/20261022-230534-balrog-reproduction-check-27d650/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/eval/smoke/20261022-230534-balrog-reproduction-check-27d650.20261022-230534-9bf96c7d.status).
+
+### smoke: BALROG reproduction `20261022-230847-balrog-reproduction-check-3a196d`
+
+Frozen five-task protocol; [run](experiments/smoke/balrog-reproduction/20261022-230847-balrog-reproduction-check-3a196d/run.json), [summary](experiments/smoke/balrog-reproduction/20261022-230847-balrog-reproduction-check-3a196d/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/eval/smoke/20261022-230847-balrog-reproduction-check-3a196d.20261022-230847-d6aa4353.status).
+
+### smoke: BALROG reproduction `20261022-233456-paired-reproduction-pipeline-571289`
+
+Frozen five-task protocol; [run](experiments/smoke/reproduction-bootstrap/20261022-233456-paired-reproduction-pipeline-571289/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261022-233456-paired-reproduction-pipeline-571289/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/other/smoke/20261022-233456-paired-reproduction-pipeline-571289.20261022-233458.status).
+
+### smoke: BALROG reproduction `20261022-233057-paired-layer-check-d9d233`
+
+Frozen five-task protocol; [run](experiments/smoke/balrog-reproduction/20261022-233057-paired-layer-check-d9d233/run.json), [summary](experiments/smoke/balrog-reproduction/20261022-233057-paired-layer-check-d9d233/summary.json), [log](logs/eval/smoke/20261022-233057-paired-layer-check-d9d233.20261022-233057-f7137bb2.launcher.log), [status](logs/eval/smoke/20261022-233057-paired-layer-check-d9d233.20261022-233057-f7137bb2.status).
+
+### smoke: BALROG reproduction `20261023-001143-paired-layer-check-098344`
+
+Frozen five-task protocol; [run](experiments/smoke/balrog-reproduction/20261023-001143-paired-layer-check-098344/run.json), [summary](experiments/smoke/balrog-reproduction/20261023-001143-paired-layer-check-098344/summary.json), [log](logs/eval/smoke/20261023-001143-paired-layer-check-098344.20261023-001143-e7b47a32.launcher.log), [status](logs/eval/smoke/20261023-001143-paired-layer-check-098344.20261023-001143-e7b47a32.status).
+
+### smoke: BALROG reproduction `20261023-001219-balrog-reproduction-check-6425d8`
+
+Frozen five-task protocol; [run](experiments/smoke/balrog-reproduction/20261023-001219-balrog-reproduction-check-6425d8/run.json), [summary](experiments/smoke/balrog-reproduction/20261023-001219-balrog-reproduction-check-6425d8/summary.json), [log](logs/eval/smoke/20261023-001219-balrog-reproduction-check-6425d8.20261023-001219-15df63ef.launcher.log), [status](logs/eval/smoke/20261023-001219-balrog-reproduction-check-6425d8.20261023-001219-15df63ef.status).
+
+### smoke: BALROG reproduction `20261023-001230-balrog-paired-check-553eb9`
+
+Frozen five-task protocol; [run](experiments/smoke/balrog-reproduction/20261023-001230-balrog-paired-check-553eb9/run.json), [summary](experiments/smoke/balrog-reproduction/20261023-001230-balrog-paired-check-553eb9/summary.json), [log](logs/eval/smoke/20261023-001230-balrog-paired-check-553eb9.20261023-001230-2e9e3649.launcher.log), [status](logs/eval/smoke/20261023-001230-balrog-paired-check-553eb9.20261023-001230-2e9e3649.status).
+
+### formal: BALROG reproduction `20261023-004054-balrog-paired-formal-abb23c`
+
+Frozen five-task protocol; [run](experiments/formal/balrog-reproduction/20261023-004054-balrog-paired-formal-abb23c/run.json), [summary](experiments/formal/balrog-reproduction/20261023-004054-balrog-paired-formal-abb23c/summary.json), [log](logs/eval/formal/20261023-004054-balrog-paired-formal-abb23c.20261023-004054-01bb1948.launcher.log), [status](logs/eval/formal/20261023-004054-balrog-paired-formal-abb23c.20261023-004054-01bb1948.status).
+
+### debug: BALROG reproduction `20261023-094348-paired-capacity-split16-5038f8`
+
+Frozen five-task protocol; [run](experiments/debug/balrog-reproduction/20261023-094348-paired-capacity-split16-5038f8/run.json), [summary](experiments/debug/balrog-reproduction/20261023-094348-paired-capacity-split16-5038f8/summary.json), [log](logs/eval/debug/20261023-094348-paired-capacity-split16-5038f8.20261023-094348-272d8054.launcher.log), [status](logs/eval/debug/20261023-094348-paired-capacity-split16-5038f8.20261023-094348-272d8054.status).
+
+### smoke: BALROG reproduction `20261023-100141-balrog-reproduction-check-c3b4a8`
+
+Frozen five-task protocol; [run](experiments/smoke/balrog-reproduction/20261023-100141-balrog-reproduction-check-c3b4a8/run.json), [summary](experiments/smoke/balrog-reproduction/20261023-100141-balrog-reproduction-check-c3b4a8/summary.json), [log](logs/eval/smoke/20261023-100141-balrog-reproduction-check-c3b4a8.20261023-100141-361278bf.launcher.log), [status](logs/eval/smoke/20261023-100141-balrog-reproduction-check-c3b4a8.20261023-100141-361278bf.status).
+
+### smoke: BALROG reproduction `20261023-100141-balrog-recovery-state-check-656ac4`
+
+Frozen five-task protocol; [run](experiments/smoke/balrog-reproduction/20261023-100141-balrog-recovery-state-check-656ac4/run.json), [summary](experiments/smoke/balrog-reproduction/20261023-100141-balrog-recovery-state-check-656ac4/summary.json), [log](logs/eval/smoke/20261023-100141-balrog-recovery-state-check-656ac4.20261023-100141-d64b152f.launcher.log), [status](logs/eval/smoke/20261023-100141-balrog-recovery-state-check-656ac4.20261023-100141-d64b152f.status).
+
+### smoke: BALROG reproduction `20261023-100222-balrog-paired-check-ef7bda`
+
+Frozen five-task protocol; [run](experiments/smoke/balrog-reproduction/20261023-100222-balrog-paired-check-ef7bda/run.json), [summary](experiments/smoke/balrog-reproduction/20261023-100222-balrog-paired-check-ef7bda/summary.json), [log](logs/eval/smoke/20261023-100222-balrog-paired-check-ef7bda.20261023-100222-b5ad553c.launcher.log), [status](logs/eval/smoke/20261023-100222-balrog-paired-check-ef7bda.20261023-100222-b5ad553c.status).
+
+### smoke: BALROG reproduction `20261023-100415-paired-recovery-handoff-7e44ea`
+
+Frozen five-task protocol; [run](experiments/smoke/balrog-reproduction/20261023-100415-paired-recovery-handoff-7e44ea/run.json), [summary](experiments/smoke/balrog-reproduction/20261023-100415-paired-recovery-handoff-7e44ea/summary.json), [log](logs/eval/smoke/20261023-100415-paired-recovery-handoff-7e44ea.20261023-100415-6fa6e2e0.launcher.log), [status](logs/eval/smoke/20261023-100415-paired-recovery-handoff-7e44ea.20261023-100415-6fa6e2e0.status).
+
+### smoke: BALROG reproduction `20261023-101134-paired-auto-recovery-17cf17`
+
+Frozen five-task protocol; [run](experiments/smoke/balrog-reproduction/20261023-101134-paired-auto-recovery-17cf17/run.json), [summary](experiments/smoke/balrog-reproduction/20261023-101134-paired-auto-recovery-17cf17/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/eval/smoke/20261023-101134-paired-auto-recovery-17cf17.20261023-101134-8c32ba00.status).
+
+### smoke: BALROG reproduction `20261023-101136-balrog-recovery-state-check-e8bfc1`
+
+Frozen five-task protocol; [run](experiments/smoke/balrog-reproduction/20261023-101136-balrog-recovery-state-check-e8bfc1/run.json), [summary](experiments/smoke/balrog-reproduction/20261023-101136-balrog-recovery-state-check-e8bfc1/summary.json), [log](logs/eval/smoke/20261023-101136-balrog-recovery-state-check-e8bfc1.20261023-101136-099eeae2.launcher.log), [status](logs/eval/smoke/20261023-101136-balrog-recovery-state-check-e8bfc1.20261023-101136-099eeae2.status).
+
+### formal: BALROG reproduction `20261023-101144-balrog-paired-formal-485828`
+
+Frozen five-task protocol; [run](experiments/formal/balrog-reproduction/20261023-101144-balrog-paired-formal-485828/run.json), [summary](experiments/formal/balrog-reproduction/20261023-101144-balrog-paired-formal-485828/summary.json), [log](logs/eval/formal/20261023-101144-balrog-paired-formal-485828.20261023-101144-9439c899.launcher.log), [status](logs/eval/formal/20261023-101144-balrog-paired-formal-485828.20261023-101144-9439c899.status).
+
+### debug: BALROG reproduction `20261023-102637-balrog-output-repetition-audit-d20263`
+
+Frozen five-task protocol; [run](experiments/debug/balrog-reproduction/20261023-102637-balrog-output-repetition-audit-d20263/run.json), [summary](experiments/debug/balrog-reproduction/20261023-102637-balrog-output-repetition-audit-d20263/summary.json), [log](logs/eval/debug/20261023-102637-balrog-output-repetition-audit-d20263.20261023-102637-a16b74c5.launcher.log), [status](logs/eval/debug/20261023-102637-balrog-output-repetition-audit-d20263.20261023-102637-a16b74c5.status).
+
+### debug: BALROG reproduction `20261023-104228-native-generation-development-3c36af`
+
+Frozen five-task protocol; [run](experiments/debug/balrog-reproduction/20261023-104228-native-generation-development-3c36af/run.json), [summary](experiments/debug/balrog-reproduction/20261023-104228-native-generation-development-3c36af/summary.json), [log](logs/eval/debug/20261023-104228-native-generation-development-3c36af.20261023-104228-preparation.launcher.log), [status](logs/eval/debug/20261023-104228-native-generation-development-3c36af.20261023-104228-preparation.status).
+
+### debug: BALROG reproduction `20261023-104306-native-generation-development-936db6`
+
+Frozen five-task protocol; [run](experiments/debug/balrog-reproduction/20261023-104306-native-generation-development-936db6/run.json), [summary](experiments/debug/balrog-reproduction/20261023-104306-native-generation-development-936db6/summary.json), [log](logs/eval/debug/20261023-104306-native-generation-development-936db6.20261023-104306-ab5ee7bc.launcher.log), [status](logs/eval/debug/20261023-104306-native-generation-development-936db6.20261023-104306-ab5ee7bc.status).
+
+### smoke: BALROG reproduction `20261023-104309-native-generation-adapter-check-1c339f`
+
+Frozen five-task protocol; [run](experiments/smoke/balrog-reproduction/20261023-104309-native-generation-adapter-check-1c339f/run.json), [summary](experiments/smoke/balrog-reproduction/20261023-104309-native-generation-adapter-check-1c339f/summary.json), [log](logs/eval/smoke/20261023-104309-native-generation-adapter-check-1c339f.20261023-104309-0f13195f.launcher.log), [status](logs/eval/smoke/20261023-104309-native-generation-adapter-check-1c339f.20261023-104309-0f13195f.status).
+
+### smoke: BALROG reproduction `20261023-104346-reserved-pair-auto-recovery-80f805`
+
+Frozen five-task protocol; [run](experiments/smoke/balrog-reproduction/20261023-104346-reserved-pair-auto-recovery-80f805/run.json), [summary](experiments/smoke/balrog-reproduction/20261023-104346-reserved-pair-auto-recovery-80f805/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/eval/smoke/20261023-104346-reserved-pair-auto-recovery-80f805.20261023-104346-084cbd8c.status).
+
+### smoke: BALROG reproduction `20261023-104350-balrog-recovery-state-check-d56221`
+
+Frozen five-task protocol; [run](experiments/smoke/balrog-reproduction/20261023-104350-balrog-recovery-state-check-d56221/run.json), [summary](experiments/smoke/balrog-reproduction/20261023-104350-balrog-recovery-state-check-d56221/summary.json), [log](logs/eval/smoke/20261023-104350-balrog-recovery-state-check-d56221.20261023-104350-96afd529.launcher.log), [status](logs/eval/smoke/20261023-104350-balrog-recovery-state-check-d56221.20261023-104350-96afd529.status).
+
+### formal: BALROG reproduction `20261023-104358-balrog-paired-formal-cf0e6b`
+
+Frozen five-task protocol; [run](experiments/formal/balrog-reproduction/20261023-104358-balrog-paired-formal-cf0e6b/run.json), [summary](experiments/formal/balrog-reproduction/20261023-104358-balrog-paired-formal-cf0e6b/summary.json), [log](logs/eval/formal/20261023-104358-balrog-paired-formal-cf0e6b.20261023-104358-b6ac6ebb.launcher.log), [status](logs/eval/formal/20261023-104358-balrog-paired-formal-cf0e6b.20261023-104358-b6ac6ebb.status).
+
+### debug: BALROG reproduction `20261023-111845-gemma-official-sampling-cb4af8`
+
+Frozen five-task protocol; [run](experiments/debug/balrog-reproduction/20261023-111845-gemma-official-sampling-cb4af8/run.json), [summary](experiments/debug/balrog-reproduction/20261023-111845-gemma-official-sampling-cb4af8/summary.json), [log](logs/eval/debug/20261023-111845-gemma-official-sampling-cb4af8.20261023-111845-5e7f460d.launcher.log), [status](logs/eval/debug/20261023-111845-gemma-official-sampling-cb4af8.20261023-111845-5e7f460d.status).
+
+### smoke: BALROG reproduction `20261023-111845-gemma-official-sampling-check-9415f9`
+
+Frozen five-task protocol; [run](experiments/smoke/balrog-reproduction/20261023-111845-gemma-official-sampling-check-9415f9/run.json), [summary](experiments/smoke/balrog-reproduction/20261023-111845-gemma-official-sampling-check-9415f9/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/eval/smoke/20261023-111845-gemma-official-sampling-check-9415f9.20261023-111845-564481f1.status).
+
+### debug: BALROG reproduction `20261023-112128-gemma-official-sampling-01453b`
+
+Frozen five-task protocol; [run](experiments/debug/balrog-reproduction/20261023-112128-gemma-official-sampling-01453b/run.json), [summary](experiments/debug/balrog-reproduction/20261023-112128-gemma-official-sampling-01453b/summary.json), [log](logs/eval/debug/20261023-112128-gemma-official-sampling-01453b.20261023-112128-694a028d.launcher.log), [status](logs/eval/debug/20261023-112128-gemma-official-sampling-01453b.20261023-112128-694a028d.status).
+
+### smoke: BALROG reproduction `20261023-112129-gemma-official-sampling-check-97b916`
+
+Frozen five-task protocol; [run](experiments/smoke/balrog-reproduction/20261023-112129-gemma-official-sampling-check-97b916/run.json), [summary](experiments/smoke/balrog-reproduction/20261023-112129-gemma-official-sampling-check-97b916/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/eval/smoke/20261023-112129-gemma-official-sampling-check-97b916.20261023-112129-5051209c.status).
+
+### smoke: BALROG reproduction `20261023-112233-reserved-pair-auto-recovery-bdc2fa`
+
+Frozen five-task protocol; [run](experiments/smoke/balrog-reproduction/20261023-112233-reserved-pair-auto-recovery-bdc2fa/run.json), [summary](experiments/smoke/balrog-reproduction/20261023-112233-reserved-pair-auto-recovery-bdc2fa/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/eval/smoke/20261023-112233-reserved-pair-auto-recovery-bdc2fa.20261023-112233-21f46f37.status).
+
+### smoke: BALROG reproduction `20261023-112236-balrog-recovery-state-check-db4f2e`
+
+Frozen five-task protocol; [run](experiments/smoke/balrog-reproduction/20261023-112236-balrog-recovery-state-check-db4f2e/run.json), [summary](experiments/smoke/balrog-reproduction/20261023-112236-balrog-recovery-state-check-db4f2e/summary.json), [log](logs/eval/smoke/20261023-112236-balrog-recovery-state-check-db4f2e.20261023-112236-adbb510c.launcher.log), [status](logs/eval/smoke/20261023-112236-balrog-recovery-state-check-db4f2e.20261023-112236-adbb510c.status).
+
+### formal: BALROG reproduction `20261023-112244-balrog-paired-formal-95e91c`
+
+Frozen five-task protocol; [run](experiments/formal/balrog-reproduction/20261023-112244-balrog-paired-formal-95e91c/run.json), [summary](experiments/formal/balrog-reproduction/20261023-112244-balrog-paired-formal-95e91c/summary.json), [log](logs/eval/formal/20261023-112244-balrog-paired-formal-95e91c.20261023-112244-16e65160.launcher.log), [status](logs/eval/formal/20261023-112244-balrog-paired-formal-95e91c.20261023-112244-16e65160.status).
+
+### debug: BALROG reproduction `20261023-112516-gemma-official-sampling-0c8abc`
+
+官方采样参数debug已于11:46成功退出0；两开发输入分别5109/3002 token后EOS且输出可解析动作，仍有反复核对，未验证环境任务成功。FP32与原输入保持一致，GPU0/5已于11:47归队; [run](experiments/debug/balrog-reproduction/20261023-112516-gemma-official-sampling-0c8abc/run.json), [summary](experiments/debug/balrog-reproduction/20261023-112516-gemma-official-sampling-0c8abc/summary.json), [log](logs/eval/debug/20261023-112516-gemma-official-sampling-0c8abc.20261023-112516-37081212.launcher.log), [status](logs/eval/debug/20261023-112516-gemma-official-sampling-0c8abc.20261023-112516-37081212.status).
+
+### smoke: BALROG reproduction `20261023-112516-gemma-official-sampling-check-fb9ddb`
+
+官方采样smoke；两个32-token响应已通过; [run](experiments/smoke/balrog-reproduction/20261023-112516-gemma-official-sampling-check-fb9ddb/run.json), [summary](experiments/smoke/balrog-reproduction/20261023-112516-gemma-official-sampling-check-fb9ddb/summary.json), [log](logs/eval/smoke/20261023-112516-gemma-official-sampling-check-fb9ddb.20261023-112516-d2db55ef.launcher.log), [status](logs/eval/smoke/20261023-112516-gemma-official-sampling-check-fb9ddb.20261023-112516-d2db55ef.status).
+
+### smoke: BALROG reproduction `20261023-112615-reserved-pair-auto-recovery-d6872e`
+
+监督器于2026-10-24 00:41退出1；正式任务因时间预算到期退出，非CUDA OOM，未触发自动重启，已用重启次数0; [run](experiments/smoke/balrog-reproduction/20261023-112615-reserved-pair-auto-recovery-d6872e/run.json), [summary](experiments/smoke/balrog-reproduction/20261023-112615-reserved-pair-auto-recovery-d6872e/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/eval/smoke/20261023-112615-reserved-pair-auto-recovery-d6872e.20261023-112615-2b923625.status).
+
+### smoke: BALROG reproduction `20261023-112618-balrog-recovery-state-check-88d81e`
+
+Frozen five-task protocol; [run](experiments/smoke/balrog-reproduction/20261023-112618-balrog-recovery-state-check-88d81e/run.json), [summary](experiments/smoke/balrog-reproduction/20261023-112618-balrog-recovery-state-check-88d81e/summary.json), [log](logs/eval/smoke/20261023-112618-balrog-recovery-state-check-88d81e.20261023-112618-411e528f.launcher.log), [status](logs/eval/smoke/20261023-112618-balrog-recovery-state-check-88d81e.20261023-112618-411e528f.status).
+
+### formal: BALROG reproduction `20261023-112628-balrog-paired-formal-84bad9`
+
+原24小时时限到达后于2026-10-24 00:40:55退出75；完成280/300（AR86、EAGLE-3 100、DFlash94），2条中断、18条未开始，原始计数已核对，尚未全部完成; [run](experiments/formal/balrog-reproduction/20261023-112628-balrog-paired-formal-84bad9/run.json), [summary](experiments/formal/balrog-reproduction/20261023-112628-balrog-paired-formal-84bad9/summary.json), [log](logs/eval/formal/20261023-112628-balrog-paired-formal-84bad9.20261023-112628-25ab517c.launcher.log), [status](logs/eval/formal/20261023-112628-balrog-paired-formal-84bad9.20261023-112628-25ab517c.status).
+
+### smoke: BALROG reproduction `20261024-192221-balrog-reproduction-check-6d9d98`
+
+Frozen five-task protocol; [run](experiments/smoke/balrog-reproduction/20261024-192221-balrog-reproduction-check-6d9d98/run.json), [summary](experiments/smoke/balrog-reproduction/20261024-192221-balrog-reproduction-check-6d9d98/summary.json), [log](logs/eval/smoke/20261024-192221-balrog-reproduction-check-6d9d98.20261024-192221-8e62667e.launcher.log), [status](logs/eval/smoke/20261024-192221-balrog-reproduction-check-6d9d98.20261024-192221-8e62667e.status).
+
+### smoke: BALROG reproduction `20261024-192226-balrog-paired-check-31b280`
+
+19:30:22退出0；48个短响应、44组跨方法/卡组比较与4条历史参考比较通过，完整模型SHA256通过; [run](experiments/smoke/balrog-reproduction/20261024-192226-balrog-paired-check-31b280/run.json), [summary](experiments/smoke/balrog-reproduction/20261024-192226-balrog-paired-check-31b280/summary.json), [log](logs/eval/smoke/20261024-192226-balrog-paired-check-31b280.20261024-192226-77b7c65e.launcher.log), [status](logs/eval/smoke/20261024-192226-balrog-paired-check-31b280.20261024-192226-77b7c65e.status).
+
+### smoke: BALROG reproduction `20261024-193030-paired-auto-recovery-9cefbd`
+
+无固定截止时间的正式恢复监督器；保留300条样本范围和最多3次CUDA OOM自动恢复，已启动正式续跑; [run](experiments/smoke/balrog-reproduction/20261024-193030-paired-auto-recovery-9cefbd/run.json), [summary](experiments/smoke/balrog-reproduction/20261024-193030-paired-auto-recovery-9cefbd/summary.json), [log](logs/eval/smoke/20261024-193030-paired-auto-recovery-9cefbd.20261024-193030-6f74435d.launcher.log), [status](logs/eval/smoke/20261024-193030-paired-auto-recovery-9cefbd.20261024-193030-6f74435d.status).
+
+### smoke: BALROG reproduction `20261024-193033-balrog-recovery-state-check-8533b8`
+
+退出0；两个中断状态回放及输入签名核对通过，模型调用0; [run](experiments/smoke/balrog-reproduction/20261024-193033-balrog-recovery-state-check-8533b8/run.json), [summary](experiments/smoke/balrog-reproduction/20261024-193033-balrog-recovery-state-check-8533b8/summary.json), [log](logs/eval/smoke/20261024-193033-balrog-recovery-state-check-8533b8.20261024-193034-ccff92e6.launcher.log), [status](logs/eval/smoke/20261024-193033-balrog-recovery-state-check-8533b8.20261024-193034-ccff92e6.status).
+
+### formal: BALROG reproduction `20261024-193040-balrog-paired-formal-f66a21`
+
+用户授权取消固定时限后的正式续跑；继承280/300，剩余AR14和DFlash6，5个小块由4组双卡领取，deadline=null，仍为原FP32贪心配置; [run](experiments/formal/balrog-reproduction/20261024-193040-balrog-paired-formal-f66a21/run.json), [summary](experiments/formal/balrog-reproduction/20261024-193040-balrog-paired-formal-f66a21/summary.json), [log](logs/eval/formal/20261024-193040-balrog-paired-formal-f66a21.20261024-193040-4a6aaaa0.launcher.log), [status](logs/eval/formal/20261024-193040-balrog-paired-formal-f66a21.20261024-193040-4a6aaaa0.status).
+
+### smoke: SWE host prerequisites `20261024-201317-swe-host-preflight-d8dccf`
+
+CPU-only host readiness check, exit 1; [run](experiments/smoke/swe-environment/20261024-201317-swe-host-preflight-d8dccf/run.json), [summary](experiments/smoke/swe-environment/20261024-201317-swe-host-preflight-d8dccf/summary.json), [evidence](experiments/smoke/swe-environment/20261024-201317-swe-host-preflight-d8dccf/evidence.json), [log](logs/other/smoke/20261024-201317-swe-host-preflight-d8dccf.20261024-201317-767d16.launcher.log), [status](logs/other/smoke/20261024-201317-swe-host-preflight-d8dccf.20261024-201317-767d16.status).
+
+### smoke: SWE host prerequisites `20261024-201556-swe-host-preflight-f088f0`
+
+CPU-only host readiness check, exit 1; [run](experiments/smoke/swe-environment/20261024-201556-swe-host-preflight-f088f0/run.json), [summary](experiments/smoke/swe-environment/20261024-201556-swe-host-preflight-f088f0/summary.json), [evidence](experiments/smoke/swe-environment/20261024-201556-swe-host-preflight-f088f0/evidence.json), [log](logs/other/smoke/20261024-201556-swe-host-preflight-f088f0.20261024-201556-30e57e.launcher.log), [status](logs/other/smoke/20261024-201556-swe-host-preflight-f088f0.20261024-201556-30e57e.status).
+
+### smoke: ALFWorld text `20261024-202448-alfworld-environment-e9834a`
+
+Install and inspect the official ALFWorld text-only package in an independent CPU environment [run](experiments/smoke/alfworld-text/20261024-202448-alfworld-environment-e9834a/run.json), [summary](experiments/smoke/alfworld-text/20261024-202448-alfworld-environment-e9834a/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/other/smoke/20261024-202448-alfworld-environment-e9834a.20261024-202448-833cd9.status).
+
+### smoke: ALFWorld text `20261024-202508-alfworld-environment-c7de2a`
+
+Install and inspect the official ALFWorld text-only package in an independent CPU environment [run](experiments/smoke/alfworld-text/20261024-202508-alfworld-environment-c7de2a/run.json), [summary](experiments/smoke/alfworld-text/20261024-202508-alfworld-environment-c7de2a/summary.json), [log](logs/other/smoke/20261024-202508-alfworld-environment-c7de2a.20261024-202508-7ee976.launcher.log), [status](logs/other/smoke/20261024-202508-alfworld-environment-c7de2a.20261024-202508-7ee976.status).
+
+### smoke: ALFWorld text `20261024-202543-alfworld-text-data-0059a9`
+
+Prepare official ALFWorld 2.1.3 pre-generated text games; no visual detector or expert policy download [run](experiments/smoke/alfworld-text/20261024-202543-alfworld-text-data-0059a9/run.json), [summary](experiments/smoke/alfworld-text/20261024-202543-alfworld-text-data-0059a9/summary.json), [log](logs/data/smoke/20261024-202543-alfworld-text-data-0059a9.20261024-202545-83bcac.launcher.log), [status](logs/data/smoke/20261024-202543-alfworld-text-data-0059a9.20261024-202545-83bcac.status).
+
+- [Reusable ALFWorld text data](data/alfworld/README.md): official versioned games and file hashes.
+
+### smoke: ALFWorld preparation `20261024-202919-alfworld-cpu-check-3bf44b`
+
+[Run](experiments/smoke/alfworld-text/20261024-202919-alfworld-cpu-check-3bf44b/run.json), [summary](experiments/smoke/alfworld-text/20261024-202919-alfworld-cpu-check-3bf44b/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/eval/smoke/20261024-202919-alfworld-cpu-check-3bf44b.20261024-202919-preparation.status). Exit 1; no environment/model calls.
+
+### smoke: ALFWorld text `20261024-202945-alfworld-cpu-check-fc7442`
+
+Verify six ALFWorld train-split development tasks: deterministic reset, real action feedback and observation isolation [run](experiments/smoke/alfworld-text/20261024-202945-alfworld-cpu-check-fc7442/run.json), [summary](experiments/smoke/alfworld-text/20261024-202945-alfworld-cpu-check-fc7442/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/eval/smoke/20261024-202945-alfworld-cpu-check-fc7442.20261024-202945-ea7d43.status).
+
+### smoke: ALFWorld text `20261024-203036-alfworld-cpu-check-4dce3d`
+
+Verify six ALFWorld train-split development tasks: deterministic reset, real action feedback and observation isolation [run](experiments/smoke/alfworld-text/20261024-203036-alfworld-cpu-check-4dce3d/run.json), [summary](experiments/smoke/alfworld-text/20261024-203036-alfworld-cpu-check-4dce3d/summary.json), [log](logs/eval/smoke/20261024-203036-alfworld-cpu-check-4dce3d.20261024-203036-b20115.launcher.log), [status](logs/eval/smoke/20261024-203036-alfworld-cpu-check-4dce3d.20261024-203036-b20115.status).
+
+### smoke: ALFWorld text `20261024-203208-alfworld-agent-smoke-5548d9`
+
+Validate ALFWorld text-only decoding equivalence, then run one fixed development task with AR/EAGLE-3/DFlash [run](experiments/smoke/alfworld-text/20261024-203208-alfworld-agent-smoke-5548d9/run.json), [summary](experiments/smoke/alfworld-text/20261024-203208-alfworld-agent-smoke-5548d9/summary.json), [log](logs/eval/smoke/20261024-203208-alfworld-agent-smoke-5548d9.20261024-203208-9f79f7.launcher.log), [status](logs/eval/smoke/20261024-203208-alfworld-agent-smoke-5548d9.20261024-203208-9f79f7.status).
+
+### smoke: ALFWorld text `20261024-205131-alfworld-formal-controller-check-e982fc`
+
+Validate 100-task sampling, 300-item scheduling, prerequisite gates and exact replay of the real AR development trajectory [run](experiments/smoke/alfworld-text/20261024-205131-alfworld-formal-controller-check-e982fc/run.json), [summary](experiments/smoke/alfworld-text/20261024-205131-alfworld-formal-controller-check-e982fc/summary.json), [log](logs/eval/smoke/20261024-205131-alfworld-formal-controller-check-e982fc.20261024-205131-d32d48.launcher.log), [status](logs/eval/smoke/20261024-205131-alfworld-formal-controller-check-e982fc.20261024-205131-d32d48.status).
+
+### formal: ALFWorld text `20261024-205201-alfworld-100-paired-formal-77a5df`
+
+Measure AR/EAGLE-3/DFlash on the same 100 fixed ALFWorld unseen text tasks after BALROG and ALFWorld development checks finish [run](experiments/formal/alfworld-text/20261024-205201-alfworld-100-paired-formal-77a5df/run.json), [summary](experiments/formal/alfworld-text/20261024-205201-alfworld-100-paired-formal-77a5df/summary.json), [log](logs/eval/formal/20261024-205201-alfworld-100-paired-formal-77a5df.20261024-205201-0964f2.launcher.log), [status](logs/eval/formal/20261024-205201-alfworld-100-paired-formal-77a5df.20261024-205201-0964f2.status).
+
+### debug: ALFWorld text `20261025-165753-balrog-alfworld-interim-audit-50dcac`
+
+Audit formal completion and outcomes; estimate interim ALFWorld matched-trace model timing without mixing unfinished work [run](experiments/debug/alfworld-text/20261025-165753-balrog-alfworld-interim-audit-50dcac/run.json), [summary](experiments/debug/alfworld-text/20261025-165753-balrog-alfworld-interim-audit-50dcac/summary.json), [log](logs/profile/debug/20261025-165753-balrog-alfworld-interim-audit-50dcac.20261025-165754-faf362.launcher.log), [status](logs/profile/debug/20261025-165753-balrog-alfworld-interim-audit-50dcac.20261025-165754-faf362.status).
+
+BALROG完成复核（2026-10-25）：`20261024-193040-balrog-paired-formal-f66a21`已于2026-10-24 22:40:14 +08:00退出0，300/300；逐任务结果与[阶段审计](experiments/debug/alfworld-text/20261025-165753-balrog-alfworld-interim-audit-50dcac/summary.json)一致。ALFWorld仍为299/300，未报告正式运行完成。
+
+### debug: ALFWorld text `20261025-170403-success-vs-all-performance-b08015`
+
+Compare successful versus all completed formal Agent trajectories on common tasks, with visible-trace and layer-placement sensitivity checks [run](experiments/debug/alfworld-text/20261025-170403-success-vs-all-performance-b08015/run.json), [summary](experiments/debug/alfworld-text/20261025-170403-success-vs-all-performance-b08015/summary.json), [log](logs/profile/debug/20261025-170403-success-vs-all-performance-b08015.20261025-170404-329fc6.launcher.log), [status](logs/profile/debug/20261025-170403-success-vs-all-performance-b08015.20261025-170404-329fc6.status).
+
+已退出0并核对原始响应与分组加总，零GPU调用。ALFWorld严格配对98题/其中成功56题，EAGLE-3模型加速比2.08→1.71、DFlash2.46→1.98；BALROG同输出且明确同16/32层的51题/其中成功14题，分别2.36→1.90、2.84→2.27。完整100题混合放置的描述统计和排除名单同时保留；此为debug分组分析，ALFWorld源运行仍为299/300。
+
+原ALFWorld完成复核：`20261024-205201-alfworld-100-paired-formal-77a5df`已于2026-10-25 17:39:03退出0，300/300；逐轨迹核对三方法各56任务成功、41输出上限、3轮次上限。此前debug快照保持原状。后续单方法筛题作为独立[成功条件子集](../docs/research/success-conditioned-agent.md)运行。
+
+### smoke: success-conditioned Agent `20261025-190106-success-screen-scheduler-check-1b5a39`
+
+Validate deterministic bounded one-method screening and selected-only verification scheduling [run](experiments/smoke/success-conditioned-agent/20261025-190106-success-screen-scheduler-check-1b5a39/run.json), [summary](experiments/smoke/success-conditioned-agent/20261025-190106-success-screen-scheduler-check-1b5a39/summary.json), [log](logs/eval/smoke/20261025-190106-success-screen-scheduler-check-1b5a39.20261025-190106-25e4ba.launcher.log), [status](logs/eval/smoke/20261025-190106-success-screen-scheduler-check-1b5a39.20261025-190106-25e4ba.status).
+
+### smoke: success-conditioned Agent `20261025-190152-success-screen-scheduler-check-d02aa3`
+
+Validate deterministic bounded one-method screening and selected-only verification scheduling [run](experiments/smoke/success-conditioned-agent/20261025-190152-success-screen-scheduler-check-d02aa3/run.json), [summary](experiments/smoke/success-conditioned-agent/20261025-190152-success-screen-scheduler-check-d02aa3/summary.json), [log](logs/eval/smoke/20261025-190152-success-screen-scheduler-check-d02aa3.20261025-190152-5f2094.launcher.log), [status](logs/eval/smoke/20261025-190152-success-screen-scheduler-check-d02aa3.20261025-190152-5f2094.status).
+
+### formal: success-conditioned Agent `20261025-190202-dflash-success-screen-and-verify-e9dd47`
+
+Expand BALROG and ALFWorld to at most 100 DFlash-successful tasks each, screening with DFlash only and verifying only selected new tasks with AR/EAGLE-3 [run](experiments/formal/success-conditioned-agent/20261025-190202-dflash-success-screen-and-verify-e9dd47/run.json), [summary](experiments/formal/success-conditioned-agent/20261025-190202-dflash-success-screen-and-verify-e9dd47/summary.json), [log](logs/eval/formal/20261025-190202-dflash-success-screen-and-verify-e9dd47.20261025-190202-7de970.launcher.log), [status](logs/eval/formal/20261025-190202-dflash-success-screen-and-verify-e9dd47.20261025-190202-7de970.status).
+
+### debug: success-conditioned Agent `20261025-191549-gpu-utilization-cpu-affinity-b36845`
+
+已于2026-10-25 19:17:50退出0并自动恢复原CPU亲和性，随后逐线程核对103个线程均恢复。用户已取消进一步调优，正式筛选继续；[停止说明](experiments/debug/success-conditioned-agent/20261025-191549-gpu-utilization-cpu-affinity-b36845/user-stop-note.json)记录恢复核验。
+
+Measure live utilization and reversibly test GPU-local NUMA CPU placement on one owned worker [run](experiments/debug/success-conditioned-agent/20261025-191549-gpu-utilization-cpu-affinity-b36845/run.json), [summary](experiments/debug/success-conditioned-agent/20261025-191549-gpu-utilization-cpu-affinity-b36845/summary.json), [log](logs/profile/debug/20261025-191549-gpu-utilization-cpu-affinity-b36845.20261025-191549-0ea08b.launcher.log), [status](logs/profile/debug/20261025-191549-gpu-utilization-cpu-affinity-b36845.20261025-191549-0ea08b.status).
+
+### smoke: success-conditioned Agent `20261026-090952-screening-resume-and-oom-check-30fe8f`
+
+Verify interrupted ALFWorld/BALROG environment replay and isolate repeated capacity failures without model calls [run](experiments/smoke/success-conditioned-agent/20261026-090952-screening-resume-and-oom-check-30fe8f/run.json), [summary](experiments/smoke/success-conditioned-agent/20261026-090952-screening-resume-and-oom-check-30fe8f/summary.json), [log](logs/eval/smoke/20261026-090952-screening-resume-and-oom-check-30fe8f.20261026-090952-59ad62.launcher.log), [status](logs/eval/smoke/20261026-090952-screening-resume-and-oom-check-30fe8f.20261026-090952-59ad62.status).
+
+### formal: success-conditioned Agent `20261026-091026-screening-capacity-recovery-cd0dc3`
+
+Continue the authorized success-conditioned experiment: preserve completed trajectories, replay three interrupted prefixes, isolate confirmed repeated CUDA OOM [run](experiments/formal/success-conditioned-agent/20261026-091026-screening-capacity-recovery-cd0dc3/run.json), [summary](experiments/formal/success-conditioned-agent/20261026-091026-screening-capacity-recovery-cd0dc3/summary.json), [log](logs/eval/formal/20261026-091026-screening-capacity-recovery-cd0dc3.20261026-091026-e7c7b5.launcher.log), [status](logs/eval/formal/20261026-091026-screening-capacity-recovery-cd0dc3.20261026-091026-e7c7b5.status).
+
+### debug: success-conditioned Agent `20261026-091951-balrog-alfworld-screening-workload-7afda5`
+
+Explain screening throughput differences between BALROG and ALFWorld using archived DFlash trajectories and GPU-pair allocation [run](experiments/debug/success-conditioned-agent/20261026-091951-balrog-alfworld-screening-workload-7afda5/run.json), [summary](experiments/debug/success-conditioned-agent/20261026-091951-balrog-alfworld-screening-workload-7afda5/summary.json), [log](logs/eval/debug/20261026-091951-balrog-alfworld-screening-workload-7afda5.20261026-091951-771ab4.launcher.log), [status](logs/eval/debug/20261026-091951-balrog-alfworld-screening-workload-7afda5.20261026-091951-771ab4.status).
+
+### debug: success-conditioned Agent `20261026-110904-remaining-work-eta-bc425e`
+
+Forecast remaining single-method screening and full AR/EAGLE verification under the existing four-pair scheduling policy [run](experiments/debug/success-conditioned-agent/20261026-110904-remaining-work-eta-bc425e/run.json), [summary](experiments/debug/success-conditioned-agent/20261026-110904-remaining-work-eta-bc425e/summary.json), [log](logs/eval/debug/20261026-110904-remaining-work-eta-bc425e.20261026-110904-431ae8.launcher.log), [status](logs/eval/debug/20261026-110904-remaining-work-eta-bc425e.20261026-110904-431ae8.status).
+
+### debug: success-conditioned Agent `20261028-095226-completed-success-subset-audit-7eb812`
+
+Confirm whether the requested interrupted experiment actually needs resuming; reconcile completed selected trajectories, final exit statuses and source artifacts without inference [run](experiments/debug/success-conditioned-agent/20261028-095226-completed-success-subset-audit-7eb812/run.json), [summary](experiments/debug/success-conditioned-agent/20261028-095226-completed-success-subset-audit-7eb812/summary.json), [log](logs/eval/debug/20261028-095226-completed-success-subset-audit-7eb812.20261028-095226-0759fd.launcher.log), [status](logs/eval/debug/20261028-095226-completed-success-subset-audit-7eb812.20261028-095226-0759fd.status).
+
+### formal 完成核验：success-conditioned-agent（2026-10-28）
+
+[正式续跑](experiments/formal/success-conditioned-agent/20261026-091026-screening-capacity-recovery-cd0dc3/README.md)于2026-10-27 02:32:31 +08:00退出0，BALROG与ALFWorld各100题、三方法共600条选中轨迹成功（含历史复用）。[完成入口](experiments/formal/success-conditioned-agent/20261026-091026-screening-capacity-recovery-cd0dc3/completion-verification.json)关联独立debug原始记录核验。所有工作已结束，本次未重复启动。
+
+### smoke: multimodal-agent-transfer `20261028-100423-qwen-vispec-hivis-resources-cb00f1`
+
+Restore Qwen2.5-VL-7B-Instruct, pinned ViSpec/HiViS drafts, patched sources and isolated environments for the authorized second experiment [run](experiments/smoke/multimodal-agent-transfer/20261028-100423-qwen-vispec-hivis-resources-cb00f1/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-100423-qwen-vispec-hivis-resources-cb00f1/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/other/smoke/20261028-100423-qwen-vispec-hivis-resources-cb00f1.20261028-100423-30e940.status).
+
+### smoke: multimodal-agent-transfer `20261028-101638-visible-protocol-and-replay-ff25ac`
+
+Validate the second experiment's visible explanation/final-action execution boundary and frozen replay controls [run](experiments/smoke/multimodal-agent-transfer/20261028-101638-visible-protocol-and-replay-ff25ac/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-101638-visible-protocol-and-replay-ff25ac/summary.json), [log](logs/eval/smoke/20261028-101638-visible-protocol-and-replay-ff25ac.20261028-101638-72070e.launcher.log), [status](logs/eval/smoke/20261028-101638-visible-protocol-and-replay-ff25ac.20261028-101638-72070e.status).
+
+### smoke: multimodal-agent-transfer `20261028-103156-msd-viskip-source-ccd21e`
+
+Restore pinned MMSpec source for the selected MSD and MSD+ViSkip methods; no model invocation [run](experiments/smoke/multimodal-agent-transfer/20261028-103156-msd-viskip-source-ccd21e/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-103156-msd-viskip-source-ccd21e/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/other/smoke/20261028-103156-msd-viskip-source-ccd21e.20261028-103156-8f930a.status).
+
+### smoke: multimodal-agent-transfer `20261028-103629-msd-viskip-checkpoint-81e0db`
+
+Prepare the pinned MMSpec MSD checkpoint shared by MSD and MSD+ViSkip; preserve publisher attribution [run](experiments/smoke/multimodal-agent-transfer/20261028-103629-msd-viskip-checkpoint-81e0db/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-103629-msd-viskip-checkpoint-81e0db/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/other/smoke/20261028-103629-msd-viskip-checkpoint-81e0db.20261028-103629-074e39.status).
+
+### smoke: multimodal-agent-transfer `20261028-103926-msd-source-sparse-recovery-5d17fa`
+
+Recover interrupted MMSpec checkout using code-only sparse paths; retain prior failure and partial pack [run](experiments/smoke/multimodal-agent-transfer/20261028-103926-msd-source-sparse-recovery-5d17fa/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-103926-msd-source-sparse-recovery-5d17fa/summary.json), [log](logs/other/smoke/20261028-103926-msd-source-sparse-recovery-5d17fa.20261028-103927-e69f8e.launcher.log), [status](logs/other/smoke/20261028-103926-msd-source-sparse-recovery-5d17fa.20261028-103927-e69f8e.status).
+
+### smoke: multimodal-agent-transfer `20261028-103940-msd-reuse-torch-environment-8e043a`
+
+Prepare isolated MSD Transformers dependencies while reusing verified local Torch read-only to avoid another multi-GB download [run](experiments/smoke/multimodal-agent-transfer/20261028-103940-msd-reuse-torch-environment-8e043a/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-103940-msd-reuse-torch-environment-8e043a/summary.json), [log](logs/other/smoke/20261028-103940-msd-reuse-torch-environment-8e043a.20261028-103940-ab0530.launcher.log), [status](logs/other/smoke/20261028-103940-msd-reuse-torch-environment-8e043a.20261028-103940-ab0530.status).
+
+### smoke: multimodal-agent-transfer `20261028-124622-msd-viskip-checkpoint-resume-132949`
+
+Prepare the pinned MMSpec MSD checkpoint shared by MSD and MSD+ViSkip; preserve publisher attribution [run](experiments/smoke/multimodal-agent-transfer/20261028-124622-msd-viskip-checkpoint-resume-132949/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-124622-msd-viskip-checkpoint-resume-132949/summary.json), [log](logs/other/smoke/20261028-124622-msd-viskip-checkpoint-resume-132949.20261028-124622-c88aa7.launcher.log), [status](logs/other/smoke/20261028-124622-msd-viskip-checkpoint-resume-132949.20261028-124622-c88aa7.status).
+
+### smoke: multimodal-agent-transfer `20261028-124827-msd-tiny-correctness-836d7d`
+
+CPU native/custom Qwen AR versus actual MSD and forced ViSkip trees; unequal multi-image spans, stopping and suppression [run](experiments/smoke/multimodal-agent-transfer/20261028-124827-msd-tiny-correctness-836d7d/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-124827-msd-tiny-correctness-836d7d/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/eval/smoke/20261028-124827-msd-tiny-correctness-836d7d.20261028-124827-37f6fc.status).
+
+### smoke: multimodal-agent-transfer `20261028-124930-msd-tiny-correctness-env-0baba5`
+
+Run the actual MSD tiny-model checks using the venv interpreter without resolving its symlink [run](experiments/smoke/multimodal-agent-transfer/20261028-124930-msd-tiny-correctness-env-0baba5/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-124930-msd-tiny-correctness-env-0baba5/summary.json), [log](logs/eval/smoke/20261028-124930-msd-tiny-correctness-env-0baba5.20261028-124930-e8141e.launcher.log), [status](logs/eval/smoke/20261028-124930-msd-tiny-correctness-env-0baba5.20261028-124930-e8141e.status).
+
+### smoke: multimodal-agent-transfer `20261028-125228-msd-viskip-fp32-gpu-matrix-3016c6`
+
+Verify real FP32 native AR/custom AR/MSD/MSD+ViSkip on identical text, image, image-history and visible-final requests [run](experiments/smoke/multimodal-agent-transfer/20261028-125228-msd-viskip-fp32-gpu-matrix-3016c6/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-125228-msd-viskip-fp32-gpu-matrix-3016c6/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/eval/smoke/20261028-125228-msd-viskip-fp32-gpu-matrix-3016c6.20261028-125228-15f913.status).
+
+### smoke: multimodal-agent-transfer `20261028-125754-msd-worker-runner-regression-ed9efc`
+
+Check shared worker dispatch and matrix validation after adding MSD methods [run](experiments/smoke/multimodal-agent-transfer/20261028-125754-msd-worker-runner-regression-ed9efc/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-125754-msd-worker-runner-regression-ed9efc/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/eval/smoke/20261028-125754-msd-worker-runner-regression-ed9efc.20261028-125754-d9b8c0.status).
+
+### smoke: multimodal-agent-transfer `20261028-125948-msd-worker-runner-regression-corrected-c20761`
+
+Verify MSD proposal evidence and shared worker semantics; correct a stale test that omitted already-recorded failure wall time [run](experiments/smoke/multimodal-agent-transfer/20261028-125948-msd-worker-runner-regression-corrected-c20761/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-125948-msd-worker-runner-regression-corrected-c20761/summary.json), [log](logs/eval/smoke/20261028-125948-msd-worker-runner-regression-corrected-c20761.20261028-125948-ba9c0f.launcher.log), [status](logs/eval/smoke/20261028-125948-msd-worker-runner-regression-corrected-c20761.20261028-125948-ba9c0f.status).
+
+### smoke: multimodal-agent-transfer `20261028-130223-msd-upstream-single-image-parity-a5ca2b`
+
+Compare patched MSD draft hidden states and KV bitwise with unmodified pinned upstream on text and single-image inputs [run](experiments/smoke/multimodal-agent-transfer/20261028-130223-msd-upstream-single-image-parity-a5ca2b/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-130223-msd-upstream-single-image-parity-a5ca2b/summary.json), [log](logs/eval/smoke/20261028-130223-msd-upstream-single-image-parity-a5ca2b.20261028-130223-52c9f6.launcher.log), [status](logs/eval/smoke/20261028-130223-msd-upstream-single-image-parity-a5ca2b.20261028-130223-52c9f6.status).
+
+### smoke: multimodal-agent-transfer `20261028-130807-msd-eager-tree-isolation-ff557c`
+
+Verify eager target tree branch isolation with full-logit serial references and all MSD/ViSkip correctness checks [run](experiments/smoke/multimodal-agent-transfer/20261028-130807-msd-eager-tree-isolation-ff557c/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-130807-msd-eager-tree-isolation-ff557c/summary.json), [log](logs/eval/smoke/20261028-130807-msd-eager-tree-isolation-ff557c.20261028-130807-f8f315.launcher.log), [status](logs/eval/smoke/20261028-130807-msd-eager-tree-isolation-ff557c.20261028-130807-f8f315.status).
+
+### smoke: multimodal-agent-transfer `20261028-130921-msd-viskip-fp32-gpu-matrix-e29b96`
+
+Verify real FP32 native AR/custom AR/MSD/MSD+ViSkip on identical text, image, image-history and visible-final requests [run](experiments/smoke/multimodal-agent-transfer/20261028-130921-msd-viskip-fp32-gpu-matrix-e29b96/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-130921-msd-viskip-fp32-gpu-matrix-e29b96/summary.json), [log](logs/eval/smoke/20261028-130921-msd-viskip-fp32-gpu-matrix-e29b96.20261028-130921-bf83ed.launcher.log), [status](logs/eval/smoke/20261028-130921-msd-viskip-fp32-gpu-matrix-e29b96.20261028-130921-bf83ed.status).
+
+### smoke: multimodal-agent-transfer `20261028-141322-msd-paired-placement-4e16dd`
+
+Validate two-GPU FP32 Qwen target placement and actual MSD/ViSkip cache isolation with random tiny models [run](experiments/smoke/multimodal-agent-transfer/20261028-141322-msd-paired-placement-4e16dd/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-141322-msd-paired-placement-4e16dd/summary.json), [log](logs/eval/smoke/20261028-141322-msd-paired-placement-4e16dd.20261028-141322-fba3ef.launcher.log), [status](logs/eval/smoke/20261028-141322-msd-paired-placement-4e16dd.20261028-141322-fba3ef.status).
+
+### smoke: multimodal-agent-transfer `20261028-141435-msd-viskip-paired-gpu-matrix-178225`
+
+Verify real FP32 native AR/custom AR/MSD/MSD+ViSkip on identical text, image, image-history and visible-final requests [run](experiments/smoke/multimodal-agent-transfer/20261028-141435-msd-viskip-paired-gpu-matrix-178225/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-141435-msd-viskip-paired-gpu-matrix-178225/summary.json), [log](logs/eval/smoke/20261028-141435-msd-viskip-paired-gpu-matrix-178225.20261028-141435-2af99b.launcher.log), [status](logs/eval/smoke/20261028-141435-msd-viskip-paired-gpu-matrix-178225.20261028-141435-2af99b.status).
+
+### smoke: multimodal-agent-transfer `20261028-142340-stage2-balrog-driver-cpu-9ab1b1`
+
+Check BALROG final-action parsing boundaries, immutable history, stop semantics and stage-two replay contracts [run](experiments/smoke/multimodal-agent-transfer/20261028-142340-stage2-balrog-driver-cpu-9ab1b1/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-142340-stage2-balrog-driver-cpu-9ab1b1/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/eval/smoke/20261028-142340-stage2-balrog-driver-cpu-9ab1b1.20261028-142340-e8ee0e.status).
+
+### smoke: multimodal-agent-transfer `20261028-142421-stage2-balrog-driver-cpu-corrected-cffbbc`
+
+Check BALROG parsing, immutable history and stop semantics; fix test namespace shadowing in Python3.10 harness [run](experiments/smoke/multimodal-agent-transfer/20261028-142421-stage2-balrog-driver-cpu-corrected-cffbbc/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-142421-stage2-balrog-driver-cpu-corrected-cffbbc/summary.json), [log](logs/eval/smoke/20261028-142421-stage2-balrog-driver-cpu-corrected-cffbbc.20261028-142421-30b84f.launcher.log), [status](logs/eval/smoke/20261028-142421-stage2-balrog-driver-cpu-corrected-cffbbc.20261028-142421-30b84f.status).
+
+### smoke: multimodal-agent-transfer `20261028-142440-msd-balrog-and-context-013ebd`
+
+Check five BALROG development games with visible explanations and exact MSD/ViSkip replay; measure FP32 paired context and full 8192-output capacity [run](experiments/smoke/multimodal-agent-transfer/20261028-142440-msd-balrog-and-context-013ebd/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-142440-msd-balrog-and-context-013ebd/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/eval/smoke/20261028-142440-msd-balrog-and-context-013ebd.20261028-142440-6da3a5.status).
+
+### smoke: multimodal-agent-transfer `20261028-143013-scienceqa-data-freeze-591106`
+
+Download pinned ScienceQA test/validation sources and freeze image-only test100 plus validation8 with official-ID verification; zero model calls [run](experiments/smoke/multimodal-agent-transfer/20261028-143013-scienceqa-data-freeze-591106/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-143013-scienceqa-data-freeze-591106/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/data/smoke/20261028-143013-scienceqa-data-freeze-591106.20261028-143013-2a69ab.status).
+
+### smoke: multimodal-agent-transfer `20261028-143324-balrog-explicit-final-reminder-a64067`
+
+Check explicit legal final-line examples on three development observations; resolve Baba malformed output before formal sampling [run](experiments/smoke/multimodal-agent-transfer/20261028-143324-balrog-explicit-final-reminder-a64067/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-143324-balrog-explicit-final-reminder-a64067/summary.json), [log](logs/eval/smoke/20261028-143324-balrog-explicit-final-reminder-a64067.20261028-143324-e72904.launcher.log), [status](logs/eval/smoke/20261028-143324-balrog-explicit-final-reminder-a64067.20261028-143324-e72904.status).
+
+### smoke: multimodal-agent-transfer `20261028-144238-balrog-visible-final-multiturn-fa7822`
+
+Recheck five-game multi-turn protocol and exact full/no-history replay with literal legal final endings and full 8192 output reservation [run](experiments/smoke/multimodal-agent-transfer/20261028-144238-balrog-visible-final-multiturn-fa7822/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-144238-balrog-visible-final-multiturn-fa7822/summary.json), [log](logs/eval/smoke/20261028-144238-balrog-visible-final-multiturn-fa7822.20261028-144238-97e069.launcher.log), [status](logs/eval/smoke/20261028-144238-balrog-visible-final-multiturn-fa7822.20261028-144238-97e069.status).
+
+### smoke: multimodal-agent-transfer `20261028-144339-scienceqa-data-freeze-12a88e`
+
+Download pinned ScienceQA test/validation sources and freeze image-only test100 plus validation8 with official-ID verification; zero model calls [run](experiments/smoke/multimodal-agent-transfer/20261028-144339-scienceqa-data-freeze-12a88e/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-144339-scienceqa-data-freeze-12a88e/summary.json), [log](logs/data/smoke/20261028-144339-scienceqa-data-freeze-12a88e.20261028-144339-22a02d.launcher.log), [status](logs/data/smoke/20261028-144339-scienceqa-data-freeze-12a88e.20261028-144339-22a02d.status).
+
+### smoke: multimodal-agent-transfer `20261028-144723-scienceqa-visible-validation-771c47`
+
+Check eight fixed ScienceQA validation images with identical visible explanation/final protocol, full 8192 output reservation and exact AR/MSD/ViSkip output [run](experiments/smoke/multimodal-agent-transfer/20261028-144723-scienceqa-visible-validation-771c47/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-144723-scienceqa-visible-validation-771c47/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/eval/smoke/20261028-144723-scienceqa-visible-validation-771c47.20261028-144723-fd5c75.status).
+
+### smoke: multimodal-agent-transfer `20261028-144856-scienceqa-validation-summary-88a971`
+
+Validate already generated ScienceQA GPU records after correcting nested task_id lookup in summary; retain original failed controller and do not rerun inference [run](experiments/smoke/multimodal-agent-transfer/20261028-144856-scienceqa-validation-summary-88a971/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-144856-scienceqa-validation-summary-88a971/summary.json), [log](logs/eval/smoke/20261028-144856-scienceqa-validation-summary-88a971.20261028-144856-85b7f0.launcher.log), [status](logs/eval/smoke/20261028-144856-scienceqa-validation-summary-88a971.20261028-144856-85b7f0.status).
+
+### smoke: multimodal-agent-transfer `20261028-145729-scienceqa-balanced-static-3-24451c`
+
+Check the exact balanced static runner on three validation examples before test inference [run](experiments/smoke/multimodal-agent-transfer/20261028-145729-scienceqa-balanced-static-3-24451c/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-145729-scienceqa-balanced-static-3-24451c/summary.json), [log](logs/eval/smoke/20261028-145729-scienceqa-balanced-static-3-24451c.20261028-145729-249311.launcher.log), [status](logs/eval/smoke/20261028-145729-scienceqa-balanced-static-3-24451c.20261028-145729-249311.status).
+
+### formal: multimodal-agent-transfer `20261028-145846-scienceqa-balanced-static-100-cc73d5`
+
+Measure fixed ScienceQA test100 AR/MSD/MSD+ViSkip with balanced paired-GPU orders **Completed: 100 tasks per method, 200 exact comparisons, exit 0; 89 correct/99 protocol-valid per method; model speedup MSD 1.3552×, MSD+ViSkip 1.3540×.** [run](experiments/formal/multimodal-agent-transfer/20261028-145846-scienceqa-balanced-static-100-cc73d5/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261028-145846-scienceqa-balanced-static-100-cc73d5/summary.json), [log](logs/eval/formal/20261028-145846-scienceqa-balanced-static-100-cc73d5.20261028-145846-c417d3.launcher.log), [status](logs/eval/formal/20261028-145846-scienceqa-balanced-static-100-cc73d5.20261028-145846-c417d3.status).
+
+### smoke: multimodal-agent-transfer `20261028-150505-stage2-screen-rank-check-b909d5`
+
+Verify rank-prefix success selection, exact 100 stopping boundary and persistent lock transactions before four-process screening [run](experiments/smoke/multimodal-agent-transfer/20261028-150505-stage2-screen-rank-check-b909d5/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-150505-stage2-screen-rank-check-b909d5/summary.json), [log](logs/eval/smoke/20261028-150505-stage2-screen-rank-check-b909d5.20261028-150505-fd3945.launcher.log), [status](logs/eval/smoke/20261028-150505-stage2-screen-rank-check-b909d5.20261028-150505-fd3945.status).
+
+### formal: multimodal-agent-transfer `20261028-150624-balrog-msd-screen-success100-139184`
+
+New Qwen BALROG candidate screening with MSD only; stop at 100 rank-ordered successful tasks or 300 frozen candidates **Cancelled by user method change at 15:52: 45 completed, 8 successes; all traces retained; no automatic resume.** [run](experiments/formal/multimodal-agent-transfer/20261028-150624-balrog-msd-screen-success100-139184/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261028-150624-balrog-msd-screen-success100-139184/summary.json), [log](logs/eval/formal/20261028-150624-balrog-msd-screen-success100-139184.20261028-150624-985e7b.launcher.log), [status](logs/eval/formal/20261028-150624-balrog-msd-screen-success100-139184.20261028-150624-985e7b.status).
+
+### smoke: multimodal-agent-transfer `20261028-160825-hivis-checkpoint-resume-63be14`
+
+Restore the official HiViS Qwen2.5 draft selected for AR/HiViS/HiViS+ViSkip at total context 65535 [run](experiments/smoke/multimodal-agent-transfer/20261028-160825-hivis-checkpoint-resume-63be14/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-160825-hivis-checkpoint-resume-63be14/summary.json), [log](logs/other/smoke/20261028-160825-hivis-checkpoint-resume-63be14.20261028-160826-f8bffe.launcher.log), [status](logs/other/smoke/20261028-160825-hivis-checkpoint-resume-63be14.20261028-160826-f8bffe.status).
+
+### smoke: multimodal-agent-transfer `20261028-161413-hivis-chunked-cpu-correctness-967b25`
+
+Six actual tiny-model checks: chunked target and draft hidden/KV/logits, native AR equivalence, multi-image history, forced ViSkip switching, EOS and budgets [run](experiments/smoke/multimodal-agent-transfer/20261028-161413-hivis-chunked-cpu-correctness-967b25/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-161413-hivis-chunked-cpu-correctness-967b25/summary.json), [log](logs/eval/smoke/20261028-161413-hivis-chunked-cpu-correctness-967b25.20261028-161414-30bb9d.launcher.log), [status](logs/eval/smoke/20261028-161413-hivis-chunked-cpu-correctness-967b25.20261028-161414-30bb9d.status).
+
+### smoke: multimodal-agent-transfer `20261028-161539-hivis-viskip-paired-correctness-c13a87`
+
+Verify paired FP32 AR/HiViS/HiViS+ViSkip against unmodified native Qwen, including multi-image and chunked prefill [run](experiments/smoke/multimodal-agent-transfer/20261028-161539-hivis-viskip-paired-correctness-c13a87/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-161539-hivis-viskip-paired-correctness-c13a87/summary.json), [log（已清理）](logs/index/20261028-194447-obsolete-log-cleanup/README.md), [status](logs/eval/smoke/20261028-161539-hivis-viskip-paired-correctness-c13a87.20261028-161539-4f6c42.status).
+
+### smoke: multimodal-agent-transfer `20261028-162428-hivis-matrix-summary-audit-245b0e`
+
+Independently validate all 20 retained HiViS GPU responses after fixing only a summary-field lookup; no repeat inference [run](experiments/smoke/multimodal-agent-transfer/20261028-162428-hivis-matrix-summary-audit-245b0e/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-162428-hivis-matrix-summary-audit-245b0e/summary.json), [log](logs/eval/smoke/20261028-162428-hivis-matrix-summary-audit-245b0e.20261028-162428-4d5018.launcher.log), [status](logs/eval/smoke/20261028-162428-hivis-matrix-summary-audit-245b0e.20261028-162428-4d5018.status).
+
+### smoke: multimodal-agent-transfer `20261028-162444-hivis-balrog-and-65535-context-3aa866`
+
+Check five BALROG development games with visible explanations and exact HiViS/ViSkip replay; measure FP32 paired context and full 8192-output capacity [run](experiments/smoke/multimodal-agent-transfer/20261028-162444-hivis-balrog-and-65535-context-3aa866/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-162444-hivis-balrog-and-65535-context-3aa866/summary.json), [log](logs/eval/smoke/20261028-162444-hivis-balrog-and-65535-context-3aa866.20261028-162444-d04d54.launcher.log), [status](logs/eval/smoke/20261028-162444-hivis-balrog-and-65535-context-3aa866.20261028-162444-d04d54.status).
+
+### formal: multimodal-agent-transfer `20261028-162752-hivis-65535-authorized-reruns-3a6acd`
+
+Rerun all previously executed MSD conditions using AR/HiViS/HiViS+ViSkip at total context 65535, after actual correctness and capacity gates [run](experiments/formal/multimodal-agent-transfer/20261028-162752-hivis-65535-authorized-reruns-3a6acd/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261028-162752-hivis-65535-authorized-reruns-3a6acd/summary.json), [log](logs/eval/formal/20261028-162752-hivis-65535-authorized-reruns-3a6acd.20261028-162752-bf4be2.launcher.log), [status](logs/eval/formal/20261028-162752-hivis-65535-authorized-reruns-3a6acd.20261028-162752-bf4be2.status).
+
+### smoke: multimodal-agent-transfer `20261028-171354-gemma-success-priority-candidates-ecd36d`
+
+Freeze the user-requested Gemma-success-first candidate queue; recheck 100 source successes and initial observations, then deduplicate fallback seeds within 300 model candidates [run](experiments/smoke/multimodal-agent-transfer/20261028-171354-gemma-success-priority-candidates-ecd36d/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-171354-gemma-success-priority-candidates-ecd36d/summary.json), [log](logs/data/smoke/20261028-171354-gemma-success-priority-candidates-ecd36d.20261028-171354-bb4cc6.launcher.log), [status](logs/data/smoke/20261028-171354-gemma-success-priority-candidates-ecd36d.20261028-171354-bb4cc6.status).
+
+### formal: multimodal-agent-transfer `20261028-171541-hivis-65535-gemma-priority-reruns-bad8cf`
+
+Rerun all previously executed MSD conditions using AR/HiViS/HiViS+ViSkip at total context 65535, after actual correctness and capacity gates [run](experiments/formal/multimodal-agent-transfer/20261028-171541-hivis-65535-gemma-priority-reruns-bad8cf/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261028-171541-hivis-65535-gemma-priority-reruns-bad8cf/summary.json), [log](logs/eval/formal/20261028-171541-hivis-65535-gemma-priority-reruns-bad8cf.20261028-171541-04baaf.launcher.log), [status](logs/eval/formal/20261028-171541-hivis-65535-gemma-priority-reruns-bad8cf.20261028-171541-04baaf.status).
+
+### smoke: multimodal-agent-transfer `20261028-172256-scienceqa-hivis-balanced-static-8-886cee`
+
+Check the exact balanced static runner on independent validation examples before test inference [run](experiments/smoke/multimodal-agent-transfer/20261028-172256-scienceqa-hivis-balanced-static-8-886cee/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-172256-scienceqa-hivis-balanced-static-8-886cee/summary.json), [log](logs/eval/smoke/20261028-172256-scienceqa-hivis-balanced-static-8-886cee.20261028-172256-c97297.launcher.log), [status](logs/eval/smoke/20261028-172256-scienceqa-hivis-balanced-static-8-886cee.20261028-172256-c97297.status).
+
+### formal: multimodal-agent-transfer `20261028-172637-scienceqa-hivis-balanced-static-100-f9d047`
+
+Measure fixed ScienceQA test100 ar/hivis/hivis_vskip with balanced paired-GPU orders [run](experiments/formal/multimodal-agent-transfer/20261028-172637-scienceqa-hivis-balanced-static-100-f9d047/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261028-172637-scienceqa-hivis-balanced-static-100-f9d047/summary.json), [log](logs/eval/formal/20261028-172637-scienceqa-hivis-balanced-static-100-f9d047.20261028-172637-e8d572.launcher.log), [status](logs/eval/formal/20261028-172637-scienceqa-hivis-balanced-static-100-f9d047.20261028-172637-e8d572.status).
+
+### formal: multimodal-agent-transfer `20261028-172643-balrog-hivis-screen-success100-469655`
+
+New Qwen BALROG candidate screening with hivis; stop at 100 rank-ordered successful tasks or 300 frozen candidates [run](experiments/formal/multimodal-agent-transfer/20261028-172643-balrog-hivis-screen-success100-469655/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261028-172643-balrog-hivis-screen-success100-469655/summary.json), [log](logs/eval/formal/20261028-172643-balrog-hivis-screen-success100-469655.20261028-172643-38e775.launcher.log), [status](logs/eval/formal/20261028-172643-balrog-hivis-screen-success100-469655.20261028-172643-38e775.status).
+
+### smoke: multimodal-agent-transfer `20261028-193242-hivis-vision-oom-recovery-4da8a3`
+
+Validate memory-bounded FP32 image encoding before resuming the diagnosed BALROG OOM [run](experiments/smoke/multimodal-agent-transfer/20261028-193242-hivis-vision-oom-recovery-4da8a3/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-193242-hivis-vision-oom-recovery-4da8a3/summary.json), [log](logs/eval/smoke/20261028-193242-hivis-vision-oom-recovery-4da8a3.20261028-193242-6776ba.launcher.log), [status](logs/eval/smoke/20261028-193242-hivis-vision-oom-recovery-4da8a3.20261028-193242-6776ba.status).
+
+### smoke: multimodal-agent-transfer `20261028-193447-balrog-screen-prefix-recovery-39fb3b`
+
+Verify exact deterministic restoration of interrupted screening and retention of completed candidates [run](experiments/smoke/multimodal-agent-transfer/20261028-193447-balrog-screen-prefix-recovery-39fb3b/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261028-193447-balrog-screen-prefix-recovery-39fb3b/summary.json), [log](logs/eval/smoke/20261028-193447-balrog-screen-prefix-recovery-39fb3b.20261028-193447-381054.launcher.log), [status](logs/eval/smoke/20261028-193447-balrog-screen-prefix-recovery-39fb3b.20261028-193447-381054.status).
+
+### formal: multimodal-agent-transfer `20261028-193517-balrog-hivis-vision-recovery-success100-75511a`
+
+Continue HiViS BALROG screening after diagnosed multi-image eager-vision OOM; preserve completed results and restore interrupted prefix [run](experiments/formal/multimodal-agent-transfer/20261028-193517-balrog-hivis-vision-recovery-success100-75511a/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261028-193517-balrog-hivis-vision-recovery-success100-75511a/summary.json), [log](logs/eval/formal/20261028-193517-balrog-hivis-vision-recovery-success100-75511a.20261028-193517-01a32d.launcher.log), [status](logs/eval/formal/20261028-193517-balrog-hivis-vision-recovery-success100-75511a.20261028-193517-01a32d.status).
+
+### debug: multimodal-agent-transfer `20261029-090808-hivis-success-failure-performance-e159b5`
+
+Compare successful and failed HiViS BALROG screening tasks using frozen outcomes and measured decode traces [run](experiments/debug/multimodal-agent-transfer/20261029-090808-hivis-success-failure-performance-e159b5/run.json), [summary](experiments/debug/multimodal-agent-transfer/20261029-090808-hivis-success-failure-performance-e159b5/summary.json), [log](logs/eval/debug/20261029-090808-hivis-success-failure-performance-e159b5.20261029-090808-48328e.launcher.log), [status](logs/eval/debug/20261029-090808-hivis-success-failure-performance-e159b5.20261029-090808-48328e.status).
+
+### smoke: multimodal-agent-transfer `20261029-091713-balrog-history-inputs-development-42e54c`
+
+Freeze and audit two-condition BALROG request inputs from existing Qwen trajectories [run](experiments/smoke/multimodal-agent-transfer/20261029-091713-balrog-history-inputs-development-42e54c/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261029-091713-balrog-history-inputs-development-42e54c/summary.json), [log](logs/data/smoke/20261029-091713-balrog-history-inputs-development-42e54c.20261029-091713-6bfa4f.launcher.log), [status](logs/data/smoke/20261029-091713-balrog-history-inputs-development-42e54c.20261029-091713-6bfa4f.status).
+
+### smoke: multimodal-agent-transfer `20261029-091714-balrog-history-inputs-gemma100-523d14`
+
+Freeze and audit two-condition BALROG request inputs from existing Qwen trajectories [run](experiments/smoke/multimodal-agent-transfer/20261029-091714-balrog-history-inputs-gemma100-523d14/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261029-091714-balrog-history-inputs-gemma100-523d14/summary.json), [log](logs/data/smoke/20261029-091714-balrog-history-inputs-gemma100-523d14.20261029-091714-9f059d.launcher.log), [status](logs/data/smoke/20261029-091714-balrog-history-inputs-gemma100-523d14.20261029-091714-9f059d.status).
+
+### smoke: multimodal-agent-transfer `20261029-092005-balrog-history-runner-cpu-c21099`
+
+Five CPU guards for frozen history identity, no future answer leakage and weighted paired metrics [run](experiments/smoke/multimodal-agent-transfer/20261029-092005-balrog-history-runner-cpu-c21099/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261029-092005-balrog-history-runner-cpu-c21099/summary.json), [log](logs/eval/smoke/20261029-092005-balrog-history-runner-cpu-c21099.20261029-092005-78af0d.launcher.log), [status](logs/eval/smoke/20261029-092005-balrog-history-runner-cpu-c21099.20261029-092005-78af0d.status).
+
+### smoke: multimodal-agent-transfer `20261029-092028-balrog-hivis-history-5-7259ee`
+
+Paired AR/HiViS/HiViS+ViSkip full-history replay and no-history ablation on 5 fixed BALROG tasks [run](experiments/smoke/multimodal-agent-transfer/20261029-092028-balrog-hivis-history-5-7259ee/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261029-092028-balrog-hivis-history-5-7259ee/summary.json), [log](logs/eval/smoke/20261029-092028-balrog-hivis-history-5-7259ee.20261029-092028-dddf13.launcher.log), [status](logs/eval/smoke/20261029-092028-balrog-hivis-history-5-7259ee.20261029-092028-dddf13.status).
+
+### formal: multimodal-agent-transfer `20261029-092511-balrog-hivis-history-100-8be71a`
+
+Paired AR/HiViS/HiViS+ViSkip full-history replay and no-history ablation on 100 fixed BALROG tasks [run](experiments/formal/multimodal-agent-transfer/20261029-092511-balrog-hivis-history-100-8be71a/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261029-092511-balrog-hivis-history-100-8be71a/summary.json), [log](logs/eval/formal/20261029-092511-balrog-hivis-history-100-8be71a.20261029-092511-d4728b.launcher.log), [status](logs/eval/formal/20261029-092511-balrog-hivis-history-100-8be71a.20261029-092511-d4728b.status).
+
+### debug: multimodal-agent-transfer `20261029-103129-balrog-history-remaining-work-eta-3be178`
+
+Estimate completion of the fixed 100-task, three-method, two-history formal run from read-only timing snapshots; no model calls. [run](experiments/debug/multimodal-agent-transfer/20261029-103129-balrog-history-remaining-work-eta-3be178/run.json), [summary](experiments/debug/multimodal-agent-transfer/20261029-103129-balrog-history-remaining-work-eta-3be178/summary.json), [log](logs/profile/debug/20261029-103129-balrog-history-remaining-work-eta-3be178.20261029-103129-f98702.launcher.log), [status](logs/profile/debug/20261029-103129-balrog-history-remaining-work-eta-3be178.20261029-103129-f98702.status).
+
+### debug: success-conditioned-agent `20261030-095234-pilot1-gap-diagnosis-97b65f`
+
+Pilot-1 gap diagnosis using archived formal results, no inference. [run](experiments/debug/success-conditioned-agent/20261030-095234-pilot1-gap-diagnosis-97b65f/run.json), [summary](experiments/debug/success-conditioned-agent/20261030-095234-pilot1-gap-diagnosis-97b65f/summary.json), [log](logs/profile/debug/20261030-095234-pilot1-gap-diagnosis-97b65f.20261030-095236-03bbed.launcher.log), [status](logs/profile/debug/20261030-095234-pilot1-gap-diagnosis-97b65f.20261030-095236-03bbed.status).
+
+### debug: success-conditioned-agent `20261030-095501-pilot1-gap-diagnosis-aa6907`
+
+Pilot-1 gap diagnosis using archived formal results, no inference. [run](experiments/debug/success-conditioned-agent/20261030-095501-pilot1-gap-diagnosis-aa6907/run.json), [summary](experiments/debug/success-conditioned-agent/20261030-095501-pilot1-gap-diagnosis-aa6907/summary.json), [log](logs/profile/debug/20261030-095501-pilot1-gap-diagnosis-aa6907.20261030-095501-16bd10.launcher.log), [status](logs/profile/debug/20261030-095501-pilot1-gap-diagnosis-aa6907.20261030-095501-16bd10.status).
+
+2026-10-30诊断更正：`20261030-095234-pilot1-gap-diagnosis-97b65f`的BALROG bootstrap分层已由`20261030-095501-pilot1-gap-diagnosis-aa6907`修正；原点估计不变，旧结果保留。请使用[最新诊断](experiments/debug/success-conditioned-agent/20261030-095501-pilot1-gap-diagnosis-aa6907/results/diagnosis.md)。

@@ -64,11 +64,11 @@ envs/balrog-games/bin/python -B scripts/check_reproduction_decode.py --gpu 0 --l
 
 ## 5. 新建正式运行
 
-GPU、总时长和两份验收记录必须显式提供。以下 72 小时只是启动命令的预算示例；按照新服务器获批预算填写。截止时间从准备时开始计算，不会重置或延长原服务器的运行预算。
+GPU和两份验收记录必须显式提供。按照2026-10-24用户要求，正式实验默认不设固定运行时限，运行到约定样本完成；样本、轮次、token和错误处理限制仍保留。仅用户明确要求时额外传入`--budget-hours`，截止时间从准备时开始计算。旧运行记录不会被改写。
 
 ```bash
 envs/balrog-games/bin/python -B scripts/reproduce_balrog.py prepare \
-  --gpu 0 --budget-hours 72 \
+  --gpu 0 \
   --validation "$CPU_SUMMARY" --gpu-validation "$GPU_SUMMARY" --launch
 ```
 

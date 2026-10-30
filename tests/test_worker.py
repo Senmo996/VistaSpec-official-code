@@ -430,7 +430,9 @@ class WorkerIdleReleaseTest(unittest.TestCase):
         self.assertEqual([record["response"]["status"] for record in records], ["ok", "error"])
         self.assertIn("worker_seconds", records[0]["response"]["timings"])
         self.assertNotIn("cleanup_seconds", records[0]["response"]["timings"])
-        self.assertEqual(records[1]["response"]["timings"], {})
+        # Failure time is retained even when the backend has no cleanup hook.
+        self.assertEqual(set(records[1]["response"]["timings"]), {"worker_seconds"})
+        self.assertGreaterEqual(records[1]["response"]["timings"]["worker_seconds"], 0)
 
     def test_gemma_releases_only_idle_resources_on_its_device_for_all_methods(self):
         from sdbench.backends.gemma import GemmaBackend

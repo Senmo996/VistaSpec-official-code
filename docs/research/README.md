@@ -1,9 +1,13 @@
 # 研究规划
 
+第二组已选择AR、MSD、MSD＋ViSkip，共用Qwen2.5目标和同一草稿。参数、来源限制及实施状态统一见[多模态SD迁移方案](multimodal-agent-transfer.md)；ViSpec/HiViS/DREAM仅保留调研记录。
+
 - [跨服务器复现](cross-server-reproduction.md)：新服务器安装、资源校验、有限 CPU/GPU 检查和当前 BALROG 正式启动的权威入口。
 - [仓库发布实施计划](repository-reproduction-plan.md)：本次发布的范围、实施单元与验收边界。
 
 本目录保存本项目的研究定位、研究问题和分阶段推进规划，用于将研究想法细化为可执行的实验方案。外部研究现状与参考文献统一维护在 [文献调研目录](../surveys/README.md)。
+
+2026-10-28：[多模态专用SD迁移实验](multimodal-agent-transfer.md)是第二组当前权威入口：Qwen＋MSD/MSD＋ViSkip、显式说明协议、ScienceQA/BALROG完整历史/去历史三种条件、重新筛100成功任务与容量检查边界。设计、实现或启动第二组时先读此页；[资源盘点](stage1-resource-setup.md#第二组启动前的决策盘点2026-10-28)保留历史导航。
 
 ## 内容与入口
 
@@ -45,3 +49,11 @@
 - [BALROG/Crafter 与 SGLang 接入](balrog-sglang-integration.md)：已授权的本地游戏环境、现有草稿兼容性、thinking与投机指标验收。
 
 - [BALROG基础游戏部署](balrog-easy-games.md)：多个离线游戏的简单任务选择、独立CPU环境、五类各20题交叉的64轮正式协议与运行入口。
+
+- [本机8×A40双卡复现](a40-paired-reproduction.md)：保持FP32精度的双卡适配、四组调度与验收进度；本机重跑时查阅。
+
+- [ALFWorld文本Agent](alfworld-text-experiment.md)：实验一的文本环境扩展、固定条件、数据边界与开发smoke；准备新任务或比较环境时查阅。
+
+- [成功任务筛选与条件性能比较](success-conditioned-agent.md)：DFlash单方法筛选、固定候选预算、持久worker并行、选中任务的AR/EAGLE-3复核及统计边界；扩充成功任务或检查当前运行时查阅。
+
+  [实验一加速差距诊断](success-conditioned-agent.md#2026-10-30-实验一加速差距诊断)补充原始token核验、统一双卡配置、输入输出负载与阶段计时分解；解释ALFWorld/BALROG速度差异时查阅。

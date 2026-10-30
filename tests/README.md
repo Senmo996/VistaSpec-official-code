@@ -1,5 +1,7 @@
 # 纯 CPU 验收测试
 
+- [test_multimodal_stage2.py](test_multimodal_stage2.py)：第二组最终动作解析的拒绝边界、历史输入隔离、当前目标/图像保留及ScienceQA评分字段隔离；`python3 -B -m unittest tests.test_multimodal_stage2 -v`，无需模型和GPU。
+
 本目录按被测模块组织标准库 `unittest` 测试，当前公共协议测试在本层，尚无手工维护子目录。Python 自动管理的 `__pycache__/` 是可再生缓存；使用 `-B` 可避免生成。新增相同模块用例补入对应文件，独立功能建立 `test_<module>.py`。
 
 | 文件 | 覆盖内容 |
@@ -61,13 +63,13 @@ python -B -m unittest discover -s tests -p 'test_*.py' -v
 
 `test_agent.py` 覆盖完整 thought 后的 JSON、单个原生工具调用、严格开关、畸形/重复通道与参数拒绝、原始历史/token/耗时保留。`test_gemma_precision.py` 验证四条 Gemma 路径的模板开关和比较元数据；`test_fixed_request_replay.py` 验证 thinking 的配置传递及3600/600秒预算。
 
-驱动与轻量 Agent 模块单独运行：`envs/interlv-retriever/bin/python -B -m unittest tests.test_swe_agent_driver tests.test_interlv_agent_driver tests.test_agent tests.test_interlv_agent_tools -v`。核心/解码回归使用 `PYTHONPATH=tests:.` 解决既有顶层测试辅助模块导入。SWE 旧收尾测试将子进程回收压到10ms，和Torch重模块同进程运行时会因fork回收延迟失败；隔离组通过，实际驱动1秒回收期限及真实SWE收尾均正常，失败诊断记录在[驱动检查](../outputs/experiments/debug/agent-action-policy/20261021-220915-gemma-thinking-drivers/README.md)。
+驱动与轻量 Agent 模块单独运行：`envs/interlv-retriever/bin/python -B -m unittest tests.test_swe_agent_driver tests.test_interlv_agent_driver tests.test_agent tests.test_interlv_agent_tools -v`。核心/解码回归使用 `PYTHONPATH=tests:.` 解决既有顶层测试辅助模块导入。SWE 旧收尾测试将子进程回收压到10ms，和Torch重模块同进程运行时会因fork回收延迟失败；隔离组通过，实际驱动1秒回收期限及真实SWE收尾均正常，失败诊断记录在驱动检查（本机待恢复：`../outputs/experiments/debug/agent-action-policy/20261021-220915-gemma-thinking-drivers/README.md`）。
 
-[原生调用兼容检查](../outputs/experiments/debug/agent-action-policy/20261021-222012-gemma-native-tool-parser/README.md)另保存4条真实输出的只读解析审计；不执行其中的工具命令。
+原生调用兼容检查（本机待恢复：`../outputs/experiments/debug/agent-action-policy/20261021-222012-gemma-native-tool-parser/README.md`）另保存4条真实输出的只读解析审计；不执行其中的工具命令。
 
 ## Gemma 原生工具续接
 
-[test_gemma_agent.py](test_gemma_agent.py) 检查动态工具声明、严格解析、结构化reasoning/tool_calls、已预填thought续接和错误无派发；[test_gemma_messages.py](test_gemma_messages.py) 拒绝孤立或不匹配的工具结果。[test_gemma_precision.py](test_gemma_precision.py) 覆盖真实本地模板的多图顺序和思考保留，以及四路径共同的前缀元数据。CPU核心检查见[归档](../outputs/experiments/debug/agent-action-policy/20261021-231247-gemma-native-tool-core/README.md)。
+[test_gemma_agent.py](test_gemma_agent.py) 检查动态工具声明、严格解析、结构化reasoning/tool_calls、已预填thought续接和错误无派发；[test_gemma_messages.py](test_gemma_messages.py) 拒绝孤立或不匹配的工具结果。[test_gemma_precision.py](test_gemma_precision.py) 覆盖真实本地模板的多图顺序和思考保留，以及四路径共同的前缀元数据。CPU核心检查见归档（本机待恢复：`../outputs/experiments/debug/agent-action-policy/20261021-231247-gemma-native-tool-core/README.md`）。
 
 ## InterLV超时重试
 
@@ -98,3 +100,27 @@ python -B -m unittest discover -s tests -p 'test_*.py' -v
 
 
 可移植入口的检查为 test_bootstrap_reproduction.py、test_reproduce_balrog.py、test_reproduction_decode.py；新 clone 的推荐测试命令见 [复现指南](../docs/research/cross-server-reproduction.md)。历史数据相关测试需要对应本地归档。
+
+## 双卡并行检查
+
+[test_reproduce_balrog_parallel.py](test_reproduce_balrog_parallel.py)验证300项不重不漏、卡组隔离和并发汇总的半行处理；[test_gemma_placement.py](test_gemma_placement.py)使用小型随机网络在明确选择的两卡上核对FP32逐位输出、缓存身份和隐藏状态归集，不加载模型权重。整模型验收另见[本机说明](../docs/research/a40-paired-reproduction.md)。
+- [test_reproduction_download.py](test_reproduction_download.py)：镜像哈希不符时拒绝下载，断点文件和旧路径的保留检查。
+
+中断恢复由 `test_balrog_formal.py` 覆盖动作回放、错误状态拒绝、连续两次恢复及失败成本保留；`test_reproduce_balrog_parallel.py` 检查续跑来源、原截止时间、显式取消继承时限、不重复的剩余任务分块、无墙钟闹钟时的停止信号、资源精度限制和有/无时限下的有界OOM自动重启策略。`test_reproduce_balrog.py`检查默认null时限不会改变任务参数或旧协议。归档执行入口为 `envs/balrog-games/bin/python -B scripts/check_reproduction_cpu_units.py test_reproduce_balrog test_balrog_formal test_reproduce_balrog_parallel`。
+
+自动恢复监督器的模拟流程另验证首次OOM后切换来源继续，及相同输入在新进程仍OOM时停止；不调用真实GPU或模型。
+
+- [test_reserved_pair.py](test_reserved_pair.py)：临时GPU预约的非预约组三组放行、诊断失败退出后归队、冻结参数拒绝篡改及OOM恢复命令路由。通过 `envs/balrog-games/bin/python -B scripts/check_reproduction_cpu_units.py test_reserved_pair` 归档检查。
+
+`test_reserved_pair.py`还覆盖官方采样诊断的进程身份校验、失败后的资源归还、控制/推理双环境核对及Transformers默认None重复惩罚的兼容。最新相关检查共9项通过。
+
+- [test_msd_tiny_models.py](test_msd_tiny_models.py)：在`envs/qwen-msd/bin/python -B -m unittest tests.test_msd_tiny_models -v`运行真实随机小模型；对照原生AR、自定义AR、MSD及强制命中/不命中的ViSkip，覆盖不等长多图、EOS、预算、抑制和缓存重置。
+
+MSD小模型检查另覆盖原版单图隐藏状态/KV的逐元素兼容，以及每个投机树节点与独立因果路径的完整logits一致性，包含多图mRoPE和显式attention mask；不能只靠随机模型argmax断言分支隔离正确。
+
+- [test_msd_placement.py](test_msd_placement.py)：真实随机小模型的双卡输出、强制ViSkip、多图与缓存释放后重入检查，需要两张空闲GPU。
+- [test_stage2_balrog.py](test_stage2_balrog.py)：非法正文不得执行动作、生成前历史不可被后续回复污染、token截断及环境truncation不得算成功。在游戏Python环境将`tests/`放入模块搜索路径，避免已安装的同名`tests`包遮蔽本地测试。
+
+- [test_hivis_long.py](test_hivis_long.py)：7项实际小模型检查：分块隐藏状态/KV/logits、原生AR对照、逐图与批量视觉特征（含44图）、强制ViSkip及EOS/预算检查；单图视觉路径要求逐位相同。
+
+- [test_stage2_history.py](test_stage2_history.py)：历史消融不得泄漏当前答案、首轮两条件输入相同、输入/物理卡组不同时不得判为可比、停止或token差异必须报错、统计使用累计计数与累计耗时；与真实四卡组GPU smoke共同验证正式回放入口。

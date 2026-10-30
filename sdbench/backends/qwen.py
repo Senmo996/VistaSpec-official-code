@@ -427,6 +427,8 @@ class QwenBackend:
         try:
             return self._generate(request, start)
         except Exception as error:
+            if hasattr(self, 'round_cache'):
+                self.round_cache.clear()
             tokens, cycles = self._progress["tokens"], self._progress["cycles"]
             partial = {"output_token_ids": list(tokens),
                        "output_text": self.processor.tokenizer.decode(
@@ -439,6 +441,11 @@ class QwenBackend:
         if request["generation"].get("repetition_penalty", 1.0) != 1.0:
             raise ValueError("Qwen adapters currently require repetition_penalty=1.0")
         torch = self.torch
+        if self.config.get('cross_turn_cache', False):
+            from .round_cache import RoundCache
+            if not hasattr(self, 'round_cache'):
+                self.round_cache = RoundCache()
+            self.round_cache.begin(request)
         messages, provenance = prepare_messages(request["messages"])
         text = self.processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
         images = [block["image"] for message in messages for block in message["content"]
@@ -464,6 +471,13 @@ class QwenBackend:
                         "do_normalize", "image_mean", "image_std")
         }
         processor_params["use_fast"] = False
+        if self.config.get('cross_turn_cache', False):
+            grids = inputs['image_grid_thw'].tolist() if 'image_grid_thw' in inputs else []
+            if len(grids) != len(provenance):
+                raise ValueError('Image provenance/grid mismatch')
+            self._round_image_keys = [
+                (item['sha256'], tuple(grid), json_digest(processor_params))
+                for item, grid in zip(provenance, grids)]
         metadata = {
             "comparison": {
                 "target_revision": self.config["target_revision"],
@@ -506,6 +520,9 @@ class QwenBackend:
                 tokens, reason, cycles, timings = self._run_speculative(inputs, generation)
         output_text = self.processor.tokenizer.decode(
             tokens, skip_special_tokens=True, clean_up_tokenization_spaces=False)
+        if self.config.get('cross_turn_cache', False):
+            metadata['execution']['history_policy'] = 'complete history; verified trajectory-local prefix KV and image feature reuse'
+            metadata['execution']['cross_turn_cache'] = dict(self.round_cache.stats)
         timings["total_seconds"] = time.perf_counter() - start
         response = make_response(self.config, request, tokens, output_text, reason,
                                  cycles, timings, metadata)

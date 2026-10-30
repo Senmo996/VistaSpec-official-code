@@ -22,6 +22,12 @@ def build_backend(config):
     if name in {"qwen-vispec", "qwen-hivis", "qwen-native"}:
         from .backends.qwen import QwenBackend
         return QwenBackend(config)
+    if name == "qwen-hivis-long":
+        from .backends.hivis import HivisBackend
+        return HivisBackend(config)
+    if name in {"qwen-msd", "qwen-msd-native"}:
+        from .backends.msd import MsdBackend
+        return MsdBackend(config)
     raise ValueError(f"unsupported backend: {name}")
 
 

@@ -101,7 +101,7 @@ def fatal_error(error):
 
 
 def run_episode(*, sample, config, infer, output_dir, run_tag, method,
-                worker_output, progress=lambda **kw: None, opener=open_game, run_type='formal'):
+                worker_output, progress=lambda **kw: None, opener=open_game, run_type='formal', resume_from=None):
     """Count model decisions, preserve length/error metrics, stop at the frozen turn limit."""
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=False)
@@ -112,15 +112,18 @@ def run_episode(*, sample, config, infer, output_dir, run_tag, method,
     termination, success = 'running', False
     started = time.perf_counter()
     metadata = {}
+    restored = None
 
     def checkpoint():
         value = {'run_tag': run_tag, 'run_type': run_type, 'task_id': sample['task_id'],
             'game': sample['game'], 'seed': sample['seed'], 'method': method,
             'termination': termination, 'success': success, 'environment_steps': steps,
             'invalid_actions': invalid, 'max_turns': config['max_turns'],
-            'episode_wall_seconds': time.perf_counter() - started,
+            'episode_wall_seconds': time.perf_counter() - started + (restored['prior_wall_seconds'] if restored else 0),
             'metrics': aggregate(rows), 'worker_output': str(worker_output),
             'metadata': metadata, 'updated_at': now()}
+        if restored:
+            value['resume'] = {key: restored[key] for key in ('source', 'source_run_tag', 'start_turn', 'prior_wall_seconds', 'recovery_depth')}
         write_json(out / 'episode-summary.json', value)
         return value
 
@@ -136,9 +139,30 @@ def run_episode(*, sample, config, infer, output_dir, run_tag, method,
             raise ValueError('Environment limit or seeded initial observation differs from frozen sample')
         messages = [{'role': 'system', 'content': metadata['instructions'] + '\n\n' + ACTION_INSTRUCTION}]
         feedback = ''
+        start_turn = 0
+        if resume_from is not None:
+            from .balrog_resume import restore_episode
+            restored = restore_episode(resume_from, sample=sample, config=config, method=method,
+                                       env=env, observation=obs, signature=observation_signature)
+            rows, messages, obs = restored['rows'], restored['messages'], restored['observation']
+            steps, invalid, success = restored['steps'], restored['invalid'], restored['success']
+            start_turn = restored['start_turn']
+            if restored['feedback']:
+                feedback = 'Your previous answer had no single valid action. ' + ACTION_INSTRUCTION
+            for index in range(start_turn):
+                for old, new in ((Path(resume_from) / f'assistant-{index:03d}.txt', out / f'assistant-{index:03d}.txt'),
+                                 (Path(resume_from) / 'images' / f'observation-{index:03d}.png', images / f'observation-{index:03d}.png')):
+                    if not old.is_file():
+                        raise ValueError('Missing archived prefix artifact: ' + str(old))
+                    new.symlink_to(old.resolve())
         checkpoint()
         with (out / 'requests.jsonl').open('x') as requests, (out / 'responses.jsonl').open('x') as responses, (out / 'events.jsonl').open('x') as events:
-            for turn in range(config['max_turns']):
+            if restored:
+                for handle, values in ((requests, restored['requests']), (responses, rows), (events, restored['events'])):
+                    for value in values:
+                        handle.write(json.dumps(value, allow_nan=False) + '\n')
+                    handle.flush()
+            for turn in range(start_turn, config['max_turns']):
                 image_path = save_observation(obs, turn)
                 texts = [v for v in obs.get('text', {}).values() if isinstance(v, str) and v]
                 if feedback:
@@ -161,7 +185,7 @@ def run_episode(*, sample, config, infer, output_dir, run_tag, method,
                 elapsed = time.perf_counter() - begin
                 row = normalize_worker_record(record, elapsed, metadata['actions'])
                 row.pop('raw_worker_record')
-                row.update(turn=turn + 1, request_id=request['request_id'], worker_output=str(worker_output))
+                row.update(turn=turn + 1, request_id=request['request_id'], worker_output=str(worker_output), execution_segment=run_tag)
                 if error:
                     row.update(error={'type': type(error).__name__, 'message': str(error)}, status='error')
                     row['measurement_valid'] = bool(record.get('response', {}).get('output_token_ids') or row['timings'].get('model_seconds'))
@@ -210,7 +234,7 @@ def run_episode(*, sample, config, infer, output_dir, run_tag, method,
                     break
             if termination == 'running':
                 termination = 'turn_limit'
-            save_observation(obs, len(rows))
+            save_observation(obs, turn + 1)
         return checkpoint()
     except BaseException as exc:
         termination = ('budget_exhausted' if isinstance(exc, BudgetExpired) else 'interrupted'
@@ -230,8 +254,15 @@ def summarize_run(run_dir, run, *, state, active=None, exit_code=None, error=Non
         episodes.append(ep)
         response_file = path.parent / 'responses.jsonl'
         if response_file.exists():
-            rows.extend(dict(json.loads(line), method=ep['method'], game=ep['game'])
-                        for line in response_file.read_text().splitlines() if line)
+            # Parallel controllers may observe the final record mid-write.
+            # Only complete LF-terminated records belong to this snapshot.
+            snapshot = response_file.read_text()
+            complete = snapshot[:snapshot.rfind('\n') + 1]
+            for line in complete.splitlines():
+                if line:
+                    row = dict(json.loads(line), method=ep['method'], game=ep['game'])
+                    row.setdefault('execution_segment', ep.get('run_tag', run['run_tag']))
+                    rows.append(row)
     completed = [e for e in episodes if e['termination'] in (
         'environment_terminated', 'environment_step_limit', 'turn_limit', 'output_token_limit', 'context_token_limit', 'model_error')]
     summary = {'run_tag': run['run_tag'], 'run_type': 'formal', 'state': state, 'exit_code': exit_code,
@@ -248,6 +279,19 @@ def summarize_run(run_dir, run, *, state, active=None, exit_code=None, error=Non
         summary['per_method'][method]['completed_episodes'] = sum(e['method'] == method for e in completed)
         for game in GAMES:
             summary['per_game_method'][f'{game}/{method}'] = aggregate([r for r in rows if r['method'] == method and r['game'] == game])
+    if run.get('continuation'):
+        recovery = run['continuation']
+        summary['continuation'] = {key: recovery[key] for key in ('source_run', 'source_run_tag', 'original_deadline')}
+        summary['continuation']['inherited_completed_episodes'] = len(recovery['inherited_completed'])
+        summary['continuation']['new_completed_episodes'] = len(completed) - len(recovery['inherited_completed'])
+        summary['per_execution_segment'] = {}
+        for segment in sorted({r['execution_segment'] for r in rows}):
+            segment_rows = [r for r in rows if r['execution_segment'] == segment]
+            summary['per_execution_segment'][segment] = {
+                'metrics': aggregate(segment_rows),
+                'per_method': {method: aggregate([r for r in segment_rows if r['method'] == method]) for method in METHODS},
+                'target_split_layer': recovery['execution_segments'].get(segment, run['workers'])['ar']['target_split_layer']}
+        summary['timing_scope'] += '; placement changed during recovery: compare per_execution_segment, not pooled speed ratios'
     write_json(run_dir / 'summary.json', summary)
     return summary
 
@@ -275,8 +319,9 @@ def execute(run_dir):
         active = dict(value, updated_at=now())
         write_json(run_dir / 'live.json', active)
     try:
-        remaining = datetime.fromisoformat(config['absolute_deadline']).timestamp() - time.time()
-        if remaining <= 0:
+        deadline = config['absolute_deadline']
+        remaining = 0 if deadline is None else datetime.fromisoformat(deadline).timestamp() - time.time()
+        if deadline is not None and remaining <= 0:
             raise BudgetExpired('Original cumulative budget expired')
         with _signals(remaining), Path(run['logs']['wait']).open('x') as wait_log:
             for block in blocks:

@@ -1,5 +1,7 @@
 # SD bench 公共协议
 
+第二组新增 [multimodal_stage2.py](multimodal_stage2.py)：统一显式说明/最终值解析、BALROG完整历史与去历史输入构造、ScienceQA请求字段白名单。该模块独立于第一组历史协议，尚待Qwen驱动接线与真实模型验收；设计见[迁移实验方案](../docs/research/multimodal-agent-transfer.md)。
+
 本目录是可由系统 Python 导入的标准库包，不导入模型框架、不初始化 GPU。公共协议、统计和比较工具位于本层；后端、worker 等独立功能按实际需要建立子目录并补充导航。`__pycache__/` 是 Python 自动生成的可再生缓存。
 
 | 入口 | 用途 |
@@ -152,3 +154,7 @@ InterLV 的 `interlv_agent.py` 只复用连续完全相同且前次成功的只�
 - [balrog_games.py](balrog_games.py)：独立打开离线游戏，返回BALROG标准图片/文本观察和五元组step接口，按seed初始化。
 
 - [balrog_formal.py](balrog_formal.py)：五类游戏交叉的正式控制器，持久worker、64轮上限、截断/失败指标保留与分方法汇总。
+
+- [balrog_resume.py](balrog_resume.py)：从失败归档恢复待生成轮次，验证请求、图像和环境状态；保留历次失败成本及原始输出引用，支持连续中断后的恢复。
+
+- [stage2_balrog.py](stage2_balrog.py)：Qwen/MSD实验的显式说明与最终动作驱动。生成前冻结完整多图历史，严格解析合法动作；分别记录EOS、token/轮次/上下文上限和环境成功。

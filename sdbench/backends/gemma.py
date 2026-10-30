@@ -161,7 +161,15 @@ class GemmaBackend:
             # so FP32 conversion does not overlap BF16/FP32 copies on the GPU.
             target.model.language_model.to(dtype=dtype)
             target.lm_head.to(dtype=dtype)
-        self.target = target.to(self.device).eval()
+        self.placement = None
+        if config.get('target_split_layer') is not None:
+            if str(self.device) != 'cuda:0' or config.get('ar_implementation') == 'native_generate':
+                raise ValueError('Split placement requires cuda:0 and the explicit cache loop')
+            from .gemma_placement import TwoDevicePlacement
+            self.placement = TwoDevicePlacement(target, config['target_split_layer'])
+            self.target = target
+        else:
+            self.target = target.to(self.device).eval()
         self.proposer = None
         if config["method"] != "ar":
             root = Path(__file__).resolve().parents[2]
@@ -197,8 +205,10 @@ class GemmaBackend:
     def release_idle_resources(self):
         """Return unused allocator memory after a request has fully unwound."""
         gc.collect()
-        with self.torch.cuda.device(self.device):
-            self.torch.cuda.empty_cache()
+        devices = (self.placement.primary, self.placement.secondary) if getattr(self, 'placement', None) else (self.device,)
+        for device in devices:
+            with self.torch.cuda.device(device):
+                self.torch.cuda.empty_cache()
 
     def _attention_context(self):
         if self.config.get('sdpa_backend', 'default') == 'efficient':
@@ -214,7 +224,8 @@ class GemmaBackend:
         return DynamicCache()
 
     def _decode_target(self, **kwargs):
-        with self._attention_context():
+        placement = getattr(self, 'placement', None)
+        with self._attention_context(), (placement.forward_scope() if placement else nullcontext()):
             if (kwargs.get('output_hidden_states') and self.proposer is not None
                     and self.config.get('target_feature_mode', 'all') == 'selected'):
                 from .gemma_memory import SelectedHiddenStates
@@ -222,8 +233,13 @@ class GemmaBackend:
                         self.proposer.draft_model.target_layer_ids) as capture:
                     output = self.target(**{**kwargs, 'output_hidden_states': False})
                     output.hidden_states = capture.result()
+                    if placement:
+                        output.hidden_states = placement.gather_hidden(output.hidden_states)
                     return output
-            return self.target(**kwargs)
+            output = self.target(**kwargs)
+            if placement and kwargs.get('output_hidden_states'):
+                output.hidden_states = placement.gather_hidden(output.hidden_states)
+            return output
 
     def _native_ar(self, inputs, generation):
         from .gemma_decode import FiniteLogitsProcessor
@@ -324,6 +340,8 @@ class GemmaBackend:
             if hasattr(self, "source_chat_template_sha256"):
                 comparison.update(source_chat_template_sha256=self.source_chat_template_sha256,
                     tool_image_boundary_policy="inside_tool_response_v1")
+        if getattr(self, 'placement', None):
+            comparison['target_placement'] = self.placement.metadata
         # Resolve processor/transfer work before timing model execution.
         torch.cuda.synchronize()
         preprocess_seconds = time.perf_counter() - total_started

@@ -128,6 +128,91 @@ class FormalGamesTests(unittest.TestCase):
         self.assertEqual(summary['metrics']['completion_tokens'], 3)
         self.assertTrue(self.env.closed)
 
+    def make_interrupted_prefix(self):
+        def infer(request):
+            if request['turn_id'] == 0:
+                return self.response(content='no valid action')
+            if request['turn_id'] == 1:
+                return self.response()
+            record = self.response('error', '')
+            record['response'].update(status='error', output_token_ids=[],
+                error={'stage': 'generate', 'message': 'CUDA out of memory'})
+            raise WorkerResponseError('CUDA out of memory', record=record)
+        with self.assertRaises(WorkerResponseError):
+            self.play(infer)
+        return self.out / 'episode'
+
+    def test_resume_restores_actions_without_repeating_model_calls_or_losing_failure_cost(self):
+        source = self.make_interrupted_prefix()
+        original = {str(p.relative_to(source)): p.read_bytes() for p in source.rglob('*') if p.is_file()}
+        self.env = DummyEnvironment()
+        calls = []
+        def infer(request):
+            calls.append(copy.deepcopy(request))
+            self.assertEqual(self.env.steps, 1)
+            self.assertEqual(request['turn_id'], 2)
+            self.assertEqual(len(request['messages']), 6)
+            return self.response('length')
+        result = run_episode(sample=self.sample, config=self.config, infer=infer,
+            output_dir=self.out / 'resumed', run_tag='cpu-recovery-smoke', method='ar',
+            worker_output=self.out / 'recovery-worker.jsonl', opener=self.opener, run_type='smoke',
+            resume_from=source)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(result['termination'], 'output_token_limit')
+        self.assertEqual(result['environment_steps'], 1)
+        self.assertEqual(result['invalid_actions'], 1)
+        self.assertEqual(result['metrics']['completion_tokens'], 9)
+        self.assertEqual(result['metrics']['responses'], 4)
+        self.assertEqual(result['resume']['start_turn'], 2)
+        self.assertEqual(original, {str(p.relative_to(source)): p.read_bytes() for p in source.rglob('*') if p.is_file()})
+        rows = [json.loads(line) for line in (self.out / 'resumed/responses.jsonl').read_text().splitlines()]
+        self.assertEqual([r['execution_segment'] for r in rows], ['cpu-smoke'] * 3 + ['cpu-recovery-smoke'])
+        self.assertEqual(rows[2]['status'], 'error')
+        self.assertTrue((self.out / 'resumed/assistant-000.txt').is_symlink())
+
+    def test_resume_rejects_divergent_environment_replay_before_any_inference(self):
+        source = self.make_interrupted_prefix()
+        event_path = source / 'events.jsonl'
+        event = json.loads(event_path.read_text())
+        event['observation_signature'] = '0' * 64
+        event_path.write_text(json.dumps(event) + '\n')
+        self.env = DummyEnvironment()
+        def forbidden(request):
+            self.fail('Inference must not run after a replay mismatch')
+        with self.assertRaisesRegex(ValueError, 'replay differs'):
+            run_episode(sample=self.sample, config=self.config, infer=forbidden,
+                output_dir=self.out / 'mismatch', run_tag='cpu-recovery-smoke', method='ar',
+                worker_output=self.out / 'recovery-worker.jsonl', opener=self.opener, run_type='smoke',
+                resume_from=source)
+        self.assertTrue(self.env.closed)
+
+    def test_repeated_recovery_preserves_each_failure_and_does_not_reinfer_prefix(self):
+        source = self.make_interrupted_prefix()
+        self.env = DummyEnvironment()
+        def fail_again(request):
+            self.assertEqual(request['turn_id'], 2)
+            record = self.response('error', '')
+            record['response'].update(status='error', output_token_ids=[],
+                error={'stage': 'generate', 'message': 'CUDA out of memory'})
+            raise WorkerResponseError('CUDA out of memory', record=record)
+        first = self.out / 'first-recovery'
+        with self.assertRaises(WorkerResponseError):
+            run_episode(sample=self.sample, config=self.config, infer=fail_again,
+                output_dir=first, run_tag='recovery-one', method='ar', worker_output='first-worker.jsonl',
+                opener=self.opener, run_type='smoke', resume_from=source)
+        self.env = DummyEnvironment()
+        calls = []
+        def succeed(request):
+            calls.append(request['turn_id'])
+            return self.response('length')
+        result = run_episode(sample=self.sample, config=self.config, infer=succeed,
+            output_dir=self.out / 'second-recovery', run_tag='recovery-two', method='ar',
+            worker_output='second-worker.jsonl', opener=self.opener, run_type='smoke', resume_from=first)
+        self.assertEqual(calls, [2])
+        self.assertEqual(result['metrics']['responses'], 5)
+        self.assertEqual(result['metrics']['completion_tokens'], 9)
+        self.assertEqual(result['resume']['recovery_depth'], 2)
+
     def test_acceptance_uses_counts_and_timing_coverage(self):
         counts = dict(cycle_count=2, verification_cycle_count=2, proposal_count=10,
                       proposed_path_token_count=10, accepted_verified=4, accepted_committed=4,

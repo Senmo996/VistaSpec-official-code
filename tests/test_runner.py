@@ -118,6 +118,16 @@ class RunnerTest(unittest.TestCase):
                                 worker_configs={"ar": CONFIG, "sd": dict(CONFIG, method="vispec")})
         self.assertFalse(result["passed"])
 
+    def test_msd_variants_cannot_pass_with_ar_only_trace(self):
+        for method in ("msd", "msd_vskip"):
+            with self.subTest(method=method):
+                reference = self.records()
+                candidate = deepcopy(reference)
+                candidate[0]["response"]["method"] = method
+                result = compare_matrix([request()], {"ar": reference, "sd": candidate}, {"sd": "ar"})
+                self.assertFalse(result["passed"])
+                self.assertTrue(any("proposal evidence" in e["error"] for e in result["errors"]))
+
 
 if __name__ == "__main__":
     unittest.main()

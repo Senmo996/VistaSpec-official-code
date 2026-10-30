@@ -95,6 +95,21 @@
       "status": "installed_cpu_environment_verified",
       "purpose": "offline easy BALROG game deployment",
       "environment": "envs/balrog-games"
+    },
+    {
+      "name": "MMSpec",
+      "url": "https://github.com/killthefullmoon/MMSpec.git",
+      "commit": "290486861eabd746075ca776adb66175636c1fc0",
+      "local_path": "third_party/MMSpec",
+      "status": "ready",
+      "sparse_paths": [
+        "method",
+        "evaluation",
+        "scripts",
+        "train"
+      ],
+      "patch": "repro/patches/MMSpec.patch",
+      "note": "Stage-two MSD and MSD+ViSkip, Qwen2.5 target; excludes bundled benchmark images."
     }
   ]
 }

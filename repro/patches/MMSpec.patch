@@ -1,0 +1,70 @@
+diff --git a/method/eagle/modeling_qwen2_5_vl_kv.py b/method/eagle/modeling_qwen2_5_vl_kv.py
+index 160b572..b8f05e4 100644
+--- a/method/eagle/modeling_qwen2_5_vl_kv.py
++++ b/method/eagle/modeling_qwen2_5_vl_kv.py
+@@ -1538,13 +1538,16 @@ class Qwen2_5_VLModel(Qwen2_5_VLPreTrainedModel):
+         if (
+             hasattr(self, "tree_mask")
+             and self.tree_mask is not None
+-            and self.config._attn_implementation != "eager"
+         ):
+-            tree_mask = self.tree_mask
++            tree_mask = self.tree_mask.to(causal_mask.device)
+             tree_len = tree_mask.size(-1)
+-            causal_mask[:, :, -tree_len:, -tree_len - 1 : -1][
++            # Branch isolation is required for eager verification too. Locate
++            # the tree by its actual KV prefix, independent of the extra padding
++            # column used when no explicit attention mask was supplied.
++            tree_start = int(past_seen_tokens)
++            causal_mask[:, :, -tree_len:, tree_start : tree_start + tree_len][
+                 tree_mask == 0
+-            ] = causal_mask.min()
++            ] = min_dtype
+ 
+         if (
+             self.config._attn_implementation == "sdpa"
+diff --git a/method/msd/cnets.py b/method/msd/cnets.py
+index 9029821..a1c1947 100644
+--- a/method/msd/cnets.py
++++ b/method/msd/cnets.py
+@@ -237,13 +237,12 @@ class Model(nn.Module):
+                     (inputs_ids_embeds[:,:indice], inputs_embeds[:, indice:indice + image_tokens_num[0]], inputs_ids_embeds[:,indice:]), dim=1
+                 )
+             elif 151652 in input_ids and has_image_tokens_num:    # qwen2_vl
+-                indice = torch.where(input_ids == 151652)[1].item() + 1
+-                inputs_ids_embeds = self.embed_tokens(
+-                    torch.cat((input_ids[:,:indice], input_ids[:,indice + image_tokens_num[0]:]), dim=1)
+-                )
+-                inputs_embeds = torch.cat(
+-                    (inputs_ids_embeds[:,:indice], inputs_embeds[:, indice:indice + image_tokens_num[0]], inputs_ids_embeds[:,indice:]), dim=1
+-                )
++                # Expanded Qwen IDs and visual embeddings have identical length.
++                # Preserve every image span, including unequal spans in Agent history.
++                image_mask = input_ids.eq(151655).unsqueeze(-1)
++                if inputs_embeds.shape[:2] != input_ids.shape:
++                    raise ValueError("Expanded Qwen visual embeddings and IDs disagree")
++                inputs_embeds = torch.where(image_mask, inputs_embeds, self.embed_tokens(input_ids))
+ 
+             else:
+                 inputs_embeds = self.embed_tokens(input_ids)
+@@ -307,14 +306,12 @@ class Model(nn.Module):
+                 new_hidden_state = self.fc(cat_tensor)
+                 new_hidden_state[indice : indice + image_tokens_num[0]] = temp_image_tensor
+             elif 151652 in input_ids and has_image_tokens_num:
+-                ori_input_ids = input_ids
+-                indice = torch.where(ori_input_ids == 151652)[0].item() + 1
+-                temp_image_tensor = inputs_embeds[indice : indice + image_tokens_num[0]].clone()
+-                new_hidden_state = hidden_states.clone()
+-                inputs_embeds[indice] = inputs_embeds[indice + image_tokens_num[0]]
+-                cat_tensor = torch.cat((inputs_embeds, new_hidden_state), dim=-1)
+-                new_hidden_state = self.fc(cat_tensor)
+-                new_hidden_state[indice : indice + image_tokens_num[0]] = temp_image_tensor
++                # MSD bypasses the FC fusion for visual tokens. The original
++                # single-span implementation computes then overwrites these rows;
++                # applying the same rule to each image is identical for one image.
++                fused = self.fc(torch.cat((inputs_embeds, hidden_states), dim=-1))
++                new_hidden_state = torch.where(input_ids.eq(151655).unsqueeze(-1), inputs_embeds, fused)
++
+             else:
+                 new_hidden_state = self.fc(torch.cat((inputs_embeds, hidden_states), dim=-1))
+ 

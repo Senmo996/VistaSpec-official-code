@@ -180,7 +180,9 @@
           "upstream_sha256": "f4b3e63367cdac5008051ffef52727dcc366f13cb7496ed2f5a4cca1d7b7dab0"
         }
       ],
-      "reused": false
+      "reused": false,
+      "local_availability_checked_at": "2026-10-28T15:56:59.720692+08:00",
+      "verification_receipt": "outputs/experiments/smoke/multimodal-agent-transfer/20261028-160825-hivis-checkpoint-resume-63be14/results/model.json"
     },
     {
       "name": "gemma-4-12B-it",
@@ -422,6 +424,38 @@
           "upstream_sha256": null
         }
       ]
+    },
+    {
+      "name": "MSD-Qwen2.5-VL-7B-Instruct",
+      "repo_id": "Cloudriver/MSD-Qwen2.5-VL-7B-Instruct",
+      "revision": "20715f9fee2a1b309b1a0a949ca71b530631fbc2",
+      "files": [
+        {
+          "path": ".gitattributes",
+          "size": 1519,
+          "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361"
+        },
+        {
+          "path": "README.md",
+          "size": 3213,
+          "sha256": "b4b0f5d6921bbb38aaaca7bbb5eb472c37d9d99fe6f37c9d4a9dfa9ba7998b8d"
+        },
+        {
+          "path": "config.json",
+          "size": 1196,
+          "sha256": "a5feebec1d4a81d8363a2f9f1f9030fd25e86befa611e576505b020f8d824e08"
+        },
+        {
+          "path": "pytorch_model.bin",
+          "size": 1607501308,
+          "sha256": "7abebece2d134db012c6c65a9a304b72a3dacb7dae859c1dc2bb60911973547f"
+        }
+      ],
+      "role": "draft",
+      "local_path": "models/MSD-Qwen2.5-VL-7B-Instruct",
+      "status": "verified",
+      "source": "Cloudriver/MMSpec benchmark release; original-author reference is Qwen2-VL, retraining for Qwen2.5 is not established",
+      "verification_run": "outputs/experiments/smoke/multimodal-agent-transfer/20261028-124622-msd-viskip-checkpoint-resume-132949"
     }
   ]
 }

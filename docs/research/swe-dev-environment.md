@@ -1,5 +1,23 @@
 # SWE 开发任务的离线执行环境
 
+## 本机启动预检（2026-10-24）
+
+本节为当前8×A40服务器状态；下方2026-10-21记录属于原服务器，不能作为本机已部署证据。[本机预检](../../outputs/experiments/smoke/swe-environment/20261024-201317-swe-host-preflight-d8dccf/summary.json)于20:13退出1，尚未运行真实SWE Agent或官方评分，GPU调用、模型调用及下载均为0。空闲GPU0/5可供后续双卡FP32检查，现有BALROG任务未中断。
+
+[原始证据](../../outputs/experiments/smoke/swe-environment/20261024-201317-swe-host-preflight-d8dccf/evidence.json)显示当前Ubuntu24.04容器采用`docker-default (enforce)`和seccomp过滤，当前账户无有效capabilities。单独创建user namespace，以及联合user/mount/PID/network/IPC/UTS namespaces，均真实返回`Operation not permitted`。内核user namespace开关为1且数量限额非零，因此不能通过仅修改这两个数值认定问题解决；具体拒绝规则需宿主机/容器平台检查，不能仅由profile名称归因。
+
+本机未安装`/usr/bin/bwrap`，也没有Docker/Podman CLI或已挂载的常见容器socket。项目的开发沙箱和官方rootfs沙箱都使用bwrap及namespace隔离，安装Python包或只补bwrap二进制不足以解决已观测到的权限拒绝。SWE dev数据、固定源码快照、专用CPU依赖和旧入口要求的系统Python3.10也未迁入；Gemma模型已有，但SWE推理链路尚未验收。旧smoke入口还绑定原GPU UUID和单卡65GB门槛，后续应显式适配本机双卡与现有解释器，并单独记录，不改正在运行的BALROG源码。
+
+继续条件是由平台提供支持该隔离方案的执行环境，或提供可用的独立Docker/Podman任务执行环境。平台调整后先重新执行：
+
+```bash
+envs/balrog-games/bin/python -B scripts/check_swe_host.py
+```
+
+此命令只归档实际namespace操作、工具和路径可用性，不加载模型、不下载数据、不修改安全策略。隔离条件就绪后，再恢复固定dev数据/环境、执行真实仓库测试和模型→命令→观察反馈smoke；工程链路通过与修复正确率/官方评分分开验收。正式实验沿用用户不设固定运行时限的要求，有限smoke仍明确样本、步骤及故障检测边界。
+
+## 原服务器开发环境记录
+
 此环境只用于官方 SWE-bench Lite `dev` 中的 `marshmallow-code__marshmallow-1359`。2026-10-21 已完成 Python 导入、911 项原仓库测试收集、3 项原测试执行及操作系统隔离探测；未调用模型，也未运行官方 SWE 评分。
 
 ## 固定输入与实际环境

@@ -18,9 +18,9 @@
 
 当前支持单 batch、单显式 CUDA 设备（默认 `cuda:0`）、BF16 或显式 FP32、eager attention、greedy、`repetition_penalty=1`。默认 `max_context_tokens=4096`，当前最高 8192；预算检查包括完整 prompt、输出上限和 SD 的 `depth+2` 草稿位置余量，超限明确失败，不截断历史。KV 存储按本次 prompt、输出预算和树宽分配，不改模型 RoPE 配置。图像处理固定慢处理器 `use_fast=False`，默认 `min_pixels=3136/max_pixels=262144`；所有历史角色、文本和图像保留，下一请求重新 prefill。比较元数据含原图字节哈希、实际处理后 `pixel_values/image_grid_thw` 的 shape/dtype/字节哈希、input token 哈希、chat template 摘要及实际 EOS/suppress 集合。
 
-FP32 是单独的正确性诊断配置：目标、草稿和 AR 对照同时采用 FP32，关闭 matmul/cudnn 的 TF32，并将实际设置写入比较 metadata。通过 `python scripts/prepare_decode_smoke.py --family qwen --qwen-dtype float32` 准备独立运行。它不能作为 BF16 性能结果；默认 BF16 保持原配置，已经发现的 token 分歧完整保留在 [失败记录](../../outputs/experiments/smoke/decode-consistency/20261021-004809-qwen-decode-matrix/summary.json)。同前缀 BF16/FP32 对照与显存失败见 [诊断目录](../../outputs/experiments/debug/qwen-logit-differences/README.md)。FP16 暂不开放：上游将加 mask 后的无穷值置零可能重新开放被遮 key，不能直接用它替换 BF16。
+FP32 是单独的正确性诊断配置：目标、草稿和 AR 对照同时采用 FP32，关闭 matmul/cudnn 的 TF32，并将实际设置写入比较 metadata。通过 `python scripts/prepare_decode_smoke.py --family qwen --qwen-dtype float32` 准备独立运行。它不能作为 BF16 性能结果；默认 BF16 保持原配置，已经发现的 token 分歧完整保留在 失败记录（本机待恢复：`../../outputs/experiments/smoke/decode-consistency/20261021-004809-qwen-decode-matrix/summary.json`）。同前缀 BF16/FP32 对照与显存失败见 诊断目录（本机待恢复：`../../outputs/experiments/debug/qwen-logit-differences/README.md`）。FP16 暂不开放：上游将加 mask 后的无穷值置零可能重新开放被遮 key，不能直接用它替换 BF16。
 
-FP32的[四轮真实SWE固定请求回放](../../outputs/experiments/smoke/decode-consistency/20261021-020805-qwen-fp32-decode-matrix-replay/summary.json)通过六条路径、20项逐token对照，实际草稿提议与指标复算均通过。观察来自Gemma AR轨迹，Qwen没有重新执行工具；在线Qwen Agent仍须另验。
+FP32的四轮真实SWE固定请求回放（本机待恢复：`../../outputs/experiments/smoke/decode-consistency/20261021-020805-qwen-fp32-decode-matrix-replay/summary.json`）通过六条路径、20项逐token对照，实际草稿提议与指标复算均通过。观察来自Gemma AR轨迹，Qwen没有重新执行工具；在线Qwen Agent仍须另验。
 
 ViSpec 默认 `total_token=30/depth=3/top_k=8/num_q=2`；HiViS 默认 `59/5/10`，可通过 worker 配置显式修改。上游最小补丁保留在各 checkout 的 `git diff`：
 
@@ -53,11 +53,11 @@ envs/qwen-hivis/bin/python -B -m unittest discover -s tests -p 'test_qwen*.py'
 
 当前无维护的子目录。新增目标模型在本目录建立独立模块并登记依赖环境和加载入口；自动生成的 `__pycache__/` 是可再生缓存。
 
-当前扩展验证：Qwen FP32在基础与扩展共7个请求通过，见[扩展汇总](../../outputs/experiments/smoke/decode-consistency/20261021-011745-qwen-fp32-decode-matrix/summary.json)。Gemma BF16真实SWE输入出现相同前缀数值分歧，见[诊断](../../outputs/experiments/debug/gemma-logit-differences/README.md)；不能将基础请求通过解释为全benchmark一致。
+当前扩展验证：Qwen FP32在基础与扩展共7个请求通过，见扩展汇总（本机待恢复：`../../outputs/experiments/smoke/decode-consistency/20261021-011745-qwen-fp32-decode-matrix/summary.json`）。Gemma BF16真实SWE输入出现相同前缀数值分歧，见诊断（本机待恢复：`../../outputs/experiments/debug/gemma-logit-differences/README.md`）；不能将基础请求通过解释为全benchmark一致。
 
-Gemma另支持显式 `dtype=float16`：目标和草稿均用FP16加载，比较metadata记录实际精度，默认仍BF16。此配置来自[单请求诊断](../../outputs/experiments/debug/gemma-logit-differences/20261021-013014-gemma-fp16-prefix/summary.json)，只证明该请求在FP16下AR/EAGLE输出一致；不等同于BF16输出，也不是全任务保证。七请求矩阵已发现FP16图像预填充NaN，故当前不能使用纯FP16完成两类Agent统一比较。视觉patch_dense投影溢出的[诊断证据](../../outputs/experiments/debug/gemma-logit-differences/20261021-013842-gemma-fp16-image-nonfinite/summary.json)已保存。原生generate与显式循环现共用非有限logits检查，拒绝NaN、正无穷和无有限候选；该检查不修补数值。
+Gemma另支持显式 `dtype=float16`：目标和草稿均用FP16加载，比较metadata记录实际精度，默认仍BF16。此配置来自单请求诊断（本机待恢复：`../../outputs/experiments/debug/gemma-logit-differences/20261021-013014-gemma-fp16-prefix/summary.json`），只证明该请求在FP16下AR/EAGLE输出一致；不等同于BF16输出，也不是全任务保证。七请求矩阵已发现FP16图像预填充NaN，故当前不能使用纯FP16完成两类Agent统一比较。视觉patch_dense投影溢出的诊断证据（本机待恢复：`../../outputs/experiments/debug/gemma-logit-differences/20261021-013842-gemma-fp16-image-nonfinite/summary.json`）已保存。原生generate与显式循环现共用非有限logits检查，拒绝NaN、正无穷和无有限候选；该检查不修补数值。
 
-Gemma另提供显式混合配置 `dtype=float16, vision_dtype=bfloat16`：目标先完整BF16加载，只转换文本模块与输出头；视觉原始BF16权重和计算保留，草稿使用FP16。比较元数据同时记录文本/视觉精度。对应准备命令为 `python scripts/prepare_decode_smoke.py --family gemma --gemma-dtype float16 --gemma-vision-dtype bfloat16`。[七请求矩阵](../../outputs/experiments/smoke/decode-consistency/20261021-014215-gemma-fp16-vision-bf16-decode-matrix/summary.json)通过21项对照。[真实SWE四轮交互](../../outputs/experiments/smoke/swe-agent/20261021-020605-swe-agent-gemma-ar-d2fb4e5d/summary.json)已通过链路检查，其[四轮固定回放](../../outputs/experiments/smoke/decode-consistency/20261021-020802-gemma-fp16-vision-bf16-decode-matrix-replay/summary.json)通过原生AR、公共AR、EAGLE-3、DFlash共12项对照。真实多模态Agent与正式性能仍待验证。默认仍全BF16。
+Gemma另提供显式混合配置 `dtype=float16, vision_dtype=bfloat16`：目标先完整BF16加载，只转换文本模块与输出头；视觉原始BF16权重和计算保留，草稿使用FP16。比较元数据同时记录文本/视觉精度。对应准备命令为 `python scripts/prepare_decode_smoke.py --family gemma --gemma-dtype float16 --gemma-vision-dtype bfloat16`。七请求矩阵（本机待恢复：`../../outputs/experiments/smoke/decode-consistency/20261021-014215-gemma-fp16-vision-bf16-decode-matrix/summary.json`）通过21项对照。真实SWE四轮交互（本机待恢复：`../../outputs/experiments/smoke/swe-agent/20261021-020605-swe-agent-gemma-ar-d2fb4e5d/summary.json`）已通过链路检查，其四轮固定回放（本机待恢复：`../../outputs/experiments/smoke/decode-consistency/20261021-020802-gemma-fp16-vision-bf16-decode-matrix-replay/summary.json`）通过原生AR、公共AR、EAGLE-3、DFlash共12项对照。真实多模态Agent与正式性能仍待验证。默认仍全BF16。
 
 
 Gemma现另支持 `dtype=float32, vision_dtype=bfloat16` 正确性模式：目标在CPU加载，文本模块/输出头在CPU转换后整体移入GPU；两种真实草稿同为FP32。禁用CUDA矩阵乘和cuDNN的TF32，并使用`highest`矩阵乘精度；比较元数据记录实际状态。准备命令为 `python scripts/prepare_decode_smoke.py --family gemma --gemma-dtype float32 --gemma-vision-dtype bfloat16`，所有Gemma路径要求至少65000MiB空闲显存。默认仍全BF16，不将正确性模式的耗时解释为默认精度性能。
@@ -67,3 +67,15 @@ Gemma现另支持 `dtype=float32, vision_dtype=bfloat16` 正确性模式：目�
 - [gemma_memory.py](gemma_memory.py)：保留7 token回滚空间的滑窗KV及指定层隐藏状态捕获；Gemma配置显式开启，默认旧路径保留。
 
 Gemma的`generation.repetition_penalty`现支持有限且不小于1的系数，保持temperature=0。原生generate与公共AR/SD目标校验按完整因果前缀应用相同惩罚，草稿提议策略不变；惩罚处理计入原有prefill/verify计时。具体诊断与适用范围见[贪心重复修复](../../docs/research/gemma-greedy-repetition.md)。Qwen路径仍只接受rep=1。
+
+## 双卡Gemma放置
+
+[gemma_placement.py](gemma_placement.py)支持显式target_split_layer=24，将目标解码器分至两个可见CUDA设备，保留FP32文本/草稿及BF16视觉。原单卡默认路径不变；硬件适配和验收见[本机说明](../../docs/research/a40-paired-reproduction.md)。
+
+- [msd.py](msd.py)：第二组Qwen2.5的AR/MSD/MSD＋ViSkip适配，`qwen-msd-native/ar`为原生对照。严格加载、FP32、三轴位置、多图历史与共同EOS/token停止；沿用MMSpec的视觉门控及预取/替换顺序，省略终止后的无用预取。容量与正式配置以[第二组方案](../../docs/research/multimodal-agent-transfer.md)为准。
+
+MSD/ViSkip当前[完整7B接入验收](../../outputs/experiments/smoke/multimodal-agent-transfer/20261028-130921-msd-viskip-fp32-gpu-matrix-e29b96/summary.json)已通过16条短请求及12项AR对照。补丁另修复MMSpec目标在eager模式漏用树分支mask；多图单图兼容、逐节点logits和强制ViSkip的[10项CPU检查](../../outputs/experiments/smoke/multimodal-agent-transfer/20261028-130807-msd-eager-tree-isolation-ff557c/summary.json)通过。此处尚不声称正式长历史容量或加速比。
+
+- [qwen_placement.py](qwen_placement.py)：MSD目标的双卡层放置，视觉/嵌入/输出头和草稿在主卡，分界后的目标层在副卡；逐层移动共享张量并保持分层KV所在设备。当前验证分界为第8层，FP32、TF32关闭。
+
+- [hivis.py](hivis.py)：官方HiViS草稿、共同Qwen目标、ViSkip开关和FP32分块预填充；65535为授权上限。视觉编码按独立图片顺序执行，避免eager注意力跨图屏蔽矩阵平方增长，保留全部图像及原单图调用；实测验收见实验二专题。

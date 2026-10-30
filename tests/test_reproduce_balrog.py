@@ -55,6 +55,17 @@ class ReproductionTests(unittest.TestCase):
                 self.module.materialize_config(self.config(), root=self.root,
                     gpu_uuid='GPU-explicit', budget_hours=hours)
 
+    def test_default_budget_has_no_wall_deadline_and_preserves_task_limits(self):
+        original = self.config()
+        original['absolute_deadline'] = '2000-01-01T00:00:00+00:00'
+        before = json.loads(json.dumps(original))
+        config = self.module.materialize_config(original, root=self.root, gpu_uuid='GPU-explicit')
+        self.assertIsNone(config['absolute_deadline'])
+        self.assertEqual(config['generation'], before['generation'])
+        self.assertEqual(config['max_turns'], 64)
+        self.assertEqual(config['automatic_retries'], 0)
+        self.assertEqual(original, before)
+
     def test_warmup_cannot_escape_repository(self):
         value = self.config()
         value['warmup']['messages'][0]['content'][0]['path'] = '../outside.png'

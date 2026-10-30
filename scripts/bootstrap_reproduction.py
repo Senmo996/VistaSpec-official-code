@@ -27,6 +27,12 @@ MARKER = '.bootstrap-reproduction.json'
 OWNER = 'multi_agent_spec.bootstrap_reproduction.v1'
 HEX_COMMIT = re.compile(r'^[0-9a-f]{40}$')
 _OPERATION_LOG = None
+CUDA_WHEELS = {
+    'torch-2.9.1+cu128-cp312-cp312-manylinux_2_28_x86_64.whl':
+        '7cb4018f4ce68b61fd3ef87dc1c4ca520731c7b5b200e360ad47b612d7844063',
+    'torchvision-0.24.1+cu128-cp312-cp312-manylinux_2_28_x86_64.whl':
+        'cf84eae1d2d12a7d261a7496eca00dd927b71792011b1e84d4162c950eb3201d',
+}
 
 
 def select_records(records, primary, *, all_resources=False):
@@ -74,6 +80,15 @@ def run_command(command, *, cwd=None, timeout=600, input_text=None, env=None):
     except subprocess.TimeoutExpired:
         raise RuntimeError(f'{Path(command[0]).name} exceeded {timeout} seconds') from None
     if result.returncode:
+        if _OPERATION_LOG is not None:
+            # Keep actionable package/network failures without publishing URLs
+            # (which can carry credentials) or credential-bearing environment values.
+            detail = re.sub(r'https?://[^\s]+', '<redacted-url>', (result.stderr or '')[-8000:])
+            for key, value in os.environ.items():
+                if value and len(value) >= 6 and any(word in key.upper() for word in ('TOKEN', 'PASSWORD', 'SECRET', 'API_KEY')):
+                    detail = detail.replace(value, '<redacted-secret>')
+            _OPERATION_LOG.write(json.dumps({'exit_code': result.returncode, 'error_detail': detail}) + '\n')
+            _OPERATION_LOG.flush()
         raise RuntimeError(f'{Path(command[0]).name} failed with exit code {result.returncode}; '
                            'raw child output withheld to avoid exposing credentials')
     return result.stdout
@@ -186,7 +201,33 @@ def ensure_environment(root, name, interpreter, uv):
     env = dict(os.environ, UV_CACHE_DIR=str(Path(root) / 'outputs/cache/reproduction-uv'),
                UV_NO_PROGRESS='1', UV_HTTP_TIMEOUT='60', UV_HTTP_RETRIES='0',
                UV_PYTHON_DOWNLOADS='never')
-    for command in install_commands(root, name, uv):
+    commands = install_commands(root, name, uv)
+    if name == 'gemma' and os.environ.get('REPRO_DIRECT_PYPI') == '1':
+        # Some hosts can reach PyPI directly but not the PyTorch mirror's
+        # duplicate NVIDIA wheels. Preserve every pin while separating indexes.
+        pins = [line.strip() for line in lock.read_text().splitlines() if line.strip() and not line.startswith('#')]
+        cuda = [line for line in pins if line.split('==')[0] in ('torch', 'torchvision')]
+        other = [line for line in pins if line not in cuda]
+        base = [uv, 'pip', 'install', '--python', str(path / 'bin/python'), '--no-deps']
+        pypi_index = os.environ.get('REPRO_PYPI_INDEX', 'https://pypi.org/simple')
+        cuda_index = os.environ.get('REPRO_CUDA_INDEX', 'https://download.pytorch.org/whl/cu128')
+        for index in (pypi_index, cuda_index):
+            parsed = urlsplit(index)
+            if parsed.scheme != 'https' or parsed.username or parsed.password:
+                raise ValueError('Package indexes require public HTTPS URLs without credentials')
+        commands = [base + ['--default-index', pypi_index, *other, 'pip==24.3.1'],
+                    base + ['--default-index', cuda_index, *cuda]]
+        wheelhouse = os.environ.get('REPRO_TORCH_WHEELHOUSE')
+        if wheelhouse:
+            for filename, expected in CUDA_WHEELS.items():
+                wheel_digest = hashlib.sha256()
+                with (Path(wheelhouse) / filename).open('rb') as stream:
+                    for block in iter(lambda: stream.read(8 * 1024 * 1024), b''):
+                        wheel_digest.update(block)
+                if wheel_digest.hexdigest() != expected:
+                    raise ValueError('Cached CUDA wheel differs from official SHA256: ' + filename)
+            commands[-1] = base + ['--no-index', '--find-links', wheelhouse, *cuda]
+    for command in commands:
         run_command(command, cwd=root, timeout=7200, env=env)
     run_command([uv, 'pip', 'check', '--python', path / 'bin/python'], cwd=root, timeout=120, env=env)
     write_marker(path, 'environment', name, ready=True, lock_sha256=digest, python_minor=version)
@@ -340,7 +381,7 @@ def recorded_operation(root, command, operation):
     temporary = directory(root / 'outputs/tmp/smoke' / run_tag,
                           'Temporary build files for this bootstrap invocation; no permanent results.')
     run = dict(run_tag=run_tag, run_type='smoke', purpose='Restore pinned reproduction resources: ' + command,
-               command=[sys.executable, str(Path(__file__).resolve()), *sys.argv[1:]],
+               command=[sys.executable, *sys.argv],
                started_at=stamp.isoformat(), log=str(log_path.relative_to(root)),
                status=str(status_path.relative_to(root)),
                budget={'automatic_retries': 0, 'git_command_seconds': 300,

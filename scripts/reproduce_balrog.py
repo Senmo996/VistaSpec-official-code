@@ -90,15 +90,15 @@ def within_root(root, relative):
     return resolved
 
 
-def materialize_config(protocol, *, root, gpu_uuid, budget_hours, started=None):
-    if isinstance(budget_hours, bool) or not isinstance(budget_hours, (int, float)):
-        raise ValueError('budget-hours must be an explicit positive finite number')
-    if not math.isfinite(budget_hours) or budget_hours <= 0:
-        raise ValueError('budget-hours must be an explicit positive finite number')
+def materialize_config(protocol, *, root, gpu_uuid, budget_hours=None, started=None):
+    if budget_hours is not None and (isinstance(budget_hours, bool)
+            or not isinstance(budget_hours, (int, float))
+            or not math.isfinite(budget_hours) or budget_hours <= 0):
+        raise ValueError('budget-hours must be omitted or a positive finite number')
     started = started or now()
     config = json.loads(json.dumps(protocol))
     try:
-        config['absolute_deadline'] = (started + timedelta(hours=budget_hours)).isoformat()
+        config['absolute_deadline'] = None if budget_hours is None else (started + timedelta(hours=budget_hours)).isoformat()
     except OverflowError:
         raise ValueError('budget-hours is outside the supported datetime range') from None
     config['gpu_uuid'] = gpu_uuid
@@ -136,10 +136,14 @@ def source_hashes(root):
     gpu_driver = root / 'scripts/check_reproduction_decode.py'
     if gpu_driver.is_file():
         paths.append(gpu_driver)
-    for optional in ('scripts/bootstrap_reproduction.py', 'repro/manifest.json'):
+    for optional in ('scripts/bootstrap_reproduction.py', 'scripts/check_balrog_recovery.py',
+                     'scripts/run_balrog_auto_recovery.py', 'repro/manifest.json'):
         path = root / optional
         if path.is_file():
             paths.append(path)
+    paired_driver = root / 'scripts/reproduce_balrog_parallel.py'
+    if paired_driver.is_file():
+        paths.append(paired_driver)
     paths += list((root / 'repro/locks').glob('*.txt'))
     for name in REPOSITORIES:
         checkout = root / 'third_party' / name
@@ -497,7 +501,8 @@ def verify_prepared_run(run_dir, root=ROOT):
         raise ValueError('Controller environment changed; use the validated controller interpreter and rerun checks')
     if not run.get('worker_environment') or worker_environment(root) != run['worker_environment']:
         raise ValueError('Gemma worker environment changed; rerun the bounded GPU check and prepare a new run')
-    if datetime.fromisoformat(json.loads((out / 'config.json').read_text())['absolute_deadline']) <= now():
+    deadline = json.loads((out / 'config.json').read_text())['absolute_deadline']
+    if deadline is not None and datetime.fromisoformat(deadline) <= now():
         raise ValueError('Prepared budget has expired; prepare a new run with an explicit budget')
     return out, run
 
@@ -556,7 +561,7 @@ def main(argv=None):
     check.add_argument('--run-tag')
     prepare = modes.add_parser('prepare', help='Create an independent formal run without inference')
     prepare.add_argument('--gpu', required=True, help='Exact physical nvidia-smi index or UUID')
-    prepare.add_argument('--budget-hours', type=float, required=True)
+    prepare.add_argument('--budget-hours', type=float, help='Optional explicit runtime limit; omitted means no fixed deadline')
     prepare.add_argument('--validation', type=Path, required=True, help='Successful check summary.json from this server')
     prepare.add_argument('--gpu-validation', type=Path, required=True,
                          help='Successful bounded decode check summary.json on the selected GPU')

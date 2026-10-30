@@ -1,5 +1,7 @@
 # 统一投机解码测试环境实施计划
 
+> 2026-10-28 第二组更新：用户允许非原生thinking模型，要求显式说明后解析最终动作；选择Qwen2.5-VL＋ViSpec/HiViS、BALROG重新筛选100成功任务及三组对照。最新约束、资源恢复与上下文边界统一见[迁移实验方案](multimodal-agent-transfer.md)。下文10月21日的thinking选型限制不再作为第二组阻塞项，历史验收不能代替本机检查。
+
 > 2026-10-21 后续要求：长程 Agent 改用原生 thinking 模型，且必须有现成配套草稿，不新增训练。当前选型及 Qwen3-VL + ViSpec 的权重缺口统一见 [资源规划](stage1-resource-setup.md)。下文已完成项属于此前非 thinking 工程验收；Gemma thinking 已接入，新增[四路径固定回放](../../outputs/experiments/smoke/decode-consistency/20261021-223427-gemma-thinking-replay-analysis/README.md)通过32响应/24项一致性及指标复算；两条原Agent的末轮格式错误仍保留failed，解析修复尚未新轨迹复验。当前CPU/GPU进度以资源规划为准。
 
 > 2026-10-21 最新任务选择：多模态主任务改为 [InterLV-Search Level 2](interlv-level2-smoke.md)，先做离线试跑；Level 3 后续加入。下文 MMBC 记录保留为历史证据，新的 benchmark 验收按 Level 2 计划执行。

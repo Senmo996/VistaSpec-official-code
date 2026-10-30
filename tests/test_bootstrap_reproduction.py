@@ -73,6 +73,27 @@ class BootstrapTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'changes'):
             bootstrap.check_checkout(self.root, commit)
 
+    def test_verified_cuda_wheels_preserve_the_environment_lock_digest(self):
+        environment = self.root / 'envs/gemma'
+        (environment / 'bin').mkdir(parents=True)
+        (environment / 'bin/python').write_text('fixture')
+        lock = self.root / 'repro/locks/gemma.txt'
+        lock.parent.mkdir(parents=True)
+        lock.write_text('torch==2.9.1+cu128\ntorchvision==0.24.1+cu128\n')
+        bootstrap.write_marker(environment, 'environment', 'gemma', ready=False)
+        wheelhouse = self.root / 'wheels'
+        wheelhouse.mkdir()
+        (wheelhouse / 'fixture.whl').write_bytes(b'pinned-wheel')
+        wheels = {'fixture.whl': hashlib.sha256(b'pinned-wheel').hexdigest()}
+        def run(argv, **kwargs):
+            return '3.12\n' if '-c' in argv else ''
+        with patch.dict(os.environ, REPRO_DIRECT_PYPI='1', REPRO_TORCH_WHEELHOUSE=str(wheelhouse)), \
+             patch.object(bootstrap, 'CUDA_WHEELS', wheels), patch.object(bootstrap, 'run_command', side_effect=run):
+            bootstrap.ensure_environment(self.root, 'gemma', 'fixture-python', 'uv')
+        marker = bootstrap.ownership(environment, 'environment', 'gemma')
+        self.assertTrue(marker['ready'])
+        self.assertEqual(marker['lock_sha256'], hashlib.sha256(lock.read_bytes()).hexdigest())
+
     def test_expected_patch_is_idempotent_but_extra_changes_rejected(self):
         commit = self.repository()
         (self.root / 'file.txt').write_text('patched\n')
