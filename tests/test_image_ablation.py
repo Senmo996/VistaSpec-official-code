@@ -332,19 +332,36 @@ class RunnerSmokeCheck(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         out = _Path(tmp.name) / '20261030-000000-image-ablation-development-abcdef'
         out.mkdir()
-        (out / 'run.json').write_text(json.dumps(dict(run_type='smoke', source_hashes=hashes)))
+        (out / 'run.json').write_text(json.dumps(dict(run_type='smoke', source_hashes=hashes, gpu_pairs=self.pairs)))
         (out / 'summary.json').write_text(json.dumps(dict(exit_code=0 if passed else 1, check_passed=passed)))
         return out
 
-    def test_formal_requires_a_passed_smoke_of_the_current_code(self):
+    pairs = [['a', 'b'], ['c', 'd']]
+
+    def test_formal_requires_a_passed_smoke_of_the_current_code_and_pairs(self):
         from scripts.common.alfworld_runs import digest
         current = {str(p.relative_to(ROOT)): digest(p) for p in run_image_ablation.source_paths()}
-        run_image_ablation.check_runner_smoke(self.smoke(current))
+        run_image_ablation.check_runner_smoke(self.smoke(current), self.pairs)
+        with self.assertRaisesRegex(ValueError, 'different GPU pairs'):
+            run_image_ablation.check_runner_smoke(self.smoke(current), self.pairs[:1])
         stale = dict(current, **{next(iter(current)): '0' * 64})
         with self.assertRaisesRegex(ValueError, 'changed since the smoke'):
-            run_image_ablation.check_runner_smoke(self.smoke(stale))
+            run_image_ablation.check_runner_smoke(self.smoke(stale), self.pairs)
         with self.assertRaisesRegex(ValueError, 'did not pass'):
-            run_image_ablation.check_runner_smoke(self.smoke(current, passed=False))
+            run_image_ablation.check_runner_smoke(self.smoke(current, passed=False), self.pairs)
+
+    def test_excluding_a_gpu_drops_its_whole_pair(self):
+        source = json.loads((run_image_ablation.SOURCE_RUN / 'run.json').read_text())
+        groups = [[d['uuid'] for d in g] for g in source['groups']]
+        target = next(d for g in source['groups'] for d in g if d['index'] == 4)
+        for key in ('4', target['uuid']):
+            kept, dropped = run_image_ablation.select_pairs((key,))
+            self.assertEqual(len(kept), len(groups) - 1)
+            self.assertIn(target['uuid'], dropped[0])
+            self.assertTrue(all(target['uuid'] not in pair for pair in kept))
+        self.assertEqual(run_image_ablation.select_pairs()[0], groups)
+        with self.assertRaisesRegex(ValueError, 'Unknown GPUs'):
+            run_image_ablation.select_pairs(('99',))
 
 
 if __name__ == '__main__':

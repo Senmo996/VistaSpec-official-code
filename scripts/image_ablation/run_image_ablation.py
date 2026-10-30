@@ -32,7 +32,6 @@ from sdbench.client import StreamWorkerClient, WorkerError, WorkerResponseError
 
 SOURCE_RUN = ROOT / 'outputs/experiments/formal/success-conditioned-agent/20261026-091026-screening-capacity-recovery-cd0dc3'
 MODEL_DIRS = ('models/gemma-4-12B-it', 'models/eagle3_gemma4_12b_ttt7', 'models/dflash_gemma4_12b_block7')
-LANES = 4
 
 
 def interrupt(signum, frame):
@@ -77,7 +76,7 @@ def lane(path, index):
     out = Path(path)
     run = json.loads((out / 'run.json').read_text())
     manifest = json.loads(Path(run['manifest']).read_text())
-    tasks = manifest['tasks'][index::LANES]
+    tasks = manifest['tasks'][index::len(run['gpu_pairs'])]
     pair, order = run['gpu_pairs'][index], run['method_orders'][index]
     prefix = run['logs']['launcher'].removesuffix('.launcher.log')
     budget = run['budget']
@@ -313,14 +312,14 @@ def execute(out):
             raise ValueError('Model files changed after preparation')
         manifest = json.loads(Path(run['manifest']).read_text())
         context = multiprocessing.get_context('spawn')
-        for index in range(LANES):
+        for index in range(len(run['gpu_pairs'])):
             process = context.Process(target=lane, args=(str(out), index), name=f'image-ablation-{index}')
             process.start()
             children.append(process)
         # A lane that stops early does not stop the others; every lane runs to the end of its own plan.
         while any(c.is_alive() for c in children):
             snapshots = {}
-            for index in range(LANES):
+            for index in range(len(run['gpu_pairs'])):
                 p = out / 'results' / f'group{index}-live.json'
                 if p.exists():
                     snapshots[str(index)] = json.loads(p.read_text())
@@ -363,11 +362,30 @@ def source_paths():
     return [Path(__file__), ROOT / 'scripts/image_ablation/image_ablation.py', *sorted((ROOT / 'sdbench').rglob('*.py'))]
 
 
-def check_runner_smoke(runner_check):
-    """A formal run may only cite a passed image-ablation smoke that ran exactly the current code."""
+def select_pairs(exclude=()):
+    """Experiment-one GPU pairs, dropping every pair that contains an excluded GPU (UUID or index)."""
+    source = json.loads((SOURCE_RUN / 'run.json').read_text())
+    exclude = {str(e) for e in exclude}
+    known = {v for group in source['groups'] for d in group for v in (d['uuid'], str(d['index']))}
+    unknown = sorted(exclude - known)
+    if unknown:
+        raise ValueError('Unknown GPUs to exclude: ' + ', '.join(unknown))
+    kept = [[d['uuid'] for d in group] for group in source['groups']
+            if not any(d['uuid'] in exclude or str(d['index']) in exclude for d in group)]
+    dropped = [[d['uuid'] for d in group] for group in source['groups']
+               if any(d['uuid'] in exclude or str(d['index']) in exclude for d in group)]
+    if not kept:
+        raise ValueError('No GPU pair left after exclusion')
+    return kept, dropped
+
+
+def check_runner_smoke(runner_check, gpu_pairs):
+    """A formal run may only cite a passed image-ablation smoke that ran exactly the current code and GPU pairs."""
     check = json.loads((runner_check / 'run.json').read_text())
     if check['run_type'] != 'smoke' or 'image-ablation' not in runner_check.name:
         raise ValueError('Runner check must be an image-ablation smoke')
+    if check['gpu_pairs'] != gpu_pairs:
+        raise ValueError('Runner smoke used different GPU pairs')
     summary = json.loads((runner_check / 'summary.json').read_text())
     if summary.get('exit_code') != 0 or not summary.get('check_passed'):
         raise ValueError('Runner smoke did not pass: ' + str(runner_check))
@@ -377,7 +395,7 @@ def check_runner_smoke(runner_check):
         raise ValueError('Runner code changed since the smoke: ' + ', '.join(changed))
 
 
-def prepare(run_type, data_run, runner_check=None):
+def prepare(run_type, data_run, runner_check=None, exclude_gpus=()):
     data = json.loads((data_run / 'summary.json').read_text())
     if data.get('exit_code') != 0 or not data.get('check_passed'):
         raise ValueError('Data preparation not passed')
@@ -388,7 +406,8 @@ def prepare(run_type, data_run, runner_check=None):
     if run_type == 'formal':
         if runner_check is None:
             raise ValueError('Formal run requires a passed runner smoke')
-        check_runner_smoke(runner_check)
+        check_runner_smoke(runner_check, select_pairs(exclude_gpus)[0])
+    pairs, dropped = select_pairs(exclude_gpus)
     source = json.loads((SOURCE_RUN / 'run.json').read_text())
     workers = {m: deepcopy(source['workers'][m]) for m in METHODS}
     for config in workers.values():
@@ -413,8 +432,8 @@ def prepare(run_type, data_run, runner_check=None):
         repetition_stop_policy='Both conditions and all methods stop at the first token where the output ends with '
                                '>= 8 exact copies of a <= 256-token segment spanning >= 256 tokens (stop_reason '
                                'repetition); EOS has priority. Thresholds fixed before formal data; see protocol.',
-        gpu_pairs=[[d['uuid'] for d in group] for group in source['groups']],
-        method_orders=[list(METHODS[i % 3:] + METHODS[:i % 3]) for i in range(LANES)],
+        gpu_pairs=pairs, excluded_gpu_pairs=dropped, excluded_gpus=sorted(map(str, exclude_gpus)),
+        method_orders=[list(METHODS[i % 3:] + METHODS[:i % 3]) for i in range(len(pairs))],
         schedule='Task rank modulo 4 fixes its GPU pair; one persistent worker per method and pair; method order rotated '
                  'by pair; with_image/text_only order alternates by task rank + turn + pair. Single measured pass.',
         statistics=dict(replicates=10000, seed=20261030,
@@ -429,7 +448,7 @@ def prepare(run_type, data_run, runner_check=None):
         model_identities=model_identities(),
         model_verification='File identities must stay unchanged from preparation; SHA verification from the experiment-one '
                            'resource checks is reused, as in that experiment.',
-        budget=dict(gpu_count=8, lanes=LANES, tasks=manifest['task_count'], source_turns=manifest['source_turns'],
+        budget=dict(gpu_count=2 * len(pairs), lanes=len(pairs), tasks=manifest['task_count'], source_turns=manifest['source_turns'],
             measured_responses=manifest['measured_responses'], warmups_per_worker=1, max_new_tokens=8192,
             max_context_tokens=65536, wall_clock_limit=None, repetition_stop=REPETITION_STOP,
             request_timeout=3600 if run_type == 'formal' else 1800,
@@ -455,8 +474,10 @@ if __name__ == '__main__':
     parser.add_argument('--run-type', choices=['smoke', 'formal'], default='smoke')
     for key in ('run-dir', 'data-run', 'runner-check'):
         parser.add_argument('--' + key, type=Path)
+    parser.add_argument('--exclude-gpus', default='', help='comma-separated GPU UUIDs or indices; their pairs are not used')
     args = parser.parse_args()
     if args.action == 'prepare':
         raise SystemExit(prepare(args.run_type, args.data_run.absolute(),
-                                 args.runner_check.absolute() if args.runner_check else None))
+                                 args.runner_check.absolute() if args.runner_check else None,
+                                 tuple(g for g in args.exclude_gpus.split(',') if g)))
     raise SystemExit(execute(args.run_dir))
