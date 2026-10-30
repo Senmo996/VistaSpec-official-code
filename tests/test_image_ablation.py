@@ -326,5 +326,26 @@ class LaneFaultTolerance(unittest.TestCase):
         self.assertEqual((partial['state'], partial['check_passed']), ('partial', False))
 
 
+class RunnerSmokeCheck(unittest.TestCase):
+    def smoke(self, hashes, passed=True):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        out = _Path(tmp.name) / '20261030-000000-image-ablation-development-abcdef'
+        out.mkdir()
+        (out / 'run.json').write_text(json.dumps(dict(run_type='smoke', source_hashes=hashes)))
+        (out / 'summary.json').write_text(json.dumps(dict(exit_code=0 if passed else 1, check_passed=passed)))
+        return out
+
+    def test_formal_requires_a_passed_smoke_of_the_current_code(self):
+        from scripts.common.alfworld_runs import digest
+        current = {str(p.relative_to(ROOT)): digest(p) for p in run_image_ablation.source_paths()}
+        run_image_ablation.check_runner_smoke(self.smoke(current))
+        stale = dict(current, **{next(iter(current)): '0' * 64})
+        with self.assertRaisesRegex(ValueError, 'changed since the smoke'):
+            run_image_ablation.check_runner_smoke(self.smoke(stale))
+        with self.assertRaisesRegex(ValueError, 'did not pass'):
+            run_image_ablation.check_runner_smoke(self.smoke(current, passed=False))
+
+
 if __name__ == '__main__':
     unittest.main()

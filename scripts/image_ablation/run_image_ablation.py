@@ -358,6 +358,25 @@ def execute(out):
     return code
 
 
+def source_paths():
+    """Code whose hashes bind a run, and a formal run to its smoke."""
+    return [Path(__file__), ROOT / 'scripts/image_ablation/image_ablation.py', *sorted((ROOT / 'sdbench').rglob('*.py'))]
+
+
+def check_runner_smoke(runner_check):
+    """A formal run may only cite a passed image-ablation smoke that ran exactly the current code."""
+    check = json.loads((runner_check / 'run.json').read_text())
+    if check['run_type'] != 'smoke' or 'image-ablation' not in runner_check.name:
+        raise ValueError('Runner check must be an image-ablation smoke')
+    summary = json.loads((runner_check / 'summary.json').read_text())
+    if summary.get('exit_code') != 0 or not summary.get('check_passed'):
+        raise ValueError('Runner smoke did not pass: ' + str(runner_check))
+    current = {str(p.relative_to(ROOT)): digest(p) for p in source_paths()}
+    changed = sorted(n for n in set(current) | set(check['source_hashes']) if current.get(n) != check['source_hashes'].get(n))
+    if changed:
+        raise ValueError('Runner code changed since the smoke: ' + ', '.join(changed))
+
+
 def prepare(run_type, data_run, runner_check=None):
     data = json.loads((data_run / 'summary.json').read_text())
     if data.get('exit_code') != 0 or not data.get('check_passed'):
@@ -369,9 +388,7 @@ def prepare(run_type, data_run, runner_check=None):
     if run_type == 'formal':
         if runner_check is None:
             raise ValueError('Formal run requires a passed runner smoke')
-        check = json.loads((runner_check / 'run.json').read_text())
-        if check['run_type'] != 'smoke' or 'image-ablation' not in runner_check.name:
-            raise ValueError('Runner check must be an image-ablation smoke')
+        check_runner_smoke(runner_check)
     source = json.loads((SOURCE_RUN / 'run.json').read_text())
     workers = {m: deepcopy(source['workers'][m]) for m in METHODS}
     for config in workers.values():
@@ -384,7 +401,7 @@ def prepare(run_type, data_run, runner_check=None):
     for method, config in workers.items():
         write(out / 'workers' / (method + '.json'), config, exclusive=True)
     warmup = json.loads((SOURCE_RUN / 'balrog-warmup.json').read_text())
-    paths = [Path(__file__), ROOT / 'scripts/image_ablation/image_ablation.py', *sorted((ROOT / 'sdbench').rglob('*.py'))]
+    paths = source_paths()
     write(out / 'retries.json', dict(attempts=[]), exclusive=True)
     prerequisites = [str(data_run)] + ([str(runner_check)] if runner_check else [])
     run.update(

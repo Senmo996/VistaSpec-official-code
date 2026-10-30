@@ -12,6 +12,7 @@
 
 - [prepare_image_ablation.py](prepare_image_ablation.py)：CPU 冻结输入，零模型调用。`python3 -B scripts/image_ablation/prepare_image_ablation.py prepare [--development]` 创建并启动归档运行；`execute` 由 launcher 用 `envs/balrog-games/bin/python` 调用（从游戏读取合法动作）。固定集取实验一 BALROG 100 题全部 1051 轮 AR 源请求，逐条核对原始记录与图片哈希；`--development` 取 4 个不在队列内的开发任务的前 2 轮。
 - [run_image_ablation.py](run_image_ablation.py)：四组双卡回放。`prepare --run-type smoke --data-run <开发数据运行>`；正式运行用 `prepare --run-type formal --data-run <固定100题数据运行> --runner-check <已通过的smoke>`。worker 配置、卡组和预热请求复制自实验一成功子集运行；同一条件内三方法逐 token 对照，带图条件另核对源轨迹复现。
+- [smoke_then_formal.py](smoke_then_formal.py)：串联启动。等 8 张预留卡都空闲（每张≤500 MiB，每 60 秒检查一次，写等待日志），运行开发集 smoke；smoke 通过才再次等卡并启动正式运行。由 `scripts/launch_job.sh` 在具名 tmux 会话中执行，用法见文件头。正式运行只接受代码哈希与当前完全一致、且已通过的 smoke。
 - [image_ablation.py](image_ablation.py)：去图请求构造（保留全部文本、校验两条件文本逐字一致）、逐响应测量、方法对照、汇总矩阵和按任务配对的分层 bootstrap。
 - [ablation_runs.py](ablation_runs.py)：本主题的运行目录、launcher 与索引登记。
 
