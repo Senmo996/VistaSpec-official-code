@@ -70,6 +70,20 @@
 
 
 
+
+
+
+
+**误触发（2026-10-30 10:37）**：整理 `scripts/` 目录时用 `--help` 逐个检查入口，以下5个不解析参数的脚本被实际执行，产生对应 smoke 记录；它们不是有意的检查，不作为任何验收证据。`repair_reproduction_sources` 曾将 `third_party/Minigrid-BALROG` 移入其 tmp 目录并按固定提交重建；原检出（同一提交，含 `minigrid.egg-info`）已于10:41放回原位，误建副本保留在 [tmp目录](tmp/smoke/20261030-103742-reproduction-source-checkout-rebuild-31c26c0b/README.md) 的 `minigrid-accidental-rebuild/`。`check_paired_placement` 实际在两张GPU上运行了2项放置测试（约16秒）；其余为已满足的资源检查或立即失败。
+
+- reproduction-bootstrap / `20261030-103742-reproduction-source-checkout-rebuild-31c26c0b`: source-checkout-rebuild, exit=0; [run](experiments/smoke/reproduction-bootstrap/20261030-103742-reproduction-source-checkout-rebuild-31c26c0b/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261030-103742-reproduction-source-checkout-rebuild-31c26c0b/summary.json), [log](logs/other/smoke/20261030-103742-reproduction-source-checkout-rebuild-31c26c0b.20261030-103742-ba8c2894.launcher.log), [status](logs/other/smoke/20261030-103742-reproduction-source-checkout-rebuild-31c26c0b.20261030-103742-ba8c2894.status).
+
+- reproduction-bootstrap / `20261030-103742-reproduction-host-tools-4afc4670`: host-tools, exit=0; [run](experiments/smoke/reproduction-bootstrap/20261030-103742-reproduction-host-tools-4afc4670/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261030-103742-reproduction-host-tools-4afc4670/summary.json), [log](logs/other/smoke/20261030-103742-reproduction-host-tools-4afc4670.20261030-103742-076a5be4.launcher.log), [status](logs/other/smoke/20261030-103742-reproduction-host-tools-4afc4670.20261030-103742-076a5be4.status).
+
+- reproduction-bootstrap / `20261030-103742-reproduction-paired-cpu-unit-checks-dce65b04`: paired-cpu-unit-checks, exit=1; [run](experiments/smoke/reproduction-bootstrap/20261030-103742-reproduction-paired-cpu-unit-checks-dce65b04/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261030-103742-reproduction-paired-cpu-unit-checks-dce65b04/summary.json), [log](logs/other/smoke/20261030-103742-reproduction-paired-cpu-unit-checks-dce65b04.20261030-103742-a1ffac28.launcher.log), [status](logs/other/smoke/20261030-103742-reproduction-paired-cpu-unit-checks-dce65b04.20261030-103742-a1ffac28.status).
+
+- reproduction-bootstrap / `20261030-103717-reproduction-cuda-wheel-cache-cf74c2c1`: cuda-wheel-cache, exit=0; [run](experiments/smoke/reproduction-bootstrap/20261030-103717-reproduction-cuda-wheel-cache-cf74c2c1/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261030-103717-reproduction-cuda-wheel-cache-cf74c2c1/summary.json), [log](logs/other/smoke/20261030-103717-reproduction-cuda-wheel-cache-cf74c2c1.20261030-103717-6b15fdbf.launcher.log), [status](logs/other/smoke/20261030-103717-reproduction-cuda-wheel-cache-cf74c2c1.20261030-103717-6b15fdbf.status).
+
 - reproduction-bootstrap / `20261024-192206-reproduction-paired-cpu-unit-checks-a547da3e`: paired-cpu-unit-checks, exit=0; [run](experiments/smoke/reproduction-bootstrap/20261024-192206-reproduction-paired-cpu-unit-checks-a547da3e/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261024-192206-reproduction-paired-cpu-unit-checks-a547da3e/summary.json), [log](logs/other/smoke/20261024-192206-reproduction-paired-cpu-unit-checks-a547da3e.20261024-192206-004a4e17.launcher.log), [status](logs/other/smoke/20261024-192206-reproduction-paired-cpu-unit-checks-a547da3e.20261024-192206-004a4e17.status).
 
 - reproduction-bootstrap / `20261023-112428-reproduction-official-sampling-config-check-de22a5f8`: official-sampling-config-check, exit=0; [run](experiments/smoke/reproduction-bootstrap/20261023-112428-reproduction-official-sampling-config-check-de22a5f8/run.json), [summary](experiments/smoke/reproduction-bootstrap/20261023-112428-reproduction-official-sampling-config-check-de22a5f8/summary.json), [log](logs/other/smoke/20261023-112428-reproduction-official-sampling-config-check-de22a5f8.20261023-112428-b4e8af75.launcher.log), [status](logs/other/smoke/20261023-112428-reproduction-official-sampling-config-check-de22a5f8.20261023-112428-b4e8af75.status).
@@ -1197,3 +1211,7 @@ Pilot-1 gap diagnosis using archived formal results, no inference. [run](experim
 Pilot-1 gap diagnosis using archived formal results, no inference. [run](experiments/debug/success-conditioned-agent/20261030-095501-pilot1-gap-diagnosis-aa6907/run.json), [summary](experiments/debug/success-conditioned-agent/20261030-095501-pilot1-gap-diagnosis-aa6907/summary.json), [log](logs/profile/debug/20261030-095501-pilot1-gap-diagnosis-aa6907.20261030-095501-16bd10.launcher.log), [status](logs/profile/debug/20261030-095501-pilot1-gap-diagnosis-aa6907.20261030-095501-16bd10.status).
 
 2026-10-30诊断更正：`20261030-095234-pilot1-gap-diagnosis-97b65f`的BALROG bootstrap分层已由`20261030-095501-pilot1-gap-diagnosis-aa6907`修正；原点估计不变，旧结果保留。请使用[最新诊断](experiments/debug/success-conditioned-agent/20261030-095501-pilot1-gap-diagnosis-aa6907/results/diagnosis.md)。
+
+### smoke: BALROG reproduction `20261030-103721-paired-layer-check-d54b92`
+
+Frozen five-task protocol; [run](experiments/smoke/balrog-reproduction/20261030-103721-paired-layer-check-d54b92/run.json), [summary](experiments/smoke/balrog-reproduction/20261030-103721-paired-layer-check-d54b92/summary.json), [log](logs/eval/smoke/20261030-103721-paired-layer-check-d54b92.20261030-103721-ae6f016b.launcher.log), [status](logs/eval/smoke/20261030-103721-paired-layer-check-d54b92.20261030-103721-ae6f016b.status).
