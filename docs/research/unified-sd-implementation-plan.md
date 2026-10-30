@@ -115,7 +115,7 @@ MMBC真实Agent入口的冻结清单契约、工具接线、预算与验收统�
 
 设计沿用已经通过真实权重检查的设置：十条路径默认文本/草稿 FP32，Gemma 视觉 BF16；物理 GPU3 的固定 UUID，最少空闲65000MiB。保留显式精度/GPU参数用于诊断。无需新增推理算法，也不改变请求预算、缺图门槛、模型权重或历史运行。相比要求每次填写全部参数，修正默认入口可直接避免复用旧配置；相比删除BF16选项，保留显式诊断入口便于追溯已有数值问题。
 
-执行位置：更新 `scripts/prepare_decode_smoke.py`、`configs/decode-matrix.json`；回归放入已有 `tests/test_fixed_request_replay.py`，不新增独立文档目录。项目根目录非Git仓库，继续用源码哈希归档，不初始化或提交其他项目。
+执行位置：更新 `scripts/decode/prepare_decode_smoke.py`、`configs/decode-matrix.json`；回归放入已有 `tests/test_fixed_request_replay.py`，不新增独立文档目录。项目根目录非Git仓库，继续用源码哈希归档，不初始化或提交其他项目。
 
 - [x] 先补充失败回归：默认gemma/qwen/all生成正确GPU与精度；矩阵默认值对应已验收设置；显式BF16及GPU覆盖准确写入；无关模型组的显式参数在创建归档前拒绝。
 - [x] 将CLI精度参数的“未传入”与显式值区分；默认采用上述已验收设置。所有Qwen路径均覆盖精度和对应显存门槛，避免基础矩阵改为FP32后显式BF16仍遗留FP32。运行名称只包含实际选中的模型组精度。

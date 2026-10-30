@@ -392,9 +392,9 @@ class OCITest(unittest.TestCase):
 
 class PreparationCLITest(unittest.TestCase):
     def setUp(self):
-        self.assertIsNotNone(importlib.util.find_spec('scripts.prepare_swe_oci'),
+        self.assertIsNotNone(importlib.util.find_spec('scripts.stage1.prepare_swe_oci'),
                              'archived OCI preparation entrypoint missing')
-        self.m = importlib.import_module('scripts.prepare_swe_oci')
+        self.m = importlib.import_module('scripts.stage1.prepare_swe_oci')
         parent = ROOT/'outputs/tmp/smoke'; parent.mkdir(parents=True,exist_ok=True)
         self.temp=tempfile.TemporaryDirectory(dir=parent,prefix='swe-oci-cli-')
         self.addCleanup(self.temp.cleanup); self.path=Path(self.temp.name)

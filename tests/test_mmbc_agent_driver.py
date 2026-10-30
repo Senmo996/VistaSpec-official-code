@@ -19,9 +19,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class DriverTest(unittest.TestCase):
     def setUp(self):
-        spec = importlib.util.find_spec('scripts.run_mmbrowsecomp_agent_smoke')
+        spec = importlib.util.find_spec('scripts.stage1.run_mmbrowsecomp_agent_smoke')
         self.assertIsNotNone(spec, 'MMBC real Agent entrypoint must exist')
-        self.driver = importlib.import_module('scripts.run_mmbrowsecomp_agent_smoke')
+        self.driver = importlib.import_module('scripts.stage1.run_mmbrowsecomp_agent_smoke')
         self.core = importlib.import_module('sdbench.mmbc_agent')
         parent = ROOT / 'outputs/tmp/smoke'
         parent.mkdir(parents=True, exist_ok=True)

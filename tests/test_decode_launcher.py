@@ -8,14 +8,14 @@ import tempfile
 import time
 from unittest.mock import Mock, patch
 
-from scripts.run_decode_matrix import finalize_worker, stop_process
+from scripts.decode.run_decode_matrix import finalize_worker, stop_process
 from sdbench.worker import execute_requests
 from test_worker import CONFIG, Backend, request
 
 
 class DecodeLauncherTest(unittest.TestCase):
     def check_jsonl_matrix(self, *, input_ascii, output_ascii):
-        from scripts import run_decode_matrix as script
+        from scripts.decode import run_decode_matrix as script
         parent = Path(__file__).resolve().parents[1] / "outputs/tmp/smoke"
         parent.mkdir(parents=True, exist_ok=True)
         text = "before\u0085middle\u2028next\u2029after 中文 😀"
@@ -84,7 +84,7 @@ class DecodeLauncherTest(unittest.TestCase):
     def test_exited_group_leader_does_not_leave_descendants_running(self):
         process = Mock(pid=12345)
         process.poll.return_value = 0
-        with patch("scripts.run_decode_matrix.os.killpg") as kill:
+        with patch("scripts.decode.run_decode_matrix.os.killpg") as kill:
             stop_process(process)
         kill.assert_called_once_with(12345, signal.SIGKILL)
 
@@ -92,8 +92,8 @@ class DecodeLauncherTest(unittest.TestCase):
         record = {"name": "fixture"}
         def stop(_):
             signal.getsignal(signal.SIGTERM)(signal.SIGTERM, None)
-        with patch("scripts.run_decode_matrix.stop_process", side_effect=stop), \
-             patch("scripts.run_decode_matrix.write_json") as write:
+        with patch("scripts.decode.run_decode_matrix.stop_process", side_effect=stop), \
+             patch("scripts.decode.run_decode_matrix.write_json") as write:
             with self.assertRaises(InterruptedError):
                 finalize_worker(Mock(returncode=-15), record, "status.json")
         self.assertEqual(write.call_count, 1)
@@ -102,8 +102,8 @@ class DecodeLauncherTest(unittest.TestCase):
     def test_cleanup_failure_still_preserves_worker_state(self):
         process = Mock(returncode=None)
         record = {"name": "fixture"}
-        with patch("scripts.run_decode_matrix.stop_process", side_effect=TimeoutError("still running")), \
-             patch("scripts.run_decode_matrix.write_json") as write:
+        with patch("scripts.decode.run_decode_matrix.stop_process", side_effect=TimeoutError("still running")), \
+             patch("scripts.decode.run_decode_matrix.write_json") as write:
             with self.assertRaisesRegex(RuntimeError, "cleanup"):
                 finalize_worker(process, record, "status.json")
         self.assertEqual(write.call_count, 1)

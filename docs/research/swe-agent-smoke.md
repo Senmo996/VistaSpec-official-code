@@ -1,6 +1,6 @@
 # SWE 开发任务的真实 Agent smoke
 
-[run_swe_agent_smoke.py](../../scripts/run_swe_agent_smoke.py) 将已冻结的 [Agent 循环](../../sdbench/agent.py)、[持久 worker 客户端](../../sdbench/client.py) 和 [SWE 命令沙箱](../../sdbench/swe_tools.py) 接成一条真实轨迹。模型自行选择 bash 命令，命令实际执行后，观察进入下一轮模型请求。开发目标和资源授权见 [统一测试环境计划](unified-sd-implementation-plan.md)，仓库和工具环境见 [SWE 离线环境](swe-dev-environment.md)。
+[run_swe_agent_smoke.py](../../scripts/stage1/run_swe_agent_smoke.py) 将已冻结的 [Agent 循环](../../sdbench/agent.py)、[持久 worker 客户端](../../sdbench/client.py) 和 [SWE 命令沙箱](../../sdbench/swe_tools.py) 接成一条真实轨迹。模型自行选择 bash 命令，命令实际执行后，观察进入下一轮模型请求。开发目标和资源授权见 [统一测试环境计划](unified-sd-implementation-plan.md)，仓库和工具环境见 [SWE 离线环境](swe-dev-environment.md)。
 
 这是单任务工程 smoke。通过表示模型、工具及观察反馈链路符合下述验收条件，不表示修复正确，也不是官方 SWE 评分或正式性能比较。
 
@@ -38,7 +38,7 @@
 当前 thinking smoke 显式选择已验证的文本 FP32、视觉 BF16 配置。此步骤仅准备归档，不启动 GPU 或命令沙箱：
 
 ```bash
-/usr/bin/python3.10 -B scripts/run_swe_agent_smoke.py --prepare \
+/usr/bin/python3.10 -B scripts/stage1/run_swe_agent_smoke.py --prepare \
   --config outputs/experiments/smoke/decode-consistency/20261021-151452-gemma-fp32-vision-bf16-decode-matrix-replay/gemma-ar.config.json
 ```
 
@@ -51,7 +51,7 @@
 归档 launcher 内部调用：
 
 ```bash
-envs/gemma/bin/python -B scripts/run_swe_agent_smoke.py --run \
+envs/gemma/bin/python -B scripts/stage1/run_swe_agent_smoke.py --run \
   outputs/experiments/smoke/swe-agent/<RUN_TAG>
 ```
 

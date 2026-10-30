@@ -237,7 +237,7 @@ LLaVA-1.6 的两个社区 DFlash 草稿需要单独处理：
 
 前次只读检查发现 4 张 A800 80GB 均有其他进程占用，GPU 0 当时可用显存约 39GB。这是资源快照，不代表当前空闲情况；启动前重新检查，不能将低利用率视为设备无人占用。
 
-曾考虑复用 `/data4/zhuhengjie/.conda/vispyid/` 的 Python 3.10、PyTorch 2.7.1+cu126 与 torchvision 0.22.1+cu126。现有 [依赖草案](../../scripts/requirements-stage1.txt) 仅针对旧 MMSpec/ViSpec 组合，不能视为 EAGLE-3 或 DFlash 的已验证环境。新方法确定后重新核对依赖，原环境保持只读；若需多个环境，分别记录实际版本。
+曾考虑复用 `/data4/zhuhengjie/.conda/vispyid/` 的 Python 3.10、PyTorch 2.7.1+cu126 与 torchvision 0.22.1+cu126。现有 [依赖草案](../../scripts/stage1/requirements-stage1.txt) 仅针对旧 MMSpec/ViSpec 组合，不能视为 EAGLE-3 或 DFlash 的已验证环境。新方法确定后重新核对依赖，原环境保持只读；若需多个环境，分别记录实际版本。
 
 前版“3 组权重、2 个仓库、40GiB、2 小时”是旧组合估算，不覆盖现在的两组模型与四种方法；当前资源准备预算与具体执行约束见实施计划。本轮先复用现成草稿，不启动训练。
 
@@ -266,7 +266,7 @@ LLaVA-1.6 的两个社区 DFlash 草稿需要单独处理：
 
 - [模型候选元数据](../../models/manifest.json)：保留旧方案来源用于追溯，不是当前可执行下载清单。
 - [外部代码候选元数据](../../third_party/manifest.json)：尚未包含新方法的固定提交。
-- [旧组合依赖草案](../../scripts/requirements-stage1.txt)：待兼容性核对后更新。
+- [旧组合依赖草案](../../scripts/stage1/requirements-stage1.txt)：待兼容性核对后更新。
 - [实验与准备记录](../../outputs/README.md)
 
 ## Gemma原生工具协议修复（2026-10-21）

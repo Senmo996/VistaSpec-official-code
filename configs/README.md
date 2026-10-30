@@ -7,7 +7,7 @@
 - [resources.json](resources.json)：共享模型、需要下载的模型和上游代码。
 - [decode-matrix.json](decode-matrix.json)：Gemma/Qwen 原生 AR、方法 AR 与 SD 对比矩阵；独立解释器、权重版本和有界 smoke 预算。默认文本/草稿FP32、Gemma视觉BF16、65000MiB空闲门槛，与已验收配置一致。
 
-通过 [prepare_decode_smoke.py](../scripts/prepare_decode_smoke.py) 生成运行配置，默认选择用户指定的物理GPU3 UUID；显式精度/GPU参数可用于独立诊断。完整验证范围与历史数值分歧见[实施计划](../docs/research/unified-sd-implementation-plan.md)。这些默认值用于工程正确性检查，不能据此报告正式性能。
+通过 [prepare_decode_smoke.py](../scripts/decode/prepare_decode_smoke.py) 生成运行配置，默认选择用户指定的物理GPU3 UUID；显式精度/GPU参数可用于独立诊断。完整验证范围与历史数值分歧见[实施计划](../docs/research/unified-sd-implementation-plan.md)。这些默认值用于工程正确性检查，不能据此报告正式性能。
 
 新增方法矩阵或 smoke 参数放在本目录，并在运行时复制到对应 `run.json`。
 
@@ -19,7 +19,7 @@
 
 - [stage1-formal-gemma-setup-normalized.json](stage1-formal-gemma-setup-normalized.json)：官方安装提交归一化修复后的正式配置，追加38项CPU、独立复核和两次真实沙箱证据；保留原失败运行与72小时预算扣减。旧配置保留供失败运行追溯。
 
-当前正式任务范围为SWE和InterLV各200题，seed=42；默认数据路径及数量约束分别位于[正式入口](../scripts/run_stage1_formal.py)和[控制器](../sdbench/formal_run.py)，具体清单见[正式计划](../docs/research/stage1-formal-evaluation.md)。上列历史workers配置只记录原运行，不改写旧冻结证据；此前200题变更时未准备或启动新运行；用户后续授权的启动使用下列InterLV优先配置。
+当前正式任务范围为SWE和InterLV各200题，seed=42；默认数据路径及数量约束分别位于[正式入口](../scripts/stage1/run_stage1_formal.py)和[控制器](../sdbench/formal_run.py)，具体清单见[正式计划](../docs/research/stage1-formal-evaluation.md)。上列历史workers配置只记录原运行，不改写旧冻结证据；此前200题变更时未准备或启动新运行；用户后续授权的启动使用下列InterLV优先配置。
 
 - [stage1-formal-gemma-200-interlv-first.json](stage1-formal-gemma-200-interlv-first.json)：已停止运行的200/200题、InterLV优先历史配置；沿用三模型worker，记录用户跳过新增验证的授权及原72小时预算余量。
 

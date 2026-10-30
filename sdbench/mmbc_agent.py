@@ -53,8 +53,8 @@ BUDGET = {'max_agent_trajectories':6, 'total_seconds':600, 'driver_seconds':570,
           'max_view_image_attempts':2, 'max_context_images':4,
           'max_initial_images':2, 'max_image_pixels':2100000}
 SEARCH_PROVIDERS = {'search_web':'duckduckgo-lite','search_images':'bing'}
-CODE_PATHS = ('scripts/run_mmbrowsecomp_agent_smoke.py', 'sdbench/mmbc_agent.py',
-    'scripts/run_swe_agent_smoke.py', 'scripts/run_decode_matrix.py', 'scripts/launch_job.sh',
+CODE_PATHS = ('scripts/stage1/run_mmbrowsecomp_agent_smoke.py', 'sdbench/mmbc_agent.py',
+    'scripts/stage1/run_swe_agent_smoke.py', 'scripts/decode/run_decode_matrix.py', 'scripts/launch_job.sh',
     'sdbench/agent.py', 'sdbench/client.py', 'sdbench/contracts.py', 'sdbench/benchmarks.py',
     'sdbench/web_tools.py', 'sdbench/web_fetch.py', 'sdbench/search_tools.py',
     'sdbench/duckduckgo_search.py',

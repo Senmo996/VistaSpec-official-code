@@ -83,8 +83,8 @@ def _directory(path, description):
 def _code_hashes(root):
     files = list((root / "sdbench").rglob("*.py"))
     files += [root / "scripts" / name for name in (
-        "run_stage1_formal.py", "run_decode_matrix.py", "run_swe_agent_smoke.py", "prepare_swe_oci.py",
-        "run_interlv_agent_smoke.py")
+        "stage1/run_stage1_formal.py", "decode/run_decode_matrix.py", "stage1/run_swe_agent_smoke.py",
+        "stage1/prepare_swe_oci.py", "stage1/run_interlv_agent_smoke.py")
         if (root / "scripts" / name).is_file()]
     for repository in ("DeepSpec", "Qwen3-VL-Embedding"):
         files.extend((root / "third_party" / repository).rglob("*.py"))
@@ -315,7 +315,7 @@ def prepare_run(*, root, workers_file, datasets, run_tag, run_type="formal", tot
            "warmup_requests": document.get("warmup_requests", []),
            "logs_directory": f"outputs/logs/eval/{run_type}", "launches": "launches/",
            "actual_command": [str(root / controller_python), "-B", "-u",
-                              str(root / "scripts/run_stage1_formal.py"), "run", "--run-dir", str(run_dir)],
+                              str(root / "scripts/stage1/run_stage1_formal.py"), "run", "--run-dir", str(run_dir)],
            "quality_evaluated": False}
     write_json(run_dir / "run.json", run, exclusive=True)
     launcher = "#!/usr/bin/env bash\nset -euo pipefail\nset -o noclobber\n"
@@ -759,7 +759,7 @@ def run_prepared(*, root, run_dir, client_factory=StreamWorkerClient, resources_
                     from .agent import run_agent
                     agent_runner = run_agent
                 if gpu_waiter is None:
-                    from scripts.run_decode_matrix import wait_gpu
+                    from scripts.decode.run_decode_matrix import wait_gpu
                     gpu_waiter = wait_gpu
                 with _signals(remaining), wait_path.open("x") as wait_log:
                     resources = resources_factory(root, run)

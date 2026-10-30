@@ -71,7 +71,7 @@ SWE环境必须提供对应任务的真实仓库和依赖，优先复用官方�
 - [x] 正式控制器数量约束和默认输入路径切换至200/200；同步现有测试fixture，按用户要求不执行测试或smoke。
 - [x] 更新当前实验范围与文档入口，保留旧500/224运行及其历史配置；一小时、不限轮数、各benchmark请求超时和重试规则不变。
 
-当前冻结子集：[SWE 200题](../../outputs/data/swe-bench-verified/78f471bf655a-test-formal-v1-n200-seed42-v1/README.md)、[InterLV 200题](../../outputs/data/interlv-search/307187ff12ce-level2-formal-v2-n200-seed42-v1/README.md)。清单见各自manifest，导出脚本为[prepare_stage1_subset.py](../../scripts/prepare_stage1_subset.py)。只完成离线数据导出及配置/文档修改，未运行测试、smoke或正式推理；原实验累计预算不增加。
+当前冻结子集：[SWE 200题](../../outputs/data/swe-bench-verified/78f471bf655a-test-formal-v1-n200-seed42-v1/README.md)、[InterLV 200题](../../outputs/data/interlv-search/307187ff12ce-level2-formal-v2-n200-seed42-v1/README.md)。清单见各自manifest，导出脚本为[prepare_stage1_subset.py](../../scripts/stage1/prepare_stage1_subset.py)。只完成离线数据导出及配置/文档修改，未运行测试、smoke或正式推理；原实验累计预算不增加。
 
 2026-10-22后续授权：开始正式运行，InterLV的200题先于SWE的200题执行。创建新的配置和RUN_TAG；三方法按块轮换，原72小时预算不重置。执行现有正式准备、加载和预热流程，不追加验证实验。
 

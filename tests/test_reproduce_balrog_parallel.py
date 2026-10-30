@@ -7,13 +7,13 @@ import signal
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from scripts import reproduce_balrog_parallel as parallel
+from scripts.reproduction import reproduce_balrog_parallel as parallel
 from sdbench.balrog_formal import GAMES, summarize_run
 
 
 class ParallelProtocolTests(unittest.TestCase):
     def test_supervisor_continues_after_oom_and_stops_persistent_fresh_failure(self):
-        from scripts import run_balrog_auto_recovery as recovery
+        from scripts.reproduction import run_balrog_auto_recovery as recovery
         for persistent, unlimited in ((False, False), (True, False), (False, True), (True, True)):
             with self.subTest(persistent=persistent, unlimited=unlimited), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
@@ -65,7 +65,7 @@ class ParallelProtocolTests(unittest.TestCase):
                     self.assertIn('same input', summary['error']['message'])
 
     def test_automatic_recovery_only_retries_new_cuda_oom_within_bound(self):
-        from scripts.run_balrog_auto_recovery import automatic_retry_reason
+        from scripts.reproduction.run_balrog_auto_recovery import automatic_retry_reason
         self.assertIsNone(automatic_retry_reason('input-a', None, 0, 3))
         self.assertIsNone(automatic_retry_reason('input-b', 'input-a', 2, 3))
         self.assertIsNotNone(automatic_retry_reason(None, None, 0, 3))

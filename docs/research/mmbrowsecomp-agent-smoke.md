@@ -25,12 +25,12 @@
 
 ## 模型、工具与预算
 
-入口：[准备与执行脚本](../../scripts/run_mmbrowsecomp_agent_smoke.py)、[冻结契约与工具组合](../../sdbench/mmbc_agent.py)。在项目根目录先通过`envs/gemma/bin/python -B scripts/run_mmbrowsecomp_agent_smoke.py --help`查看参数；控制端使用含Pillow的Gemma环境，模型worker按所选配置使用对应环境。
+入口：[准备与执行脚本](../../scripts/stage1/run_mmbrowsecomp_agent_smoke.py)、[冻结契约与工具组合](../../sdbench/mmbc_agent.py)。在项目根目录先通过`envs/gemma/bin/python -B scripts/stage1/run_mmbrowsecomp_agent_smoke.py --help`查看参数；控制端使用含Pillow的Gemma环境，模型worker按所选配置使用对应环境。
 
 开发清单已保存为[manifest.json](../../outputs/data/mmbrowsecomp/cf82a2390aa7-review-v0.2/manifest.json)。准备命令形式如下；大写占位项须替换为实际值，PDF工具通过检查后再启动。
 
 ```bash
-envs/gemma/bin/python -B scripts/run_mmbrowsecomp_agent_smoke.py --prepare \
+envs/gemma/bin/python -B scripts/stage1/run_mmbrowsecomp_agent_smoke.py --prepare \
   --manifest FROZEN_DEV_MANIFEST --task-id DEV_TASK_ID \
   --config PASSED_AR_CONFIG --gpu-uuid GPU_UUID \
   --minimum-free-mib REQUIRED_FREE_MIB \

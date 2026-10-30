@@ -346,7 +346,7 @@ class FormalToolsTest(unittest.TestCase):
             path=self.root/self.resources.interlv[key];path.parent.mkdir(parents=True,exist_ok=True);path.write_text('{}')
         (self.root/self.resources.interlv['index_dir']/'manifest.json').write_text(json.dumps({'embedding':embedding}))
         index=SimpleNamespace(manifest={'assets':{}},embedder=None)
-        with patch('scripts.run_interlv_agent_smoke.index_snapshot',return_value={'synthetic':'hash'}) as snapshot, \
+        with patch('scripts.stage1.run_interlv_agent_smoke.index_snapshot',return_value={'synthetic':'hash'}) as snapshot, \
              patch('sdbench.interlv_retrieval.LocalIndex',return_value=index) as local_index, \
              patch('sdbench.interlv_retrieval.QwenEmbedder',return_value=SimpleNamespace(metadata=embedding)) as encoder:
             self.resources.start_attempt('interlv-level2',{'id':1},self.workspace,self.logs)
@@ -401,7 +401,7 @@ class FormalToolsTest(unittest.TestCase):
         (self.root/self.resources.interlv['index_dir']/'manifest.json').write_text(json.dumps({'embedding':embedding}))
         index=SimpleNamespace(manifest={'assets':{}},embedder=None)
         encoder=SimpleNamespace(metadata=embedding)
-        with patch('scripts.run_interlv_agent_smoke.index_snapshot',return_value={'synthetic':'hash'}), \
+        with patch('scripts.stage1.run_interlv_agent_smoke.index_snapshot',return_value={'synthetic':'hash'}), \
              patch('sdbench.interlv_retrieval.LocalIndex',return_value=index), \
              patch('sdbench.interlv_retrieval.QwenEmbedder',return_value=encoder) as factory, \
              patch.dict(os.environ,{'CUDA_VISIBLE_DEVICES':'synthetic'}):
@@ -516,7 +516,7 @@ class FormalToolsTest(unittest.TestCase):
         for key in ('index_dir','image_root'):(self.root/resources.interlv[key]).mkdir(parents=True)
         for key in ('kb_file','asset_manifest'):
             path=self.root/resources.interlv[key];path.parent.mkdir(parents=True,exist_ok=True);path.write_text('{}')
-        with patch('scripts.run_interlv_agent_smoke.index_snapshot',return_value={'manifest.json':'c'*64}):
+        with patch('scripts.stage1.run_interlv_agent_smoke.index_snapshot',return_value={'manifest.json':'c'*64}):
             with self.assertRaisesRegex(ValueError,'snapshot'):resources._load_interlv()
 
     def test_old_embedding_model_config_key_is_rejected(self):

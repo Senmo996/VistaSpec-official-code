@@ -50,7 +50,7 @@ MMBC 原件和附图复用上游 checkout，不改写、不重复下载。每个
 
 ## 执行与检查
 
-准备入口为 [prepare_benchmark_data.py](../../scripts/prepare_benchmark_data.py)，使用项目已有的 Gemma 环境读取 Parquet/Pillow；模型库不参与执行。运行前按项目规范新建唯一 smoke `run.json`，包含 log/status、预算与命令，并由 `launch_job.sh` 启动。脚本拒绝覆盖已有数据版本目录；重新下载必须在明确的新版本配置下另建目录，不能删掉现有原件重跑。
+准备入口为 [prepare_benchmark_data.py](../../scripts/stage1/prepare_benchmark_data.py)，使用项目已有的 Gemma 环境读取 Parquet/Pillow；模型库不参与执行。运行前按项目规范新建唯一 smoke `run.json`，包含 log/status、预算与命令，并由 `launch_job.sh` 启动。脚本拒绝覆盖已有数据版本目录；重新下载必须在明确的新版本配置下另建目录，不能删掉现有原件重跑。
 
 `budget.max_seconds` 必须为正的有限数值，上限为 600 秒，从进入 `main` 起计算。Linux 父进程监督独立进程组，预算覆盖导入、下载、Parquet、图像检查、哈希、请求写入和 CPU 测试；不依赖 Python 信号处理器及时中断原生扩展。git 与测试进程分别使用 `min(剩余预算, 30秒)`、`min(剩余预算, 60秒)`；预算已耗尽时不再启动子进程。超时终止准备进程组及其仍在运行的后代，回收监督子进程，由父进程写 `exit_code=1`、`timed_out=true`、`error_type=RunBudgetExceeded` 和实际耗时。终止与汇总落盘有少量收尾开销；已写数据及部分文件保留，不在超时路径删除。
 

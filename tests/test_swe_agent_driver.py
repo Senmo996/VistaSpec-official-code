@@ -22,9 +22,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class DriverTest(unittest.TestCase):
     def setUp(self):
-        spec = importlib.util.find_spec("scripts.run_swe_agent_smoke")
+        spec = importlib.util.find_spec("scripts.stage1.run_swe_agent_smoke")
         self.assertIsNotNone(spec, "bounded SWE Agent driver must exist")
-        self.driver = importlib.import_module("scripts.run_swe_agent_smoke")
+        self.driver = importlib.import_module("scripts.stage1.run_swe_agent_smoke")
         parent = ROOT / "outputs/tmp/smoke"
         parent.mkdir(parents=True, exist_ok=True)
         self.temporary = tempfile.TemporaryDirectory(prefix="swe-driver-cpu-", dir=parent)

@@ -31,8 +31,8 @@
 在项目根目录运行：
 
 ```bash
-python3 -B scripts/prepare_alfworld.py prepare
-python3 -B scripts/prepare_alfworld_data.py prepare
+python3 -B scripts/alfworld/prepare_alfworld.py prepare
+python3 -B scripts/alfworld/prepare_alfworld_data.py prepare
 ```
 
 以上入口创建唯一smoke目录与tmux会话，拒绝覆盖已有环境/数据，日志位于outputs/logs/other或data/smoke。已有资源应先检查对应summary与manifest，不重复运行准备入口。
@@ -50,8 +50,8 @@ python3 -B scripts/prepare_alfworld_data.py prepare
 环境与数据已准备成功：4027个原始文本游戏文件，解压数据约361 MiB；实际版本锁、逐文件SHA256及来源在上述归档。下一阶段入口：
 
 ```bash
-envs/alfworld-text/bin/python -B scripts/check_alfworld_text.py prepare
-envs/alfworld-text/bin/python -B scripts/run_alfworld_text.py prepare \
+envs/alfworld-text/bin/python -B scripts/alfworld/check_alfworld_text.py prepare
+envs/alfworld-text/bin/python -B scripts/alfworld/run_alfworld_text.py prepare \
   --cpu-run <已通过的CPU运行目录> \
   --baseline-run outputs/experiments/formal/balrog-reproduction/20261024-193040-balrog-paired-formal-f66a21 \
   --pair 0,5
@@ -105,7 +105,7 @@ GPU开发运行先执行2个固定请求×3种方法的32 token检查，4组AR�
 - [正式运行](../../outputs/experiments/formal/alfworld-text/20261024-205201-alfworld-100-paired-formal-77a5df/README.md)，RUN_TAG=`20261024-205201-alfworld-100-paired-formal-77a5df`；会话`alfworld-20261024-205201-alfworld-100-paired-formal-77a5df`。
 - [实时状态](../../outputs/experiments/formal/alfworld-text/20261024-205201-alfworld-100-paired-formal-77a5df/live.json)、[汇总](../../outputs/experiments/formal/alfworld-text/20261024-205201-alfworld-100-paired-formal-77a5df/summary.json)、[抽样审计](../../outputs/experiments/formal/alfworld-text/20261024-205201-alfworld-100-paired-formal-77a5df/sampling-audit.json)；日志、等待记录及最终status见[run.json](../../outputs/experiments/formal/alfworld-text/20261024-205201-alfworld-100-paired-formal-77a5df/run.json)。
 - [控制器CPU验收](../../outputs/experiments/smoke/alfworld-text/20261024-205131-alfworld-formal-controller-check-e982fc/summary.json)：100任务/300运行项唯一性、完成门槛、加权指标、13条真实AR输入与动作完整回放、截断不执行动作、同输入OOM停止策略共6类检查通过，零新增模型调用。回放中的原始计时不可视为新性能测量。
-- [运行脚本](../../scripts/run_alfworld_formal.py)、[采样/轨迹/汇总实现](../../scripts/alfworld_formal.py)、[CPU验收入口](../../scripts/check_alfworld_formal.py)。现有BALROG和ALFWorld开发脚本保持冻结。
+- [运行脚本](../../scripts/alfworld/run_alfworld_formal.py)、[采样/轨迹/汇总实现](../../scripts/alfworld/alfworld_formal.py)、[CPU验收入口](../../scripts/alfworld/check_alfworld_formal.py)。现有BALROG和ALFWorld开发脚本保持冻结。
 
 2026-10-24 20:55：100个初态均已归档，控制器已进入`waiting_prerequisites`，实际检测ALFWorld测试通过、BALROG为294/300；尚未启动正式GPU worker。最终完成必须四组退出0、300条唯一正式终止记录与结构化汇总齐备。
 

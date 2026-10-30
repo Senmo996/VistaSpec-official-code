@@ -19,7 +19,7 @@ Git 保存本说明和 [manifest.json](manifest.json)，权重由 [新复现入�
 
 完整版本、文件大小与 SHA256 写入清单。共享目录由其他项目维护，不能改写其配置、权重或 README。新增下载按上游名称建目录；下载工具内部 `.cache/` 用于续传，不作为实验结果。
 
-入口：[资源配置](../configs/resources.json)、[准备脚本](../scripts/prepare_resources.py)、[实施计划](../docs/research/unified-sd-implementation-plan.md)。本轮不下载已退出首轮的旧 EAGLE、DREAM 或其他目标模型。
+入口：[资源配置](../configs/resources.json)、[准备脚本](../scripts/decode/prepare_resources.py)、[实施计划](../docs/research/unified-sd-implementation-plan.md)。本轮不下载已退出首轮的旧 EAGLE、DREAM 或其他目标模型。
 
 - Qwen3-VL-Embedding-2B（本机待恢复：`Qwen3-VL-Embedding-2B/README.md`）：InterLV 本地检索编码器，约 4.3 GB；已下载并校验固定 revision，属于检索资源，不属于目标/草稿方法矩阵。
 

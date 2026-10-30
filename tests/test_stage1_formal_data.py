@@ -12,7 +12,7 @@ from sdbench.contracts import validate_request
 from sdbench.interlv_data import missing_image_question_filter
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULE = ROOT / 'scripts/prepare_stage1_formal_data.py'
+MODULE = ROOT / 'scripts/stage1/prepare_stage1_formal_data.py'
 
 
 class Stage1FormalDataTests(unittest.TestCase):

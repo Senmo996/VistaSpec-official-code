@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from scripts import download_reproduction_models as download
+from scripts.reproduction import download_reproduction_models as download
 
 
 class DownloadResumeTests(unittest.TestCase):

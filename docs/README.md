@@ -70,7 +70,7 @@ Gemma原生工具与thinking续接已接入两场景驱动，并通过126项CPU�
 | 真实Agent | [InterLV](research/interlv-level2-smoke.md)新原生轨迹前4轮思考与调用正常，第5轮超时，完整验收未通过；[SWE](research/swe-agent-smoke.md)只更新驱动，本次没有新增真实轨迹 |
 | 工具状态与纠错 | 初始不声明以图搜图，真实图片返回后按状态提供；Gemma使用结构化reasoning/tool_calls及关联tool反馈，解析仅补入实际预填thought前缀，原始token/耗时不改 |
 | 可复用检索索引 | InterLV索引v2（本机待恢复：`../outputs/data/interlv-search/mkgw-qwen3-index-v2/README.md`）：14943文本/12372图片向量，读取前核对版本与哈希 |
-| smoke准备命令 | `python scripts/prepare_decode_smoke.py --family gemma`；family可选qwen/all，实际配置及GPU3入口见[脚本说明](../scripts/README.md) |
+| smoke准备命令 | `python scripts/decode/prepare_decode_smoke.py --family gemma`；family可选qwen/all，实际配置及GPU3入口见[脚本说明](../scripts/README.md) |
 | 正式评测与训练 | [当前2048/rep1.08配置](../configs/stage1-formal-gemma-200-interlv-first-2048-rep108.json)：每集200题，InterLV优先，三种方法；该8192运行已停止；最新2048运行也于15:01:44按用户要求停止，当前无正式任务运行；全部已有指标保留 |
 | 总体完成状态 | [实施计划](research/unified-sd-implementation-plan.md)维护任务清单；[产物索引](../outputs/README.md)维护结果、日志与真实退出状态 |
 

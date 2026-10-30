@@ -36,7 +36,7 @@ ALFWorld使用官方原始PDDL文件及SHA256，排除原100题和train。先按
 
 ## 验收与入口
 
-[运行脚本](../../scripts/screen_success_tasks.py)有独立的scheduler smoke、候选冻结、初始化、持久worker和控制器入口。当前[CPU调度检查](../../outputs/experiments/smoke/success-conditioned-agent/20261025-190152-success-screen-scheduler-check-d02aa3/summary.json)退出0，检查固定候选与旧题不重叠、先完成不优先入选、候选耗尽停止、失败题不进入额外方法、并发领取不重复。模型和episode实现未变化，复用已有三方法GPU验收，不重新跑完整模型检查。
+[运行脚本](../../scripts/success_subset/screen_success_tasks.py)有独立的scheduler smoke、候选冻结、初始化、持久worker和控制器入口。当前[CPU调度检查](../../outputs/experiments/smoke/success-conditioned-agent/20261025-190152-success-screen-scheduler-check-d02aa3/summary.json)退出0，检查固定候选与旧题不重叠、先完成不优先入选、候选耗尽停止、失败题不进入额外方法、并发领取不重复。模型和episode实现未变化，复用已有三方法GPU验收，不重新跑完整模型检查。
 
 正式完成须满足：控制器和所属worker真实退出；目标达成或预算耗尽的原因明确；所有已领取任务有终止记录；选中新增任务AR/EAGLE-3复核完整；summary、筛选清单、失败记录、日志状态和索引齐全。工作流结束不等于两个环境都凑满100题，也不等于已证明三种方法全部成功。
 
@@ -57,8 +57,8 @@ ALFWorld使用官方原始PDDL文件及SHA256，排除原100题和train。先按
 启动命令：
 
 ```bash
-python3 -B scripts/screen_success_tasks.py check-prepare
-python3 -B scripts/screen_success_tasks.py prepare --check-summary <当前通过的smoke目录>/summary.json
+python3 -B scripts/success_subset/screen_success_tasks.py check-prepare
+python3 -B scripts/success_subset/screen_success_tasks.py prepare --check-summary <当前通过的smoke目录>/summary.json
 ```
 
 已有运行正在执行时不要重复prepare；查看上述live/summary即可。停止使用所属tmux会话，控制器会清理自己的worker并保留全部产物。
@@ -75,11 +75,11 @@ python3 -B scripts/screen_success_tasks.py prepare --check-summary <当前通过
 
 续跑复用全部339条正常终止的新候选结果和已有初态，只重新执行中断请求及后续步骤。已确认两次OOM的候选单列资源失败，候选池、顺序和总预算不增加；剩余全局OOM重试2次。初始分配为两组BALROG AR、一组BALROG EAGLE-3、一组ALFWorld DFlash，随后由原调度策略动态调整。旧GPU利用率诊断的计时区间在续跑元数据中引用，未恢复性能调优。
 
-恢复入口为[resume_success_screen.py](../../scripts/resume_success_screen.py)，ALFWorld状态恢复实现为[screening_recovery.py](../../scripts/screening_recovery.py)。仅在原运行已失败且源文件未变、恢复smoke成功时允许创建新运行；已有任务在运行时不要再次启动。
+恢复入口为[resume_success_screen.py](../../scripts/success_subset/resume_success_screen.py)，ALFWorld状态恢复实现为[screening_recovery.py](../../scripts/success_subset/screening_recovery.py)。仅在原运行已失败且源文件未变、恢复smoke成功时允许创建新运行；已有任务在运行时不要再次启动。
 
 ```bash
-python3 -B scripts/resume_success_screen.py prepare-check --source <失败的运行目录>
-python3 -B scripts/resume_success_screen.py resume --source <同一失败目录> --check-run <通过的恢复smoke目录>
+python3 -B scripts/success_subset/resume_success_screen.py prepare-check --source <失败的运行目录>
+python3 -B scripts/success_subset/resume_success_screen.py resume --source <同一失败目录> --check-run <通过的恢复smoke目录>
 ```
 
 09:12，续跑四组均完成预热并进入正式生成，EAGLE-3已保存新响应；BALROG AR从第9轮、ALFWorld DFlash从第24轮接续。339条已完成轨迹的源汇总与恢复证据哈希保持不变。[启动验收](../../outputs/experiments/formal/success-conditioned-agent/20261026-091026-screening-capacity-recovery-cd0dc3/startup-verification.json)保留进程、实际卡组与日志入口。

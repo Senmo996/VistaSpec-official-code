@@ -106,11 +106,11 @@ python -B -m unittest discover -s tests -p 'test_*.py' -v
 [test_reproduce_balrog_parallel.py](test_reproduce_balrog_parallel.py)验证300项不重不漏、卡组隔离和并发汇总的半行处理；[test_gemma_placement.py](test_gemma_placement.py)使用小型随机网络在明确选择的两卡上核对FP32逐位输出、缓存身份和隐藏状态归集，不加载模型权重。整模型验收另见[本机说明](../docs/research/a40-paired-reproduction.md)。
 - [test_reproduction_download.py](test_reproduction_download.py)：镜像哈希不符时拒绝下载，断点文件和旧路径的保留检查。
 
-中断恢复由 `test_balrog_formal.py` 覆盖动作回放、错误状态拒绝、连续两次恢复及失败成本保留；`test_reproduce_balrog_parallel.py` 检查续跑来源、原截止时间、显式取消继承时限、不重复的剩余任务分块、无墙钟闹钟时的停止信号、资源精度限制和有/无时限下的有界OOM自动重启策略。`test_reproduce_balrog.py`检查默认null时限不会改变任务参数或旧协议。归档执行入口为 `envs/balrog-games/bin/python -B scripts/check_reproduction_cpu_units.py test_reproduce_balrog test_balrog_formal test_reproduce_balrog_parallel`。
+中断恢复由 `test_balrog_formal.py` 覆盖动作回放、错误状态拒绝、连续两次恢复及失败成本保留；`test_reproduce_balrog_parallel.py` 检查续跑来源、原截止时间、显式取消继承时限、不重复的剩余任务分块、无墙钟闹钟时的停止信号、资源精度限制和有/无时限下的有界OOM自动重启策略。`test_reproduce_balrog.py`检查默认null时限不会改变任务参数或旧协议。归档执行入口为 `envs/balrog-games/bin/python -B scripts/reproduction/check_reproduction_cpu_units.py test_reproduce_balrog test_balrog_formal test_reproduce_balrog_parallel`。
 
 自动恢复监督器的模拟流程另验证首次OOM后切换来源继续，及相同输入在新进程仍OOM时停止；不调用真实GPU或模型。
 
-- [test_reserved_pair.py](test_reserved_pair.py)：临时GPU预约的非预约组三组放行、诊断失败退出后归队、冻结参数拒绝篡改及OOM恢复命令路由。通过 `envs/balrog-games/bin/python -B scripts/check_reproduction_cpu_units.py test_reserved_pair` 归档检查。
+- [test_reserved_pair.py](test_reserved_pair.py)：临时GPU预约的非预约组三组放行、诊断失败退出后归队、冻结参数拒绝篡改及OOM恢复命令路由。通过 `envs/balrog-games/bin/python -B scripts/reproduction/check_reproduction_cpu_units.py test_reserved_pair` 归档检查。
 
 `test_reserved_pair.py`还覆盖官方采样诊断的进程身份校验、失败后的资源归还、控制/推理双环境核对及Transformers默认None重复惩罚的兼容。最新相关检查共9项通过。
 

@@ -554,7 +554,7 @@ class FormalRunnerTest(unittest.TestCase):
         self.assertEqual(state['clients'], [])
 
     def test_cli_prepare_is_create_only_and_launcher_parses(self):
-        from scripts.run_stage1_formal import main
+        from scripts.stage1.run_stage1_formal import main
         import subprocess
         output = io.StringIO()
         with contextlib.redirect_stdout(output):

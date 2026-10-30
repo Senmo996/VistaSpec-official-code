@@ -1,13 +1,13 @@
 # Stage 1 正式批量控制器
 
-入口为 [run_stage1_formal.py](../../scripts/run_stage1_formal.py)，实现为 [formal_run.py](../../sdbench/formal_run.py)。它将全部公开任务输入、方法配置和执行顺序冻结后，逐块运行真实工具轨迹。持久 worker 协议见 [persistent-worker-client.md](persistent-worker-client.md)。该控制器不读取评分私有文件，也不计算答案准确率。
+入口为 [run_stage1_formal.py](../../scripts/stage1/run_stage1_formal.py)，实现为 [formal_run.py](../../sdbench/formal_run.py)。它将全部公开任务输入、方法配置和执行顺序冻结后，逐块运行真实工具轨迹。持久 worker 协议见 [persistent-worker-client.md](persistent-worker-client.md)。该控制器不读取评分私有文件，也不计算答案准确率。
 
 ## 冻结与运行入口
 
 准备命令只读公开数据并创建新的运行目录，不加载模型、不启动工具或 GPU。正式数据范围固定为 SWE Verified 200 题和 InterLV Level 2 200 题，各运行 AR、EAGLE3、DFlash，共1200个题目×方法运行项（400道独立题目，不含重试）。两个子集seed=42，仅按ID抽样，三方法共用；原500/224输入与旧运行保留。`smoke` 可使用更小的合成公开数据，但不会被改标为正式结果。
 
 ```bash
-envs/interlv-retriever/bin/python -B scripts/run_stage1_formal.py prepare \
+envs/interlv-retriever/bin/python -B scripts/stage1/run_stage1_formal.py prepare \
   --workers /absolute/path/to/validated-three-workers.json \
   --run-type formal \
   --total-seconds 259200 \
@@ -25,7 +25,7 @@ bash outputs/experiments/formal/stage1-live-agent/<RUN_TAG>/launch.sh
 直接调用适用于已有调度器或 CPU 注入测试；真实长任务优先用上述 launcher：
 
 ```bash
-envs/interlv-retriever/bin/python -B scripts/run_stage1_formal.py resume \
+envs/interlv-retriever/bin/python -B scripts/stage1/run_stage1_formal.py resume \
   --run-dir outputs/experiments/formal/stage1-live-agent/<RUN_TAG>
 ```
 

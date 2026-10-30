@@ -39,7 +39,7 @@ class FixedRequestsTest(unittest.TestCase):
                 self.assertEqual(json.loads(archived.read_text()), validate_request(request))
 
     def test_native_tools_cli_rejects_qwen_only_before_creating_archive(self):
-        from scripts import prepare_decode_smoke as script
+        from scripts.decode import prepare_decode_smoke as script
         with self.temporary() as directory:
             root, stderr = Path(directory), io.StringIO()
             with patch.object(script, "ROOT", root), \
@@ -51,7 +51,7 @@ class FixedRequestsTest(unittest.TestCase):
             self.assertFalse(list(root.iterdir()))
 
     def test_native_tools_requires_valid_fixed_requests_before_creating_archive(self):
-        from scripts import prepare_decode_smoke as script
+        from scripts.decode import prepare_decode_smoke as script
         from sdbench.gemma_agent import tool_schemas
         request = {"request_id": "native", "benchmark": "fixture", "task_id": "a", "turn_id": 0,
                    "messages": [{"role": "user", "content": "Inspect."}],
@@ -114,7 +114,7 @@ class FixedRequestsTest(unittest.TestCase):
                     self.assertEqual(run["budget"], expected)
 
     def test_thinking_cli_rejects_qwen_only_before_creating_archive(self):
-        from scripts import prepare_decode_smoke as script
+        from scripts.decode import prepare_decode_smoke as script
         with self.temporary() as directory:
             root, stderr = Path(directory), io.StringIO()
             with patch.object(script, "ROOT", root), \
@@ -131,7 +131,7 @@ class FixedRequestsTest(unittest.TestCase):
         return tempfile.TemporaryDirectory(dir=parent, prefix="fixed-requests-test-")
 
     def test_preserves_full_observations_and_records_source_digest(self):
-        from scripts.prepare_decode_smoke import load_fixed_requests
+        from scripts.decode.prepare_decode_smoke import load_fixed_requests
         request = {"request_id": "task:2", "benchmark": "swe-bench-lite-dev",
                    "task_id": "task", "turn_id": 2,
                    "messages": [{"role": "user", "content": "Fix the issue."},
@@ -149,7 +149,7 @@ class FixedRequestsTest(unittest.TestCase):
             self.assertFalse(source["tools_executed"])
 
     def test_rejects_empty_duplicate_malformed_and_oversized_replay(self):
-        from scripts.prepare_decode_smoke import load_fixed_requests
+        from scripts.decode.prepare_decode_smoke import load_fixed_requests
         request = {"request_id": "a", "benchmark": "fixture", "task_id": "a", "turn_id": 0,
                    "messages": [{"role": "user", "content": "x"}],
                    "generation": {"max_new_tokens": 32}}
@@ -165,7 +165,7 @@ class FixedRequestsTest(unittest.TestCase):
                         load_fixed_requests(path)
 
     def test_unicode_line_separator_preserved_and_unpaired_surrogate_rejected(self):
-        from scripts.prepare_decode_smoke import load_fixed_requests
+        from scripts.decode.prepare_decode_smoke import load_fixed_requests
         request = {"request_id": "unicode", "benchmark": "fixture", "task_id": "a", "turn_id": 0,
                    "messages": [{"role": "user", "content": "before\u2028after"}],
                    "generation": {"max_new_tokens": 32}}
@@ -180,7 +180,7 @@ class FixedRequestsTest(unittest.TestCase):
                 load_fixed_requests(path)
 
     def prepare_fixture(self, root, arguments, *, budget=None):
-        from scripts import prepare_decode_smoke as script
+        from scripts.decode import prepare_decode_smoke as script
         matrix_path = Path(__file__).resolve().parents[1] / "configs/decode-matrix.json"
         matrix = json.loads(matrix_path.read_text())
         if budget is not None:
@@ -293,7 +293,7 @@ class FixedRequestsTest(unittest.TestCase):
             self.assertEqual(run["precision_scope"]["qwen"], "bfloat16")
 
     def test_invalid_gemma_precision_cli_is_rejected_before_creating_archive(self):
-        from scripts import prepare_decode_smoke as script
+        from scripts.decode import prepare_decode_smoke as script
         for arguments in (["--gemma-dtype", "float64"],
                           ["--gemma-dtype", "float32", "--gemma-vision-dtype", "float16"],
                           ["--family", "qwen", "--gemma-dtype", "float32"],

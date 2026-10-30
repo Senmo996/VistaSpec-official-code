@@ -19,7 +19,7 @@
 - [ ] 固定下载 BALROG/SGLang，登记 third_party/manifest.json，逐层检查上游 AGENTS.md；选择驱动兼容依赖，保存pip清单及实际安装命令。先做AR支持检查和草稿模型/权重映射审计，现有weights只读。
 - [ ] 建立独立 envs/sglang（Python3.12）与 envs/balrog（Python3.10），分别隔离GPU和旧Gym依赖。环境安装、导入和设备检查写入独立smoke。只接Crafter，避免无关NetHack/TextWorld依赖影响第一轮。
 - [ ] 为 sdbench/balrog_sglang.py 写 tests/test_balrog_sglang.py：验证thinking启用、完整输出保留、仅thinking+length不重试、投机零分母为null、动作严格解析、请求/图像可追溯。先观察RED，再实现客户端与记录协议。不把服务端请求统计伪装为逐周期token trace。
-- [ ] 新建 scripts/run_balrog_sglang_smoke.py：固定seed、保存每次图像、串行生成与环境step；动作失败与输出截断保留全部有效解码指标。原始JSONL写入results，计时只包含约定模型请求范围，图像导出在外。
+- [ ] 新建 scripts/balrog_sglang/run_balrog_sglang_smoke.py：固定seed、保存每次图像、串行生成与环境step；动作失败与输出截断保留全部有效解码指标。原始JSONL写入results，计时只包含约定模型请求范围，图像导出在外。
 - [ ] 新建独立GPU smoke，通过项目launcher与具名tmux运行；先一条文本和一条图像+thinking AR请求，验证真实模型/temperature/输出上限，再核验已支持的草稿路径。同输入AR/SD对照失败时保留差异并停止该路径，不虚构接受率。未支持的草稿仅做明确、可审计的接口适配，不改权重。
 - [ ] Crafter真实8步以内验收：每步有实际图像、完整思考/动作/结束原因；至少一个有效动作造成环境状态改变；所有输出含失败和截断均保留。核对投机计数定义、请求延迟与端到端耗时区别，记录实际限制。
 - [ ] 汇总可运行组合、真实退出码与下一步建议，更新各README和索引。环境通过、解码通过与完整三方法矩阵通过分别记录。

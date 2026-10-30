@@ -11,7 +11,7 @@
 继续条件是由平台提供支持该隔离方案的执行环境，或提供可用的独立Docker/Podman任务执行环境。平台调整后先重新执行：
 
 ```bash
-envs/balrog-games/bin/python -B scripts/check_swe_host.py
+envs/balrog-games/bin/python -B scripts/stage1/check_swe_host.py
 ```
 
 此命令只归档实际namespace操作、工具和路径可用性，不加载模型、不下载数据、不修改安全策略。隔离条件就绪后，再恢复固定dev数据/环境、执行真实仓库测试和模型→命令→观察反馈smoke；工程链路通过与修复正确率/官方评分分开验收。正式实验沿用用户不设固定运行时限的要求，有限smoke仍明确样本、步骤及故障检测边界。
@@ -87,7 +87,7 @@ bwrap 新建 user、PID、network、IPC 和 UTS namespace，清空宿主环境�
 复用现有资源时先生成新的 run.json 与 launcher：
 
 ```bash
-/usr/bin/python3.10 -B scripts/prepare_swe_environment.py --create \
+/usr/bin/python3.10 -B scripts/stage1/prepare_swe_environment.py --create \
   --version marshmallow-b40a0f4e3382-v2 --verify-existing
 ```
 

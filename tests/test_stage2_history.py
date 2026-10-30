@@ -5,8 +5,8 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT), str(ROOT / 'scripts')]
-from stage2_history import COUNT_KEYS, aggregate, compare_measurements, conditions
+sys.path.insert(0, str(ROOT))
+from scripts.multimodal_transfer.stage2_history import COUNT_KEYS, aggregate, compare_measurements, conditions
 
 
 class HistoryReplayContracts(unittest.TestCase):

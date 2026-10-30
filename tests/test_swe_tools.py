@@ -23,15 +23,15 @@ class AvailabilityTest(unittest.TestCase):
 
 class PreparationTest(unittest.TestCase):
     def test_selects_python3_compatible_universal_wheel(self):
-        module = importlib.import_module("scripts.prepare_swe_environment")
+        module = importlib.import_module("scripts.stage1.prepare_swe_environment")
         self.assertTrue(hasattr(module, "select_wheel"))
         candidate = {"filename": "pytz-2024.2-py2.py3-none-any.whl"}
         self.assertEqual(module.select_wheel([candidate]), candidate)
 
     def test_archive_rejects_parent_path_and_symlinks_before_extraction(self):
-        spec = importlib.util.find_spec("scripts.prepare_swe_environment")
+        spec = importlib.util.find_spec("scripts.stage1.prepare_swe_environment")
         self.assertIsNotNone(spec)
-        module = importlib.import_module("scripts.prepare_swe_environment")
+        module = importlib.import_module("scripts.stage1.prepare_swe_environment")
         for name, kind in (("root/../escape", tarfile.REGTYPE),
                            ("root/link", tarfile.SYMTYPE)):
             with self.subTest(name=name):
@@ -51,7 +51,7 @@ class SnapshotVerificationTest(unittest.TestCase):
     """Mutate synthetic snapshots, never the archived upstream repository."""
 
     def setUp(self):
-        self.module = importlib.import_module("scripts.prepare_swe_environment")
+        self.module = importlib.import_module("scripts.stage1.prepare_swe_environment")
         parent = ROOT / "outputs/tmp/smoke"
         parent.mkdir(parents=True, exist_ok=True)
         self.directory = tempfile.TemporaryDirectory(
@@ -305,7 +305,7 @@ print(json.dumps(state))
     @unittest.skipUnless((ROOT / "envs/swe-marshmallow-py310").exists(),
                          "requires the prepared offline pytest environment")
     def test_collects_node_ids_despite_upstream_verbose_addopts(self):
-        module = importlib.import_module("scripts.prepare_swe_environment")
+        module = importlib.import_module("scripts.stage1.prepare_swe_environment")
         self.assertTrue(hasattr(module, "collect_tests"))
         (self.repo / "setup.cfg").write_text("[tool:pytest]\naddopts = -v\n")
         (self.repo / "tests").mkdir()

@@ -26,6 +26,6 @@
 - [baba-is-ai](baba-is-ai/README.md)：BALROG基础游戏依赖，固定提交`40ae1b29dbc67f2ecea06cc161ed5ca51719e5e3`；用途见[部署说明](../docs/research/balrog-easy-games.md)。
 
 
-新服务器请使用 [固定版本安装器](../scripts/bootstrap_reproduction.py) 的 sources 子命令；历史本地补丁见 [repro/patches](../repro/patches/README.md)。Git 只保存本说明和 manifest，源码工作树由安装生成。
+新服务器请使用 [固定版本安装器](../scripts/reproduction/bootstrap_reproduction.py) 的 sources 子命令；历史本地补丁见 [repro/patches](../repro/patches/README.md)。Git 只保存本说明和 manifest，源码工作树由安装生成。
 
 - [MMSpec](MMSpec/README.md)：第二组MSD/ViSkip固定源码`290486861eabd746075ca776adb66175636c1fc0`。采用稀疏检出保留`method/`、`evaluation/`、`scripts/`、`train/`和上游根文件，不下载其打包图像数据。[多图补丁](../repro/patches/MMSpec.patch)在目标不变的条件下保留所有历史图像的草稿视觉特征；流程见[实验方案](../docs/research/multimodal-agent-transfer.md)。

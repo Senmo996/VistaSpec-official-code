@@ -326,7 +326,7 @@ def execute(run_dir):
         with _signals(remaining), Path(run['logs']['wait']).open('x') as wait_log:
             for block in blocks:
                 for method in block['methods']:
-                    from scripts.run_decode_matrix import wait_gpu
+                    from scripts.decode.run_decode_matrix import wait_gpu
                     progress(method=method, block=block['block'], stage='waiting_gpu')
                     wait_gpu(config['gpu_uuid'], 65000, 600, wait_log)
                     key = f'block-{block["block"]:02d}-{method}'

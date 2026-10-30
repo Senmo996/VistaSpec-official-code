@@ -55,7 +55,7 @@ runner 只有在 `_archive_artifacts()` 成功返回后调用 `handle.mark_archi
 
 ## InterLV 共享索引与独立状态
 
-第一次 InterLV attempt 调用旧入口的 `index_snapshot()`，检查索引、KB 和资产来源；随后用仅含 embedding metadata 的 `LocalIndex` 验证全部向量和图片，再加载一次 `QwenEmbedder` 并核对 metadata。此索引由所有后续 attempt 共享；图片反馈仍保留既有逐次摘要检查。`scripts/run_interlv_agent_smoke.py` 是代码冻结依赖，正式 runner 必须将它纳入 seal。
+第一次 InterLV attempt 调用旧入口的 `index_snapshot()`，检查索引、KB 和资产来源；随后用仅含 embedding metadata 的 `LocalIndex` 验证全部向量和图片，再加载一次 `QwenEmbedder` 并核对 metadata。此索引由所有后续 attempt 共享；图片反馈仍保留既有逐次摘要检查。`scripts/stage1/run_interlv_agent_smoke.py` 是代码冻结依赖，正式 runner 必须将它纳入 seal。
 
 每次 attempt 用原有默认构造器新建 `ToolExecutor(index)`，只在正式资源层把该实例的内部 `max_calls` 设为 `math.inf`，取消固定工具调用次数，再包装成 `StatefulInterLVTools`，独立保存句柄、去重集合、调用统计；schema 随该 attempt 当前合法动作变化。该内部值仅参与比较，不写入 JSON，导出的统计仍为有限数值。传入每次工具调用的正有限剩余时间继续由原 executor 校验和执行。只有实际返回过图片后，才声明 `local_image_search`。说明文本使用 native thinking/function call，并明确一小时轨迹、没有固定轮数和工具调用次数；InterLV 单次模型请求仍限 120 秒。检索源码的原始默认值与构造器校验上限均保持 7，其完整 SHA256 继续为索引已固定的 `37aec1c2be870abce6c5cb00ad4edc54a372713dc72ec43ffda7bfd871a3fce1`；预算调整不更改 embedding 代码、索引 metadata 或向量。此前正式资源层 30 次上限仅为旧运行的历史规则。
 

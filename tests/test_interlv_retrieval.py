@@ -236,7 +236,7 @@ class RetrievalTests(unittest.TestCase):
                          str(self.images / "a.png"))
 
     def test_cli_rejects_kb_subset_before_model_loading_or_destination_creation(self):
-        cli = Path(__file__).resolve().parents[1] / "scripts" / "build_interlv_index.py"
+        cli = Path(__file__).resolve().parents[1] / "scripts" / "stage1/build_interlv_index.py"
         self.assertTrue(cli.exists(), "index build CLI is missing")
         result = subprocess.run([sys.executable, "-B", str(cli), "--kb-file", str(self.kb),
                                  "--image-root", str(self.images), "--output-dir", str(self.output),

@@ -19,7 +19,7 @@
 ```bash
 git clone https://github.com/Senmo996/multimodal_agent_spec.git
 cd multimodal_agent_spec
-python3 scripts/bootstrap_reproduction.py plan
+python3 scripts/reproduction/bootstrap_reproduction.py plan
 ```
 
 随后按指南恢复固定源码、两个隔离环境和三份模型，运行 CPU 初态检查与有限 GPU 一致性检查，再显式选择 GPU 和总时长启动新 formal 运行。新入口没有原服务器的路径、GPU UUID 或旧截止时间；已有运行不会被覆盖。

@@ -75,7 +75,7 @@ python -B -m unittest discover -s tests -p test_stream_worker.py -v
 真实轨迹的接线与产物见 [SWE Agent smoke](swe-agent-smoke.md)。其 `results/requests.jsonl` 保存每轮完整输入，可在新运行中由各方法解码：
 
 ```bash
-python scripts/prepare_decode_smoke.py --family gemma \
+python scripts/decode/prepare_decode_smoke.py --family gemma \
   --gemma-dtype float32 --gemma-vision-dtype bfloat16 \
   --max-context-tokens 8192 --requests-jsonl <实际轨迹目录>/results/requests.jsonl
 ```

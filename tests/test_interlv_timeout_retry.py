@@ -29,7 +29,7 @@ class RetryTests(unittest.TestCase):
     native_fixture = fixtures.DriverTests.native_fixture
 
     def prepare_group(self):
-        from scripts import run_interlv_timeout_retry as retry
+        from scripts.stage1 import run_interlv_timeout_retry as retry
         return retry, retry.prepare(**self.native_fixture())
 
     def executor(self, outcomes, seen):
@@ -117,7 +117,7 @@ class RetryTests(unittest.TestCase):
         self.assertEqual(len(seen), 1)
 
     def test_preparation_reserves_nothing_and_uses_current_native_cli(self):
-        from scripts import run_interlv_timeout_retry as retry
+        from scripts.stage1 import run_interlv_timeout_retry as retry
         d = driver()
         with patch.object(retry, 'prepare', return_value=d.ROOT/'fixture') as prepare, redirect_stdout(io.StringIO()):
             self.assertEqual(d.main(['--prepare', '--gemma-native-tools', '--index-dir', 'index',
@@ -187,7 +187,7 @@ class RetryTests(unittest.TestCase):
             self.assertEqual(retry.run_prepared(group, root=self.tmp_path, execute_attempt=reentrant), 0)
 
     def test_alarm_during_cleanup_is_deferred_until_child_is_reaped(self):
-        from scripts import run_decode_matrix as matrix
+        from scripts.decode import run_decode_matrix as matrix
         process = subprocess.Popen(['sleep', '15'], start_new_session=True)
         old = signal.signal(signal.SIGALRM, matrix.interrupted)
         cleanup = matrix.stop_process
@@ -339,7 +339,7 @@ class RetryTests(unittest.TestCase):
                 except ProcessLookupError: pass
 
     def test_false_timeout_signals_are_not_retryable(self):
-        from scripts import run_interlv_timeout_retry as retry
+        from scripts.stage1 import run_interlv_timeout_retry as retry
         base = {'status': 'failed', 'exit_code': 1, 'warmup_ok': True, 'failure': None,
                 'worker': {'state': 'exited', 'exit_code': -15},
                 'agent': {'termination': 'model_error', 'error_type': 'WorkerTimeoutError'}}

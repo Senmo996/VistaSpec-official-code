@@ -6,7 +6,7 @@
 
 本目录存放项目创建的 Python 虚拟环境。内部 `bin/`、`lib/` 等由 Python 和 pip 管理，不手动整理。共享的 `/data4/zhuhengjie/.conda/vispyid/` 保持只读。
 
-创建入口：[prepare_environments.py](../scripts/prepare_environments.py)。三个环境安装与导入检查已通过，实际包清单与命令见 环境汇总（本机待恢复：`../outputs/experiments/smoke/environment-setup/20261020-235924-prepare-sd-environments/summary.json`）：
+创建入口：[prepare_environments.py](../scripts/decode/prepare_environments.py)。三个环境安装与导入检查已通过，实际包清单与命令见 环境汇总（本机待恢复：`../outputs/experiments/smoke/environment-setup/20261020-235924-prepare-sd-environments/summary.json`）：
 
 - [gemma](gemma/)：Python 3.12，PyTorch 2.9.1 CUDA 12.8，Transformers 5.10.2，运行 DeepSpec 的 Gemma EAGLE-3/DFlash。
 - [qwen-vispec](qwen-vispec/)：继承共享环境的 PyTorch 2.7.1/torchvision 0.22.1，只在本环境安装 Transformers 4.51.3 等方法依赖。

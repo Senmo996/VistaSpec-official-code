@@ -5,15 +5,15 @@
 ## 实现和调用
 
 - [sdbench/swe_oci.py](../../sdbench/swe_oci.py)：HEAD pin、有限预算、项目内可信工具安装、OCI 完整性校验、skopeo 复制和 rootless umoci 解包。
-- [scripts/prepare_swe_oci.py](../../scripts/prepare_swe_oci.py)：生成有唯一 RUN_TAG/LAUNCH_ID 的 smoke 记录、launcher、日志和退出状态。
+- [scripts/stage1/prepare_swe_oci.py](../../scripts/stage1/prepare_swe_oci.py)：生成有唯一 RUN_TAG/LAUNCH_ID 的 smoke 记录、launcher、日志和退出状态。
 - [tests/test_swe_oci.py](../../tests/test_swe_oci.py)：只使用合成输入的 CPU 检查。
 
 ```bash
-/usr/bin/python3.10 -B scripts/prepare_swe_oci.py --create --action tools
-/usr/bin/python3.10 -B scripts/prepare_swe_oci.py --create --action pin-formal
-/usr/bin/python3.10 -B scripts/prepare_swe_oci.py --create --action prepare-dev
+/usr/bin/python3.10 -B scripts/stage1/prepare_swe_oci.py --create --action tools
+/usr/bin/python3.10 -B scripts/stage1/prepare_swe_oci.py --create --action pin-formal
+/usr/bin/python3.10 -B scripts/stage1/prepare_swe_oci.py --create --action prepare-dev
 # 仅在对应正式实例已经 pin 后：
-/usr/bin/python3.10 -B scripts/prepare_swe_oci.py --create --action prepare-instance --instance-id INSTANCE_ID
+/usr/bin/python3.10 -B scripts/stage1/prepare_swe_oci.py --create --action prepare-instance --instance-id INSTANCE_ID
 ```
 
 `--create` 仅写运行记录和文件 launcher；使用返回的 `launch_command` 启动具名 tmux。`--run <run.json>` 才执行，退出时写 summary 和独占创建 status。首次首选旧 dev 实例 `marshmallow-code__marshmallow-1359`；若官方镜像没有发布，保留失败记录，正式实例只做环境身份与导入预检，不能把测试集任务作为调参开发题。

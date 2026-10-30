@@ -67,9 +67,9 @@
 
 ### 可复用入口
 
-- `python -B scripts/prepare_interlv_data.py --help`：仅使用系统 Python 准备冻结数据，输出到新版本目录。
-- `envs/interlv-retriever/bin/python -B scripts/build_interlv_index.py --help`：完整图片通过后，在 GPU 3、禁网 namespace 中建立全 KB 索引；外层 launcher 先归档运行信息。
-- `envs/interlv-retriever/bin/python -B scripts/run_interlv_agent_smoke.py --help`：`--prepare` 绑定完整索引、图片来源与配置，不消耗轨迹预算；生成的 `launch.sh` 用具名 tmux 启动。`--run` 在开始时独占本轮 1 条轨迹预算，失败亦计入，禁止自动换题或重试。
+- `python -B scripts/stage1/prepare_interlv_data.py --help`：仅使用系统 Python 准备冻结数据，输出到新版本目录。
+- `envs/interlv-retriever/bin/python -B scripts/stage1/build_interlv_index.py --help`：完整图片通过后，在 GPU 3、禁网 namespace 中建立全 KB 索引；外层 launcher 先归档运行信息。
+- `envs/interlv-retriever/bin/python -B scripts/stage1/run_interlv_agent_smoke.py --help`：`--prepare` 绑定完整索引、图片来源与配置，不消耗轨迹预算；生成的 `launch.sh` 用具名 tmux 启动。`--run` 在开始时独占本轮 1 条轨迹预算，失败亦计入，禁止自动换题或重试。
 - `python -B -m unittest tests.test_interlv_data tests.test_interlv_retrieval tests.test_interlv_agent_driver -v`：42 项合成 CPU 检查。真实问题、评分答案不得打印至工具输出。
 
 ## 已授权的单项图片排除与实施计划
@@ -157,7 +157,7 @@
 
 目标：以真实检索器已经提交的图片编号生成工具状态；初始不展示以图搜图或虚构编号，成功或失败的工具反馈附当前可用动作。包装现有ToolExecutor，不修改检索编码器、索引或解码后端；保持完整历史和一次模型动作对应一次工具尝试，不添加隐藏重试或强制改写动作。
 
-文件：新增`sdbench/interlv_agent.py`和`tests/test_interlv_agent_tools.py`；修改`scripts/run_interlv_agent_smoke.py`与`tests/test_interlv_agent_driver.py`。Agent包装器从现有`stats.provenance`读取已提交编号，成功反馈追加JSON工具状态，异常反馈保留原类型/信息并追加可执行建议；资源排除等终止反馈原样传递。初始系统消息说明以最新工具状态为准，后续状态随工具观测追加，不删除或替换过去消息。
+文件：新增`sdbench/interlv_agent.py`和`tests/test_interlv_agent_tools.py`；修改`scripts/stage1/run_interlv_agent_smoke.py`与`tests/test_interlv_agent_driver.py`。Agent包装器从现有`stats.provenance`读取已提交编号，成功反馈追加JSON工具状态，异常反馈保留原类型/信息并追加可执行建议；资源排除等终止反馈原样传递。初始系统消息说明以最新工具状态为准，后续状态随工具观测追加，不删除或替换过去消息。
 
 ```python
 # 新模块接口及恢复判定：仅后续成功工具调用能清除待恢复错误。
@@ -212,7 +212,7 @@ run_agent(..., native_tool_protocol=False, tool_schema_provider=None)
 
 - [x] 核心RED：在tests/test_gemma_agent.py、tests/test_agent.py、tests/test_gemma_messages.py或test_gemma_precision.py验证：两轮真实结构化工具/图片顺序、reasoning保留、无user转换、已预填thought的补全解析、原始token/时间不变、错误不派发、旧默认行为不变、非法开关拒绝。
 - [x] 核心GREEN：新增sdbench/gemma_agent.py；修改sdbench/agent.py与sdbench/backends/gemma.py。先完成核心CPU和规格复核，再做质量复核；不修改目标权重或第三方模板。
-- [x] 驱动RED/GREEN：修改scripts/run_swe_agent_smoke.py、scripts/run_interlv_agent_smoke.py及对应tests；Gemma新配置启用原生协议和匹配提示，SWE只接线不新增轨迹，InterLV使用单独native-tools一次性预约，旧额度不可复用。scripts/prepare_decode_smoke.py增加--gemma-native-tools参数并让四路径一致；旧默认不变。
+- [x] 驱动RED/GREEN：修改scripts/stage1/run_swe_agent_smoke.py、scripts/run_interlv_agent_smoke.py及对应tests；Gemma新配置启用原生协议和匹配提示，SWE只接线不新增轨迹，InterLV使用单独native-tools一次性预约，旧额度不可复用。scripts/prepare_decode_smoke.py增加--gemma-native-tools参数并让四路径一致；旧默认不变。
 - [x] CPU实际模板检查：完整工具回合的原生思考续接、原始图片顺序和输入预算；旧请求与派生请求分开记录。每个CPU阶段最多180秒，0GPU，保留RED和所有失败。
 - [x] 有界GPU诊断：固定旧InterLV turn_id=2和4两个有图观察，各做旧协议/原生协议对照，共最多4请求；GPU3，32768输出/65536上下文，单请求600秒、总1800秒、0重试。旧错误历史保留为显式纠错消息，不把畸形首轮提取成有效动作。记录思考token、动作/格式状态、输出上限和停止原因，不把prompt差异藏入性能比较。
 - [x] 新协议真实smoke：当前修复范围新增1条InterLV开发轨迹，7轮、600秒/请求、1200秒任务、1800秒全程、GPU3、60秒资源等待、0重试。冻结独立预约和源码，复用索引。是否出现非空后续思考、真实图像反馈及错误恢复都按原始结果报告；失败不得自动追加。
@@ -255,7 +255,7 @@ run_agent(..., native_tool_protocol=False, tool_schema_provider=None)
 准备入口仍为：
 
 ```bash
-envs/interlv-retriever/bin/python -B scripts/run_interlv_agent_smoke.py --prepare --gemma-native-tools \
+envs/interlv-retriever/bin/python -B scripts/stage1/run_interlv_agent_smoke.py --prepare --gemma-native-tools \
   --index-dir outputs/data/interlv-search/mkgw-qwen3-index-v2 \
   --kb-file outputs/data/interlv-search/mkgw-reconstructed-v6/kgdb.jsonl \
   --image-root outputs/data/interlv-search/mkgw-reconstructed-v6/images \

@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DRIVER = ROOT / "scripts/run_search_chain_smoke.py"
+DRIVER = ROOT / "scripts/stage1/run_search_chain_smoke.py"
 IMAGE = "https://p1.ssl.qhimg.com/actual/result.png?size=original&v=1"
 SOURCE = "https://source.example/python-logo"
 BUDGET = {"max_calls": 4, "max_bytes_per_call": 3145728,

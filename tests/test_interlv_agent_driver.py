@@ -22,7 +22,7 @@ def raises(kind, match=None):
 
 
 def driver():
-    from scripts import run_interlv_agent_smoke
+    from scripts.stage1 import run_interlv_agent_smoke
     return run_interlv_agent_smoke
 
 
@@ -174,7 +174,7 @@ class DriverTests(unittest.TestCase):
 
     def test_native_tools_cli_implies_thinking_and_requires_prepare(self):
         d = driver()
-        from scripts import run_interlv_timeout_retry as retry
+        from scripts.stage1 import run_interlv_timeout_retry as retry
         with patch.object(retry, 'prepare', return_value=d.ROOT / 'fixture') as prepare, redirect_stdout(io.StringIO()):
             self.assertEqual(d.main(['--prepare', '--gemma-native-tools', '--index-dir', 'index',
                                     '--kb-file', 'kb', '--image-root', 'images']), 0)
@@ -210,7 +210,7 @@ class DriverTests(unittest.TestCase):
         embedder = SimpleNamespace(metadata={'fixture': True})
         with patch.object(d, 'net_namespace', return_value='net:[synthetic-offline]'), \
                 patch.dict(os.environ, environment), redirect_stdout(io.StringIO()), \
-                patch('scripts.run_decode_matrix.wait_gpu', return_value=70000), \
+                patch('scripts.decode.run_decode_matrix.wait_gpu', return_value=70000), \
                 patch.object(d, 'validate_index_before_loading', return_value=SimpleNamespace(embedder=embedder)), \
                 patch('sdbench.interlv_retrieval.QwenEmbedder', return_value=embedder), \
                 patch('sdbench.interlv_retrieval.ToolExecutor'), \
@@ -456,7 +456,7 @@ class DriverTests(unittest.TestCase):
         directory = d.prepare(**self.prepared_fixture())
         environment = {'HF_HUB_OFFLINE': '1', 'TRANSFORMERS_OFFLINE': '1', 'CUDA_VISIBLE_DEVICES': d.GPU_UUID}
         with patch.object(d, 'net_namespace', return_value='net:[synthetic-offline]'), patch.dict(os.environ, environment), \
-                patch('scripts.run_decode_matrix.wait_gpu', side_effect=TimeoutError('PRIVATE detail must not print')), \
+                patch('scripts.decode.run_decode_matrix.wait_gpu', side_effect=TimeoutError('PRIVATE detail must not print')), \
                 patch.object(d, 'validate_index_before_loading'), redirect_stdout(io.StringIO()) as output:
             code = d.run_prepared(directory, root=self.tmp_path)
         assert code == 1

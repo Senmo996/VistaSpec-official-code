@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from scripts import bootstrap_reproduction as bootstrap
+from scripts.reproduction import bootstrap_reproduction as bootstrap
 
 
 class BootstrapTests(unittest.TestCase):

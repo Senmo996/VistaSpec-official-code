@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class ReproductionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        path = ROOT / 'scripts/reproduce_balrog.py'
+        path = ROOT / 'scripts/reproduction/reproduce_balrog.py'
         if not path.exists():
             return
         spec = importlib.util.spec_from_file_location('portable_balrog_test', path)
@@ -168,7 +168,7 @@ class ReproductionTests(unittest.TestCase):
         self.assertEqual(run['matrix']['episodes'], 300)
         self.assertIn('gpu', run['validation'])
         self.assertEqual(run['worker_environment'], current['worker_environment'])
-        self.assertIn('scripts/reproduce_balrog.py', run['command'])
+        self.assertIn('scripts/reproduction/reproduce_balrog.py', run['command'])
         self.assertIn('execute', run['command'])
         self.assertFalse((out / 'started.json').exists())
         self.assertFalse((self.root / 'configs').exists())

@@ -3,7 +3,7 @@ import copy
 from pathlib import Path
 import unittest
 
-from scripts.check_reproduction_decode import build_requests, build_matrix, receipt, validate_plan
+from scripts.reproduction.check_reproduction_decode import build_requests, build_matrix, receipt, validate_plan
 
 
 class ReproductionDecodeTests(unittest.TestCase):

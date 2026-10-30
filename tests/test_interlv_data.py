@@ -15,7 +15,7 @@ from PIL import Image
 
 
 MODULE = Path(__file__).resolve().parents[1] / "sdbench" / "interlv_data.py"
-CLI = Path(__file__).resolve().parents[1] / "scripts" / "prepare_interlv_data.py"
+CLI = Path(__file__).resolve().parents[1] / "scripts" / "stage1/prepare_interlv_data.py"
 
 
 class InterLVDataTests(unittest.TestCase):

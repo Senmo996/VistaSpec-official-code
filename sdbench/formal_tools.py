@@ -499,7 +499,7 @@ class ToolResources:
 
     def _load_interlv(self):
         if self.run['run_type']=='formal':self._validate_hash_config('interlv-level2')
-        from scripts.run_interlv_agent_smoke import index_snapshot
+        from scripts.stage1.run_interlv_agent_smoke import index_snapshot
         from .interlv_retrieval import LocalIndex,QwenEmbedder
         started=time.monotonic();paths={key:_inside(self.root,self.interlv[key],exists=True)
             for key in ('index_dir','kb_file','image_root','asset_manifest')}

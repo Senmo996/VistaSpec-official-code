@@ -15,14 +15,14 @@
 ```bash
 git clone https://github.com/Senmo996/multimodal_agent_spec.git
 cd multimodal_agent_spec
-python3 scripts/bootstrap_reproduction.py plan
+python3 scripts/reproduction/bootstrap_reproduction.py plan
 
 # 安装器单独放在项目环境目录；不需要更改系统 Python 包。
 python3.12 -m venv envs/repro-tools
 envs/repro-tools/bin/python -m pip install uv==0.13.5
 
-python3 scripts/bootstrap_reproduction.py sources
-python3 scripts/bootstrap_reproduction.py environments \
+python3 scripts/reproduction/bootstrap_reproduction.py sources
+python3 scripts/reproduction/bootstrap_reproduction.py environments \
   --python-games python3.10 --python-gemma python3.12 \
   --uv envs/repro-tools/bin/uv
 ```
@@ -36,8 +36,8 @@ python3 scripts/bootstrap_reproduction.py environments \
 ## 3. 恢复模型
 
 ```bash
-python3 scripts/bootstrap_reproduction.py models
-python3 scripts/bootstrap_reproduction.py verify
+python3 scripts/reproduction/bootstrap_reproduction.py models
+python3 scripts/reproduction/bootstrap_reproduction.py verify
 ```
 
 三份模型从 Hugging Face 的固定 revision 下载，并逐文件核对大小与 SHA256，连同 tokenizer、processor 和 chat template 一起恢复。来源和哈希见 [模型 manifest](../../models/manifest.json)。若 Hugging Face 返回权限错误，先用有目标模型访问权限的账号登录或设置 `HF_TOKEN`，凭据不应写入仓库。无需复制原服务器上的外部模型软链接。
@@ -47,7 +47,7 @@ python3 scripts/bootstrap_reproduction.py verify
 先检查 100 个初态签名与每题一次合法动作；只使用 CPU，不生成模型输出：
 
 ```bash
-envs/balrog-games/bin/python -B scripts/reproduce_balrog.py check
+envs/balrog-games/bin/python -B scripts/reproduction/reproduce_balrog.py check
 ```
 
 输出 JSON 给出 `summary` 路径，将它保存为后续 `CPU_SUMMARY`。只有 `check_passed=true`、`exit_code=0`、`samples_checked=100` 才算通过。
@@ -55,7 +55,7 @@ envs/balrog-games/bin/python -B scripts/reproduce_balrog.py check
 然后在**新服务器选定的卡**上进行有限 GPU 检查；以下 `0` 是示例，也可用完整 GPU UUID：
 
 ```bash
-envs/balrog-games/bin/python -B scripts/check_reproduction_decode.py --gpu 0 --launch
+envs/balrog-games/bin/python -B scripts/reproduction/check_reproduction_decode.py --gpu 0 --launch
 ```
 
 该命令先创建独立 smoke 记录，再在返回的 tmux 会话启动检查。三个合成请求（文本、单图、多轮双图）在三个方法上各执行一次，每次最多 32 输出 token，最多 3600 秒，不重试。模型文件完整哈希校验发生在 GPU 使用之前；校验失败不会开始推理。查看输出中的日志、状态和 `summary`，直到检查结束；不能仅凭有会话名认为检查已通过。
@@ -67,7 +67,7 @@ envs/balrog-games/bin/python -B scripts/check_reproduction_decode.py --gpu 0 --l
 GPU和两份验收记录必须显式提供。按照2026-10-24用户要求，正式实验默认不设固定运行时限，运行到约定样本完成；样本、轮次、token和错误处理限制仍保留。仅用户明确要求时额外传入`--budget-hours`，截止时间从准备时开始计算。旧运行记录不会被改写。
 
 ```bash
-envs/balrog-games/bin/python -B scripts/reproduce_balrog.py prepare \
+envs/balrog-games/bin/python -B scripts/reproduction/reproduce_balrog.py prepare \
   --gpu 0 \
   --validation "$CPU_SUMMARY" --gpu-validation "$GPU_SUMMARY" --launch
 ```
@@ -75,7 +75,7 @@ envs/balrog-games/bin/python -B scripts/reproduce_balrog.py prepare \
 不带 `--launch` 时只生成冻结配置；稍后启动：
 
 ```bash
-envs/balrog-games/bin/python -B scripts/reproduce_balrog.py launch --run-dir "$RUN_DIR"
+envs/balrog-games/bin/python -B scripts/reproduction/reproduce_balrog.py launch --run-dir "$RUN_DIR"
 ```
 
 新运行位于 `outputs/experiments/formal/balrog-reproduction/<RUN_TAG>/`，包含 `run.json`、`seal.json`、`config.json`、样本与初态、worker 参数、`summary.json`、`live.json`。日志位于 `outputs/logs/eval/formal/`；stdout 给出会话与路径。准备和启动会拒绝陈旧验收、输入变化、旧运行复用及覆盖已有状态。运行必须通过同一 clone 的两个固定解释器执行。

@@ -6,8 +6,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from scripts import run_balrog_reserved_pair as adapter
-from scripts import check_gemma_official_sampling as sampling
+from scripts.reproduction import run_balrog_reserved_pair as adapter
+from scripts.reproduction import check_gemma_official_sampling as sampling
 import signal
 from datetime import timedelta
 from types import SimpleNamespace
@@ -48,14 +48,14 @@ class ReservationTests(unittest.TestCase):
 
     def test_recovery_routing_preserves_protocol_arguments(self):
         route = adapter.SupervisorCommands(str(self.reservation))
-        original = ['python', '-B', 'scripts/reproduce_balrog_parallel.py', 'formal', '--continue-from', 'source', '--launch']
+        original = ['python', '-B', 'scripts/reproduction/reproduce_balrog_parallel.py', 'formal', '--continue-from', 'source', '--launch']
         with patch.object(adapter.subprocess, 'run') as run:
             route.run(original, timeout=300)
             expected = [*original]
             expected[2] = str(adapter.SELF)
             expected += ['--reservation', str(self.reservation)]
             run.assert_called_once_with(expected, timeout=300)
-        check = ['python', '-B', 'scripts/check_balrog_recovery.py', '--source-run', 'source']
+        check = ['python', '-B', 'scripts/reproduction/check_balrog_recovery.py', '--source-run', 'source']
         with patch.object(adapter.subprocess, 'run') as run:
             route.run(check)
             run.assert_called_once_with(check)
@@ -108,7 +108,7 @@ class ReservationTests(unittest.TestCase):
         original = Path.read_text
         def read_text(path, *args, **kwargs):
             return 'Name: test\nState:\tT (stopped)\n' if str(path) == '/proc/123/status' else original(path, *args, **kwargs)
-        with patch.object(sampling, 'verify', return_value=(run, self.out)), patch.object(sampling, 'signal_owned', return_value=True) as send, patch.object(Path, 'read_text', read_text), patch('scripts.run_decode_matrix.wait_gpu', side_effect=RuntimeError('simulated GPU setup failure')):
+        with patch.object(sampling, 'verify', return_value=(run, self.out)), patch.object(sampling, 'signal_owned', return_value=True) as send, patch.object(Path, 'read_text', read_text), patch('scripts.decode.run_decode_matrix.wait_gpu', side_effect=RuntimeError('simulated GPU setup failure')):
             self.assertEqual(sampling.execute(self.out), 1)
         calls = [(c.args[0]['pid'], c.args[1]) for c in send.call_args_list]
         self.assertEqual(calls, [(123, signal.SIGSTOP), (456, signal.SIGTERM), (123, signal.SIGCONT)])

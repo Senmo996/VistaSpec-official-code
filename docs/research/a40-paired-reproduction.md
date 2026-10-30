@@ -12,28 +12,28 @@
 
 ## 环境与网络
 
-- [主机准备](../../scripts/prepare_reproduction_host.py)：tmux、uv0.13.5、Python3.10；工具位于envs/repro-tools，解释器位于envs/python。
-- [环境安装](../../scripts/bootstrap_reproduction.py)：沿用原版本锁。REPRO_DIRECT_PYPI=1将普通依赖改从PyPI获取，REPRO_PYPI_INDEX可选择国内镜像；CUDA版torch/torchvision可通过REPRO_TORCH_WHEELHOUSE从已校验的本地wheel安装。所有版本保持原锁定值。
-- [并发模型下载](../../scripts/download_reproduction_models.py)：大文件aria2分16路，支持--mirror modelscope与--resume-from中断下载；切源前核对仓库声明的大小/SHA256，下载后重新计算完整SHA256才入库，原manifest不变。
-- [中断源码恢复](../../scripts/repair_reproduction_sources.py)：完整归档中断的Minigrid检出与路径映射，然后从固定commit重建稀疏检出；省略docs/figures，运行代码与commit不变。四个固定源码已恢复并核验。
+- [主机准备](../../scripts/reproduction/prepare_reproduction_host.py)：tmux、uv0.13.5、Python3.10；工具位于envs/repro-tools，解释器位于envs/python。
+- [环境安装](../../scripts/reproduction/bootstrap_reproduction.py)：沿用原版本锁。REPRO_DIRECT_PYPI=1将普通依赖改从PyPI获取，REPRO_PYPI_INDEX可选择国内镜像；CUDA版torch/torchvision可通过REPRO_TORCH_WHEELHOUSE从已校验的本地wheel安装。所有版本保持原锁定值。
+- [并发模型下载](../../scripts/reproduction/download_reproduction_models.py)：大文件aria2分16路，支持--mirror modelscope与--resume-from中断下载；切源前核对仓库声明的大小/SHA256，下载后重新计算完整SHA256才入库，原manifest不变。
+- [中断源码恢复](../../scripts/reproduction/repair_reproduction_sources.py)：完整归档中断的Minigrid检出与路径映射，然后从固定commit重建稀疏检出；省略docs/figures，运行代码与commit不变。四个固定源码已恢复并核验。
 
 所有安装归档为smoke。直连Hugging Face主站被重置，本地代理为127.0.0.1:7891。1MiB抽样：PyPI直连约385KB/s、代理25KB/s，模型代理约19–70KB/s。这不是公网总带宽测量。按进程设置no_proxy，不修改全局代理；失败记录及部分下载保留。
 
 ## 验收与启动
 
-CPU代码检查：`python3 -B scripts/check_reproduction_cpu_units.py`，首轮130项通过，见 [摘要](../../outputs/experiments/smoke/reproduction-bootstrap/20261022-224555-reproduction-paired-cpu-unit-checks-28ee1406/summary.json)。这不替代游戏/GPU验收。
+CPU代码检查：`python3 -B scripts/reproduction/check_reproduction_cpu_units.py`，首轮130项通过，见 [摘要](../../outputs/experiments/smoke/reproduction-bootstrap/20261022-224555-reproduction-paired-cpu-unit-checks-28ee1406/summary.json)。这不替代游戏/GPU验收。
 
-资源、代码冻结后执行 `envs/balrog-games/bin/python -B scripts/reproduce_balrog.py check`，验证100初态和100动作，记录CPU_SUMMARY。
+资源、代码冻结后执行 `envs/balrog-games/bin/python -B scripts/reproduction/reproduce_balrog.py check`，验证100初态和100动作，记录CPU_SUMMARY。
 
 ```bash
-envs/balrog-games/bin/python -B scripts/reproduce_balrog_parallel.py check \
+envs/balrog-games/bin/python -B scripts/reproduction/reproduce_balrog_parallel.py check \
   --pairs '0,5;1,2;3,4;6,7' --hours 1 --launch
 ```
 
 每对卡三方法，各使用文本、单图、双图历史、合成长文本4请求，每次最多32输出token。总48响应、44组精确比较，1小时上限、零自动重试；检查完整模型哈希、真实投机trace、跨卡组一致性，失败停止诊断。通过的summary作为GPU_SUMMARY。
 
 ```bash
-envs/balrog-games/bin/python -B scripts/reproduce_balrog_parallel.py formal \
+envs/balrog-games/bin/python -B scripts/reproduction/reproduce_balrog_parallel.py formal \
   --pairs '0,5;1,2;3,4;6,7' \
   --cpu-summary "$CPU_SUMMARY" --gpu-summary "$GPU_SUMMARY" --launch
 ```
@@ -48,17 +48,17 @@ envs/balrog-games/bin/python -B scripts/reproduce_balrog_parallel.py formal \
 
 原始诊断：[四路线对照](../../outputs/experiments/debug/network-throughput/20261022-230136-server-proxy-route/summary.json)、[HF镜像并发](../../outputs/experiments/debug/network-throughput/20261022-230410-model-mirror-parallel/summary.json)。这些测量发生在后台下载期间，属于诊断，不是正式模型性能结果。
 
-[南京大学PyTorch镜像](https://mirrors.nju.edu.cn/pytorch/whl/)的torch轮子抽样3.6 MB/s；900,881,648字节完整轮子和torchvision已由[缓存脚本](../../scripts/cache_reproduction_torch.py)下载并对照官方PyTorch索引SHA256通过，[归档](../../outputs/experiments/smoke/reproduction-bootstrap/20261022-230720-reproduction-cuda-wheel-cache-b32d88d7/summary.json)。CUDA普通依赖改用同站PyPI镜像；系统补齐tmux、aria2、iproute2、libgl1、libglib2.0-0t64。
+[南京大学PyTorch镜像](https://mirrors.nju.edu.cn/pytorch/whl/)的torch轮子抽样3.6 MB/s；900,881,648字节完整轮子和torchvision已由[缓存脚本](../../scripts/reproduction/cache_reproduction_torch.py)下载并对照官方PyTorch索引SHA256通过，[归档](../../outputs/experiments/smoke/reproduction-bootstrap/20261022-230720-reproduction-cuda-wheel-cache-b32d88d7/summary.json)。CUDA普通依赖改用同站PyPI镜像；系统补齐tmux、aria2、iproute2、libgl1、libglib2.0-0t64。
 
 ModelScope三个同名仓库均返回与manifest完全一致的model.safetensors大小/SHA256。Gemma固定文件16 MiB直连抽样耗时3.477514秒，4,824,485字节/秒。镜像commit分别为Gemma `a69a4a15fe6a1b5a51373df662c1472be9b67683`、EAGLE `b38013d8ac208b54bb2d5f7a811902fe71ea0c28`、DFlash `25c67d27db2a1d95ac1affeebdcc32557678f135`。仓库commit不同，但权重按内容哈希严格核对。`.gitattributes`并不一致，继续使用已下载的原HF文件。
 
 旧代理下载已停止并保存退出状态，约2.5 GiB分段保留。新下载将分段及aria2控制文件移入新运行tmp，并在旧路径保留软链接和resume.json映射，避免重下。下载状态和镜像目录快照以新运行记录为准；未完成完整文件哈希前不视作模型就绪。
 
-双卡适配另设 `python3 -B scripts/check_paired_placement.py`：GPU0/5，两项检查、600秒、零重试，包含小型真实Gemma解码器的prefill、草稿长度验证、KV回滚与续接。完整模型检查仍必需。
+双卡适配另设 `python3 -B scripts/reproduction/check_paired_placement.py`：GPU0/5，两项检查、600秒、零重试，包含小型真实Gemma解码器的prefill、草稿长度验证、KV回滚与续接。完整模型检查仍必需。
 
 ## 自动衔接与失败停止
 
-[流水线入口](../../scripts/run_paired_reproduction.py)在具名tmux会话 `repro-paired-pipeline` 运行，等待本次环境就绪和ModelScope下载的成功摘要。准备截止为2026-10-23 01:16:30 +08:00，与本次下载上限一致；之后按CPU回归、双卡随机模型、100初态、48响应/44比较、300正式轨迹顺序推进。任何门槛失败即保存诊断状态并停止，无自动重试。正式子任务使用自身24小时预算和独立tmux、日志、状态、summary。
+[流水线入口](../../scripts/reproduction/run_paired_reproduction.py)在具名tmux会话 `repro-paired-pipeline` 运行，等待本次环境就绪和ModelScope下载的成功摘要。准备截止为2026-10-23 01:16:30 +08:00，与本次下载上限一致；之后按CPU回归、双卡随机模型、100初态、48响应/44比较、300正式轨迹顺序推进。任何门槛失败即保存诊断状态并停止，无自动重试。正式子任务使用自身24小时预算和独立tmux、日志、状态、summary。
 
 安装就绪：[Gemma环境摘要](../../outputs/experiments/smoke/reproduction-bootstrap/20261022-233056-reproduction-environments-28bb8b49/summary.json)。第二轮CPU回归在模型下载造成共享NFS负载时，133项中7项触发测试专用的0.15秒/2秒时限；新增3项下载校验全部通过，失败证据保留于[摘要](../../outputs/experiments/smoke/reproduction-bootstrap/20261022-231853-reproduction-paired-cpu-unit-checks-8b849e6e/summary.json)。流水线在下载结束后重新运行完整检查，不放宽正式协议或测试断言。
 
@@ -95,10 +95,10 @@ GPU0/5的两项小模型检查已通过：[摘要](../../outputs/experiments/smo
 
 300条唯一轨迹、FP32目标/草稿、BF16视觉、8192输出上限和原2026-10-24 00:40:54 +08:00截止时间保持不变。16/32层的计时与原24/24层分段汇总；不能直接将混合放置的总吞吐当作方法间的公平加速比。首次恢复前运行新的100初态检查、四组48响应/44比较，并额外与原放置的4条AR输出逐一核对；后续自动恢复在代码、环境和配置未变时复用这些验收，仅重新检查中断环境状态。
 
-入口为 [自动恢复监督器](../../scripts/run_balrog_auto_recovery.py)：
+入口为 [自动恢复监督器](../../scripts/reproduction/run_balrog_auto_recovery.py)：
 
 ```bash
-envs/balrog-games/bin/python -B scripts/run_balrog_auto_recovery.py prepare \
+envs/balrog-games/bin/python -B scripts/reproduction/run_balrog_auto_recovery.py prepare \
   --source-run <已失败formal目录> \
   --cpu-summary <本次100初态检查>/summary.json \
   --gpu-summary <本次16-32层四组检查>/summary.json \
@@ -150,7 +150,7 @@ envs/balrog-games/bin/python -B scripts/run_balrog_auto_recovery.py prepare \
 
 固定模型版本的[官方generation_config.json](https://huggingface.co/google/gemma-4-12B-it/blob/707f0a3b8a3c7ad586ed01e27eafbad8a27dd0f7/generation_config.json)与[模型卡最佳实践](https://huggingface.co/google/gemma-4-12B-it#best-practices)指定do_sample=true、temperature=1.0、top_p=0.95、top_k=64。本轮只替换采样策略，使用同样Baba goto seed42与BabyAI open seed44，生成前分别重置随机种子1234；保留FP32文本、BF16视觉、thinking、原图文顺序、标准DynamicCache、16/32层放置、efficient SDPA和8192上限，重复惩罚显式为1.0。官方示例还包含dtype=auto和图像置于文字之前；这些条件在本轮采样隔离对照中未改动，因此不能称为完整官方部署复现。
 
-新入口[check_gemma_official_sampling.py](../../scripts/check_gemma_official_sampling.py)保存生效GenerationConfig和每64 token文本快照，并比较输出终止、思考闭合、合法动作与重复指标。采样输出采用独立诊断格式，不改生产greedy-only契约，不纳入formal结果；两输入、单随机种子的结果不用于总体成功率估计。
+新入口[check_gemma_official_sampling.py](../../scripts/reproduction/check_gemma_official_sampling.py)保存生效GenerationConfig和每64 token文本快照，并比较输出终止、思考闭合、合法动作与重复指标。采样输出采用独立诊断格式，不改生产greedy-only契约，不纳入formal结果；两输入、单随机种子的结果不用于总体成功率估计。
 
 前两次有限检查在生成前失败，均保留归档：[第一次](../../outputs/experiments/debug/balrog-reproduction/20261023-111845-gemma-official-sampling-cb4af8/summary.json)误将worker实际环境与controller环境比较；[第二次](../../outputs/experiments/debug/balrog-reproduction/20261023-112128-gemma-official-sampling-01453b/summary.json)未兼容Transformers5用None表示未指定的重复惩罚。已分别修正为按进程角色核对环境、显式设置等价的无惩罚1.0。[9项CPU检查](../../outputs/experiments/smoke/reproduction-bootstrap/20261023-112428-reproduction-paired-cpu-unit-checks-58bf058c/summary.json)与[实际库配置检查](../../outputs/experiments/smoke/reproduction-bootstrap/20261023-112428-reproduction-official-sampling-config-check-de22a5f8/summary.json)通过。失败不会触发无限自动重试，每次修复均新建运行并保留执行脚本快照。
 
@@ -177,7 +177,7 @@ envs/balrog-games/bin/python -B scripts/run_balrog_auto_recovery.py prepare \
 在CPU_SUMMARY、GPU_SUMMARY、CAPACITY_SUMMARY指向通过的当前检查、SOURCE_RUN指向旧失败运行时，续跑监督器入口为：
 
 ```bash
-envs/balrog-games/bin/python -B scripts/run_balrog_auto_recovery.py prepare \
+envs/balrog-games/bin/python -B scripts/reproduction/run_balrog_auto_recovery.py prepare \
   --source-run "$SOURCE_RUN" --no-time-limit \
   --cpu-summary "$CPU_SUMMARY" --gpu-summary "$GPU_SUMMARY" \
   --capacity-summary "$CAPACITY_SUMMARY"

@@ -27,7 +27,7 @@
 ## 实施与验收
 
 - [ ] 在 `tests/test_web_dns.py` 增加真实解析/实际子进程集成失败用例，再实现 `sdbench/web_dns.py` 及 `sdbench/web_fetch.py` / `sdbench/web_tools.py` 接线。模拟只替换DNS/HTTP传输，保留真实URL检查、预算、归档和内容提取。覆盖CNAME、IPv4/IPv6、混合私有地址、无地址、类型/问题/状态错误、截断/超限、HTTP失败、deadline、代理缺失/no_proxy、逐跳重检、部分下载与累计预算、私有文件和无凭据输出。
-- [ ] 在 `tests/test_mmbc_agent_driver.py` 增加prepare默认值/显式值、拒绝非法值、配置漂移、runtime传参和新源码绑定检查，再接入 `sdbench/mmbc_agent.py` 与 `scripts/run_mmbrowsecomp_agent_smoke.py`。
+- [ ] 在 `tests/test_mmbc_agent_driver.py` 增加prepare默认值/显式值、拒绝非法值、配置漂移、runtime传参和新源码绑定检查，再接入 `sdbench/mmbc_agent.py` 与 `scripts/stage1/run_mmbrowsecomp_agent_smoke.py`。
 - [ ] 运行CPU回归：新模块及web_tools、pdf_observation、search_tools、duckduckgo_search、mmbc_agent_driver；先规格复核，后质量复核。修正发现的问题后再归档独立检查结果。
 - [ ] 双审查通过后做一轮有限真实网络smoke：实际搜索结果URL沿用已有模型选中的来源，通过新模式访问并验证有效PDF文本/哈希；另用公开工程域名HTML验证默认内容链。最多2个工具调用，每次30秒/3MiB、总60秒/6MiB；最多3跳、0重试、0模型调用。运行前run.json记录源码及预算。
 - [ ] 同步 `sdbench/README.md`、`tests/README.md`、MMBC入口与网页工具说明、产物索引；核对相对链接。保留旧失败证据、冻结任务和生产提示。真实新图像进入后续模型请求仍需单独验收，不能以网络smoke替代。

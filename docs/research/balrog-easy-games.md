@@ -87,7 +87,7 @@ finally:
 ### 实施入口与验收
 
 - [x] `sdbench/balrog_games.py`支持显式64步和冻结环境配置；冻结100个seed、初始图片/文本哈希。
-- [x] 新增`sdbench/balrog_formal.py`和`scripts/run_balrog_formal.py`：持久worker、20题混合块、轮换方法、全量指标、逐轮状态、异常与总预算退出。
+- [x] 新增`sdbench/balrog_formal.py`和`scripts/reproduction/run_balrog_formal.py`：持久worker、20题混合块、轮换方法、全量指标、逐轮状态、异常与总预算退出。
 - [x] 有限CPU集成检查覆盖5类环境初始化和真实动作、截断保留、错误处理与64轮边界，不新增探索性GPU模型测试；复用已有解码一致性及Crafter图文thinking检查。
 - [x] 保存独立formal运行、配置/代码/来源版本、日志与状态入口；启动后确认GPU进程与实际响应，更新索引。完成状态以summary和退出码为准。
 

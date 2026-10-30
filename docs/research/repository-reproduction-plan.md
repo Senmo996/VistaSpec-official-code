@@ -12,8 +12,8 @@
 
 - [x] 审计：确认根目录尚未初始化 Git；确认远程为空且有写入权限；审计资源版本、安装包、上游补丁及不可再生历史资产。
 - [x] 协议快照：新增 `repro/balrog/` 保存 100 个种子、初态、配置、worker 参数和热身图；`repro/locks/` 保存实际依赖锁；`repro/patches/` 保存 ViSpec/HiViS 本地差异；所有材料记录来源及哈希。
-- [x] 安装入口：新增 `scripts/bootstrap_reproduction.py` 与对应测试，恢复固定源码、隔离环境、固定模型文件并核对哈希。现有未由新入口创建的环境拒绝修改。
-- [x] 运行入口：新增 `scripts/reproduce_balrog.py` 与对应测试，执行有限 CPU 检查、核对固定初态，准备带新 GPU 和预算的正式运行，使用原控制器和 tmux launcher。
+- [x] 安装入口：新增 `scripts/reproduction/bootstrap_reproduction.py` 与对应测试，恢复固定源码、隔离环境、固定模型文件并核对哈希。现有未由新入口创建的环境拒绝修改。
+- [x] 运行入口：新增 `scripts/reproduction/reproduce_balrog.py` 与对应测试，执行有限 CPU 检查、核对固定初态，准备带新 GPU 和预算的正式运行，使用原控制器和 tmux launcher。
 - [x] 集成文档：根 README、新服务器复现指南、目录导航及 Git 忽略规则；说明历史数据与当前入口的边界。运行中的产物保持原地。
 - [x] 有限验收：新入口测试、现有 BALROG 控制器测试、100 初态检查、独立导出目录路径检查；不额外发起 GPU 推理或正式实验。
 - [x] 发布：检查待提交内容、敏感文件及大文件；初始化 main、绑定 origin、提交推送，核对远程提交与本地发布树。

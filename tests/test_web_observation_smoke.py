@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location(
-    "web_observation_smoke_driver", ROOT / "scripts/run_web_observation_smoke.py")
+    "web_observation_smoke_driver", ROOT / "scripts/stage1/run_web_observation_smoke.py")
 driver = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(driver)
 
