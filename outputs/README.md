@@ -1227,3 +1227,7 @@ Fixed 100-task BALROG replay inputs with and without images; zero model calls [r
 ### smoke: balrog-image-ablation `20261030-113758-image-ablation-development-72da78`
 
 Paired AR/EAGLE-3/DFlash replay of 8 BALROG turns with and without images (4 development tasks); passed 48/48, exact method agreement and source reproduction; 5/8 text-only turns hit the 8192-token cap in repetition loops [run](experiments/smoke/balrog-image-ablation/20261030-113758-image-ablation-development-72da78/run.json), [summary](experiments/smoke/balrog-image-ablation/20261030-113758-image-ablation-development-72da78/summary.json), [log](logs/eval/smoke/20261030-113758-image-ablation-development-72da78.20261030-113758-e9a76f.launcher.log), [status](logs/eval/smoke/20261030-113758-image-ablation-development-72da78.20261030-113758-e9a76f.status).
+
+### formal: balrog-image-ablation `20261030-142830-image-ablation-fixed100-5736d4`
+
+**Interrupted 2026-10-30 14:44 at user request (exit 1, 28 partial responses, not a result).** Paired AR/EAGLE-3/DFlash replay of 1051 BALROG turns with and without images (100 fixed tasks) [run](experiments/formal/balrog-image-ablation/20261030-142830-image-ablation-fixed100-5736d4/run.json), [summary](experiments/formal/balrog-image-ablation/20261030-142830-image-ablation-fixed100-5736d4/summary.json), [log](logs/eval/formal/20261030-142830-image-ablation-fixed100-5736d4.20261030-142830-80cfcf.launcher.log), [status](logs/eval/formal/20261030-142830-image-ablation-fixed100-5736d4.20261030-142830-80cfcf.status).
