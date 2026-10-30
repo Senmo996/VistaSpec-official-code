@@ -6,6 +6,7 @@ prepare --run-type formal --data-run FIXED100_DATA --runner-check PASSED_SMOKE
 execute --run-dir DIR     (called by the launcher)
 """
 import argparse
+from collections import Counter
 from contextlib import contextmanager
 from copy import deepcopy
 import fcntl
@@ -22,8 +23,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from scripts.common.alfworld_runs import directory, digest, now, write
 from scripts.image_ablation.ablation_runs import archive, seal, launch
-from scripts.image_ablation.image_ablation import (CONDITIONS, METHODS, measurement, compare_measurements,
-                                                   metric_matrix, paired_bootstrap)
+from scripts.image_ablation.image_ablation import (CONDITIONS, METHODS, REPETITION_STOP, measurement,
+                                                   compare_measurements, metric_matrix, paired_bootstrap,
+                                                   with_stop_rule)
 from scripts.multimodal_transfer.check_msd_backend import file_identity
 from sdbench.client import StreamWorkerClient, WorkerResponseError, WorkerExitedError
 
@@ -132,7 +134,7 @@ def lane(path, index):
                 for task in tasks:
                     with Path(task['task_file']).open() as stream:
                         for line in stream:
-                            item = json.loads(line)
+                            item = with_stop_rule(json.loads(line), run.get('repetition_stop'))
                             for condition in condition_order(task, item['turn'], index):
                                 request = item['conditions'][condition]
                                 progress(stage='generating', method=current_method, task_id=task['task_id'],
@@ -196,7 +198,9 @@ def finalize(out, run, manifest):
                        mean_output_tokens=sum(r['output_tokens'] for r in rows if r['condition'] == c and r['method'] == 'ar')
                        / manifest['source_turns'],
                        protocol_valid_fraction=sum(r['protocol_valid'] for r in rows if r['condition'] == c and r['method'] == 'ar')
-                       / manifest['source_turns'])
+                       / manifest['source_turns'],
+                       ar_stop_reasons=dict(Counter(r['stop_reason'] for r in rows
+                                                    if r['condition'] == c and r['method'] == 'ar')))
                for c in CONDITIONS}
     comparison = dict(metrics=metrics, by_game=by_game, paired_bootstrap=bootstrap, source_reproduction=reproduction,
         workload=lengths, output_comparisons=len(checks),
@@ -307,7 +311,10 @@ def prepare(run_type, data_run, runner_check=None):
                 f'({manifest["task_count"]} {"development" if run_type == "smoke" else "fixed"} tasks)',
         question='On identical BALROG text and histories, does removing images change SD decode speedup or accepted length?',
         protocol='docs/research/balrog-image-ablation.md', manifest=str(manifest_path), prerequisites=prerequisites,
-        source_run=str(SOURCE_RUN), workers=workers, warmups=[warmup],
+        source_run=str(SOURCE_RUN), workers=workers, warmups=[warmup], repetition_stop=REPETITION_STOP,
+        repetition_stop_policy='Both conditions and all methods stop at the first token where the output ends with '
+                               '>= 8 exact copies of a <= 256-token segment spanning >= 256 tokens (stop_reason '
+                               'repetition); EOS has priority. Thresholds fixed before formal data; see protocol.',
         gpu_pairs=[[d['uuid'] for d in group] for group in source['groups']],
         method_orders=[list(METHODS[i % 3:] + METHODS[:i % 3]) for i in range(LANES)],
         schedule='Task rank modulo 4 fixes its GPU pair; one persistent worker per method and pair; method order rotated '
@@ -326,7 +333,7 @@ def prepare(run_type, data_run, runner_check=None):
                            'resource checks is reused, as in that experiment.',
         budget=dict(gpu_count=8, lanes=LANES, tasks=manifest['task_count'], source_turns=manifest['source_turns'],
             measured_responses=manifest['measured_responses'], warmups_per_worker=1, max_new_tokens=8192,
-            max_context_tokens=65536, wall_clock_limit=None,
+            max_context_tokens=65536, wall_clock_limit=None, repetition_stop=REPETITION_STOP,
             request_timeout=None if run_type == 'formal' else 1800,
             maximum_worker_restarts=3 if run_type == 'formal' else 0, retries_per_failed_request=1 if run_type == 'formal' else 0),
         acceptance='All cells measured once with successful worker and lane exits; exact token/stop/input agreement across '

@@ -15,7 +15,9 @@
 - [image_ablation.py](image_ablation.py)：去图请求构造（保留全部文本、校验两条件文本逐字一致）、逐响应测量、方法对照、汇总矩阵和按任务配对的分层 bootstrap。
 - [ablation_runs.py](ablation_runs.py)：本主题的运行目录、launcher 与索引登记。
 
-测试：`python3 -B -m unittest tests.test_image_ablation -v`（16 项，CPU）。
+两种条件、三种方法统一使用 `REPETITION_STOP`（[image_ablation.py](image_ablation.py)，阈值依据见实验方案），由运行器在读取冻结请求时注入并写入 run.json；没有该字段的旧运行保持原行为。
+
+测试：`python3 -B -m unittest tests.test_image_ablation -v`（18 项，CPU）；停止规则本身见 `tests/test_repetition_stop.py`。
 
 ## 新增内容
 

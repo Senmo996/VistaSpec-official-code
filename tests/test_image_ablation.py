@@ -6,8 +6,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from scripts.image_ablation.image_ablation import (CONDITIONS, METHODS, compare_measurements, conditions,
-    measurement, metric_matrix, paired_bootstrap, strip_images, text_view)
+from scripts.image_ablation.image_ablation import (CONDITIONS, METHODS, REPETITION_STOP, compare_measurements,
+    conditions, measurement, metric_matrix, paired_bootstrap, strip_images, text_view, with_stop_rule)
 from scripts.image_ablation.run_image_ablation import condition_order
 from sdbench.contracts import request_fingerprint
 
@@ -153,6 +153,26 @@ def synthetic_rows(text_sd_decode, image_sd_decode, tasks=8):
                                      accepted=0 if method == 'ar' else 4)
                 rows.append(measurement(record, item, condition, method, task, 0, 'w'))
     return rows, {f'task-{t}': ('babyai-goto' if t % 2 else 'baba-goto') for t in range(tasks)}
+
+
+class StopRule(unittest.TestCase):
+    def test_both_conditions_get_the_same_rule_and_text(self):
+        item = item_for(source_request(), [1, 2, 3, 4])
+        ruled = with_stop_rule(item, REPETITION_STOP)
+        for condition in CONDITIONS:
+            self.assertEqual(ruled['conditions'][condition]['generation']['repetition_stop'], REPETITION_STOP)
+            self.assertEqual(text_view(ruled['conditions'][condition]), text_view(item['conditions'][condition]))
+            self.assertNotIn('repetition_stop', item['conditions'][condition]['generation'])
+        self.assertIs(with_stop_rule(item, None), item)
+
+    def test_response_to_unruled_request_is_rejected(self):
+        item = item_for(source_request(), [1, 2, 3, 4])
+        ruled = with_stop_rule(item, REPETITION_STOP)
+        good = fake_record(ruled['conditions']['with_image'], 'ar', [1, 2, 3, 4])
+        self.assertTrue(measurement(good, ruled, 'with_image', 'ar', TASK, 0, 'w')['source_output_exact'])
+        stale = fake_record(item['conditions']['with_image'], 'ar', [1, 2, 3, 4])
+        with self.assertRaises(ValueError):
+            measurement(stale, ruled, 'with_image', 'ar', TASK, 0, 'w')
 
 
 class Statistics(unittest.TestCase):

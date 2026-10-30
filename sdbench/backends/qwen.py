@@ -440,6 +440,8 @@ class QwenBackend:
     def _generate(self, request, start):
         if request["generation"].get("repetition_penalty", 1.0) != 1.0:
             raise ValueError("Qwen adapters currently require repetition_penalty=1.0")
+        if request["generation"].get("repetition_stop"):
+            raise ValueError("Qwen adapters do not implement generation.repetition_stop")
         torch = self.torch
         if self.config.get('cross_turn_cache', False):
             from .round_cache import RoundCache

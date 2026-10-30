@@ -87,6 +87,7 @@ python -B -m unittest discover -s tests -p 'test_*.py' -v
 - [test_formal_tools.py](test_formal_tools.py)：官方工具隔离、缓存与索引状态的合成CPU回归。
 
 - [test_gemma_repetition.py](test_gemma_repetition.py)：temperature=0硬约束、HF重复惩罚等价、候选因果前缀/拒绝后历史、原生AR参数传递、Qwen拒绝及formal生成策略冻结。命令：`PYTHONPATH=tests:. envs/gemma/bin/python -B -m unittest test_gemma_repetition -v`。
+- [test_repetition_stop.py](test_repetition_stop.py)：精确循环停止规则，含检测器与暴力复算一致、EOS/循环/长度优先级、请求指纹兼容、响应须停在首次触发点、AR 与三种草稿错误位置下的 SD 在同一 token 截断（包括接受块中途触发），以及 Gemma 原生 AR、Qwen 显式拒绝。命令：`envs/gemma/bin/python -B -m unittest tests.test_repetition_stop -v`（Qwen 环境同样通过）。
 
 - `test_gemma_tool_image_boundary.py`：实际 Gemma processor 的工具图片边界、文本不变性、图像张量和多轮归属检查；使用 Gemma 环境。
 

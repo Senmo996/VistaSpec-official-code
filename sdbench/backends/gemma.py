@@ -243,6 +243,8 @@ class GemmaBackend:
 
     def _native_ar(self, inputs, generation):
         from .gemma_decode import FiniteLogitsProcessor
+        if generation.get("repetition_stop"):
+            raise ValueError("native_generate does not implement generation.repetition_stop")
         torch = self.torch
         budget = generation["max_new_tokens"]
         torch.cuda.synchronize()

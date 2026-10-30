@@ -1231,3 +1231,7 @@ Paired AR/EAGLE-3/DFlash replay of 8 BALROG turns with and without images (4 dev
 ### formal: balrog-image-ablation `20261030-142830-image-ablation-fixed100-5736d4`
 
 **Interrupted 2026-10-30 14:44 at user request (exit 1, 28 partial responses, not a result).** Paired AR/EAGLE-3/DFlash replay of 1051 BALROG turns with and without images (100 fixed tasks) [run](experiments/formal/balrog-image-ablation/20261030-142830-image-ablation-fixed100-5736d4/run.json), [summary](experiments/formal/balrog-image-ablation/20261030-142830-image-ablation-fixed100-5736d4/summary.json), [log](logs/eval/formal/20261030-142830-image-ablation-fixed100-5736d4.20261030-142830-80cfcf.launcher.log), [status](logs/eval/formal/20261030-142830-image-ablation-fixed100-5736d4.20261030-142830-80cfcf.status).
+
+### debug: balrog-image-ablation `20261030-150646-repetition-stop-calibration`
+
+CPU calibration of the exact-loop stop rule for the image ablation; chosen rule has 0 triggers on 1552 natural outputs [run](experiments/debug/balrog-image-ablation/20261030-150646-repetition-stop-calibration/run.json), [summary](experiments/debug/balrog-image-ablation/20261030-150646-repetition-stop-calibration/summary.json), [log](logs/profile/debug/20261030-150646-repetition-stop-calibration.log).

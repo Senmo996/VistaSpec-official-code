@@ -11,6 +11,8 @@ import json
 import math
 from typing import Any, Mapping
 
+from .repetition import normalize_rule, repetition_stop_index
+
 
 class ContractError(ValueError):
     """An interchange object violates the shared protocol."""
@@ -92,7 +94,7 @@ def _seconds(value: Any, name: str) -> float | int | None:
 def _generation(value: Any) -> dict:
     result = _object(value, "generation")
     allowed = {"max_new_tokens", "temperature", "eos_token_ids", "suppress_tokens",
-               "repetition_penalty"}
+               "repetition_penalty", "repetition_stop"}
     _check(not set(result) - allowed,
            f"unsupported generation options: {sorted(set(result) - allowed)}")
     _integer(result.get("max_new_tokens"), "generation.max_new_tokens")
@@ -105,6 +107,14 @@ def _generation(value: Any) -> dict:
            "generation.repetition_penalty must be finite and at least 1.0")
     _seconds(penalty, "generation.repetition_penalty")
     result["repetition_penalty"] = float(penalty)
+    # Absent or null means disabled; dropping null keeps old request fingerprints unchanged.
+    if result.get("repetition_stop") is None:
+        result.pop("repetition_stop", None)
+    else:
+        try:
+            result["repetition_stop"] = normalize_rule(result["repetition_stop"])
+        except ValueError as error:
+            raise ContractError(str(error)) from error
     # null means the backend/model default; [] explicitly disables EOS stopping.
     eos = result.setdefault("eos_token_ids", None)
     if eos is not None:
@@ -232,8 +242,8 @@ def validate_response(response: Mapping[str, Any], request: Mapping[str, Any] | 
     _string(result.get("status"), "status")
     _string(result.get("stop_reason"), "stop_reason")
     _check(result.get("status") in {"ok", "error"}, "status must be ok or error")
-    _check(result.get("stop_reason") in {"eos", "length", "error"},
-           "stop_reason must be eos, length, or error")
+    _check(result.get("stop_reason") in {"eos", "length", "repetition", "error"},
+           "stop_reason must be eos, length, repetition, or error")
     error = result.get("error")
     if result["status"] == "error":
         _check(result["stop_reason"] == "error", "error status requires error stop_reason")
@@ -279,13 +289,23 @@ def validate_response(response: Mapping[str, Any], request: Mapping[str, Any] | 
                 index for index, token in enumerate(tokens) if token in eos_ids]
             _check(not eos_positions or eos_positions == [len(tokens) - 1],
                    "output contains tokens after EOS")
+            rule = generation.get("repetition_stop")
             if result["stop_reason"] == "eos":
                 _check(bool(tokens) and (eos_ids is None or bool(eos_positions)),
                        "eos stop_reason requires a terminal EOS token")
+                _check(rule is None or repetition_stop_index(tokens[:-1], rule) is None,
+                       "output continued past a repetition stop")
+            elif result["stop_reason"] == "repetition":
+                _check(rule is not None, "repetition stop_reason requires generation.repetition_stop")
+                _check(not eos_positions, "EOS termination cannot be labeled repetition")
+                _check(bool(tokens) and repetition_stop_index(tokens, rule) == len(tokens) - 1,
+                       "repetition stop must end at the first token where the rule fires")
             else:
                 _check(not eos_positions, "EOS termination cannot be labeled length")
                 _check(len(tokens) == generation["max_new_tokens"],
                        "length stop_reason requires exactly max_new_tokens")
+                _check(rule is None or repetition_stop_index(tokens, rule) is None,
+                       "output continued past a repetition stop")
     if cycles is not None:
         from .metrics import summarize_cycles
         validated = [validate_cycle(cycle) for cycle in cycles]
@@ -304,7 +324,7 @@ def validate_response(response: Mapping[str, Any], request: Mapping[str, Any] | 
             # With model-default EOS, only the declared final EOS cycle is known.
             # Earlier cycles cannot borrow that claim to drop an accepted prefix.
             eos_end = (final_cycle and result["status"] == "ok"
-                       and result["stop_reason"] == "eos" and committed_count > 0)
+                       and result["stop_reason"] in ("eos", "repetition") and committed_count > 0)
             _check(committed_count >= required_count or interrupted or budget_end or eos_end,
                    f"cycle {index} drops root/accepted tokens before termination")
         if result["status"] == "ok":

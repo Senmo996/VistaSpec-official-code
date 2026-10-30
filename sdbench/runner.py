@@ -53,8 +53,8 @@ def compare_matrix(requests, records_by_name, references, *, worker_configs=None
                 actual, requested = resolved["generation"], request["generation"]
                 if actual["eos_token_ids"] is None:
                     raise ValueError("resolved generation must explicitly identify EOS tokens")
-                for key in ("max_new_tokens", "temperature", "repetition_penalty"):
-                    if actual[key] != requested[key]:
+                for key in ("max_new_tokens", "temperature", "repetition_penalty", "repetition_stop"):
+                    if actual.get(key) != requested.get(key):
                         raise ValueError(f"resolved generation changed requested {key}")
                 if requested["eos_token_ids"] is not None and actual["eos_token_ids"] != requested["eos_token_ids"]:
                     raise ValueError("resolved generation changed explicitly requested EOS")

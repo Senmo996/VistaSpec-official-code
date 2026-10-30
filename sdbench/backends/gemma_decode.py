@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import torch
 
 from sdbench.contracts import validate_cycle
+from sdbench.repetition import RepetitionStop
 from sdbench.runtime import stop_prefix
 
 
@@ -133,6 +134,8 @@ def decode_greedy(target, inputs, generation, *, proposer=None, cache_factory=No
         progress.update(tokens=tokens, cycles=cycles)
     eos, suppress = generation["eos_token_ids"], generation["suppress_tokens"]
     penalty = generation.get("repetition_penalty", 1.0)
+    rule = generation.get("repetition_stop")
+    repetition = RepetitionStop(rule) if rule else None
     prompt_length = input_ids.shape[1]
     block = int(proposer.max_proposal_tokens) if proposer else 0
     output_ids = input_ids.new_empty((1, prompt_length + budget + block + 2))
@@ -161,8 +164,9 @@ def decode_greedy(target, inputs, generation, *, proposer=None, cache_factory=No
         clock.begin(f"cycle_{index}")
         root_id = int(output_ids[0, start].item())
         remaining = budget - len(tokens)
-        if root_id in eos or remaining == 1:
-            committed, stop_reason = stop_prefix([root_id], remaining, eos)
+        if (root_id in eos or remaining == 1
+                or (repetition is not None and repetition.peek(root_id))):
+            committed, stop_reason = stop_prefix([root_id], remaining, eos, repetition)
             cycle = {"cycle_index": index, "proposal_count": 0, "proposed_token_ids": [],
                      "accepted_token_ids": [], "root_token_id": root_id,
                      "committed_token_ids": committed}
@@ -170,6 +174,8 @@ def decode_greedy(target, inputs, generation, *, proposer=None, cache_factory=No
             cycle = {"cycle_index": index, "proposal_count": 0, "proposed_token_ids": [],
                      "accepted_token_ids": [], "root_token_id": root_id,
                      "committed_token_ids": [root_id]}
+            if repetition is not None:
+                repetition.push(root_id)
             clock.begin(f"verify_{index}")
             output = target(input_ids=output_ids[:, start:start + 1],
                             attention_mask=torch.ones((1, start + 1), dtype=torch.long, device=input_ids.device),
@@ -207,7 +213,7 @@ def decode_greedy(target, inputs, generation, *, proposer=None, cache_factory=No
             clock.end(f"verify_{index}")
             proposed = candidates[0, 1:].tolist()
             accepted_tokens = proposed[:accepted]
-            committed, stop_reason = stop_prefix([root_id] + accepted_tokens, remaining, eos)
+            committed, stop_reason = stop_prefix([root_id] + accepted_tokens, remaining, eos, repetition)
             tail = int(next_token.item())
             cycle = {
                 "cycle_index": index, "proposal_kind": "block" if getattr(proposer, "is_block", False) else "linear",

@@ -29,7 +29,8 @@ def require_complete_weights(loading_info, label):
         raise ValueError(f"{label}: incomplete checkpoint weights: {problems!r}")
 
 
-def stop_prefix(tokens, remaining, eos_token_ids):
+def stop_prefix(tokens, remaining, eos_token_ids, repetition=None):
+    """Commit tokens until EOS, the optional exact-loop rule, or the budget (in that priority)."""
     if remaining < 0:
         raise ValueError("remaining token budget cannot be negative")
     result = []
@@ -37,6 +38,8 @@ def stop_prefix(tokens, remaining, eos_token_ids):
         result.append(int(token))
         if int(token) in eos_token_ids:
             return result, "eos"
+        if repetition is not None and repetition.push(token):
+            return result, "repetition"
     return result, "length" if len(result) == remaining else None
 
 

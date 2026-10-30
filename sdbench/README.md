@@ -14,6 +14,7 @@
 | [worker.py](worker.py) | 每个进程加载一个真实后端，逐请求保存响应/trace；失败显式记录并非零退出 |
 | [stream_worker.py](stream_worker.py)、[client.py](client.py) | 持久进程按 Agent 轮次接收请求，逐行保留原始结果；[调用说明](../docs/research/persistent-worker-client.md) |
 | [runtime.py](runtime.py) | 统一停止规则、模型默认 EOS/抑制 token、完整消息与本地图像内容哈希 |
+| [repetition.py](repetition.py) | 可选的精确循环停止规则（`generation.repetition_stop`）：增量检测器与逐 token 复算函数，无外部依赖 |
 | [backends/ 模型适配](backends/README.md) | 真实目标模型与草稿提议/验证路径，按目标模型分类 |
 | [__init__.py](__init__.py) | 公共 API 导出 |
 | [../tests/README.md](../tests/README.md) | 纯 CPU 测试入口和覆盖范围 |
@@ -53,11 +54,11 @@ compare_outputs(reference, candidate, *,
 
 消息 role 支持 `system/user/assistant/tool`。content 支持文本字符串，或 text/image/image_url block 列表，例如 `{"type":"image","path":"fixtures/example.png"}`；也接受 `{"type":"image","image":"..."}` 和 `{"type":"image_url","image_url":{"url":"..."}}`。协议验证不打开图像文件，实际加载由后端负责。
 
-`generation.max_new_tokens` 必填且允许 0；`temperature=0.0` 是硬约束，非零温度拒绝。`repetition_penalty` 默认1.0，允许有限且不小于1的数值；Gemma原生AR、公共AR及SD目标验证按完整因果前缀应用同一惩罚，Qwen后端当前只支持1.0，其他值显式报错。`suppress_tokens` 默认 `[]`；`eos_token_ids` 缺省或 null 表示模型默认，`[]` 表示明确禁用 EOS，非空列表指定 EOS。EOS/suppress 列表按集合规范化。其他生成选项拒绝，以免不同后端静默使用不同生成规则。
+`generation.max_new_tokens` 必填且允许 0；`temperature=0.0` 是硬约束，非零温度拒绝。`repetition_penalty` 默认1.0，允许有限且不小于1的数值；Gemma原生AR、公共AR及SD目标验证按完整因果前缀应用同一惩罚，Qwen后端当前只支持1.0，其他值显式报错。`suppress_tokens` 默认 `[]`；`eos_token_ids` 缺省或 null 表示模型默认，`[]` 表示明确禁用 EOS，非空列表指定 EOS。EOS/suppress 列表按集合规范化。`repetition_stop` 缺省或 null 表示关闭（null 会被删除，旧请求指纹不变）；启用时须为 `{max_period, min_repeats, min_tokens}` 三个正整数（`min_repeats>=2`）：提交某 token 后，若存在周期 p≤max_period，使末尾连续满足 t[j]=t[j-p] 的位置数≥max((min_repeats-1)·p, min_tokens)，即在该 token 处停止，`stop_reason=repetition`。它只依赖已提交 token，AR 与 SD 输出一致时停在同一位置；EOS 优先于该规则，该规则优先于长度上限。目前仅 Gemma 公共解码循环实现；Gemma 原生 generate 与 Qwen/MSD/HiViS 后端遇到该字段显式报错。其他生成选项拒绝，以免不同后端静默使用不同生成规则。
 
-响应必填 `request_id/backend/model/method/output_token_ids/output_text/stop_reason/status/timings/metrics`。`status` 为 `ok` 或 `error`，`stop_reason` 为 `eos/length/error`。错误必须同时设置 `status=error`、`stop_reason=error`，并提供非空 `error` 字符串或含非空 `message` 的对象。允许保留失败前已生成的 token；失败响应永不标记比较成功。
+响应必填 `request_id/backend/model/method/output_token_ids/output_text/stop_reason/status/timings/metrics`。`status` 为 `ok` 或 `error`，`stop_reason` 为 `eos/length/repetition/error`。错误必须同时设置 `status=error`、`stop_reason=error`，并提供非空 `error` 字符串或含非空 `message` 的对象。允许保留失败前已生成的 token；失败响应永不标记比较成功。
 
-传入请求时，验证器检查请求标识、长度上限、EOS、抑制 token；长度停止须正好达到预算，EOS token **保留在输出** 且后面不能有 token。零预算响应为 `[]` 和 `stop_reason=length`。EOS 与长度上限同时到达时优先记录 `eos`。EOS 使用模型默认时，后端应在执行元数据中记录实际 EOS 集合，协议本身无法推断模型默认。
+传入请求时，验证器检查请求标识、长度上限、EOS、抑制 token；长度停止须正好达到预算，EOS token **保留在输出** 且后面不能有 token。零预算响应为 `[]` 和 `stop_reason=length`。请求启用 `repetition_stop` 时，验证器用 [repetition.py](repetition.py) 复算：`repetition` 必须恰好停在规则首次触发的 token，`eos`/`length` 输出在此前不得触发过该规则。EOS 与长度上限同时到达时优先记录 `eos`。EOS 使用模型默认时，后端应在执行元数据中记录实际 EOS 集合，协议本身无法推断模型默认。
 
 可在响应中附带 `request`、`request_fingerprint`、`generation`，提供时均与显式请求核验。指纹仅对规范化请求 JSON 做 SHA-256；它不读取图片文件内容。跨版本、可变路径内容或不同 tokenizer/chat template 的实验，应在比较 metadata 中显式提供对应 revision/digest。
 
@@ -84,7 +85,7 @@ compare_outputs(reference, candidate, *,
 
 root 本身为 EOS 或已占满长度预算时，`accepted_committed=0`，即便验证已经接受其他节点。AR 可以使用空 proposal/accepted 数组、`proposal_count=0` 和一个 correction token，或只用 root 表示本步目标 token。
 
-单个 `validate_cycle` 只能核验数组前缀，不能判断全局终止位置。`validate_response(..., request=request, cycles=trace)` 进一步要求各非终止周期至少提交本周期 root 与全部已接受 token；只有最终周期因 EOS 或全局长度预算终止时，才能裁剪这一必需前缀。EOS 使用模型默认时，仅依据最终响应的 `stop_reason=eos` 与非空末轮确定终止，不猜测 token ID。显式失败响应允许最后一个周期保留部分提交结果，但此前周期仍须完整提交 root 与接受前缀。尾部 correction/bonus 可省略本轮提交、留作下一周期 root；成功响应若后续继续提交 token，则下一非空周期的首个 committed token 必须等于该尾部 token。EOS/预算终止可丢弃尾部 token，失败响应不强制补出尚未提交的尾部 token。
+单个 `validate_cycle` 只能核验数组前缀，不能判断全局终止位置。`validate_response(..., request=request, cycles=trace)` 进一步要求各非终止周期至少提交本周期 root 与全部已接受 token；只有最终周期因 EOS、循环停止规则或全局长度预算终止时，才能裁剪这一必需前缀。EOS 使用模型默认时，仅依据最终响应的 `stop_reason=eos` 与非空末轮确定终止，不猜测 token ID。显式失败响应允许最后一个周期保留部分提交结果，但此前周期仍须完整提交 root 与接受前缀。尾部 correction/bonus 可省略本轮提交、留作下一周期 root；成功响应若后续继续提交 token，则下一非空周期的首个 committed token 必须等于该尾部 token。EOS/预算终止可丢弃尾部 token，失败响应不强制补出尚未提交的尾部 token。
 
 ## 指标口径
 

@@ -18,6 +18,10 @@ COUNT_KEYS = ('cycle_count', 'verification_cycle_count', 'proposal_count',
 TIME_KEYS = ('prefill_seconds', 'decode_seconds', 'model_seconds', 'total_seconds')
 MAX_CONTEXT = 65536
 DRAFT_RESERVE = 7
+# Exact-loop stop applied identically to both conditions and all methods (sdbench/repetition.py).
+# Fixed on development outputs and experiment-one with-image outputs before any formal text-only data:
+# 0 triggers on 1831 naturally finished outputs; see docs/research/balrog-image-ablation.md.
+REPETITION_STOP = {'max_period': 256, 'min_repeats': 8, 'min_tokens': 256}
 
 
 def fingerprint(value):
@@ -61,6 +65,18 @@ def conditions(request):
     if text_view(pair['with_image']) != text_view(pair['text_only']):
         raise ValueError('Text changed while removing images')
     return pair, removed
+
+
+def with_stop_rule(item, rule):
+    """Copy of a frozen replay item whose two condition requests carry the same stop rule (None: unchanged)."""
+    if rule is None:
+        return item
+    item = deepcopy(item)
+    for condition in CONDITIONS:
+        request = deepcopy(item['conditions'][condition])
+        request['generation']['repetition_stop'] = dict(rule)
+        item['conditions'][condition] = validate_request(request)
+    return item
 
 
 def measurement(record, item, condition, method, task, lane, worker_label):
