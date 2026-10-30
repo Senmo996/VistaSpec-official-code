@@ -17,7 +17,9 @@
 
 两种条件、三种方法统一使用 `REPETITION_STOP`（[image_ablation.py](image_ablation.py)，阈值依据见实验方案），由运行器在读取冻结请求时注入并写入 run.json；没有该字段的旧运行保持原行为。
 
-测试：`python3 -B -m unittest tests.test_image_ablation -v`（18 项，CPU）；停止规则本身见 `tests/test_repetition_stop.py`。
+故障隔离：单条请求失败记入 `results/group?-failures.jsonl` 后跳过，方法不一致只记录，单组卡故障不影响其他组；汇总只用 6 个单元齐全且三方一致的轮次，规则见[实验方案](../../docs/research/balrog-image-ablation.md)“故障隔离”一节。
+
+测试：`python3 -B -m unittest tests.test_image_ablation -v`（21 项，CPU，含用假 worker 注入故障的运行器测试）；停止规则本身见 `tests/test_repetition_stop.py`。
 
 ## 新增内容
 

@@ -1,4 +1,5 @@
 """CPU checks for the BALROG image ablation: input construction, measurement guards and statistics."""
+from collections import Counter
 from copy import deepcopy
 from pathlib import Path
 import sys
@@ -8,7 +9,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts.image_ablation.image_ablation import (CONDITIONS, METHODS, REPETITION_STOP, compare_measurements,
     conditions, measurement, metric_matrix, paired_bootstrap, strip_images, text_view, with_stop_rule)
+from scripts.image_ablation import run_image_ablation
 from scripts.image_ablation.run_image_ablation import condition_order
+from sdbench.client import WorkerExitedError, WorkerResponseError
+import json
+import tempfile
+from pathlib import Path as _Path
+from unittest.mock import patch
 from sdbench.contracts import request_fingerprint
 
 
@@ -200,6 +207,123 @@ class Statistics(unittest.TestCase):
     def test_bootstrap_is_reproducible(self):
         rows, games = synthetic_rows(text_sd_decode=4.5, image_sd_decode=5.0)
         self.assertEqual(paired_bootstrap(rows, games, replicates=100), paired_bootstrap(rows, games, replicates=100))
+
+
+class FakeWorker:
+    """Stands in for StreamWorkerClient; SCRIPT maps (method, request_id) to per-call failure actions."""
+    SCRIPT = {}
+    started = []
+
+    def __init__(self, *, config, **kwargs):
+        self.method = _Path(config).stem
+        FakeWorker.started.append(self.method)
+
+    def __enter__(self):
+        return self
+
+    def close(self, graceful=True):
+        return 0
+
+    def send(self, request):
+        if 'warmup' in request['request_id']:
+            return {}
+        actions = FakeWorker.SCRIPT.get((self.method, request['request_id']), [])
+        action = actions.pop(0) if actions else None
+        if action == 'exit':
+            raise WorkerExitedError('fixture worker died')
+        if action == 'response_error':
+            raise WorkerResponseError('fixture backend error')
+        tokens = [1, 2, 3, 5] if action == 'diverge' else [1, 2, 3, 4]
+        images = 0 if request['request_id'].endswith('/text_only') else 1
+        return fake_record(request, self.method, tokens, images=images, accepted=0 if self.method == 'ar' else 2)
+
+
+class LaneFaultTolerance(unittest.TestCase):
+    """A failing request, crash or disagreement is recorded and the lane carries on."""
+
+    def build(self, turns=3, restarts=3):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        out = _Path(self.tmp.name) / 'run'
+        (out / 'results').mkdir(parents=True)
+        (out / 'retries.json').write_text(json.dumps({'attempts': []}))
+        lines, self.ids = [], []
+        for turn in range(turns):
+            request = source_request()
+            request['request_id'] = f'src:babyai-goto-01-s1:{turn}'
+            request['turn_id'] = turn
+            item = item_for(request, [1, 2, 3, 4])
+            lines.append(json.dumps(item))
+            self.ids.append(item['conditions'])
+        task_file = out / 'task.jsonl'
+        task_file.write_text('\n'.join(lines) + '\n')
+        self.manifest = dict(tasks=[dict(TASK, turns=turns, task_file=str(task_file))], source_turns=turns,
+                             measured_responses=turns * 6, task_count=1)
+        (out / 'manifest.json').write_text(json.dumps(self.manifest))
+        self.run = dict(run_tag='fixture', run_type='formal', manifest=str(out / 'manifest.json'),
+            gpu_pairs=[['g0', 'g1']] * 4, method_orders=[list(METHODS)] * 4, warmups=[{'request_id': 'w'}],
+            logs=dict(launcher=str(out / 'x.launcher.log')), repetition_stop=REPETITION_STOP,
+            budget=dict(request_timeout=60, maximum_worker_restarts_per_lane=restarts),
+            acceptance_thresholds=dict(max_excluded_turn_fraction=0.01),
+            statistics=dict(replicates=50, seed=1, primary=[], decision_rule=''))
+        (out / 'run.json').write_text(json.dumps(self.run))
+        FakeWorker.SCRIPT, FakeWorker.started = {}, []
+        return out
+
+    def rid(self, turn, condition):
+        return f'src:babyai-goto-01-s1:{turn}/{condition}'
+
+    def run_lane(self, out):
+        with patch.object(run_image_ablation, 'StreamWorkerClient', FakeWorker), \
+             patch.object(run_image_ablation, 'install_signals', lambda: None), \
+             patch.object(run_image_ablation.subprocess, 'check_output', return_value='0\n0\n'):
+            run_image_ablation.lane(str(out), 0)
+        exit_record = json.loads((out / 'results/group0-exit.json').read_text())
+        failures = [json.loads(l) for l in (out / 'results/group0-failures.jsonl').open()]
+        return exit_record, failures
+
+    def test_errors_are_isolated_and_reported(self):
+        out = self.build()
+        FakeWorker.SCRIPT = {('eagle3', self.rid(0, 'text_only')): ['response_error'],
+                             ('ar', self.rid(1, 'with_image')): ['exit'],
+                             ('dflash', self.rid(2, 'with_image')): ['diverge']}
+        exit_record, failures = self.run_lane(out)
+        self.assertEqual(exit_record['exit_code'], 0)
+        self.assertEqual((exit_record['completed_responses'], exit_record['failed_cells'],
+                          exit_record['skipped_cells']), (17, 1, 0))
+        self.assertEqual((exit_record['method_mismatches'], exit_record['worker_restarts']), (1, 1))
+        self.assertEqual([(f['kind'], f['method'], f['turn']) for f in failures], [('request', 'eagle3', 0)])
+        result = run_image_ablation.finalize(out, self.run, self.manifest, [0])
+        self.assertEqual(result['coverage']['analysed_turns'], 1)
+        self.assertEqual((result['coverage']['incomplete_turns'], result['coverage']['method_mismatch_turns']), (1, 1))
+        self.assertEqual(result['state'], 'completed_with_gaps')
+        self.assertFalse(result['check_passed'])
+        self.assertIn('text_vs_image', result)
+
+    def test_exhausted_restart_budget_skips_only_that_method(self):
+        out = self.build(restarts=1)
+        FakeWorker.SCRIPT = {('ar', self.rid(0, 'with_image')): ['exit', 'exit']}
+        exit_record, failures = self.run_lane(out)
+        self.assertEqual(exit_record['exit_code'], 0)
+        kinds = Counter((f['method'], f['kind']) for f in failures)
+        self.assertEqual(kinds, Counter({('ar', 'request'): 1, ('ar', 'skipped'): 5}))
+        self.assertEqual(exit_record['completed_responses'], 12)
+        self.assertEqual(FakeWorker.started.count('eagle3'), 1)
+        self.assertEqual(FakeWorker.started.count('dflash'), 1)
+        result = run_image_ablation.finalize(out, self.run, self.manifest, [0])
+        self.assertEqual(result['coverage']['analysed_turns'], 0)
+        self.assertNotIn('text_vs_image', result)
+
+    def test_clean_run_passes_and_failed_lane_marks_partial(self):
+        out = self.build()
+        exit_record, failures = self.run_lane(out)
+        self.assertEqual((exit_record['completed_responses'], failures), (18, []))
+        result = run_image_ablation.finalize(out, self.run, self.manifest, [0])
+        self.assertEqual((result['state'], result['check_passed']), ('completed', True))
+        (out / 'results/comparison.json').unlink()
+        (out / 'results/task-metrics.json').unlink()
+        partial = run_image_ablation.finalize(out, self.run, self.manifest, [0, 1])
+        self.assertEqual((partial['state'], partial['check_passed']), ('partial', False))
 
 
 if __name__ == '__main__':

@@ -132,6 +132,26 @@ def compare_measurements(reference, candidate):
         candidate_tokens=candidate['output_tokens'])
 
 
+def analysis_turns(rows, checks, planned_turns):
+    """Rows of turns measured in all six condition x method cells with exact method agreement.
+
+    Pairing needs every cell of a turn, so one failed or disagreeing cell removes the whole turn from
+    both conditions. Raw rows stay in the result files; the exclusions are returned for reporting.
+    """
+    cells, source_of = defaultdict(set), {}
+    for r in rows:
+        cells[r['source_request_id']].add((r['condition'], r['method']))
+        source_of[r['request_id']] = r['source_request_id']
+    full = {(c, m) for c in CONDITIONS for m in METHODS}
+    incomplete = {t for t in planned_turns if cells.get(t, set()) != full}
+    mismatched = {source_of[c['request_id']] for c in checks if not c['matched']}
+    excluded = incomplete | mismatched
+    kept = [r for r in rows if r['source_request_id'] not in excluded]
+    return kept, dict(planned_turns=len(planned_turns), analysed_turns=len(set(planned_turns) - excluded),
+                      excluded_turns=len(excluded & set(planned_turns)), incomplete_turns=sorted(incomplete),
+                      method_mismatch_turns=sorted(mismatched))
+
+
 def aggregate(rows):
     counters = Counter()
     for row in rows:
