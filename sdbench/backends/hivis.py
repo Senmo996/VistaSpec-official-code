@@ -75,6 +75,35 @@ def chunk_draft_prefill(draft, chunk_size):
     draft.forward = forward
 
 
+def window_draft_attention(draft, sink, recent):
+    """Let the drafter attend only to its first `sink` and last `recent` cached positions.
+
+    Masking (not cropping) keeps position ids and cache bookkeeping unchanged. The
+    HiViS drafter has a single decoder layer, so its cached keys/values depend only
+    on its inputs and are unaffected; only the drafter's view of the context
+    shrinks. The target model is untouched, so verified outputs stay lossless.
+    """
+    if len(draft.layers) != 1:
+        raise ValueError('Draft attention window assumes a single-layer drafter')
+    original = draft._prepare_decoder_attention_mask
+
+    def windowed(attention_mask, input_shape, inputs_embeds, past_key_values_length):
+        mask = original(attention_mask, input_shape, inputs_embeds, past_key_values_length)
+        hi = mask.shape[-1] - recent
+        if hi > sink:
+            mask = mask.clone()
+            mask[..., sink:hi] = draft_min_value(mask)
+        return mask
+
+    draft._prepare_decoder_attention_mask = windowed
+    draft.attention_window = dict(sink=sink, recent=recent)
+
+
+def draft_min_value(mask):
+    import torch
+    return torch.finfo(mask.dtype).min
+
+
 class HivisBackend(MsdBackend):
     def __init__(self, config):
         self.config = dict(config)
@@ -83,10 +112,15 @@ class HivisBackend(MsdBackend):
         for key, value in dict(dtype='float32', attention='eager', max_context_tokens=65535,
                 max_pixels=262144, min_pixels=3136, visual_attn_threshold=0.35,
                 visual_probe_interval=1, prefill_chunk_size=512, target_split_layer=8,
-                cross_turn_cache=False).items():
+                cross_turn_cache=False, draft_attention_window=None).items():
             self.config.setdefault(key, value)
         if type(self.config['cross_turn_cache']) is not bool:
             raise ValueError('cross_turn_cache must be boolean')
+        window = self.config['draft_attention_window']
+        if window is not None and (not isinstance(window, dict) or set(window) != {'sink', 'recent'}
+                                   or any(type(window[k]) is not int for k in window)
+                                   or window['sink'] < 0 or window['recent'] < 1):
+            raise ValueError('draft_attention_window must be null or {sink: int>=0, recent: int>=1}')
         if self.config['dtype'] != 'float32' or self.config['attention'] != 'eager':
             raise ValueError('HiViS experiment requires FP32 eager target attention')
         if not 1 <= self.config['max_context_tokens'] <= 65535:
@@ -142,6 +176,8 @@ class HivisBackend(MsdBackend):
             self.draft.to(device=self.device, dtype=torch.float32)
             self.draft.init_tree()
             chunk_draft_prefill(self.draft, self.config['prefill_chunk_size'])
+            if self.config['draft_attention_window'] is not None:
+                window_draft_attention(self.draft, **self.config['draft_attention_window'])
             # Initial prompt rows use target embeddings; incremental rows use
             # draft embeddings. Only identical embeddings permit crossing that
             # boundary when a generated suffix becomes next turn's prompt.

@@ -18,6 +18,7 @@
 | [multimodal_transfer/](multimodal_transfer/README.md) | 实验二 Qwen2.5-VL + HiViS / HiViS＋ViSkip（含历史 MSD）：资源、后端检查、ScienceQA、BALROG 历史回放、失败轨迹扩充与全量统计 | [多模态SD迁移方案](../docs/research/multimodal-agent-transfer.md) |
 | [image_ablation/](image_ablation/README.md) | BALROG 去图对照：同一冻结请求带图/去图的三方法回放、数据冻结、续跑调度与统计绘图 | [BALROG去图对照](../docs/research/balrog-image-ablation.md) |
 | [decode/](decode/README.md) | 跨实验的解码矩阵、固定请求回放、资源/环境准备与数值诊断（8个） | [持久worker](../docs/research/persistent-worker-client.md)、[实施计划](../docs/research/unified-sd-implementation-plan.md) |
+| [cause_analysis/](cause_analysis/README.md) | 投机解码在多模态 Agent 中收益下降的原因分析：草稿注意力窗口等 GPU 实验与 CPU 分析 | [原因分析](../docs/research/agent-sd-cause-analysis.md) |
 | [common/](common/README.md) | 被多个实验目录导入的运行归档工具 `alfworld_runs.py` | — |
 
 Python 自动生成的 `__pycache__/` 是可再生缓存，不纳入目录说明。

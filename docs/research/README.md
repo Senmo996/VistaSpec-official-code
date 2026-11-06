@@ -38,6 +38,7 @@
 
 | 文档 | 内容 | 查阅时机 |
 | --- | --- | --- |
+| [原因分析（论文 2.3/2.4）](agent-sd-cause-analysis.md) | 投机解码在多模态 Agent 中收益下降的两个瓶颈：图像改变输出构成、累积历史让草稿退化；草稿注意力窗口干预；收束到研究问题 | 写论文 2.3/2.4 或设计方法时 |
 | [BALROG 去图对照](balrog-image-ablation.md) | 同一冻结 BALROG 请求带图/去图的 AR/EAGLE-3/DFlash 回放；事先固定的主要指标与判定规则、预算 | 检验图片输入对 SD 收益的影响时 |
 | [跨轮 KV 缓存](cross-turn-cache.md) | Qwen/HiViS 已有但未验收的实现、默认开启风险、Gemma 实现要点、收益推算与验收顺序 | 减少 Agent 逐轮 prefill、或重跑实验二之前 |
 
