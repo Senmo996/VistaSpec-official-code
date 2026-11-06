@@ -86,14 +86,14 @@ def official_member(split, pid, opened):
     return archive.read(matches[0]), dict(url=remote.url, etag=remote.etag, last_modified=remote.modified, member=matches[0])
 
 
-def download(item, raw, tmp):
+def download(item, raw, tmp, repo=REPO, revision=HF):
     target = raw / Path(item["path"]).name
     if target.exists():
         if target.stat().st_size != item["size"] or digest(target) != item["sha256"]:
             raise ValueError("Reused parquet failed publisher SHA-256")
         return target
     part = tmp / target.name
-    url = f"https://huggingface.co/datasets/{REPO}/resolve/{HF}/{item['path']}"
+    url = f"https://huggingface.co/datasets/{repo}/resolve/{revision}/{item['path']}"
     command = ["aria2c", "--split=8", "--max-connection-per-server=8", "--min-split-size=1M",
         "--max-tries=3", "--retry-wait=10", "--connect-timeout=30", "--timeout=120",
         "--file-allocation=none", "--auto-file-renaming=false", "--allow-overwrite=false",

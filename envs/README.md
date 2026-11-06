@@ -27,3 +27,9 @@ swe-tools-unit-test（本机待恢复：`swe-tools-unit-test/`）：CPU回归自
 本机安装入口：[A40部署说明](../docs/research/a40-paired-reproduction.md)。已恢复的[repro-tools](repro-tools/README.md)存放uv安装器，[python](python/README.md)存放uv管理的Python3.10。模型/游戏环境安装完成前不视为已验收。
 
 - [alfworld-text/](alfworld-text/)：ALFWorld文本版独立CPU环境，安装状态与版本锁见[接入记录](../docs/research/alfworld-text-experiment.md)；不用于GPU模型推理。
+
+- [miniwob/](miniwob/README.md): 独立CPU网页环境，Selenium＋Gymnasium；固定浏览器见 MiniWoB准备运行，真实页面加载需另行验收。
+
+- [visgym-maze/](visgym-maze/README.md)：Maze2D独立CPU渲染环境，固定NumPy/Pygame/Pillow，通过.pth引用未修改VisGym。GPU仍使用qwen-msd；见[专题](../docs/research/maze-agent-pilot.md)。
+
+- [sokoban/](sokoban/README.md)：独立CPU Gym／Pillow环境，加载固定gym-sokoban与VAGEN生成器；模型推理仍为qwen-msd，见[专题](../docs/research/sokoban-agent-experiment.md)。

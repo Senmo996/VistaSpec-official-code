@@ -15,8 +15,8 @@
 | [reproduction/](reproduction/README.md) | 实验一 BALROG 复现主线：新服务器安装、CPU/GPU 检查、正式运行器，本机 A40 双卡复现、恢复与输出分析（20个） | [跨服务器复现](../docs/research/cross-server-reproduction.md)、[8×A40双卡复现](../docs/research/a40-paired-reproduction.md) |
 | [alfworld/](alfworld/README.md) | 实验一 ALFWorld 文本 Agent：环境与数据准备、文本接口、开发检查和正式运行（8个） | [ALFWorld文本接入](../docs/research/alfworld-text-experiment.md) |
 | [success_subset/](success_subset/README.md) | 实验一扩充：成功任务筛选、复核、续跑和条件性能分析（7个） | [成功任务筛选](../docs/research/success-conditioned-agent.md) |
-| [multimodal_transfer/](multimodal_transfer/README.md) | 实验二 Qwen2.5-VL + HiViS / HiViS＋ViSkip（含历史 MSD）：资源、后端检查、ScienceQA 与 BALROG 历史回放（23个） | [多模态SD迁移方案](../docs/research/multimodal-agent-transfer.md) |
-| [image_ablation/](image_ablation/README.md) | BALROG 去图对照：同一冻结请求带图/去图的三方法回放、数据冻结与统计（4个） | [BALROG去图对照](../docs/research/balrog-image-ablation.md) |
+| [multimodal_transfer/](multimodal_transfer/README.md) | 实验二 Qwen2.5-VL + HiViS / HiViS＋ViSkip（含历史 MSD）：资源、后端检查、ScienceQA、BALROG 历史回放、失败轨迹扩充与全量统计 | [多模态SD迁移方案](../docs/research/multimodal-agent-transfer.md) |
+| [image_ablation/](image_ablation/README.md) | BALROG 去图对照：同一冻结请求带图/去图的三方法回放、数据冻结、续跑调度与统计绘图 | [BALROG去图对照](../docs/research/balrog-image-ablation.md) |
 | [decode/](decode/README.md) | 跨实验的解码矩阵、固定请求回放、资源/环境准备与数值诊断（8个） | [持久worker](../docs/research/persistent-worker-client.md)、[实施计划](../docs/research/unified-sd-implementation-plan.md) |
 | [stage1/](stage1/README.md) | 第一组 SWE / InterLV / MM-BrowseComp 的数据、工具、Agent smoke 与正式控制器，均已停止（16个脚本及旧依赖草案） | [第一组正式规模实验](../docs/research/stage1-formal-evaluation.md) |
 | [balrog_sglang/](balrog_sglang/README.md) | BALROG/Crafter 与 SGLang 早期接入 smoke（3个） | [SGLang接入](../docs/research/balrog-sglang-integration.md) |
@@ -53,7 +53,7 @@ Python 自动生成的 `__pycache__/` 是可再生缓存，不纳入目录说明
 | `decode/` | diagnose_gemma_logits.py, diagnose_gemma_nonfinite.py, diagnose_qwen_logits.py, prepare_decode_smoke.py, prepare_environments.py, prepare_resources.py, probe_gemma_attention.py, run_decode_matrix.py |
 | `alfworld/` | alfworld_formal.py, alfworld_text.py, check_alfworld_formal.py, check_alfworld_text.py, prepare_alfworld.py, prepare_alfworld_data.py, run_alfworld_formal.py, run_alfworld_text.py |
 | `success_subset/` | analyze_pilot1.py, analyze_success_performance.py, profile_running_gpus.py, resume_success_screen.py, screen_success_tasks.py, screening_recovery.py, summarize_agent_results.py |
-| `multimodal_transfer/` | analyze_hivis_screening.py, check_hivis_agent.py, check_hivis_backend.py, check_hivis_vision_recovery.py, check_msd_backend.py, check_multimodal_stage2.py, check_stage2_agent.py, check_stage2_format.py, check_stage2_static.py, prepare_hivis.py, prepare_msd_viskip.py, prepare_multimodal_stage2.py, prepare_stage2_gemma_priority.py, prepare_stage2_history.py, prepare_stage2_scienceqa.py, resume_stage2_balrog.py, run_hivis_experiment.py, run_stage2_history.py, run_stage2_static.py, screen_stage2_balrog.py, stage2_history.py, stage2_recovery.py, stage2_runs.py |
+| `multimodal_transfer/` | analyze_cycle_progress_cache_compare.py, analyze_cycle_progress_current.py, prepare_stage2_ai2d.py, run_ai2d_experiment.py, analyze_cycle_progress.py, extend_cached_failures.py, analyze_hivis_screening.py, check_hivis_agent.py, check_hivis_backend.py, check_hivis_vision_recovery.py, check_msd_backend.py, check_multimodal_stage2.py, check_stage2_agent.py, check_stage2_format.py, check_stage2_static.py, prepare_hivis.py, prepare_msd_viskip.py, prepare_multimodal_stage2.py, prepare_stage2_gemma_priority.py, prepare_stage2_history.py, prepare_stage2_scienceqa.py, resume_stage2_balrog.py, run_hivis_experiment.py, run_stage2_history.py, run_stage2_static.py, screen_stage2_balrog.py, stage2_history.py, stage2_recovery.py, stage2_runs.py |
 | `stage1/` | build_interlv_index.py, check_swe_host.py, prepare_benchmark_data.py, prepare_interlv_data.py, prepare_stage1_formal_data.py, prepare_stage1_subset.py, prepare_swe_environment.py, prepare_swe_oci.py, probe_search_access.py, requirements-stage1.txt, run_interlv_agent_smoke.py, run_interlv_timeout_retry.py, run_mmbrowsecomp_agent_smoke.py, run_search_chain_smoke.py, run_stage1_formal.py, run_swe_agent_smoke.py, run_web_observation_smoke.py |
 | `balrog_sglang/` | manage_balrog_sglang_smoke.py, run_balrog_sglang_smoke.py, run_crafter_agent_smoke.py |
 | `common/` | alfworld_runs.py |
@@ -61,3 +61,7 @@ Python 自动生成的 `__pycache__/` 是可再生缓存，不纳入目录说明
 `launch_job.sh` 与 `fetch_papers.sh` 留在本目录。
 
 历史记录保持原样：`outputs/` 下各运行的 run.json、launcher 和 source_hashes，以及 [repro/history/](../repro/history/) 和 [repro/validation.json](../repro/validation.json)，仍记录当时的平铺路径，按上表对应到新位置。正式运行在启动前会按路径核对源码哈希（例如 `reproduction/reproduce_balrog.py` 的 `source_hashes`）；本次整理后，旧的 CPU/GPU 检查记录不能直接用于新的正式启动，需要先重新运行对应检查。旧运行的续跑同样需要先新建恢复检查。
+
+- MiniWoB++8条开发试跑入口见[multimodal_transfer](multimodal_transfer/README.md)：固定浏览器准备、真实网页可达性检查、缓存AR/HiViS闭环与回放。
+
+- MiniWoB显式分析提示修改后的GPU验收：[check_miniwob_protocol.py](multimodal_transfer/check_miniwob_protocol.py)，四类开发截图的AR/HiViS输出与动作检查。

@@ -83,7 +83,7 @@ class HivisBackend(MsdBackend):
         for key, value in dict(dtype='float32', attention='eager', max_context_tokens=65535,
                 max_pixels=262144, min_pixels=3136, visual_attn_threshold=0.35,
                 visual_probe_interval=1, prefill_chunk_size=512, target_split_layer=8,
-                cross_turn_cache=True).items():
+                cross_turn_cache=False).items():
             self.config.setdefault(key, value)
         if type(self.config['cross_turn_cache']) is not bool:
             raise ValueError('cross_turn_cache must be boolean')
@@ -142,6 +142,11 @@ class HivisBackend(MsdBackend):
             self.draft.to(device=self.device, dtype=torch.float32)
             self.draft.init_tree()
             chunk_draft_prefill(self.draft, self.config['prefill_chunk_size'])
+            # Initial prompt rows use target embeddings; incremental rows use
+            # draft embeddings. Only identical embeddings permit crossing that
+            # boundary when a generated suffix becomes next turn's prompt.
+            self._draft_embeddings_match = torch.equal(
+                self.draft.embed_tokens.weight, self.target.model.embed_tokens.weight)
         self.model = Wrapper.__new__(Wrapper)
         torch.nn.Module.__init__(self.model)
         self.model.base_model, self.model.ea_layer = self.target, self.draft
@@ -213,7 +218,9 @@ class HivisBackend(MsdBackend):
                 # A fixed authorized capacity avoids overlapping old/new full KV
                 # buffers as a trajectory grows. At most two conditions live.
                 self._allocate_cache(self.config['max_context_tokens'] + self.total_token)
-            self.round_cache.stats.update(target_reused_tokens=reuse, target_prefill_tokens=ids.shape[1]-reuse)
+            self.round_cache.stats.update(target_reused_tokens=reuse, target_prefill_tokens=ids.shape[1]-reuse,
+                target_reused_generated_tokens=max(0, reuse-old['prompt_length']) if old else 0)
+            self._round_hidden_pieces = []
         else:
             self._allocate_cache(ids.shape[1] + generation['max_new_tokens'] + self.total_token)
         hidden = torch.empty_like(embeds) if self.config['method'] != 'ar' else None
@@ -235,7 +242,7 @@ class HivisBackend(MsdBackend):
         root = self._suppress(logits[:, -1].clone(), generation).argmax(-1, keepdim=True)
         if enabled:
             session['target'] = dict(**identity, cache=self.cache, storage=self.cache_storage,
-                                     lengths=self.cache_lengths, hidden=hidden)
+                                     lengths=self.cache_lengths, hidden=hidden, prompt_length=ids.shape[1])
         return {'input_ids': ids.clone(), 'draft_input_ids': ids.clone(), 'root': root,
                 'hidden': hidden, 'embeds': embeds, 'rope_delta': delta}
 
@@ -252,6 +259,18 @@ class HivisBackend(MsdBackend):
         else:
             tree = QwenBackend._draft_tree(self, state, first)
         state['draft_synced_target_length'] = state['input_ids'].shape[1]
+        if self.config.get('cross_turn_cache', False):
+            prompt_length = self.round_cache.current['target']['prompt_length']
+            positions = state['draft_prefix_positions'] + list(range(prompt_length, state['input_ids'].shape[1]))
+            shifted = self.torch.cat((state['draft_input_ids'][:, 1:], state['root']), dim=1)[0].tolist()
+            prefix_rows = len(state['draft_prefix_positions']) - 1
+            sources = ['shared' if getattr(self, '_draft_embeddings_match', False) else
+                       ('target' if i < prefix_rows else 'draft') for i in range(len(shifted))]
+            keys = list(zip(positions, shifted, sources))
+            if len(keys) != self.draft.stable_kv[0][0].shape[2]:
+                raise ValueError('Draft cache identity length differs from committed KV')
+            self.round_cache.current['draft'] = dict(keys=keys, kv=self.draft.stable_kv)
+            self.round_cache.stats['draft_cached_tokens'] = len(keys)
         return tree
 
     def _cached_first_draft(self, state):
@@ -263,13 +282,17 @@ class HivisBackend(MsdBackend):
             ids, state['embeds'], state['hidden'],
             text_position_ids=torch.arange(ids.shape[1], device=ids.device)[None], image_token_id=151655)
         state['draft_input_ids'] = draft_ids
+        state['draft_prefix_positions'] = positions[0].tolist()
         shifted = torch.cat((draft_ids[:, 1:], state['root']), dim=1)[0].tolist()
-        keys = list(zip(positions[0].tolist(), shifted))
+        sources = ['shared' if getattr(self, '_draft_embeddings_match', False) else
+                   ('target' if i < len(shifted)-1 else 'draft') for i in range(len(shifted))]
+        keys = list(zip(state['draft_prefix_positions'], shifted, sources))
         old = session.get('draft')
         reuse = common_prefix(old['keys'], keys) if old else 0
         target_reuse = self.round_cache.stats['target_reused_tokens']
         reuse = min(reuse, sum(p < target_reuse for p in positions[0].tolist()), len(keys)-1)
-        self.round_cache.stats['draft_reused_tokens'] = reuse
+        self.round_cache.stats.update(draft_reused_tokens=reuse,
+            draft_input_tokens=len(keys), draft_prefill_tokens=len(keys)-reuse)
         original = self.draft.forward
         done = False
         def forward(states, *args, **kwargs):
@@ -293,6 +316,30 @@ class HivisBackend(MsdBackend):
                 position_ids=positions)
         finally:
             self.draft.forward = original
+
+    def _retain_committed_hidden(self, hidden):
+        if self.config.get('cross_turn_cache', False):
+            self._round_hidden_pieces.append(hidden)
+
+    def _finish_round_cache(self, output, state):
+        """Snapshot only processed committed tokens; exclude speculative branches."""
+        if not self.config.get('cross_turn_cache', False):
+            return
+        target = self.round_cache.current['target']
+        processed = int(self.cache_lengths[0]) - target['prompt_length']
+        if not 0 <= processed <= len(output):
+            raise ValueError('Committed target cache length is inconsistent')
+        start = target['prompt_length']
+        delta = int(state['rope_delta'].reshape(-1)[0])
+        target['ids'].extend(output[:processed])
+        target['positions'].extend([[i+delta]*3 for i in range(start, start+processed)])
+        if target['hidden'] is not None and processed:
+            suffix = self.torch.cat(self._round_hidden_pieces, dim=1)
+            if suffix.shape[1] != processed:
+                raise ValueError('Committed hidden rows differ from retained target KV')
+            target['hidden'] = self.torch.cat((target['hidden'], suffix), dim=1)
+        self._round_hidden_pieces = []
+        self.round_cache.stats['target_cached_tokens'] = len(target['ids'])
 
     def _verify_msd(self, state, tree, generation, probe):
         self._probe_last, self._last_attention = probe, None

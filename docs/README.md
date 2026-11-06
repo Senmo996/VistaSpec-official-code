@@ -1,13 +1,22 @@
 # 项目文档索引
 
+- **最新完成单轮对照**：[AI2D test100](research/multimodal-agent-transfer.md#2026-11-03新增ai2d单轮对照)：14:06完成AR/HiViS共200条回复，全部配对一致；HiViS纯解码加速1.589×、平均接受长度2.675，两方法均81/100正确。配置、原始周期与完整汇总见专题。
+
+- **失败轨迹扩充已完成**：[跨轮缓存100题](research/cross-turn-cache.md#2026-11-03失败长轨迹扩充至100题)：14:20完成新增28题并与原72题合并，AR/HiViS共12800条回复及6400项配对均通过；源任务均失败但测量正常完成。所有GPU已释放。
+
+- **最新实验二图**：[精简排版的柱线图](research/cross-turn-cache.md#2026-11-06精简图例与留白)：20桶接受率折线＋接受长度并列柱，图例合并为一行，删除图内说明与样本数文字，收紧四周留白。折线无置信带，柱体保留误差棒；全部统计、坐标范围和配色不变，PNG/PDF/SVG已导出，旧版本保留。
+
+- **缓存开关配对图**：[完整历史无缓存趋势](research/cross-turn-cache.md#2026-11-03完整历史无缓存的周期趋势)：用相同72条完整轨迹对照每次清空KV与跨轮复用，接受率均后段下降，两条曲线最大差距仅0.00436个百分点；此处没有删除历史。
+
 本目录保存研究参考、环境与操作说明以及实验专题文档。项目约束以根目录的 [AGENTS.md](../AGENTS.md) 为准；查阅顺序为 AGENTS.md → 本页 → 当前任务的专题文档 → 关联源码。
 
-## 当前状态（2026-10-30）
+## 当前状态（2026-11-03）
 
-- **没有运行中的实验。** 研究处于[三步规划](research/long-horizon-multimodal-agent-sd-plan.md)的第一步“现象验证”，两组现象实验均已完成。
+- **BALROG带图／去图对照已完成；[MiniWoB++显式分析试跑已停止并完成重复点击诊断](research/miniwob-agent-pilot.md#2026-11-03重复点击诊断)。** 研究处于[三步规划](research/long-horizon-multimodal-agent-sd-plan.md)的第一步“现象验证”，此前两组现象实验已完成。
+- **论文图入口**：[BALROG 全量 1×2 图](research/balrog-image-ablation.md#2026-11-01-全量双面板图)于11-02更新为左侧带图/去图并列柱（各自AR＝100）及吞吐率折线，右侧改为逐任务平均接受草稿长度及其分布；左侧小图已移除，标题置于子图下方、图内说明精简，保留图b两侧边缘分布的 Task counts 标注及刻度；附矢量文件、绘图数据与完整图注；查看图表或复现绘图时使用。
 - **实验一**（Gemma 4 12B + AR / EAGLE-3 / DFlash）：BALROG、ALFWorld 各 100 个三方法均成功的任务，共 600 条正式轨迹已于 10-27 完成并通过核验。10-30 的[加速差距诊断](research/success-conditioned-agent.md#2026-10-30-实验一加速差距诊断)（零新增推理）显示，ALFWorld 总加速比偏低主要来自长输入/短输出和逐轮全量 prefill，纯解码收益两环境接近；跨轮缓存修改暂停。
-- **实验二**（Qwen2.5-VL-7B + AR / HiViS / HiViS＋ViSkip）：固定 100 题正式历史对照于 10-30 01:21 完成。模型总耗时加速比为 ScienceQA 静态约 1.54×、BALROG 完整历史 1.18×、去历史 1.57×；完整历史下 prefill 约占 80%。口径与限制见[多模态SD迁移方案](research/multimodal-agent-transfer.md)。
-- **进行中**：[BALROG 去图对照](research/balrog-image-ablation.md)，在同一批请求上比较带图与去图的 SD 收益；数据已冻结，smoke 运行中。[跨轮 KV 缓存](research/cross-turn-cache.md)：Qwen/HiViS 已有未验收实现且默认开启，重跑实验二前需先处理。
+- **实验二**（Qwen2.5-VL-7B + AR / HiViS / HiViS＋ViSkip）：固定 100 题正式历史对照于 10-30 01:21 完成。模型总耗时加速比为 ScienceQA 静态约 1.54×、BALROG 完整历史 1.18×、去历史 1.57×；完整历史下 prefill 约占 80%。11-02已补充[全量统计及任务级置信区间](research/multimodal-agent-transfer.md#2026-11-02预实验二全量数据统计)，并核实ViSkip在BALROG两条件均未触发；口径与限制见该专题。
+- **最新完成**：[BALROG 去图对照](research/balrog-image-ablation.md#2026-11-01-正式完成与结果)于11-01 12:38退出0，6306/6306响应完整，1048轮进入分析。两条件均EOS的896轮中，去图纯解码加速收益相对带图提高约7.6%–7.7%；同卡组敏感性方向一致，重复输出与解释边界见专题。[跨轮 KV 缓存](research/cross-turn-cache.md)：11-02已改为显式开启，完善目标/草稿生成内容、图像和会话隔离；51项CPU检查、真实权重30条回放及42组暖/冷缓存对照通过，11-03 01:01已完成完整历史100题（14202响应），输出全部一致，HiViS/HiViS＋ViSkip模型耗时加速分别为1.919×/1.916×；已补充[与无缓存及单轮基准的并列比较](research/cross-turn-cache.md#2026-11-03缓存与无缓存并列比较)。另有[轨迹内趋势](research/cross-turn-cache.md#2026-11-03沿agent轮次的轨迹内趋势)：固定72条64轮轨迹中，后期接受长度、吞吐及相对AR加速均下降；该组全部为源失败轨迹。
 - **公开复现主线**：[BALROG 跨服务器复现](research/cross-server-reproduction.md)（五种离线游戏、100 个固定种子、三种解码方法），可移植输入见 [repro/](../repro/README.md)。
 - **2026-10-30 脚本整理**：`scripts/` 已按实验主题分子目录，旧路径映射见 [scripts/README.md](../scripts/README.md#2026-10-30-目录整理与路径映射)。旧的 CPU/GPU 检查记录与新源码路径不再对应，下一次正式启动前需要重新运行检查。
 - 按时间排列的历次进度记录见[项目进度记录](research/progress-log.md)；实际本地状态以 [outputs 索引](../outputs/README.md)和对应 run.json/summary.json 为准。
@@ -58,3 +67,10 @@
 - [research/](research/README.md)：研究定位、阶段规划、实验专题与进度记录，按研究主题组织。
 
 新增内容优先补入已有同主题文档；需要独立文档时放入对应分类，并同步更新该目录 README 与本索引。阶段性进展写入对应专题文档，本页“当前状态”只保留一句话摘要，较早的摘要移入[项目进度记录](research/progress-log.md)。环境与操作类说明按实际内容建立分类目录，并维护其 README。移动文档时，在所属分类的 README 记录旧路径与新入口。
+
+- **MiniWoB++少量接入**：[8条截图Agent试跑](research/miniwob-agent-pilot.md)：网页8/8可达性、资源与实操验收已通过；显式Observation/Progress/Decision分析已通过8响应及4项配对验收（开发回复平均215token）；15:51因重复点击停止；100回复输入/解析审计、12次浏览器点击及8次原生冷缓存逐token复核通过，主要问题为截图定位/状态判断；首帧资源等待已修订并通过8/8页面实操复核；目前未重启GPU试跑。
+
+- **Maze 2D少量接入**：[VisGym图像迷宫试跑](research/maze-agent-pilot.md)：固定8条easy任务，离散方向＋stop、完整历史、跨轮缓存、AR/HiViS配对；CPU验收通过、模型格式检查未通过；用户已改为推箱子，此迷宫8题未启动。
+
+- **Sokoban正式100题已完成**：[推箱子图像Agent](research/sokoban-agent-experiment.md#2026-11-04正式100题完成)：11-04 15:05正常退出，合并12540条方法回复、6270项配对，4处输出差异按用户授权保留；原100条源任务均未通关。全量累计周期接受率前/后20%为85.34%→72.26%，下降13.08个百分点；汇总与PNG/PDF/SVG已归档，8张GPU已释放。
+- **Sokoban中期趋势（debug）**：[65条完整HiViS轨迹](research/sokoban-agent-experiment.md#2026-11-04接受率中期分析)：11-04 09:34快照，排除各回复末周期后，前/后20%接受率85.12%→72.67%，63/65题下降；95%区间及截断/等任务权重复核已归档，非最终100题结论。

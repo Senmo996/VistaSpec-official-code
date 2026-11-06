@@ -29,3 +29,9 @@
 新服务器请使用 [固定版本安装器](../scripts/reproduction/bootstrap_reproduction.py) 的 sources 子命令；历史本地补丁见 [repro/patches](../repro/patches/README.md)。Git 只保存本说明和 manifest，源码工作树由安装生成。
 
 - [MMSpec](MMSpec/README.md)：第二组MSD/ViSkip固定源码`290486861eabd746075ca776adb66175636c1fc0`。采用稀疏检出保留`method/`、`evaluation/`、`scripts/`、`train/`和上游根文件，不下载其打包图像数据。[多图补丁](../repro/patches/MMSpec.patch)在目标不变的条件下保留所有历史图像的草稿视觉特征；流程见[实验方案](../docs/research/multimodal-agent-transfer.md)。
+
+- [miniwob-plusplus](miniwob-plusplus/README.md)：固定`33c3b4ddef8c6eb67c57a29663d844b1eda7e614`的官方网页Agent任务；[试跑协议](../docs/research/miniwob-agent-pilot.md)。源码保持不变。
+
+- [visgym/](visgym/README.md)：官方VisGym固定提交927271d107ad0196ad6aa597095ca57d01c6ddbb；当前只用Maze2D easy，源码只读、不安装3D依赖。初态另存outputs/data/visgym，见[接入专题](../docs/research/maze-agent-pilot.md)。
+
+- [VAGEN/](VAGEN/README.md)：固定41df5e7dc4cd6d75b1d38244208d6931382d7bca，稀疏保留Sokoban、公共环境与评估参考；[gym-sokoban/](gym-sokoban/README.md)固定8e06e44e8bf3bb8bc73eeb1e7f0354508ce3fc89。两者源码不修改；模型不加载训练代码。

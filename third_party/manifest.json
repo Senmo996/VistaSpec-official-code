@@ -110,6 +110,40 @@
       ],
       "patch": "repro/patches/MMSpec.patch",
       "note": "Stage-two MSD and MSD+ViSkip, Qwen2.5 target; excludes bundled benchmark images."
+    },
+    {
+      "name": "miniwob-plusplus",
+      "url": "https://github.com/Farama-Foundation/miniwob-plusplus.git",
+      "commit": "33c3b4ddef8c6eb67c57a29663d844b1eda7e614",
+      "local_path": "third_party/miniwob-plusplus",
+      "status": "ready_browser_reachability_passed"
+    },
+    {
+      "name": "VisGym",
+      "url": "https://github.com/visgym/VisGym.git",
+      "commit": "927271d107ad0196ad6aa597095ca57d01c6ddbb",
+      "local_path": "third_party/visgym",
+      "status": "maze2d_cpu_transition_render_checks_passed",
+      "purpose": "Maze2D easy screenshot-agent pilot; upstream unmodified",
+      "environment": "envs/visgym-maze"
+    },
+    {
+      "name": "VAGEN",
+      "commit": "41df5e7dc4cd6d75b1d38244208d6931382d7bca",
+      "url": "https://github.com/mll-lab-nu/VAGEN.git",
+      "local_path": "third_party/VAGEN",
+      "environment": "envs/sokoban",
+      "status": "cpu104map_transition_render_passed",
+      "purpose": "100taskSokobanagentexperiment;unmodifiedupstream"
+    },
+    {
+      "name": "gym-sokoban",
+      "commit": "8e06e44e8bf3bb8bc73eeb1e7f0354508ce3fc89",
+      "url": "https://github.com/mpSchrader/gym-sokoban.git",
+      "local_path": "third_party/gym-sokoban",
+      "environment": "envs/sokoban",
+      "status": "cpu104map_transition_render_passed",
+      "purpose": "100taskSokobanagentexperiment;unmodifiedupstream"
     }
   ]
 }

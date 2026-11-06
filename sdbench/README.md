@@ -159,3 +159,12 @@ InterLV 的 `interlv_agent.py` 只复用连续完全相同且前次成功的只�
 - [balrog_resume.py](balrog_resume.py)：从失败归档恢复待生成轮次，验证请求、图像和环境状态；保留历次失败成本及原始输出引用，支持连续中断后的恢复。
 
 - [stage2_balrog.py](stage2_balrog.py)：Qwen/MSD实验的显式说明与最终动作驱动。生成前冻结完整多图历史，严格解析合法动作；分别记录EOS、token/轮次/上下文上限和环境成功。
+
+- [miniwob_agent.py](miniwob_agent.py)：固定本地MiniWoB网页、截图坐标动作、完整历史和网络证据；取消页面墙钟截止但保留官方转移与raw reward。见[试跑协议](../docs/research/miniwob-agent-pilot.md)。
+
+
+MiniWoB截图采集现等待HTML/CSS图像解码、字体及两帧绘制完成，再保存原始像素；见[重复点击诊断](../docs/research/miniwob-agent-pilot.md#2026-11-03重复点击诊断)。等待发生在模型计时外，不向模型追加DOM信息。
+
+- [maze_agent.py](maze_agent.py)：VisGym Maze 2D截图、官方反馈、离散方向/stop严格解析及完整历史轨迹；隐藏地图仅审计，协议见[专题](../docs/research/maze-agent-pilot.md)。
+
+- [sokoban_agent.py](sokoban_agent.py)：VAGEN固定初态、gym-sokoban原始动作/终止、可见Explanation与严格方向解析、完整历史；原始图和统一放大图均保留，隐藏状态仅审计。

@@ -79,3 +79,5 @@ MSD/ViSkip当前[完整7B接入验收](../../outputs/experiments/smoke/multimoda
 - [qwen_placement.py](qwen_placement.py)：MSD目标的双卡层放置，视觉/嵌入/输出头和草稿在主卡，分界后的目标层在副卡；逐层移动共享张量并保持分层KV所在设备。当前验证分界为第8层，FP32、TF32关闭。
 
 - [hivis.py](hivis.py)：官方HiViS草稿、共同Qwen目标、ViSkip开关和FP32分块预填充；65535为授权上限。视觉编码按独立图片顺序执行，避免eager注意力跨图屏蔽矩阵平方增长，保留全部图像及原单图调用；实测验收见实验二专题。
+
+- [round_cache.py](round_cache.py)：轨迹/条件隔离、图像与位置校验的跨轮前缀缓存；HiViS显式开启并保存已提交目标/草稿KV，默认关闭。规则、计时与验收见[缓存专题](../../docs/research/cross-turn-cache.md)。

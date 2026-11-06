@@ -60,6 +60,8 @@ def lane(path, index):
     code, error, completed, comparisons, source_mismatches = 1, None, 0, 0, 0
     measured = {}
     retry_requests = set()
+    previous_requests = {}
+    conditions = tuple(run.get('conditions', CONDITIONS))
     def progress(**values):
         write(out / 'results' / f'group{index}-live.json', dict(at=now(), lane=index,
               completed_responses=completed, comparisons=comparisons, **values))
@@ -102,6 +104,15 @@ def lane(path, index):
                 retry_requests.add(request['request_id'])
                 close_worker(False)
                 open_worker()
+                # Restore the previous turn after a process failure so that a
+                # retry is not silently measured with a cold trajectory cache.
+                previous = previous_requests.get(request.get('cache_namespace', 'default'))
+                if run.get('cross_turn_cache') and previous is not None:
+                    prior_request, prior_tokens, prior_stop = previous
+                    if prior_request['task_id'] == request['task_id']:
+                        restored = worker.send(prior_request)['response']
+                        if restored['output_token_ids'] != prior_tokens or restored['stop_reason'] != prior_stop:
+                            raise ValueError('Cache recovery changed the preceding output')
     try:
         usage = subprocess.check_output(['nvidia-smi', '-i', ','.join(pair), '--query-gpu=memory.used',
                                          '--format=csv,noheader,nounits'], text=True)
@@ -111,18 +122,33 @@ def lane(path, index):
              (out / 'results' / f'group{index}-comparisons.jsonl').open('x') as comparison_file:
             for current_method in order:
                 attempt = -1
+                previous_requests.clear()
                 open_worker()
+                if run['run_type'] == 'smoke' and run.get('cross_turn_cache'):
+                    from scripts.multimodal_transfer.check_round_cache import exercise
+                    progress(stage='cache_correctness_checks', method=current_method, worker=label)
+                    checks = exercise(worker, tasks[0], long_context=index < 3 and current_method == order[0])
+                    write(out / 'results' / (label + '-cache-checks.json'), checks, exclusive=True)
                 for task in tasks:
                     with Path(task['task_file']).open() as stream:
                         for line in stream:
                             item = json.loads(line)
-                            kinds = CONDITIONS if (task['rank'] + item['conditions']['full_history']['turn_id'] + index) % 2 == 0 else tuple(reversed(CONDITIONS))
+                            kinds = conditions if (task['rank'] + item['conditions']['full_history']['turn_id'] + index) % 2 == 0 else tuple(reversed(conditions))
                             for condition in kinds:
                                 request = item['conditions'][condition]
+                                if run.get('cross_turn_cache'):
+                                    request['cache_namespace'] = condition
                                 progress(stage='generating', method=current_method, task_id=task['task_id'],
                                          condition=condition, turn=request['turn_id'], worker=label)
                                 record = infer(request)
                                 row = measurement(record, item, condition, current_method, task, index, label)
+                                if run.get('cross_turn_cache'):
+                                    cache = row['cross_turn_cache']
+                                    if not cache or not cache['enabled']:
+                                        raise ValueError('Cross-turn cache metadata missing')
+                                    previous_requests[condition] = (deepcopy(request), row['output_token_ids'], row['stop_reason'])
+                                    if row['source_output_exact'] is False:
+                                        raise ValueError('Cached output differs from frozen uncached source: ' + request['request_id'])
                                 metrics_file.write(json.dumps(row) + '\n')
                                 metrics_file.flush()
                                 completed += 1
@@ -142,7 +168,7 @@ def lane(path, index):
                     print(json.dumps(dict(lane=index, method=current_method, task_id=task['task_id'],
                         measured_responses=completed, comparisons=comparisons)), flush=True)
                 close_worker(True)
-        expected = sum(t['turns'] for t in tasks) * 6
+        expected = sum(t['turns'] for t in tasks) * len(conditions) * len(order)
         if completed != expected:
             raise ValueError('Lane measured workload differs from plan')
         code = 0
@@ -159,20 +185,22 @@ def lane(path, index):
 
 
 def finalize(out, run, manifest):
+    methods = tuple(run.get('methods', METHODS))
     rows = [json.loads(line) for p in sorted((out / 'results').glob('group?-measurements.jsonl')) for line in p.open()]
     checks = [json.loads(line) for p in sorted((out / 'results').glob('group?-comparisons.jsonl')) for line in p.open()]
-    expected = manifest['measured_responses_three_methods']
+    conditions = tuple(run.get('conditions', CONDITIONS))
+    expected = manifest['source_turns'] * len(conditions) * len(methods)
     if len(rows) != expected or len({(r['method'], r['request_id']) for r in rows}) != expected:
         raise ValueError('Missing or duplicated measurements')
-    if len(checks) != manifest['source_turns'] * 4 or not all(c['matched'] for c in checks):
+    if len(checks) != manifest['source_turns'] * len(conditions) * (len(methods)-1) or not all(c['matched'] for c in checks):
         raise ValueError('Incomplete paired output agreement')
-    metrics = metric_matrix(rows)
-    per_task = {t['task_id']: metric_matrix([r for r in rows if r['task_id'] == t['task_id']]) for t in manifest['tasks']}
+    metrics = metric_matrix(rows, conditions, methods)
+    per_task = {t['task_id']: metric_matrix([r for r in rows if r['task_id'] == t['task_id']], conditions, methods) for t in manifest['tasks']}
     write(out / 'results/task-metrics.json', per_task, exclusive=True)
-    cohorts = {name: metric_matrix([r for r in rows if r['source_success'] == flag])
+    cohorts = {name: metric_matrix([r for r in rows if r['source_success'] == flag], conditions, methods)
                for name, flag in [('source_success', True), ('source_failure', False)]}
     source_agreement = {}
-    for method in METHODS:
+    for method in methods:
         full = [r for r in rows if r['method'] == method and r['condition'] == 'full_history']
         matched_tasks = [t['task_id'] for t in manifest['tasks'] if all(r['source_output_exact'] for r in full if r['task_id'] == t['task_id'])]
         source_agreement[method] = dict(responses=len(full), exact_source_responses=sum(r['source_output_exact'] for r in full),
@@ -180,19 +208,31 @@ def finalize(out, run, manifest):
             reproduced_successful_source_tasks=sum(t['source_success'] and t['task_id'] in matched_tasks for t in manifest['tasks']))
     static = json.loads((Path(run['static_reference']) / 'summary.json').read_text())
     transfer = {}
-    for method in METHODS[1:]:
+    for method in methods[1:]:
         static_speedup = static['metrics'][method]['model_speedup_vs_ar']
         full = metrics['full_history'][method]['model_speedup_vs_ar']
-        ablated = metrics['no_history'][method]['model_speedup_vs_ar']
         transfer[method] = dict(static_model_speedup=static_speedup, full_history_model_speedup=full,
-            no_history_model_speedup=ablated, full_vs_static_relative_change_percent=100 * (full / static_speedup - 1),
-            full_vs_no_history_relative_change_percent=100 * (full / ablated - 1))
+            full_vs_static_relative_change_percent=100 * (full / static_speedup - 1))
+        if 'no_history' in metrics:
+            ablated = metrics['no_history'][method]['model_speedup_vs_ar']
+            transfer[method].update(no_history_model_speedup=ablated,
+                full_vs_no_history_relative_change_percent=100 * (full / ablated - 1))
+    cache_summary = {}
+    if run.get('cross_turn_cache'):
+        for method in methods:
+            selected = [r for r in rows if r['method'] == method]
+            keys = ('target_reused_tokens', 'target_reused_generated_tokens', 'target_prefill_tokens',
+                    'draft_reused_tokens', 'draft_prefill_tokens', 'vision_cache_hits', 'vision_cache_misses')
+            cache_summary[method] = {k: sum(r['cross_turn_cache'][k] for r in selected) for k in keys}
+            cache_summary[method]['responses_with_target_reuse'] = sum(r['cross_turn_cache']['target_reused_tokens'] > 0 for r in selected)
+            if not cache_summary[method]['responses_with_target_reuse']:
+                raise ValueError('No actual cross-turn target reuse')
     write(out / 'results/comparison.json', dict(metrics=metrics, source_outcome_cohorts=cohorts,
         source_trajectory_agreement=source_agreement, transfer=transfer,
-        output_comparisons=len(checks), source_successes=manifest['source_successes'], source_tasks=manifest['task_count'],
+        cache_summary=cache_summary, output_comparisons=len(checks), source_successes=manifest['source_successes'], source_tasks=manifest['task_count'],
         interpretation='Frozen-input replay; source task success labels are original HiViS closed-loop outcomes. No-history is an information ablation, not an independent live task success evaluation.'), exclusive=True)
     return dict(completed_responses=len(rows), completed_tasks=manifest['task_count'], metrics=metrics,
-        output_comparisons=len(checks), source_trajectory_agreement=source_agreement, transfer=transfer)
+        cache_summary=cache_summary, output_comparisons=len(checks), source_trajectory_agreement=source_agreement, transfer=transfer)
 
 
 def execute(out):
@@ -232,7 +272,7 @@ def execute(out):
                     snapshots[str(index)] = json.loads(p.read_text())
             write(out / 'live.json', dict(at=now(), stage='measuring', lanes=snapshots,
                 measured_responses=sum(s['completed_responses'] for s in snapshots.values()),
-                expected_responses=manifest['measured_responses_three_methods'], tasks=manifest['task_count']))
+                expected_responses=run['budget']['measured_responses'], tasks=manifest['task_count']))
             for child in children:
                 child.join(timeout=.25)
             time.sleep(5)
@@ -255,12 +295,17 @@ def execute(out):
             check_passed=code == 0, exit_code=code, finished_at=now(), logs=run['logs'], error=error,
             lane_exit_codes=[c.exitcode for c in children], **result,
             raw_results=str(out / 'results'), manifest=run['manifest'],
-            measurement='Fresh full computation on the same physical pair for every method/input. Two development warmups per worker excluded. Model load, comparison and artifact I/O outside model timers. No formal time limit.',
-            limitations='Fixed Gemma-success cohort including Qwen failures; frozen history replay rather than independent live rollouts. Four concurrent pairs and rotated method order; static reference used three pairs. No-history changes information and may change answers or output length.'))
+            measurement=('Trajectory-local verified prefix KV and image features reused; all cache work included in response timers. ' if run.get('cross_turn_cache') else 'Fresh full computation. ') + 'Same physical pair for every method/input. Two development warmups per worker excluded. Model load, comparisons, recovery replay and artifact I/O outside measured timers. No formal time limit.',
+            limitations=run.get('limitations', 'Frozen history replay rather than independent live rollouts. Four concurrent pairs and rotated method order; static reference used three pairs.') + ' Selection: ' + run['source_outcomes']['selection']))
+        write(out / 'live.json', dict(at=now(), stage='completed' if code == 0 else 'failed',
+            measured_responses=result.get('completed_responses'), expected_responses=run['budget']['measured_responses'], error=error))
     return code
 
 
-def prepare(run_type, data_run, cpu_check, runner_check=None):
+def prepare(run_type, data_run, cpu_check, runner_check=None, cross_turn_cache=False, methods=METHODS, start=True):
+    methods = tuple(methods)
+    if not methods or methods[0] != 'ar' or len(set(methods)) != len(methods) or not set(methods) <= set(METHODS):
+        raise ValueError('Methods must be unique supported methods with AR first')
     dataset_summary = json.loads((data_run / 'summary.json').read_text())
     if dataset_summary.get('exit_code') != 0 or not dataset_summary.get('check_passed'):
         raise ValueError('Dataset preparation not passed')
@@ -272,12 +317,13 @@ def prepare(run_type, data_run, cpu_check, runner_check=None):
         raise ValueError('Formal run requires the same runner GPU smoke')
     source = json.loads((AUDIT / 'run.json').read_text())
     screen = json.loads((SCREEN / 'run.json').read_text())
-    out, run = archive(run_type, 'balrog-hivis-history-' + str(manifest['task_count']), 'eval')
+    out, run = archive(run_type, 'balrog-hivis-' + ('cached-' if cross_turn_cache else '') + 'history-' + str(manifest['task_count']), 'eval')
     for name in ('workers', 'results'):
         directory(out / name, '# ' + name + '\n\nMethod settings or measured worker traces, compact per-response metrics, exact comparisons and exits. Failed attempts/warmups stay in raw traces and are excluded from measurements.')
     configs = {}
-    for method in METHODS:
+    for method in methods:
         config = deepcopy(source['workers']['custom_ar' if method == 'ar' else method])
+        config['cross_turn_cache'] = cross_turn_cache
         configs[method] = config
         write(out / 'workers' / (method + '.json'), config, exclusive=True)
     warmups = []
@@ -287,30 +333,51 @@ def prepare(run_type, data_run, cpu_check, runner_check=None):
         request['request_id'] = 'history-runner-development-warmup-' + str(index)
         request['generation']['max_new_tokens'] = 64
         warmups.append(request)
-    paths = [Path(__file__), ROOT / 'scripts/multimodal_transfer/stage2_history.py', *(ROOT / 'sdbench').rglob('*.py'),
+    paths = [Path(__file__), ROOT / 'scripts/multimodal_transfer/stage2_history.py',
+             ROOT / 'scripts/multimodal_transfer/check_round_cache.py', *(ROOT / 'sdbench').rglob('*.py'),
              ROOT / 'repro/patches/HiViS.patch', ROOT / 'repro/patches/MMSpec.patch']
     write(out / 'retries.json', dict(attempts=[]), exclusive=True)
     prerequisites = [str(data_run), str(cpu_check), str(AUDIT), str(VISION), str(CAPACITY)]
     if runner_check:
         prerequisites.append(str(runner_check))
+        if cross_turn_cache:
+            checked = json.loads((runner_check / 'run.json').read_text())
+            if not checked.get('cross_turn_cache'):
+                raise ValueError('Cache-enabled GPU runner smoke required')
+            if not set(methods) <= set(checked.get('methods', METHODS)):
+                raise ValueError('Requested methods were not covered by GPU smoke')
+            for path, sha in checked['source_hashes'].items():
+                if digest(ROOT / path) != sha:
+                    raise ValueError('Validated source changed after GPU smoke: ' + path)
+    conditions = ['full_history'] if cross_turn_cache else list(CONDITIONS)
     run.update(purpose='Paired AR/HiViS/HiViS+ViSkip full-history replay and no-history ablation on ' + str(manifest['task_count']) + ' fixed BALROG tasks',
         question='Does multimodal SD speedup transfer from static ScienceQA to Agent prefixes, and what changes when preceding history is removed?',
         manifest=str(manifest_path), prerequisites=prerequisites, static_reference=str(STATIC),
+        cross_turn_cache=cross_turn_cache, conditions=conditions, methods=list(methods),
         source_outcomes=dict(successes=manifest['source_successes'], total=manifest['task_count'], selection=manifest['selection']),
         models=source['models'], workers=configs, gpu_pairs=screen['gpu_pairs'], warmups=warmups,
-        method_orders=[list(METHODS[i % 3:] + METHODS[:i % 3]) for i in range(4)],
+        method_orders=[list(methods[i % len(methods):] + methods[:i % len(methods)]) for i in range(4)],
         schedule='Task rank modulo4 fixes its GPU pair; persistent model per method/pair, method orders rotated by pair; full/no-history alternates by task rank+turn+pair. Single measured pass.',
         source_hashes={str(p.relative_to(ROOT)): digest(p) for p in paths},
         input_hashes={str(manifest_path): digest(manifest_path), **manifest['input_hashes'], **manifest['image_hashes'],
             **{str(p): digest(p) for p in (out / 'workers').glob('*.json')}},
         reuse_resource_check=reuse_resource_identity(AUDIT, source['models']),
-        budget=dict(gpu_count=8, workers=4, tasks=manifest['task_count'], measured_responses=manifest['measured_responses_three_methods'],
+        budget=dict(gpu_count=8, workers=4, tasks=manifest['task_count'], measured_responses=manifest['source_turns']*len(conditions)*len(methods),
             max_new_tokens=8192, max_context_tokens=65535, max_source_turns=64, warmups_per_worker=2,
             wall_clock_limit=None, request_timeout=None if run_type == 'formal' else 1800,
             maximum_worker_restarts=3 if run_type == 'formal' else 0, retries_per_failed_request=1,
+            cache_check_responses=(24 * len(methods) + 12) if cross_turn_cache and run_type == 'smoke' else 0,
             no_history_policy='All source turns; all outcomes retained, no successful-answer or length filtering'),
         acceptance='All frozen cells measured once with successful worker/lane exits, exact method-paired token/stopping/input agreement; source trajectory agreement reported separately. Format/length/task failures remain in metrics.')
+    if cross_turn_cache:
+        run.update(purpose='/'.join(methods) + ' full-history replay with verified cross-turn KV reuse on ' + str(manifest['task_count']) + ' fixed BALROG tasks',
+            question='With normal trajectory KV reuse, what are full-history per-response throughput, draft acceptance and SD speedups relative to AR and the existing single-turn reference?',
+            schedule='Task rank modulo4 fixes its GPU pair; sequential full-history turns, isolated task caches; method order rotated by pair. Single measured pass; all outcomes retained.',
+            acceptance=run['acceptance'] + ' Cache counters must demonstrate reuse and every full-history output must match the frozen uncached source.',
+            limitations='Frozen-input replay, not new live environment rollouts. Cold start included once per task. Static reference has no cross-turn history; report decode and total separately.')
     seal(out, run, [sys.executable, '-B', '-u', __file__, 'execute', '--run-dir', out])
+    if not start:
+        return out
     launch(out, run)
     print(json.dumps(dict(run_dir=str(out), tmux_session=run['tmux_session'], logs=run['logs'])))
 
@@ -319,8 +386,10 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('action', choices=['prepare', 'execute'])
     p.add_argument('--run-type', choices=['smoke', 'formal'], default='smoke')
+    p.add_argument('--cross-turn-cache', action='store_true')
+    p.add_argument('--methods', nargs='+', choices=METHODS, default=METHODS)
     for key in ('run-dir', 'data-run', 'cpu-check', 'runner-check'):
         p.add_argument('--' + key, type=Path)
     a = p.parse_args()
-    raise SystemExit(prepare(a.run_type, a.data_run.absolute(), a.cpu_check.absolute(), a.runner_check.absolute() if a.runner_check else None)
+    raise SystemExit(prepare(a.run_type, a.data_run.absolute(), a.cpu_check.absolute(), a.runner_check.absolute() if a.runner_check else None, a.cross_turn_cache, a.methods)
                      if a.action == 'prepare' else execute(a.run_dir))

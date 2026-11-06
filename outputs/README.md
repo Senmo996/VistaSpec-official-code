@@ -1239,3 +1239,394 @@ CPU calibration of the exact-loop stop rule for the image ablation; chosen rule 
 ### formal (sequencer): balrog-image-ablation `20261030-152149-image-ablation-smoke-then-formal`
 
 **Stopped 2026-10-30 15:27 at user request while still waiting for GPU 4, before launching any run (its status file reports exit_code=0 although it was interrupted).** Waits for all 8 reserved GPUs, runs the development smoke, and starts the fixed-100 formal run only if the smoke passes; the smoke and formal runs are indexed separately when created [log](logs/eval/formal/20261030-152149-image-ablation-smoke-then-formal.20261030-152149-14852.launcher.log), [wait log](logs/eval/formal/20261030-152149-image-ablation-smoke-then-formal.20261030-152149-14852.wait.log), [status](logs/eval/formal/20261030-152149-image-ablation-smoke-then-formal.20261030-152149-14852.status).
+
+### smoke: balrog-image-ablation `20261030-152904-image-ablation-development-b510ba`
+
+Paired AR/EAGLE-3/DFlash replay of 8 BALROG turns with and without images (4 development tasks) [run](experiments/smoke/balrog-image-ablation/20261030-152904-image-ablation-development-b510ba/run.json), [summary](experiments/smoke/balrog-image-ablation/20261030-152904-image-ablation-development-b510ba/summary.json), [log](logs/eval/smoke/20261030-152904-image-ablation-development-b510ba.20261030-152904-8d676b.launcher.log), [status](logs/eval/smoke/20261030-152904-image-ablation-development-b510ba.20261030-152904-8d676b.status).
+
+### formal: balrog-image-ablation `20261030-164930-image-ablation-fixed100-c656fc`
+
+Paired AR/EAGLE-3/DFlash replay of 1051 BALROG turns with and without images (100 fixed tasks) [run](experiments/formal/balrog-image-ablation/20261030-164930-image-ablation-fixed100-c656fc/run.json), [summary](experiments/formal/balrog-image-ablation/20261030-164930-image-ablation-fixed100-c656fc/summary.json), [log](logs/eval/formal/20261030-164930-image-ablation-fixed100-c656fc.20261030-164930-2296d3.launcher.log), [status](logs/eval/formal/20261030-164930-image-ablation-fixed100-c656fc.20261030-164930-2296d3.status).
+
+### smoke: balrog-image-ablation `20261101-105547-image-ablation-rebalance-check-abc7c5`
+
+Validate three spare pairs and missing-cell scheduling [run](experiments/smoke/balrog-image-ablation/20261101-105547-image-ablation-rebalance-check-abc7c5/run.json), [summary](experiments/smoke/balrog-image-ablation/20261101-105547-image-ablation-rebalance-check-abc7c5/summary.json), [log](logs/eval/smoke/20261101-105547-image-ablation-rebalance-check-abc7c5.20261101-105547-563260.launcher.log), [status](logs/eval/smoke/20261101-105547-image-ablation-rebalance-check-abc7c5.20261101-105547-563260.status).
+
+### debug: balrog-image-ablation `20261101-105652-image-ablation-safe-handoff-903b1b`
+
+Wait for the new-pair smoke, preserve the current response, stop the old controller at a completed-response boundary, then launch a frozen four-pair continuation [run](experiments/debug/balrog-image-ablation/20261101-105652-image-ablation-safe-handoff-903b1b/run.json), [summary](experiments/debug/balrog-image-ablation/20261101-105652-image-ablation-safe-handoff-903b1b/summary.json), [log](logs/other/debug/20261101-105652-image-ablation-safe-handoff-903b1b.20261101-105652-25e055.launcher.log), [status](logs/other/debug/20261101-105652-image-ablation-safe-handoff-903b1b.20261101-105652-25e055.status).
+
+### debug: balrog-image-ablation `20261101-105825-image-ablation-safe-handoff-b4f928`
+
+Wait for the new-pair smoke, preserve the current response, stop the old controller at a completed-response boundary, then launch a frozen four-pair continuation [run](experiments/debug/balrog-image-ablation/20261101-105825-image-ablation-safe-handoff-b4f928/run.json), [summary](experiments/debug/balrog-image-ablation/20261101-105825-image-ablation-safe-handoff-b4f928/summary.json), [log](logs/other/debug/20261101-105825-image-ablation-safe-handoff-b4f928.20261101-105825-d0c99f.launcher.log), [status](logs/other/debug/20261101-105825-image-ablation-safe-handoff-b4f928.20261101-105825-d0c99f.status).
+
+### formal: balrog-image-ablation `20261101-110117-image-ablation-rebalance-remaining-eagle3-c3b5e3`
+
+Complete the authorized fixed-100 image ablation by distributing only missing EAGLE-3 cells across four GPU pairs [run](experiments/formal/balrog-image-ablation/20261101-110117-image-ablation-rebalance-remaining-eagle3-c3b5e3/run.json), [summary](experiments/formal/balrog-image-ablation/20261101-110117-image-ablation-rebalance-remaining-eagle3-c3b5e3/summary.json), [log](logs/eval/formal/20261101-110117-image-ablation-rebalance-remaining-eagle3-c3b5e3.20261101-110117-88f79e.launcher.log), [status](logs/eval/formal/20261101-110117-image-ablation-rebalance-remaining-eagle3-c3b5e3.20261101-110117-88f79e.status).
+
+### debug: balrog-image-ablation `20261101-144642-image-ablation-completion-audit-0355dc`
+
+Independently reconcile the completed 6306-cell formal image ablation, timing sums, hardware/EOS cohorts, worker exits and preregistered outcome rules without inference [run](experiments/debug/balrog-image-ablation/20261101-144642-image-ablation-completion-audit-0355dc/run.json), [summary](experiments/debug/balrog-image-ablation/20261101-144642-image-ablation-completion-audit-0355dc/summary.json), [log](logs/eval/debug/20261101-144642-image-ablation-completion-audit-0355dc.20261101-144642-a5b942.launcher.log), [status](logs/eval/debug/20261101-144642-image-ablation-completion-audit-0355dc.20261101-144642-a5b942.status).
+
+### formal 完成核验：BALROG带图／去图对照（2026-11-01）
+
+[四组并行续跑](experiments/formal/balrog-image-ablation/20261101-110117-image-ablation-rebalance-remaining-eagle3-c3b5e3/README.md)于12:38:43 +08:00退出0，6306/6306响应完整，继承5800并新增506。3个不一致轮次整体排除，主口径1048轮；均EOS896轮的去图纯解码收益相对带图提高EAGLE-3 7.67%、DFlash 7.58%，同卡组且均EOS726轮仍支持该方向。[零推理独立完成核验](experiments/debug/balrog-image-ablation/20261101-144642-image-ablation-completion-audit-0355dc/summary.json)已退出0；完整边界见[实验专题](../docs/research/balrog-image-ablation.md#2026-11-01-正式完成与结果)。
+
+### formal: balrog-image-ablation `20261101-151210-image-ablation-two-panel-figure-ace2c4`
+
+Visualize the full comparable BALROG cohort in one row of two panels: relative aggregate effects and per-task paired decode speedups. [run](experiments/formal/balrog-image-ablation/20261101-151210-image-ablation-two-panel-figure-ace2c4/run.json), [summary](experiments/formal/balrog-image-ablation/20261101-151210-image-ablation-two-panel-figure-ace2c4/summary.json), [log](logs/profile/formal/20261101-151210-image-ablation-two-panel-figure-ace2c4.20261101-151210-d31810.launcher.log), [status](logs/profile/formal/20261101-151210-image-ablation-two-panel-figure-ace2c4.20261101-151210-d31810.status).
+
+### debug: balrog-image-ablation `20261101-152120-image-ablation-detailed-figure-0997f0`
+
+Detailed 1x2 full-cohort BALROG figure with absolute metrics, paired effect intervals, task scatter and empirical marginal histograms. [run](experiments/debug/balrog-image-ablation/20261101-152120-image-ablation-detailed-figure-0997f0/run.json), [summary](experiments/debug/balrog-image-ablation/20261101-152120-image-ablation-detailed-figure-0997f0/summary.json), [log](logs/profile/debug/20261101-152120-image-ablation-detailed-figure-0997f0.20261101-152120-76d034.launcher.log), [status](logs/profile/debug/20261101-152120-image-ablation-detailed-figure-0997f0.20261101-152120-76d034.status).
+
+### formal: balrog-image-ablation `20261101-152302-image-ablation-detailed-figure-26f42f`
+
+Detailed 1x2 full-cohort BALROG figure with absolute metrics, paired effect intervals, task scatter and empirical marginal histograms. [run](experiments/formal/balrog-image-ablation/20261101-152302-image-ablation-detailed-figure-26f42f/run.json), [summary](experiments/formal/balrog-image-ablation/20261101-152302-image-ablation-detailed-figure-26f42f/summary.json), [log](logs/profile/formal/20261101-152302-image-ablation-detailed-figure-26f42f.20261101-152302-300a74.launcher.log), [status](logs/profile/formal/20261101-152302-image-ablation-detailed-figure-26f42f.20261101-152302-300a74.status).
+
+### formal: balrog-image-ablation `20261101-153019-image-ablation-grouped-bars-96d560`
+
+Full-cohort BALROG 1x2 figure: grouped bars of four relative gains with paired confidence intervals; preserve the task scatter and empirical marginal histograms. [run](experiments/formal/balrog-image-ablation/20261101-153019-image-ablation-grouped-bars-96d560/run.json), [summary](experiments/formal/balrog-image-ablation/20261101-153019-image-ablation-grouped-bars-96d560/summary.json), [log](logs/profile/formal/20261101-153019-image-ablation-grouped-bars-96d560.20261101-153019-4f81c1.launcher.log), [status](logs/profile/formal/20261101-153019-image-ablation-grouped-bars-96d560.20261101-153019-4f81c1.status).
+
+### formal: balrog-image-ablation `20261101-153709-image-ablation-grouped-bars-055ab7`
+
+Full-cohort BALROG 1x2 figure: grouped bars of four relative gains with paired confidence intervals; preserve the task scatter and empirical marginal histograms. [run](experiments/formal/balrog-image-ablation/20261101-153709-image-ablation-grouped-bars-055ab7/run.json), [summary](experiments/formal/balrog-image-ablation/20261101-153709-image-ablation-grouped-bars-055ab7/summary.json), [log](logs/profile/formal/20261101-153709-image-ablation-grouped-bars-055ab7.20261101-153709-935d2b.launcher.log), [status](logs/profile/formal/20261101-153709-image-ablation-grouped-bars-055ab7.20261101-153709-935d2b.status).
+
+### formal: balrog-image-ablation `20261101-154714-image-ablation-dual-axis-9ef0b3`
+
+Full-cohort BALROG 1x2 figure: primary relative-gain bars on the left axis, with-image/text-only throughput lines on the right axis; preserve the task scatter and marginal histograms. [run](experiments/formal/balrog-image-ablation/20261101-154714-image-ablation-dual-axis-9ef0b3/run.json), [summary](experiments/formal/balrog-image-ablation/20261101-154714-image-ablation-dual-axis-9ef0b3/summary.json), [log](logs/profile/formal/20261101-154714-image-ablation-dual-axis-9ef0b3.20261101-154714-c27c18.launcher.log), [status](logs/profile/formal/20261101-154714-image-ablation-dual-axis-9ef0b3.20261101-154714-c27c18.status).
+
+### formal: balrog-image-ablation `20261101-155049-image-ablation-dual-axis-d1f06d`
+
+Full-cohort BALROG 1x2 figure: primary relative-gain bars on the left axis, with-image/text-only throughput lines on the right axis; preserve the task scatter and marginal histograms. [run](experiments/formal/balrog-image-ablation/20261101-155049-image-ablation-dual-axis-d1f06d/run.json), [summary](experiments/formal/balrog-image-ablation/20261101-155049-image-ablation-dual-axis-d1f06d/summary.json), [log](logs/profile/formal/20261101-155049-image-ablation-dual-axis-d1f06d.20261101-155049-2b43be.launcher.log), [status](logs/profile/formal/20261101-155049-image-ablation-dual-axis-d1f06d.20261101-155049-2b43be.status).
+
+### formal: balrog-image-ablation `20261101-155901-image-ablation-dual-axis-ar-e4cafe`
+
+Full-cohort BALROG 1x2 figure: SD primary relative-gain bars and AR/EAGLE-3/DFlash with-image/text-only throughput lines; preserve the task scatter and marginal histograms. [run](experiments/formal/balrog-image-ablation/20261101-155901-image-ablation-dual-axis-ar-e4cafe/run.json), [summary](experiments/formal/balrog-image-ablation/20261101-155901-image-ablation-dual-axis-ar-e4cafe/summary.json), [log](logs/profile/formal/20261101-155901-image-ablation-dual-axis-ar-e4cafe.20261101-155901-c1cac6.launcher.log), [status](logs/profile/formal/20261101-155901-image-ablation-dual-axis-ar-e4cafe.20261101-155901-c1cac6.status).
+
+### formal: balrog-image-ablation `20261102-092407-image-ablation-ar100-conditions-5abcea`
+
+Full-cohort BALROG 1x2 figure: paired with-image/text-only bars for each method, normalized to matching-condition AR=100, plus absolute throughput lines; preserve the task scatter. [run](experiments/formal/balrog-image-ablation/20261102-092407-image-ablation-ar100-conditions-5abcea/run.json), [summary](experiments/formal/balrog-image-ablation/20261102-092407-image-ablation-ar100-conditions-5abcea/summary.json), [log](logs/profile/formal/20261102-092407-image-ablation-ar100-conditions-5abcea.20261102-092407-79a52a.launcher.log), [status](logs/profile/formal/20261102-092407-image-ablation-ar100-conditions-5abcea.20261102-092407-79a52a.status).
+
+### formal: balrog-image-ablation `20261102-093047-image-ablation-ar100-conditions-99aa24`
+
+Full-cohort BALROG 1x2 figure: paired with-image/text-only bars for each method, normalized to matching-condition AR=100, plus absolute throughput lines; preserve the task scatter. [run](experiments/formal/balrog-image-ablation/20261102-093047-image-ablation-ar100-conditions-99aa24/run.json), [summary](experiments/formal/balrog-image-ablation/20261102-093047-image-ablation-ar100-conditions-99aa24/summary.json), [log](logs/profile/formal/20261102-093047-image-ablation-ar100-conditions-99aa24.20261102-093047-2435b4.launcher.log), [status](logs/profile/formal/20261102-093047-image-ablation-ar100-conditions-99aa24.20261102-093047-2435b4.status).
+
+### formal: balrog-image-ablation `20261102-150331-image-ablation-speed-and-acceptance-77dab1`
+
+Full-cohort BALROG 1x2 figure: AR=100 condition bars and throughput lines, with an aligned accepted-draft-length comparison below; preserve the task scatter. [run](experiments/formal/balrog-image-ablation/20261102-150331-image-ablation-speed-and-acceptance-77dab1/run.json), [summary](experiments/formal/balrog-image-ablation/20261102-150331-image-ablation-speed-and-acceptance-77dab1/summary.json), [log](logs/profile/formal/20261102-150331-image-ablation-speed-and-acceptance-77dab1.20261102-150331-eec8de.launcher.log), [status](logs/profile/formal/20261102-150331-image-ablation-speed-and-acceptance-77dab1.20261102-150331-eec8de.status).
+
+### formal: balrog-image-ablation `20261102-152002-image-ablation-acceptance-scatter-1957cc`
+
+Full-cohort BALROG 1x2 figure: AR=100 condition bars and throughput lines on the left; per-task accepted-draft-length scatter and marginal distributions on the right. [run](experiments/formal/balrog-image-ablation/20261102-152002-image-ablation-acceptance-scatter-1957cc/run.json), [summary](experiments/formal/balrog-image-ablation/20261102-152002-image-ablation-acceptance-scatter-1957cc/summary.json), [log](logs/profile/formal/20261102-152002-image-ablation-acceptance-scatter-1957cc.20261102-152002-448966.launcher.log), [status](logs/profile/formal/20261102-152002-image-ablation-acceptance-scatter-1957cc.20261102-152002-448966.status).
+
+### formal: balrog-image-ablation `20261102-155706-image-ablation-clean-labels-04c7bf`
+
+Clean 1x2 paper figure with panel titles below the plots: AR=100 bars/throughput lines and per-task accepted draft lengths; explanatory callouts moved to the caption. [run](experiments/formal/balrog-image-ablation/20261102-155706-image-ablation-clean-labels-04c7bf/run.json), [summary](experiments/formal/balrog-image-ablation/20261102-155706-image-ablation-clean-labels-04c7bf/summary.json), [log](logs/profile/formal/20261102-155706-image-ablation-clean-labels-04c7bf.20261102-155706-6e1d9b.launcher.log), [status](logs/profile/formal/20261102-155706-image-ablation-clean-labels-04c7bf.20261102-155706-6e1d9b.status).
+
+### formal: balrog-image-ablation `20261102-161839-image-ablation-marginal-counts-f7c545`
+
+Clean 1x2 paper figure with panel titles below, retaining Task counts labels and scales on both accepted-length marginal histograms. [run](experiments/formal/balrog-image-ablation/20261102-161839-image-ablation-marginal-counts-f7c545/run.json), [summary](experiments/formal/balrog-image-ablation/20261102-161839-image-ablation-marginal-counts-f7c545/summary.json), [log](logs/profile/formal/20261102-161839-image-ablation-marginal-counts-f7c545.20261102-161839-961857.launcher.log), [status](logs/profile/formal/20261102-161839-image-ablation-marginal-counts-f7c545.20261102-161839-961857.status).
+
+### formal: multimodal-agent-transfer `20261102-163535-pilot2-all-outcome-statistics-369973`
+
+Recompute all-outcome pilot-2 timing, throughput, acceptance, quality and ViSkip activation statistics. [run](experiments/formal/multimodal-agent-transfer/20261102-163535-pilot2-all-outcome-statistics-369973/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261102-163535-pilot2-all-outcome-statistics-369973/summary.json), [log](logs/profile/formal/20261102-163535-pilot2-all-outcome-statistics-369973.20261102-163535-4f35d6.launcher.log), [status](logs/profile/formal/20261102-163535-pilot2-all-outcome-statistics-369973.20261102-163535-4f35d6.status).
+
+### debug: multimodal-agent-transfer `20261102-164658-pilot2-history-acceptance-gap-c5967a`
+
+Explain the observed full/no-history accepted-length gap using paired turns, task weighting, and prior-output repetition. [run](experiments/debug/multimodal-agent-transfer/20261102-164658-pilot2-history-acceptance-gap-c5967a/run.json), [summary](experiments/debug/multimodal-agent-transfer/20261102-164658-pilot2-history-acceptance-gap-c5967a/summary.json), [log](logs/profile/debug/20261102-164658-pilot2-history-acceptance-gap-c5967a.20261102-164658-01b1ba.launcher.log), [status](logs/profile/debug/20261102-164658-pilot2-history-acceptance-gap-c5967a.20261102-164658-01b1ba.status).
+
+### smoke: `20261102-210505-hivis-round-cache-cpu-c7d5fc`
+
+Preparation failed before launch: [summary](experiments/smoke/multimodal-agent-transfer/20261102-210505-hivis-round-cache-cpu-c7d5fc/summary.json).
+
+### smoke: multimodal-agent-transfer `20261102-210519-hivis-round-cache-cpu-corrected-cb4b32`
+
+Validate cross-turn KV identity, isolation, generated suffix, actual tiny AR/HiViS/forced ViSkip and frozen replay contracts [run](experiments/smoke/multimodal-agent-transfer/20261102-210519-hivis-round-cache-cpu-corrected-cb4b32/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261102-210519-hivis-round-cache-cpu-corrected-cb4b32/summary.json), [log](logs/eval/smoke/20261102-210519-hivis-round-cache-cpu-corrected-cb4b32.20261102-210519-9fd486.launcher.log), [status](logs/eval/smoke/20261102-210519-hivis-round-cache-cpu-corrected-cb4b32.20261102-210519-9fd486.status).
+
+### smoke: multimodal-agent-transfer `20261102-210556-balrog-hivis-cached-history-5-517c92`
+
+AR/HiViS/HiViS+ViSkip full-history replay with verified cross-turn KV reuse on 5 fixed BALROG tasks [run](experiments/smoke/multimodal-agent-transfer/20261102-210556-balrog-hivis-cached-history-5-517c92/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261102-210556-balrog-hivis-cached-history-5-517c92/summary.json), [log](logs/eval/smoke/20261102-210556-balrog-hivis-cached-history-5-517c92.20261102-210556-4b2fc5.launcher.log), [status](logs/eval/smoke/20261102-210556-balrog-hivis-cached-history-5-517c92.20261102-210556-4b2fc5.status).
+
+### smoke: multimodal-agent-transfer `20261102-211156-hivis-cache-disabled-reference-0435a7`
+
+Explicit cache-disabled real-weight regression against frozen uncached AR development outputs, independently of namespace-reset checks [run](experiments/smoke/multimodal-agent-transfer/20261102-211156-hivis-cache-disabled-reference-0435a7/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261102-211156-hivis-cache-disabled-reference-0435a7/summary.json), [log](logs/eval/smoke/20261102-211156-hivis-cache-disabled-reference-0435a7.20261102-211156-8c09fd.launcher.log), [status](logs/eval/smoke/20261102-211156-hivis-cache-disabled-reference-0435a7.20261102-211156-8c09fd.status).
+
+### formal: multimodal-agent-transfer `20261102-211634-balrog-hivis-cached-history-100-03b8b9`
+
+完成核验（2026-11-03）：01:01退出0，100任务/14202响应完整，9468项配对及全部源输出一致；重启0次。HiViS/HiViS＋ViSkip模型时间加速1.919×/1.916×。
+
+AR/HiViS/HiViS+ViSkip full-history replay with verified cross-turn KV reuse on 100 fixed BALROG tasks [run](experiments/formal/multimodal-agent-transfer/20261102-211634-balrog-hivis-cached-history-100-03b8b9/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261102-211634-balrog-hivis-cached-history-100-03b8b9/summary.json), [log](logs/eval/formal/20261102-211634-balrog-hivis-cached-history-100-03b8b9.20261102-211634-3a6c7c.launcher.log), [status](logs/eval/formal/20261102-211634-balrog-hivis-cached-history-100-03b8b9.20261102-211634-3a6c7c.status).
+
+### formal: multimodal-agent-transfer `20261103-095854-pilot2-cached-versus-uncached-a2c078`
+
+Compare identical full-history cold requests and cross-turn cached replies; list no-history and static single-turn references separately. [run](experiments/formal/multimodal-agent-transfer/20261103-095854-pilot2-cached-versus-uncached-a2c078/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261103-095854-pilot2-cached-versus-uncached-a2c078/summary.json), [log](logs/profile/formal/20261103-095854-pilot2-cached-versus-uncached-a2c078.20261103-095854-322d64.launcher.log), [status](logs/profile/formal/20261103-095854-pilot2-cached-versus-uncached-a2c078.20261103-095854-322d64.status).
+
+### formal: multimodal-agent-transfer `20261103-095908-pilot2-cached-versus-uncached-1a4acc`
+
+Compare identical full-history cold requests and cross-turn cached replies; list no-history and static single-turn references separately. [run](experiments/formal/multimodal-agent-transfer/20261103-095908-pilot2-cached-versus-uncached-1a4acc/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261103-095908-pilot2-cached-versus-uncached-1a4acc/summary.json), [log](logs/profile/formal/20261103-095908-pilot2-cached-versus-uncached-1a4acc.20261103-095908-c93911.launcher.log), [status](logs/profile/formal/20261103-095908-pilot2-cached-versus-uncached-1a4acc.20261103-095908-c93911.status).
+
+### formal: multimodal-agent-transfer `20261103-095942-pilot2-cached-versus-uncached-d1ea42`
+
+Compare identical full-history cold requests and cross-turn cached replies; list no-history and static single-turn references separately. [run](experiments/formal/multimodal-agent-transfer/20261103-095942-pilot2-cached-versus-uncached-d1ea42/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261103-095942-pilot2-cached-versus-uncached-d1ea42/summary.json), [log](logs/profile/formal/20261103-095942-pilot2-cached-versus-uncached-d1ea42.20261103-095943-fdbe7b.launcher.log), [status](logs/profile/formal/20261103-095942-pilot2-cached-versus-uncached-d1ea42.20261103-095943-fdbe7b.status).
+
+### formal: multimodal-agent-transfer `20261103-100021-pilot2-cached-versus-uncached-751222`
+
+分析已完成，退出0：14202条完整历史响应输入/输出及实际接受计数全部对应一致；12个条件×方法统计单元已核对，提议路径计数的两条差异另存。
+
+Compare identical full-history cold requests and cross-turn cached replies; list no-history and static single-turn references separately. [run](experiments/formal/multimodal-agent-transfer/20261103-100021-pilot2-cached-versus-uncached-751222/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261103-100021-pilot2-cached-versus-uncached-751222/summary.json), [log](logs/profile/formal/20261103-100021-pilot2-cached-versus-uncached-751222.20261103-100021-b6b4df.launcher.log), [status](logs/profile/formal/20261103-100021-pilot2-cached-versus-uncached-751222.20261103-100021-b6b4df.status).
+
+### formal: multimodal-agent-transfer `20261103-102659-pilot2-cached-versus-uncached-851f41`
+
+分析完成，退出0；新增上下文均值、每周期提交量和摊销解码耗时，吞吐分解恒等式通过核对。
+
+Compare identical full-history cold requests and cross-turn cached replies; list no-history and static single-turn references separately. [run](experiments/formal/multimodal-agent-transfer/20261103-102659-pilot2-cached-versus-uncached-851f41/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261103-102659-pilot2-cached-versus-uncached-851f41/summary.json), [log](logs/profile/formal/20261103-102659-pilot2-cached-versus-uncached-851f41.20261103-102659-7cbef2.launcher.log), [status](logs/profile/formal/20261103-102659-pilot2-cached-versus-uncached-851f41.20261103-102659-7cbef2.status).
+
+### formal: multimodal-agent-transfer `20261103-104812-pilot2-cached-trajectory-trends-cb297b`
+
+分析完成并退出0：全量14202响应统计复现，固定72条长轨迹的8窗口、配对bootstrap和同输出/worker重置检查已归档，PNG/PDF/SVG已核对。
+
+Analyze cached full-history decode performance versus agent turn and input length, with fixed-cohort and identical-output sensitivity checks. [run](experiments/formal/multimodal-agent-transfer/20261103-104812-pilot2-cached-trajectory-trends-cb297b/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261103-104812-pilot2-cached-trajectory-trends-cb297b/summary.json), [log](logs/profile/formal/20261103-104812-pilot2-cached-trajectory-trends-cb297b.20261103-104812-873033.launcher.log), [status](logs/profile/formal/20261103-104812-pilot2-cached-trajectory-trends-cb297b.20261103-104812-873033.status).
+
+### formal: multimodal-agent-transfer `20261103-110646-balrog-cached-failure100-extension-f4335c`
+
+Complete 100 long failed BALROG trajectories by reusing measured72 and adding28 paired full-history cached AR/HiViS tasks [run](experiments/formal/multimodal-agent-transfer/20261103-110646-balrog-cached-failure100-extension-f4335c/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261103-110646-balrog-cached-failure100-extension-f4335c/summary.json), [log](logs/eval/formal/20261103-110646-balrog-cached-failure100-extension-f4335c.20261103-110646-a7fed4.launcher.log), [status](logs/eval/formal/20261103-110646-balrog-cached-failure100-extension-f4335c.20261103-110646-a7fed4.status).
+
+### smoke: multimodal-agent-transfer `20261103-110646-balrog-failure-extension-cpu-c0f17a`
+
+Verify paired replay aggregation and rank-stable failure selection with excluded existing identities [run](experiments/smoke/multimodal-agent-transfer/20261103-110646-balrog-failure-extension-cpu-c0f17a/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261103-110646-balrog-failure-extension-cpu-c0f17a/summary.json), [log](logs/eval/smoke/20261103-110646-balrog-failure-extension-cpu-c0f17a.20261103-110646-ce86d8.launcher.log), [status](logs/eval/smoke/20261103-110646-balrog-failure-extension-cpu-c0f17a.20261103-110646-ce86d8.status).
+
+### smoke: multimodal-agent-transfer `20261103-110646-balrog-history-inputs-failures28-e1ee94`
+
+Freeze and audit two-condition BALROG request inputs from existing Qwen trajectories [run](experiments/smoke/multimodal-agent-transfer/20261103-110646-balrog-history-inputs-failures28-e1ee94/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261103-110646-balrog-history-inputs-failures28-e1ee94/summary.json), [log](logs/data/smoke/20261103-110646-balrog-history-inputs-failures28-e1ee94.20261103-110646-6d5f20.launcher.log), [status](logs/data/smoke/20261103-110646-balrog-history-inputs-failures28-e1ee94.20261103-110646-6d5f20.status).
+
+### smoke: multimodal-agent-transfer `20261103-110646-balrog-hivis-cached-history-5-5261be`
+
+ar/hivis full-history replay with verified cross-turn KV reuse on 5 fixed BALROG tasks [run](experiments/smoke/multimodal-agent-transfer/20261103-110646-balrog-hivis-cached-history-5-5261be/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261103-110646-balrog-hivis-cached-history-5-5261be/summary.json), [log](logs/eval/smoke/20261103-110646-balrog-hivis-cached-history-5-5261be.20261103-110646-869f77.launcher.log), [status](logs/eval/smoke/20261103-110646-balrog-hivis-cached-history-5-5261be.20261103-110646-869f77.status).
+
+### formal: multimodal-agent-transfer `20261103-111603-balrog-hivis-cached-history-28-e3b19f`
+
+ar/hivis full-history replay with verified cross-turn KV reuse on 28 fixed BALROG tasks [run](experiments/formal/multimodal-agent-transfer/20261103-111603-balrog-hivis-cached-history-28-e3b19f/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261103-111603-balrog-hivis-cached-history-28-e3b19f/summary.json), [log](logs/eval/formal/20261103-111603-balrog-hivis-cached-history-28-e3b19f.20261103-111603-7ea9c1.launcher.log), [status](logs/eval/formal/20261103-111603-balrog-hivis-cached-history-28-e3b19f.20261103-111603-7ea9c1.status).
+
+### formal: multimodal-agent-transfer `20261103-134349-pilot2-normalized-cycle-progress-f9e28f`
+
+Check whether HiViS acceptance decreases over normalized task-level speculative progress in BALROG versus ScienceQA, including uniform terminal-cycle sensitivity. [run](experiments/formal/multimodal-agent-transfer/20261103-134349-pilot2-normalized-cycle-progress-f9e28f/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261103-134349-pilot2-normalized-cycle-progress-f9e28f/summary.json), [log](logs/profile/formal/20261103-134349-pilot2-normalized-cycle-progress-f9e28f.20261103-134349-61106b.launcher.log), [status](logs/profile/formal/20261103-134349-pilot2-normalized-cycle-progress-f9e28f.20261103-134349-61106b.status).
+
+### formal: multimodal-agent-transfer `20261103-134832-pilot2-cycle-progress-panel-b-c74198`
+
+Render only original panel b of the normalized cycle-progress figure, as requested. [run](experiments/formal/multimodal-agent-transfer/20261103-134832-pilot2-cycle-progress-panel-b-c74198/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261103-134832-pilot2-cycle-progress-panel-b-c74198/summary.json), [log](logs/profile/formal/20261103-134832-pilot2-cycle-progress-panel-b-c74198.20261103-134832-3bf011.launcher.log), [status](logs/profile/formal/20261103-134832-pilot2-cycle-progress-panel-b-c74198.20261103-134832-3bf011.status).
+
+### smoke: multimodal-agent-transfer `20261103-135337-ai2d-test100-data-freeze-8b4429`
+
+Freeze100 AI2D single-image multiple-choice test questions and audit publisher hashes, prompts and separate scoring labels. [run](experiments/smoke/multimodal-agent-transfer/20261103-135337-ai2d-test100-data-freeze-8b4429/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261103-135337-ai2d-test100-data-freeze-8b4429/summary.json), [log](logs/data/smoke/20261103-135337-ai2d-test100-data-freeze-8b4429.20261103-135337-168236.launcher.log), [status](logs/data/smoke/20261103-135337-ai2d-test100-data-freeze-8b4429.20261103-135337-168236.status).
+
+### formal: multimodal-agent-transfer `20261103-135742-ai2d-hivis-ar-single-turn-100-bc984e`
+
+Evaluate a second single-turn multimodal benchmark, AI2D test100, using AR and HiViS under the ScienceQA FP32 visible-reasoning protocol. [run](experiments/formal/multimodal-agent-transfer/20261103-135742-ai2d-hivis-ar-single-turn-100-bc984e/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261103-135742-ai2d-hivis-ar-single-turn-100-bc984e/summary.json), [log](logs/eval/formal/20261103-135742-ai2d-hivis-ar-single-turn-100-bc984e.20261103-135743-b0fae3.launcher.log), [status](logs/eval/formal/20261103-135742-ai2d-hivis-ar-single-turn-100-bc984e.20261103-135743-b0fae3.status).
+
+### smoke: multimodal-agent-transfer `20261103-135805-ai2d-hivis-balanced-static-8-0768af`
+
+Check the exact balanced static runner on independent validation examples before test inference [run](experiments/smoke/multimodal-agent-transfer/20261103-135805-ai2d-hivis-balanced-static-8-0768af/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261103-135805-ai2d-hivis-balanced-static-8-0768af/summary.json), [log](logs/eval/smoke/20261103-135805-ai2d-hivis-balanced-static-8-0768af.20261103-135806-940688.launcher.log), [status](logs/eval/smoke/20261103-135805-ai2d-hivis-balanced-static-8-0768af.20261103-135806-940688.status).
+
+### formal: multimodal-agent-transfer `20261103-140018-ai2d-hivis-balanced-static-100-e75df6`
+
+Measure fixed ai2d test100 ar/hivis with balanced paired-GPU orders [run](experiments/formal/multimodal-agent-transfer/20261103-140018-ai2d-hivis-balanced-static-100-e75df6/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261103-140018-ai2d-hivis-balanced-static-100-e75df6/summary.json), [log](logs/eval/formal/20261103-140018-ai2d-hivis-balanced-static-100-e75df6.20261103-140018-9e1b07.launcher.log), [status](logs/eval/formal/20261103-140018-ai2d-hivis-balanced-static-100-e75df6.20261103-140018-9e1b07.status).
+
+### 2026-11-03 14:20 完成核对
+
+- **formal：AI2D单轮100题** — 14:06退出0，AR/HiViS各100回复、100项输出配对一致；错误答案与1题格式失败均保留，重启0次。[正式汇总](experiments/formal/multimodal-agent-transfer/20261103-140018-ai2d-hivis-balanced-static-100-e75df6/summary.json)。
+- **formal：BALROG失败轨迹100题** — 14:20新增28题及合并运行均退出0，原72＋新28，12800条回复、6400项配对通过，重启0次。[合并汇总](experiments/formal/multimodal-agent-transfer/20261103-110646-balrog-cached-failure100-extension-f4335c/summary.json)、[分层结果](experiments/formal/multimodal-agent-transfer/20261103-110646-balrog-cached-failure100-extension-f4335c/results/cohorts.json)。
+
+### formal: multimodal-agent-transfer `20261103-142721-pilot2-cycle-progress-three-benchmarks-aa55fd`
+
+Update the single-panel cycle-progress figure with completed BALROG failure100, ScienceQA100 andAI2D100 using HiViS raw speculative cycles. [run](experiments/formal/multimodal-agent-transfer/20261103-142721-pilot2-cycle-progress-three-benchmarks-aa55fd/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261103-142721-pilot2-cycle-progress-three-benchmarks-aa55fd/summary.json), [log](logs/profile/formal/20261103-142721-pilot2-cycle-progress-three-benchmarks-aa55fd.20261103-142721-221c7c.launcher.log), [status](logs/profile/formal/20261103-142721-pilot2-cycle-progress-three-benchmarks-aa55fd.20261103-142721-221c7c.status).
+
+### formal: multimodal-agent-transfer `20261103-144146-pilot2-cycle-progress-cache-paired-d34e85`
+
+Plot BALROG full-history per-request cold-KV acceptance versus normal cross-turn reuse on the same72 long-failure tasks, alongside static controls. [run](experiments/formal/multimodal-agent-transfer/20261103-144146-pilot2-cycle-progress-cache-paired-d34e85/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261103-144146-pilot2-cycle-progress-cache-paired-d34e85/summary.json), [log](logs/profile/formal/20261103-144146-pilot2-cycle-progress-cache-paired-d34e85.20261103-144146-8b9e57.launcher.log), [status](logs/profile/formal/20261103-144146-pilot2-cycle-progress-cache-paired-d34e85.20261103-144146-8b9e57.status).
+
+### smoke: multimodal-agent-transfer `20261103-150221-miniwob-browser-environment-70b9a9`
+
+Prepare pinned local MiniWoB webpages, isolated CPU environment and matching Chromium/driver before browser reachability checks. [run](experiments/smoke/multimodal-agent-transfer/20261103-150221-miniwob-browser-environment-70b9a9/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261103-150221-miniwob-browser-environment-70b9a9/summary.json), [log](logs/data/smoke/20261103-150221-miniwob-browser-environment-70b9a9.20261103-150221-0b826d.launcher.log), [status](logs/data/smoke/20261103-150221-miniwob-browser-environment-70b9a9.20261103-150221-0b826d.status).
+
+### smoke: multimodal-agent-transfer `20261103-150806-miniwob-browser-environment-f79ac7`
+
+Prepare pinned local MiniWoB webpages, isolated CPU environment and matching Chromium/driver before browser reachability checks. [run](experiments/smoke/multimodal-agent-transfer/20261103-150806-miniwob-browser-environment-f79ac7/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261103-150806-miniwob-browser-environment-f79ac7/summary.json), [log](logs/data/smoke/20261103-150806-miniwob-browser-environment-f79ac7.20261103-150806-1959d2.launcher.log), [status](logs/data/smoke/20261103-150806-miniwob-browser-environment-f79ac7.20261103-150806-1959d2.status).
+
+### smoke: multimodal-agent-transfer `20261103-151137-miniwob-browser-environment-303ea6`
+
+Prepare pinned local MiniWoB webpages, isolated CPU environment and matching Chromium/driver before browser reachability checks. [run](experiments/smoke/multimodal-agent-transfer/20261103-151137-miniwob-browser-environment-303ea6/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261103-151137-miniwob-browser-environment-303ea6/summary.json), [log](logs/data/smoke/20261103-151137-miniwob-browser-environment-303ea6.20261103-151137-32996f.launcher.log), [status](logs/data/smoke/20261103-151137-miniwob-browser-environment-303ea6.20261103-151137-32996f.status).
+
+### smoke: multimodal-agent-transfer `20261103-151239-miniwob-web-reachability-9314d2`
+
+Verify all four MiniWoB task webpages with Chromium: HTTP200, complete local resources, nonblank screenshots, real interactions, disabled deadline and native successful completion. [run](experiments/smoke/multimodal-agent-transfer/20261103-151239-miniwob-web-reachability-9314d2/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261103-151239-miniwob-web-reachability-9314d2/summary.json), [log](logs/eval/smoke/20261103-151239-miniwob-web-reachability-9314d2.20261103-151239-1c05f5.launcher.log), [status](logs/eval/smoke/20261103-151239-miniwob-web-reachability-9314d2.20261103-151239-1c05f5.status).
+
+### debug: multimodal-agent-transfer `20261103-151314-miniwob-chrome-startup-b8befc`
+
+Diagnose headless Chrome startup failure in the current school container; no GPU. [run](experiments/debug/multimodal-agent-transfer/20261103-151314-miniwob-chrome-startup-b8befc/run.json), [summary](experiments/debug/multimodal-agent-transfer/20261103-151314-miniwob-chrome-startup-b8befc/summary.json), [log](logs/profile/debug/20261103-151314-miniwob-chrome-startup-b8befc.20261103-151314-4ad1b2.launcher.log), [status](logs/profile/debug/20261103-151314-miniwob-chrome-startup-b8befc.20261103-151314-4ad1b2.status).
+
+### smoke: multimodal-agent-transfer `20261103-151442-miniwob-web-reachability-706deb`
+
+Verify all four MiniWoB task webpages with Chromium: HTTP200, complete local resources, nonblank screenshots, real interactions, disabled deadline and native successful completion. [run](experiments/smoke/multimodal-agent-transfer/20261103-151442-miniwob-web-reachability-706deb/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261103-151442-miniwob-web-reachability-706deb/summary.json), [log](logs/eval/smoke/20261103-151442-miniwob-web-reachability-706deb.20261103-151442-93670a.launcher.log), [status](logs/eval/smoke/20261103-151442-miniwob-web-reachability-706deb.20261103-151442-93670a.status).
+
+### smoke: multimodal-agent-transfer `20261103-151653-miniwob-cached-agent-pilot8-6a0cc2`
+
+Small screenshot-only MiniWoB pilot: verify cached AR/HiViS agreement and inspect task-normalized draft acceptance on8natural trajectories. [run](experiments/smoke/multimodal-agent-transfer/20261103-151653-miniwob-cached-agent-pilot8-6a0cc2/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261103-151653-miniwob-cached-agent-pilot8-6a0cc2/summary.json), [log](logs/eval/smoke/20261103-151653-miniwob-cached-agent-pilot8-6a0cc2.20261103-151653-45a7de.launcher.log), [status](logs/eval/smoke/20261103-151653-miniwob-cached-agent-pilot8-6a0cc2.20261103-151653-45a7de.status).
+
+### smoke: multimodal-agent-transfer `20261103-152118-miniwob-visible-action-protocol-v2-14f52a`
+
+Validate strengthened per-turn post-image action instruction on4independent webpage screenshots before restarting live pilot. [run](experiments/smoke/multimodal-agent-transfer/20261103-152118-miniwob-visible-action-protocol-v2-14f52a/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261103-152118-miniwob-visible-action-protocol-v2-14f52a/summary.json), [log](logs/eval/smoke/20261103-152118-miniwob-visible-action-protocol-v2-14f52a.20261103-152118-009455.launcher.log), [status](logs/eval/smoke/20261103-152118-miniwob-visible-action-protocol-v2-14f52a.20261103-152118-009455.status).
+
+### smoke: multimodal-agent-transfer `20261103-152405-miniwob-visible-action-protocol-v3-30a092`
+
+Validate simpler strict plain-text action syntax after JSON trailing-quote errors on independent development screenshots; keep explicit explanation and final markers. [run](experiments/smoke/multimodal-agent-transfer/20261103-152405-miniwob-visible-action-protocol-v3-30a092/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261103-152405-miniwob-visible-action-protocol-v3-30a092/summary.json), [log](logs/eval/smoke/20261103-152405-miniwob-visible-action-protocol-v3-30a092.20261103-152405-f77bf4.launcher.log), [status](logs/eval/smoke/20261103-152405-miniwob-visible-action-protocol-v3-30a092.20261103-152405-f77bf4.status).
+
+### smoke: multimodal-agent-transfer `20261103-152649-miniwob-cached-agent-pilot8-58b949`
+
+Small screenshot-only MiniWoB pilot: verify cached AR/HiViS agreement and inspect task-normalized draft acceptance on8natural trajectories. [run](experiments/smoke/multimodal-agent-transfer/20261103-152649-miniwob-cached-agent-pilot8-58b949/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261103-152649-miniwob-cached-agent-pilot8-58b949/summary.json), [log](logs/eval/smoke/20261103-152649-miniwob-cached-agent-pilot8-58b949.20261103-152649-1939a1.launcher.log), [status](logs/eval/smoke/20261103-152649-miniwob-cached-agent-pilot8-58b949.20261103-152649-1939a1.status).
+
+### smoke: multimodal-agent-transfer `20261103-153715-miniwob-visible-rationale-paired-check-6c96b3`
+
+Validate visible observation, prior-action progress and decision rationale before a separate8task MiniWoB replay; retain strict explanation/final-action parsing and compare AR/HiViS tokens. [run](experiments/smoke/multimodal-agent-transfer/20261103-153715-miniwob-visible-rationale-paired-check-6c96b3/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261103-153715-miniwob-visible-rationale-paired-check-6c96b3/summary.json), [log](logs/eval/smoke/20261103-153715-miniwob-visible-rationale-paired-check-6c96b3.20261103-153715-d90819.launcher.log), [status](logs/eval/smoke/20261103-153715-miniwob-visible-rationale-paired-check-6c96b3.20261103-153715-d90819.status).
+
+### smoke: multimodal-agent-transfer `20261103-154008-miniwob-visible-rationale-recheck-dd6244`
+
+Validate visible observation, prior-action progress and decision rationale before a separate8task MiniWoB replay; retain strict explanation/final-action parsing and compare AR/HiViS tokens. [run](experiments/smoke/multimodal-agent-transfer/20261103-154008-miniwob-visible-rationale-recheck-dd6244/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261103-154008-miniwob-visible-rationale-recheck-dd6244/summary.json), [log](logs/eval/smoke/20261103-154008-miniwob-visible-rationale-recheck-dd6244.20261103-154008-c276e0.launcher.log), [status](logs/eval/smoke/20261103-154008-miniwob-visible-rationale-recheck-dd6244.20261103-154008-c276e0.status).
+
+### smoke: multimodal-agent-transfer `20261103-154059-miniwob-cached-rationale-pilot8-128480`
+
+Small screenshot-only MiniWoB pilot with visible observation/progress/decision explanations: verify cached AR/HiViS agreement and inspect task-normalized draft acceptance on8natural trajectories. [run](experiments/smoke/multimodal-agent-transfer/20261103-154059-miniwob-cached-rationale-pilot8-128480/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261103-154059-miniwob-cached-rationale-pilot8-128480/summary.json), [log](logs/eval/smoke/20261103-154059-miniwob-cached-rationale-pilot8-128480.20261103-154059-e31519.launcher.log), [status](logs/eval/smoke/20261103-154059-miniwob-cached-rationale-pilot8-128480.20261103-154059-e31519.status).
+
+### debug: multimodal-agent-transfer `20261103-155258-miniwob-click-chain-audit-a6dc22`
+
+Distinguish image/history corruption, coordinate parsing/execution faults and visual action-choice errors behind repeated MiniWoB clicks. [run](experiments/debug/multimodal-agent-transfer/20261103-155258-miniwob-click-chain-audit-a6dc22/run.json), [summary](experiments/debug/multimodal-agent-transfer/20261103-155258-miniwob-click-chain-audit-a6dc22/summary.json), [log](logs/eval/debug/20261103-155258-miniwob-click-chain-audit-a6dc22.20261103-155258-167c5a.launcher.log), [status](logs/eval/debug/20261103-155258-miniwob-click-chain-audit-a6dc22.20261103-155258-167c5a.status).
+
+### debug: multimodal-agent-transfer `20261103-155346-miniwob-native-resolution-check-a383e6`
+
+Check whether repeated MiniWoB actions persist with native Transformers Qwen target and freshly rebuilt full-history KV; separately probe processor resolution on identical initial prompts/images. [run](experiments/debug/multimodal-agent-transfer/20261103-155346-miniwob-native-resolution-check-a383e6/run.json), [summary](experiments/debug/multimodal-agent-transfer/20261103-155346-miniwob-native-resolution-check-a383e6/summary.json), [log](logs/eval/debug/20261103-155346-miniwob-native-resolution-check-a383e6.20261103-155346-10fc69.launcher.log), [status](logs/eval/debug/20261103-155346-miniwob-native-resolution-check-a383e6.20261103-155346-10fc69.status).
+
+### debug: multimodal-agent-transfer `20261103-155438-miniwob-click-chain-audit-eb07ff`
+
+Distinguish image/history corruption, coordinate parsing/execution faults and visual action-choice errors behind repeated MiniWoB clicks. [run](experiments/debug/multimodal-agent-transfer/20261103-155438-miniwob-click-chain-audit-eb07ff/run.json), [summary](experiments/debug/multimodal-agent-transfer/20261103-155438-miniwob-click-chain-audit-eb07ff/summary.json), [log](logs/eval/debug/20261103-155438-miniwob-click-chain-audit-eb07ff.20261103-155438-822e2b.launcher.log), [status](logs/eval/debug/20261103-155438-miniwob-click-chain-audit-eb07ff.20261103-155438-822e2b.status).
+
+### debug: multimodal-agent-transfer `20261103-155632-miniwob-click-chain-audit-16bf05`
+
+Distinguish image/history corruption, coordinate parsing/execution faults and visual action-choice errors behind repeated MiniWoB clicks. [run](experiments/debug/multimodal-agent-transfer/20261103-155632-miniwob-click-chain-audit-16bf05/run.json), [summary](experiments/debug/multimodal-agent-transfer/20261103-155632-miniwob-click-chain-audit-16bf05/summary.json), [log](logs/eval/debug/20261103-155632-miniwob-click-chain-audit-16bf05.20261103-155632-7913da.launcher.log), [status](logs/eval/debug/20261103-155632-miniwob-click-chain-audit-16bf05.20261103-155632-7913da.status).
+
+### smoke: multimodal-agent-transfer `20261103-155814-miniwob-web-reachability-5fc13f`
+
+Verify all four MiniWoB task webpages with Chromium: HTTP200, complete local resources, nonblank screenshots, real interactions, disabled deadline and native successful completion. [run](experiments/smoke/multimodal-agent-transfer/20261103-155814-miniwob-web-reachability-5fc13f/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261103-155814-miniwob-web-reachability-5fc13f/summary.json), [log](logs/eval/smoke/20261103-155814-miniwob-web-reachability-5fc13f.20261103-155814-7b8955.launcher.log), [status](logs/eval/smoke/20261103-155814-miniwob-web-reachability-5fc13f.20261103-155814-7b8955.status).
+
+2026-11-03 MiniWoB重复点击诊断完成：debug `20261103-155632-miniwob-click-chain-audit-16bf05` 的100回复审计及12点击实测通过；debug `20261103-155346-miniwob-native-resolution-check-a383e6` 的8/8原生冷缓存输出完全一致；首帧资源等待修订后的smoke `20261103-155814-miniwob-web-reachability-5fc13f` 通过8/8页面及原生成功终止。各运行/日志/状态入口见上述同名记录，部分试跑保持停止。
+
+### smoke: multimodal-agent-transfer `20261103-162100-visgym-maze-environment-08e176`
+
+Install and verify official Maze2D easy renders, four direction transitions, collision feedback, failed stop and shortest-path success before model inference. [run](experiments/smoke/multimodal-agent-transfer/20261103-162100-visgym-maze-environment-08e176/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261103-162100-visgym-maze-environment-08e176/summary.json), [log](logs/eval/smoke/20261103-162100-visgym-maze-environment-08e176.20261103-162100-3a5aae.launcher.log), [status](logs/eval/smoke/20261103-162100-visgym-maze-environment-08e176.20261103-162100-3a5aae.status).
+
+### smoke: multimodal-agent-transfer `20261103-162352-maze-visible-rationale-paired-check-1c0a72`
+
+Verify visible maze rationale, strict discrete direction/stop parsing, EOS, and exact AR/HiViS outputs on2development episodes before8live pilot tasks. [run](experiments/smoke/multimodal-agent-transfer/20261103-162352-maze-visible-rationale-paired-check-1c0a72/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261103-162352-maze-visible-rationale-paired-check-1c0a72/summary.json), [log](logs/eval/smoke/20261103-162352-maze-visible-rationale-paired-check-1c0a72.20261103-162352-9bda3e.launcher.log), [status](logs/eval/smoke/20261103-162352-maze-visible-rationale-paired-check-1c0a72.20261103-162352-9bda3e.status).
+
+### smoke: multimodal-agent-transfer `20261103-162512-maze-visible-rationale-paired-check-be46e6`
+
+Verify visible maze rationale, strict discrete direction/stop parsing, EOS, and exact AR/HiViS outputs on2development episodes before8live pilot tasks. [run](experiments/smoke/multimodal-agent-transfer/20261103-162512-maze-visible-rationale-paired-check-be46e6/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261103-162512-maze-visible-rationale-paired-check-be46e6/summary.json), [log](logs/eval/smoke/20261103-162512-maze-visible-rationale-paired-check-be46e6.20261103-162512-0d7688.launcher.log), [status](logs/eval/smoke/20261103-162512-maze-visible-rationale-paired-check-be46e6.20261103-162512-0d7688.status).
+
+### smoke: multimodal-agent-transfer `20261103-163200-sokoban-environment-map100-6d0a35`
+
+Pin VAGEN Sokoban and gym-sokoban; freeze100distinct formal maps and4disjoint development maps, verify rendering, pushes and solved termination without model inference. [run](experiments/smoke/multimodal-agent-transfer/20261103-163200-sokoban-environment-map100-6d0a35/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261103-163200-sokoban-environment-map100-6d0a35/summary.json), [log](logs/eval/smoke/20261103-163200-sokoban-environment-map100-6d0a35.20261103-163200-8deae3.launcher.log), [status](logs/eval/smoke/20261103-163200-sokoban-environment-map100-6d0a35.20261103-163200-8deae3.status).
+
+### smoke: multimodal-agent-transfer `20261103-163443-sokoban-environment-map100-83a1b5`
+
+Pin VAGEN Sokoban and gym-sokoban; freeze100distinct formal maps and4disjoint development maps, verify rendering, pushes and solved termination without model inference. [run](experiments/smoke/multimodal-agent-transfer/20261103-163443-sokoban-environment-map100-83a1b5/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261103-163443-sokoban-environment-map100-83a1b5/summary.json), [log](logs/eval/smoke/20261103-163443-sokoban-environment-map100-83a1b5.20261103-163443-1e314c.launcher.log), [status](logs/eval/smoke/20261103-163443-sokoban-environment-map100-83a1b5.20261103-163443-1e314c.status).
+
+### smoke: multimodal-agent-transfer `20261103-163603-sokoban-validate-then-formal100-c53361`
+
+User-authorized pipeline:4disjoint development trajectories, then immediately start independent formal100if validation passes; no additional permission or wall-clock limit. [run](experiments/smoke/multimodal-agent-transfer/20261103-163603-sokoban-validate-then-formal100-c53361/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261103-163603-sokoban-validate-then-formal100-c53361/summary.json), [log](logs/eval/smoke/20261103-163603-sokoban-validate-then-formal100-c53361.20261103-163603-4d7386.launcher.log), [status](logs/eval/smoke/20261103-163603-sokoban-validate-then-formal100-c53361.20261103-163603-4d7386.status).
+
+### smoke: multimodal-agent-transfer `20261103-163603-sokoban-cached-agent-4-20dafa`
+
+smoke: 4 fixed Sokoban screenshot-agent tasks with visible explanation plus parseable action; full history and cross-turn KV reuse; paired AR/HiViS on the same GPU pairs. [run](experiments/smoke/multimodal-agent-transfer/20261103-163603-sokoban-cached-agent-4-20dafa/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261103-163603-sokoban-cached-agent-4-20dafa/summary.json), [log](logs/eval/smoke/20261103-163603-sokoban-cached-agent-4-20dafa.20261103-163603-1e06ff.launcher.log), [status](logs/eval/smoke/20261103-163603-sokoban-cached-agent-4-20dafa.20261103-163603-1e06ff.status).
+
+### smoke: multimodal-agent-transfer `20261103-164026-sokoban-pipeline-qualification-audit-c9713e`
+
+Read-only qualification of completed4task smoke: separate per-task solving/movement failure from interface correctness; verify all pairs, caches, strict visible outputs and real moves/pushes before formal100. [run](experiments/smoke/multimodal-agent-transfer/20261103-164026-sokoban-pipeline-qualification-audit-c9713e/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261103-164026-sokoban-pipeline-qualification-audit-c9713e/summary.json), [log](logs/eval/smoke/20261103-164026-sokoban-pipeline-qualification-audit-c9713e.20261103-164026-e355f0.launcher.log), [status](logs/eval/smoke/20261103-164026-sokoban-pipeline-qualification-audit-c9713e.20261103-164026-e355f0.status).
+
+### smoke: multimodal-agent-transfer `20261103-164250-sokoban-pipeline-qualification-audit-47eed9`
+
+Read-only qualification of completed4task smoke: separate per-task solving/movement failure from interface correctness; verify all pairs, caches, strict parsing/rejection and real moves/pushes before formal100. [run](experiments/smoke/multimodal-agent-transfer/20261103-164250-sokoban-pipeline-qualification-audit-47eed9/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261103-164250-sokoban-pipeline-qualification-audit-47eed9/summary.json), [log](logs/eval/smoke/20261103-164250-sokoban-pipeline-qualification-audit-47eed9.20261103-164250-e8b08f.launcher.log), [status](logs/eval/smoke/20261103-164250-sokoban-pipeline-qualification-audit-47eed9.20261103-164250-e8b08f.status).
+
+### formal: multimodal-agent-transfer `20261103-164309-sokoban-cached-agent-100-745826`
+
+formal: 100 fixed Sokoban screenshot-agent tasks with visible explanation plus parseable action; full history and cross-turn KV reuse; paired AR/HiViS on the same GPU pairs. [run](experiments/formal/multimodal-agent-transfer/20261103-164309-sokoban-cached-agent-100-745826/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261103-164309-sokoban-cached-agent-100-745826/summary.json), [log](logs/eval/formal/20261103-164309-sokoban-cached-agent-100-745826.20261103-164309-624c25.launcher.log), [status](logs/eval/formal/20261103-164309-sokoban-cached-agent-100-745826.20261103-164309-624c25.status).
+
+### debug: multimodal-agent-transfer `20261104-091507-sokoban-output-mismatch-cold-warm-c3be60`
+
+Diagnose the first Sokoban AR/HiViS token mismatch at task20030turn53using unchanged frozen full-history inputs; separate cold repeatability from previous-turn KV restoration. [run](experiments/debug/multimodal-agent-transfer/20261104-091507-sokoban-output-mismatch-cold-warm-c3be60/run.json), [summary](experiments/debug/multimodal-agent-transfer/20261104-091507-sokoban-output-mismatch-cold-warm-c3be60/summary.json), [log](logs/eval/debug/20261104-091507-sokoban-output-mismatch-cold-warm-c3be60.20261104-091507-f71cae.launcher.log), [status](logs/eval/debug/20261104-091507-sokoban-output-mismatch-cold-warm-c3be60.20261104-091507-f71cae.status).
+
+### smoke: multimodal-agent-transfer `20261104-092220-sokoban-resume-prefix-check-19aa42`
+
+Continue the existing100taskSokobanmatrix without remeasuring completed replies; retain and report all output differences as explicitly authorized2026-11-04. [run](experiments/smoke/multimodal-agent-transfer/20261104-092220-sokoban-resume-prefix-check-19aa42/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261104-092220-sokoban-resume-prefix-check-19aa42/summary.json), [log](logs/eval/smoke/20261104-092220-sokoban-resume-prefix-check-19aa42.20261104-092220-b6fa79.launcher.log), [status](logs/eval/smoke/20261104-092220-sokoban-resume-prefix-check-19aa42.20261104-092220-b6fa79.status).
+
+### smoke: multimodal-agent-transfer `20261104-092654-sokoban-resume-prefix-check-62d58b`
+
+Continue the existing100taskSokobanmatrix without remeasuring completed replies; retain and report all output differences as explicitly authorized2026-11-04. [run](experiments/smoke/multimodal-agent-transfer/20261104-092654-sokoban-resume-prefix-check-62d58b/run.json), [summary](experiments/smoke/multimodal-agent-transfer/20261104-092654-sokoban-resume-prefix-check-62d58b/summary.json), [log](logs/eval/smoke/20261104-092654-sokoban-resume-prefix-check-62d58b.20261104-092654-d5acde.launcher.log), [status](logs/eval/smoke/20261104-092654-sokoban-resume-prefix-check-62d58b.20261104-092654-d5acde.status).
+
+### formal: multimodal-agent-transfer `20261104-093039-sokoban-continue-allow-differences-87eb85`
+
+已于2026-11-04 15:05:05退出0：100题、12540条方法回复、6270项配对；4处输出差异保留，无重试，完整汇总和周期图已生成。
+
+Continue the existing100taskSokobanmatrix without remeasuring completed replies; retain and report all output differences as explicitly authorized2026-11-04. [run](experiments/formal/multimodal-agent-transfer/20261104-093039-sokoban-continue-allow-differences-87eb85/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261104-093039-sokoban-continue-allow-differences-87eb85/summary.json), [log](logs/eval/formal/20261104-093039-sokoban-continue-allow-differences-87eb85.20261104-093039-c64a49.launcher.log), [status](logs/eval/formal/20261104-093039-sokoban-continue-allow-differences-87eb85.20261104-093039-c64a49.status).
+
+### debug: multimodal-agent-transfer `20261104-093445-sokoban-interim-cycle-trend-9df3b4`
+
+Interim Sokoban HiViS acceptance trend from completed task traces only; exclude incomplete tasks from normalized progress, preserve all outcomes and output differences. [run](experiments/debug/multimodal-agent-transfer/20261104-093445-sokoban-interim-cycle-trend-9df3b4/run.json), [summary](experiments/debug/multimodal-agent-transfer/20261104-093445-sokoban-interim-cycle-trend-9df3b4/summary.json), [log](logs/profile/debug/20261104-093445-sokoban-interim-cycle-trend-9df3b4.20261104-093445-bad211.launcher.log), [status](logs/profile/debug/20261104-093445-sokoban-interim-cycle-trend-9df3b4.20261104-093445-bad211.status).
+
+### formal: multimodal-agent-transfer `20261104-151344-pilot2-cycle-progress-four-benchmarks-835f16`
+
+2026-11-04 15:13:58退出0：四基准各100题，原三组曲线不变，新增Sokoban；PNG/PDF/SVG、CSV/JSON与逐箱计数核对通过。
+
+Add the completed Sokoban100 HiViS curve to the original BALROG100/ScienceQA100/AI2D100 single-panel figure, preserving all previous values and intervals. [run](experiments/formal/multimodal-agent-transfer/20261104-151344-pilot2-cycle-progress-four-benchmarks-835f16/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261104-151344-pilot2-cycle-progress-four-benchmarks-835f16/summary.json), [log](logs/profile/formal/20261104-151344-pilot2-cycle-progress-four-benchmarks-835f16.20261104-151344-77be18.launcher.log), [status](logs/profile/formal/20261104-151344-pilot2-cycle-progress-four-benchmarks-835f16.20261104-151344-77be18.status).
+
+### formal: multimodal-agent-transfer `20261104-152056-pilot2-cycle-progress-baseline-change-a9473b`
+
+2026-11-04 15:21:05退出0：400题的首区间基线变化图；原绝对值与区间复现、差值配对bootstrap及基线恒零检查通过，PNG/PDF/SVG和CSV/JSON已生成。
+
+Replace absolute acceptance with percentage-point change from each benchmark first0–10%progress bin; recompute paired cluster-bootstrap uncertainty for all four curves. [run](experiments/formal/multimodal-agent-transfer/20261104-152056-pilot2-cycle-progress-baseline-change-a9473b/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261104-152056-pilot2-cycle-progress-baseline-change-a9473b/summary.json), [log](logs/profile/formal/20261104-152056-pilot2-cycle-progress-baseline-change-a9473b.20261104-152056-5f0e87.launcher.log), [status](logs/profile/formal/20261104-152056-pilot2-cycle-progress-baseline-change-a9473b.20261104-152056-5f0e87.status).
+
+### formal: multimodal-agent-transfer `20261104-152630-pilot2-cycle-progress-baseline-change-20bins-d3cb50`
+
+2026-11-04 15:26:58退出0：20桶、每桶5%，原始周期重分桶及合并恢复10桶计数通过；400题覆盖、配对bootstrap、PNG/PDF/SVG与CSV/JSON已归档。
+
+Show acceptance change from the first0–5%progress bin using20bins; retain400tasks and recompute paired cluster-bootstrap uncertainty from original cycles when refining. [run](experiments/formal/multimodal-agent-transfer/20261104-152630-pilot2-cycle-progress-baseline-change-20bins-d3cb50/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261104-152630-pilot2-cycle-progress-baseline-change-20bins-d3cb50/summary.json), [log](logs/profile/formal/20261104-152630-pilot2-cycle-progress-baseline-change-20bins-d3cb50.20261104-152630-fd3d38.launcher.log), [status](logs/profile/formal/20261104-152630-pilot2-cycle-progress-baseline-change-20bins-d3cb50.20261104-152630-fd3d38.status).
+
+### formal: multimodal-agent-transfer `20261104-171215-pilot2-cycle-progress-dual-axis-75a417`
+
+2026-11-04 17:12:21退出0：20桶双轴图，原接受率与区间复现、长度分母及零点对齐检查通过；完整CSV/JSON和PNG/PDF/SVG已归档，无新增推理。
+
+Add mean accepted draft length changes to a secondary axis on the existing20-bin four-benchmark acceptance-change figure, with aligned zeros and paired confidence intervals. [run](experiments/formal/multimodal-agent-transfer/20261104-171215-pilot2-cycle-progress-dual-axis-75a417/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261104-171215-pilot2-cycle-progress-dual-axis-75a417/summary.json), [log](logs/profile/formal/20261104-171215-pilot2-cycle-progress-dual-axis-75a417.20261104-171215-78d638.launcher.log), [status](logs/profile/formal/20261104-171215-pilot2-cycle-progress-dual-axis-75a417.20261104-171215-78d638.status).
+
+### formal: multimodal-agent-transfer `20261104-172440-pilot2-cycle-progress-dual-axis-bars-1ac93c`
+
+2026-11-04 17:24:50退出0：接受率折线＋接受长度并列柱，20桶共80柱；所有统计和区间与原双折线版相同，零点对齐及桶内布局检查通过，PNG/PDF/SVG已生成。
+
+Render mean accepted draft length changes as grouped secondary-axis bars behind acceptance-rate lines, retaining the accepted20-bin statistics and aligned zeros. [run](experiments/formal/multimodal-agent-transfer/20261104-172440-pilot2-cycle-progress-dual-axis-bars-1ac93c/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261104-172440-pilot2-cycle-progress-dual-axis-bars-1ac93c/summary.json), [log](logs/profile/formal/20261104-172440-pilot2-cycle-progress-dual-axis-bars-1ac93c.20261104-172440-0f7810.launcher.log), [status](logs/profile/formal/20261104-172440-pilot2-cycle-progress-dual-axis-bars-1ac93c.20261104-172440-0f7810.status).
+
+### formal: multimodal-agent-transfer `20261104-173941-pilot2-cycle-progress-dual-axis-bars-no-rate-ci-d87b55`
+
+2026-11-04 17:39:45退出0：仅隐藏折线置信带，柱体误差棒保留；CSV/JSON与原图一致，折线置信带数为0，PNG/PDF/SVG已生成。
+
+Render mean accepted draft length changes as grouped secondary-axis bars behind acceptance-rate lines, retaining the accepted20-bin statistics and aligned zeros. Hide acceptance-rate confidence shading only; retain length errorbars and every statistic. [run](experiments/formal/multimodal-agent-transfer/20261104-173941-pilot2-cycle-progress-dual-axis-bars-no-rate-ci-d87b55/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261104-173941-pilot2-cycle-progress-dual-axis-bars-no-rate-ci-d87b55/summary.json), [log](logs/profile/formal/20261104-173941-pilot2-cycle-progress-dual-axis-bars-no-rate-ci-d87b55.20261104-173941-cc76f3.launcher.log), [status](logs/profile/formal/20261104-173941-pilot2-cycle-progress-dual-axis-bars-no-rate-ci-d87b55.20261104-173941-cc76f3.status).
+
+### debug: balrog-image-ablation `20261106-115747-image-ablation-independent-acceptance`
+
+Independent acceptance of the fixed-100 image ablation (original run + EAGLE-3 continuation) from raw worker records; accepted, all preregistered intervals reproduced [run](experiments/debug/balrog-image-ablation/20261106-115747-image-ablation-independent-acceptance/run.json), [summary](experiments/debug/balrog-image-ablation/20261106-115747-image-ablation-independent-acceptance/summary.json), [log](logs/profile/debug/20261106-115747-image-ablation-independent-acceptance.log).
+
+### debug: multimodal-agent-transfer `20261106-120651-sokoban-independent-acceptance`
+
+Independent acceptance of the Sokoban 100-task AR/HiViS formal run (original + continuation) from raw worker records; complete and reproduced, with limits (0/100 solved, 4 authorized output differences) [run](experiments/debug/multimodal-agent-transfer/20261106-120651-sokoban-independent-acceptance/run.json), [summary](experiments/debug/multimodal-agent-transfer/20261106-120651-sokoban-independent-acceptance/summary.json), [log](logs/profile/debug/20261106-120651-sokoban-independent-acceptance.log).
+
+### formal: multimodal-agent-transfer `20261106-123001-pilot2-cycle-progress-dual-axis-bars-no-rate-ci-compact-6b03de`
+
+已完成（2026-11-06 12:30:07，exit 0）：单行整合图例、无图内说明、紧裁剪留白；CSV/JSON与上一版逐字节一致。
+
+Render mean accepted draft length changes as grouped secondary-axis bars behind acceptance-rate lines, retaining the accepted20-bin statistics and aligned zeros. Hide acceptance-rate confidence shading only; retain length errorbars and every statistic. Remove the explanatory footer and cohort counts from the figure, consolidate all legend entries into one row, and crop outer whitespace to match the concise pilot1 presentation. [run](experiments/formal/multimodal-agent-transfer/20261106-123001-pilot2-cycle-progress-dual-axis-bars-no-rate-ci-compact-6b03de/run.json), [summary](experiments/formal/multimodal-agent-transfer/20261106-123001-pilot2-cycle-progress-dual-axis-bars-no-rate-ci-compact-6b03de/summary.json), [log](logs/profile/formal/20261106-123001-pilot2-cycle-progress-dual-axis-bars-no-rate-ci-compact-6b03de.20261106-123001-ef9e8a.launcher.log), [status](logs/profile/formal/20261106-123001-pilot2-cycle-progress-dual-axis-bars-no-rate-ci-compact-6b03de.20261106-123001-ef9e8a.status).

@@ -409,6 +409,8 @@ class QwenBackend:
                     ids, past_key_values=self.cache, position_ids=positions, output_orig=True)
                 logits = full_logits[:, -1]
             next_event = self._end(start)
+        if self.family != 'native' and hasattr(self, '_finish_round_cache'):
+            self._finish_round_cache(output, state)
         decode_event = self._end(decode_start)
         self._synchronize()
         for cycle, event in zip(cycles, timing_events):

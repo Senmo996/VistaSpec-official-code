@@ -33,10 +33,12 @@ def safe_prefix(old, ids, positions, spans):
         return 0
     n = min(common_prefix(old['ids'], ids), common_prefix(old['positions'], positions))
     old_spans = {a: (b, key) for a, b, key in old['spans']}
-    for a, b, key in spans:
+    new_spans = {a: (b, key) for a, b, key in spans}
+    for a in sorted(old_spans.keys() | new_spans.keys()):
         if a >= n:
             break
-        if old_spans.get(a) != (b, key) or a < n < b:
+        b = max(old_spans.get(a, (a, None))[0], new_spans.get(a, (a, None))[0])
+        if old_spans.get(a) != new_spans.get(a) or a < n < b:
             n = min(n, max(0, a-1))
     # Recompute a final position even for identical prompts to obtain logits.
     return min(n, max(0, len(ids)-1))
@@ -67,7 +69,6 @@ class RoundCache:
     def __init__(self):
         self.task = None
         self.sessions = OrderedDict()
-        self.images = OrderedDict()
         self.current = None
         self.stats = {}
 
@@ -78,44 +79,47 @@ class RoundCache:
             raise ValueError('cache_namespace must be a nonempty string')
         if request.get('cache_control', 'reuse') not in ('reuse', 'reset'):
             raise ValueError('cache_control must be reuse or reset')
-        if task != self.task or request.get('cache_control') == 'reset':
+        if task != self.task:
             self.clear()
             self.task = task
         turn = request['turn_id']
+        if type(turn) is not int or turn < 0:
+            raise ValueError('turn_id must be a nonnegative integer')
         previous = self.sessions.get(namespace)
-        if previous is not None and (not isinstance(turn, int) or turn <= previous['turn']):
+        if previous is not None and (turn <= previous['turn'] or request.get('cache_control') == 'reset'):
             del self.sessions[namespace]
-            self.images.clear()
         if namespace not in self.sessions:
             if len(self.sessions) == 2:
                 self.sessions.popitem(last=False)
-            self.sessions[namespace] = {}
+            self.sessions[namespace] = {'images': OrderedDict()}
         self.sessions.move_to_end(namespace)
         self.current = self.sessions[namespace]
         self.current['turn'] = turn
         self.stats = {'enabled': True, 'namespace': namespace, 'target_reused_tokens': 0,
-                      'target_prefill_tokens': 0, 'draft_reused_tokens': 0,
+                      'target_prefill_tokens': 0, 'target_reused_generated_tokens': 0,
+                      'target_cached_tokens': 0, 'draft_cached_tokens': 0,
+                      'draft_reused_tokens': 0, 'draft_input_tokens': 0, 'draft_prefill_tokens': 0,
                       'vision_cache_hits': 0, 'vision_cache_misses': 0,
-                      'policy': 'verified previous-input prefix; trajectory-local; generated suffix recomputed if needed',
+                      'policy': 'exact token/image/position prefix; committed output retained; isolated trajectory and namespace',
                       'fallback_reason': None}
         return self.current
 
     def image(self, key, compute):
-        if key in self.images:
+        images = self.current['images']
+        if key in images:
             self.stats['vision_cache_hits'] += 1
-            self.images.move_to_end(key)
-            return self.images[key]
+            images.move_to_end(key)
+            return images[key]
         self.stats['vision_cache_misses'] += 1
         value = compute().detach()
         # Only the current trajectory is cached; at most 128 distinct images.
         # Eviction affects cost, never the request or output.
-        if len(self.images) >= 128:
-            self.images.popitem(last=False)
-        self.images[key] = value
+        if len(images) >= 128:
+            images.popitem(last=False)
+        images[key] = value
         return value
 
     def clear(self):
         self.sessions.clear()
-        self.images.clear()
         self.current = None
         self.task = None

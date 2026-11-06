@@ -35,9 +35,20 @@ def execute(out):
             raw_files = [source / 'results/agent-live-ar.jsonl']
         else:
             queue = json.loads((source / 'queue.json').read_text())
-            samples = json.loads((source / 'candidates.json').read_text())[:100]
-            if len(samples) != 100 or not all(s.get('source_group') == 'gemma_all_methods_success' for s in samples):
-                raise ValueError('Expected exactly the existing Gemma-success cohort, not a new Qwen success selection')
+            if run.get('selection_file'):
+                if digest(run['selection_file']) != run['selection_sha256']:
+                    raise ValueError('Frozen task selection changed')
+                selection = json.loads(Path(run['selection_file']).read_text())
+                samples = selection['tasks']
+                candidates = {s['task_id']: s for s in json.loads((source / 'candidates.json').read_text())}
+                if len(samples) != run['budget']['tasks'] or len({s['task_id'] for s in samples}) != len(samples):
+                    raise ValueError('Missing or duplicated selected tasks')
+                if any(s != candidates[s['task_id']] for s in samples):
+                    raise ValueError('Selected candidate differs from original pool')
+            else:
+                samples = json.loads((source / 'candidates.json').read_text())[:100]
+                if len(samples) != 100 or not all(s.get('source_group') == 'gemma_all_methods_success' for s in samples):
+                    raise ValueError('Expected exactly the existing Gemma-success cohort, not a new Qwen success selection')
             for sample in samples:
                 sample['source_episode'] = queue['outcomes'][str(sample['rank'])]['episode']
             previous = Path(json.loads((source / 'run.json').read_text())['recovery']['previous_run'])
@@ -75,6 +86,9 @@ def execute(out):
                 raise ValueError('Incomplete source trajectory')
             if summary['termination'] in ('running', 'infrastructure_error', 'context_limit'):
                 raise ValueError('Unusable non-terminal source')
+            if run.get('selection_file') and (summary['success'] or summary['model_turns'] != 64
+                    or summary['termination'] not in ('environment_limit', 'turn_limit')):
+                raise ValueError('Selected task must be a complete natural 64-turn failure')
             if sample.get('source_evidence'):
                 for evidence in sample['source_evidence'].values():
                     if digest(evidence['path']) != evidence['sha256']:
@@ -123,7 +137,9 @@ def execute(out):
             measured_responses_three_methods=6 * response_count,
             source_successes=sum(t['source_success'] for t in tasks),
             source_termination_counts=dict(Counter(t['source_termination'] for t in tasks)),
-            selection='Fixed existing Gemma-success task IDs, all Qwen outcomes retained; no Qwen success rescreening' if not development else 'Five independent seed4242 development tasks, first and last source turns only',
+            selection=(selection['criterion'] if run.get('selection_file') else
+                'Fixed existing Gemma-success task IDs, all Qwen outcomes retained; no Qwen success rescreening')
+                if not development else 'Five independent seed4242 development tasks, first and last source turns only',
             conditions=['full_history', 'no_history'], image_hashes=image_hashes, input_hashes=input_hashes,
             raw_source_receipts=raw_receipts, no_future_information='Each request ends before the measured answer; source_output/source_event are audit fields never passed to workers',
             source_outcomes_scope='Original actual Qwen/HiViS closed-loop outcomes, not guaranteed independent AR/ViSkip outcomes')
@@ -142,15 +158,20 @@ def execute(out):
     return code
 
 
-def prepare(source, development):
+def prepare(source, development, selection_file=None, start=True):
     source = DEV if development else source
-    out, run = archive('smoke', 'balrog-history-inputs-' + ('development' if development else 'gemma100'), 'data')
+    count = len(json.loads(selection_file.read_text())['tasks']) if selection_file else (5 if development else 100)
+    out, run = archive('smoke', 'balrog-history-inputs-' + ('development' if development else ('failures' + str(count) if selection_file else 'gemma100')), 'data')
     run.update(purpose='Freeze and audit two-condition BALROG request inputs from existing Qwen trajectories',
         development=development, source_run=str(source), data_dir=str(ROOT / 'outputs/data/balrog' / out.name),
-        budget=dict(model_calls=0, gpu_count=0, tasks=5 if development else 100),
+        budget=dict(model_calls=0, gpu_count=0, tasks=count),
         source_hashes={str(p.relative_to(ROOT)): digest(p) for p in [Path(__file__), ROOT / 'scripts/multimodal_transfer/stage2_history.py',
             ROOT / 'sdbench/multimodal_stage2.py', ROOT / 'sdbench/contracts.py']})
+    if selection_file:
+        run.update(selection_file=str(selection_file), selection_sha256=digest(selection_file))
     seal(out, run, [sys.executable, '-B', '-u', __file__, 'execute', '--run-dir', out])
+    if not start:
+        return out
     launch(out, run)
     print(json.dumps(dict(run_dir=str(out), tmux_session=run['tmux_session'], logs=run['logs'])))
 
@@ -161,5 +182,7 @@ if __name__ == '__main__':
     p.add_argument('--run-dir', type=Path)
     p.add_argument('--source-run', type=Path)
     p.add_argument('--development', action='store_true')
+    p.add_argument('--selection-file', type=Path)
     a = p.parse_args()
-    raise SystemExit(prepare(None if a.source_run is None else a.source_run.absolute(), a.development) if a.action == 'prepare' else execute(a.run_dir))
+    raise SystemExit(prepare(None if a.source_run is None else a.source_run.absolute(), a.development,
+        a.selection_file.absolute() if a.selection_file else None) if a.action == 'prepare' else execute(a.run_dir))

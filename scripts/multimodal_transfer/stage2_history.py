@@ -73,6 +73,7 @@ def measurement(record, item, condition, method, task, lane, worker_label):
         prefill_seconds=times['prefill_seconds'], decode_seconds=times['decode_seconds'],
         total_seconds=times['total_seconds'], model_seconds=times['prefill_seconds'] + times['decode_seconds'],
         draft_seconds=metrics['draft_seconds'], verify_seconds=metrics['verify_seconds'],
+        cross_turn_cache=response['metadata'].get('execution', {}).get('cross_turn_cache'),
         **{k: metrics[k] for k in COUNT_KEYS})
 
 
@@ -106,11 +107,11 @@ def aggregate(rows):
         stop_counts=dict(Counter(r['stop_reason'] for r in rows)))
 
 
-def metric_matrix(rows):
+def metric_matrix(rows, conditions=CONDITIONS, methods=METHODS):
     result = {}
-    for condition in CONDITIONS:
-        result[condition] = {m: aggregate([r for r in rows if r['condition'] == condition and r['method'] == m]) for m in METHODS}
-        for method in METHODS:
+    for condition in conditions:
+        result[condition] = {m: aggregate([r for r in rows if r['condition'] == condition and r['method'] == m]) for m in methods}
+        for method in methods:
             entry = result[condition][method]
             for scope in ('prefill', 'decode', 'model', 'total'):
                 seconds = entry['timing_seconds'][scope + '_seconds']

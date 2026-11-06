@@ -6,7 +6,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from scripts.multimodal_transfer.stage2_history import COUNT_KEYS, aggregate, compare_measurements, conditions
+from scripts.multimodal_transfer.stage2_history import COUNT_KEYS, aggregate, compare_measurements, conditions, metric_matrix
 
 
 class HistoryReplayContracts(unittest.TestCase):
@@ -68,6 +68,19 @@ class HistoryReplayContracts(unittest.TestCase):
         self.assertAlmostEqual(result['mean_accepted_length'], 2.25)
         self.assertAlmostEqual(result['model_tokens_per_second'], 10.)
         self.assertAlmostEqual(result['prefill_fraction'], .5)
+
+    def test_two_method_matrix_keeps_ar_baseline_and_empty_failure_cohorts(self):
+        base = dict(task_id='task', output_tokens=10, prefill_seconds=1., decode_seconds=4.,
+                    model_seconds=5., total_seconds=6., protocol_valid=True, stop_reason='eos',
+                    condition='full_history', **dict.fromkeys(COUNT_KEYS, 0))
+        rows = [dict(base, method='ar'), dict(base, method='hivis', decode_seconds=2., model_seconds=3.)]
+        matrix = metric_matrix(rows, ('full_history',), ('ar', 'hivis'))['full_history']
+        self.assertEqual(set(matrix), {'ar', 'hivis'})
+        self.assertEqual(matrix['ar']['decode_speedup_vs_ar'], 1.)
+        self.assertEqual(matrix['hivis']['decode_speedup_vs_ar'], 2.)
+        empty = metric_matrix([], ('full_history',), ('ar', 'hivis'))['full_history']
+        self.assertEqual(empty['hivis']['responses'], 0)
+        self.assertIsNone(empty['hivis']['decode_speedup_vs_ar'])
 
 
 if __name__ == '__main__':

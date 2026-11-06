@@ -86,3 +86,72 @@ formal 需在 smoke 通过、用户确认预算后启动。入口脚本见 [scri
 
 1. 敏感性分析：只保留两种条件 AR 输出均以 eos 结束的轮次，重算主要指标；同时报告每种条件写满上限的比例、`repetition` 停止的比例和末段重复率。
 2. 结论规则：只有全量口径与敏感性口径的区间都整体高于 1，才记为“文本条件更好”；两者不一致时报告为“差异由输出退化驱动，未确认”。
+
+## 2026-11-01 剩余 EAGLE-3 的四组并行续跑
+
+用户要求让另外六张空闲卡一起完成剩余测量，因此本次明确将资源改为 GPU 0+5、1+2、3+4、6+7 四组。沿用目标/草稿 FP32、16/32 分层、原始请求、8192 输出/65536 上下文、循环停止规则和无总墙钟时限；仅补缺失的 EAGLE-3 响应，已有 AR/DFlash/EAGLE-3 结果保持只读，不追加目标任务或重新筛选。
+
+[续跑检查](../../outputs/experiments/smoke/balrog-image-ablation/20261101-105547-image-ablation-rebalance-check-abc7c5/summary.json)已通过：6项CPU调度/去重/比较检查及三组新卡共6条开发请求的64-token精确前缀核验，3个worker均退出0。原 GPU 6+7 在检查期间继续工作。控制器在一条完整响应保存后停止原运行，再创建独立正式续跑；原运行的中断状态与所有产物保留。交接失败时原任务不会被未经验证的分配器接管。
+
+分配粒度为源轨迹的一轮，两种条件在同一组卡上连续测量，保持原条件顺序。若某轮一个条件已完成，另一个条件固定回原物理卡组。以已有 AR 耗时和已测 EAGLE/AR 比例估算剩余工作量，做确定性的负载平衡。全局剩余异常重启上限3次、每请求最多重试1次；正常重新分配和加载不计故障重试。
+
+**计时协议修订**：迁移的 EAGLE-3 与继承的 AR/DFlash 不再全部位于同一物理卡组。新结果逐响应保存 GPU UUID，比较仍严格核对输入指纹、输出token和停止原因；同时单列 `same_physical_pair`，绝不把不同物理卡组伪装成相同条件。最终同时报告全部完整轮次、三方法同物理卡组轮次、两种条件 AR 均 EOS 的轮次，以及后二者交集；所有排除与原始结果保留。跨卡和运行时段变化可能影响计时，不能将其直接归因于模态。新入口为[rebalance_remaining.py](../../scripts/image_ablation/rebalance_remaining.py)。
+
+
+2026-11-01 11:01：[四组并行正式续跑](../../outputs/experiments/formal/balrog-image-ablation/20261101-110117-image-ablation-rebalance-remaining-eagle3-c3b5e3/README.md)已启动，继承5800条已完成响应，新增预算仅506条EAGLE-3响应，四组分别126/128/126/126条。原运行于11:01:11在完整响应保存后按用户的资源重分配要求退出1，原产物保留；[交接检查](../../outputs/experiments/debug/balrog-image-ablation/20261101-105825-image-ablation-safe-handoff-b4f928/summary.json)退出0。首次交接尝试因同时匹配bash launcher和Python控制器而安全拒绝，未发送停止信号；修正进程识别后才完成交接，失败记录保留。
+
+## 2026-11-01 正式完成与结果
+
+[四组并行续跑](../../outputs/experiments/formal/balrog-image-ablation/20261101-110117-image-ablation-rebalance-remaining-eagle3-c3b5e3/README.md)于 **12:38:43 +08:00退出0**，从11:01:18起用时约1小时37分钟。6306/6306响应全部完成，AR/EAGLE-3/DFlash各2102；四组与四个新增worker均正常退出，无请求失败、跳过或异常重启。原运行的中断是已记录的资源重分配，5800条结果完整继承。
+
+[独立完成核验](../../outputs/experiments/debug/balrog-image-ablation/20261101-144642-image-ablation-completion-audit-0355dc/summary.json)退出0，零新增推理；核对冻结文件哈希、继承/新增结果一致性、6306个单元无重复无缺失、4204次方法对照、逐阶段耗时总和、同卡组/EOS子集及真实退出状态。所有3153条带图响应逐token复现源输出。3个去图轮次出现方法输出差异（0.285%，低于事先1%上限），在两种条件中整轮排除，1048轮进入主分析。
+
+| 统计口径 | 轮数 | EAGLE-3 去图/带图解码加速比之比（95%区间） | DFlash 同指标（95%区间） |
+| --- | ---: | ---: | ---: |
+| 全部完整且方法一致 | 1048 | 1.1928 [1.1612, 1.2220] | 1.1911 [1.1584, 1.2222] |
+| 两种条件AR均EOS | 896 | 1.0767 [1.0591, 1.0944] | 1.0758 [1.0583, 1.0932] |
+| 三方法同物理卡组 | 859 | 1.2027 [1.1671, 1.2346] | 1.2010 [1.1639, 1.2345] |
+| 同物理卡组且两条件AR均EOS | 726 | 1.0788 [1.0597, 1.0978] | 1.0775 [1.0580, 1.0967] |
+
+在均EOS的896轮中，EAGLE-3纯解码加速比为带图2.038×、去图2.195×；DFlash为2.517×、2.708×。接受草稿长度（不含root）分别从2.812增至3.046、从2.527增至2.718，对应提升8.35%/7.57%，区间同样支持去图较高。模型总加速比则为EAGLE-3 1.926→2.164×、DFlash 2.318→2.654×，包含去图减少prefill的收益。
+
+全量约19%的解码优势受重复/长输出放大，应同时报告更保守的均EOS结果约7.6%–7.7%。全部原始1051轮中，带图AR全部EOS；去图AR有897轮EOS、123轮精确循环停止、31轮达到8192上限。排除3个方法不一致轮次后，对应896/121/31轮。EOS仅表示生成正常结束，不代表闭环Agent任务成功，也不能排除规则未捕获的语义重复。
+
+两种方法的全量与均EOS区间均整体高于1，符合事先固定的“本次回放中去图条件更有利”判定；同卡组敏感性分析方向一致。**结论范围是同一批BALROG源历史的图文信息消融，不能直接推广为所有纯文本任务优于所有多模态任务。** 去图同时改变输入长度与输出分布；一次计时和按任务bootstrap不能排除全部硬件/时段效应。完整结果见[comparison.json](../../outputs/experiments/formal/balrog-image-ablation/20261101-110117-image-ablation-rebalance-remaining-eagle3-c3b5e3/results/comparison.json)，核验与原始文件对应关系见[completion-verification.json](../../outputs/experiments/formal/balrog-image-ablation/20261101-110117-image-ablation-rebalance-remaining-eagle3-c3b5e3/completion-verification.json)。
+
+2026-11-06 [独立验收](../../outputs/experiments/debug/balrog-image-ablation/20261106-115747-image-ablation-independent-acceptance/summary.json)（零推理）从原始 worker 记录重建全部 6306 条测量：逐条按冻结请求和循环停止规则重新校验，0 问题；与续跑合并行逐字段一致；带图源复现 3153/3153；方法不一致仍是上述 3 轮。重新做了 10000 次 bootstrap，四种口径的区间与此前核验逐位一致，结论成立。另按预注册报告了末段重复率（末 2000 token 中重复 32-gram 的占比）：带图均值 0.007、无一条≥0.5；去图均值 0.074，≥0.5 的 53 条全部是 `repetition` 或 `length` 停止，均 EOS 口径中没有高重复输出。
+
+
+## 2026-11-01 全量双面板图
+
+布局为 1×2，使用全部100任务、1048个可比轮次，保留重复停止和长度截断；仅按原协议对称排除3个方法不一致轮次。2026-11-02按用户要求下移子图标题并精简图内说明后，最新[简洁双面板图归档](../../outputs/experiments/formal/balrog-image-ablation/20261102-161839-image-ablation-marginal-counts-f7c545/README.md)已生成；[先前简版](../../outputs/experiments/formal/balrog-image-ablation/20261101-151210-image-ablation-two-panel-figure-ace2c4/README.md)保留。各版本都是独立分析，无新增推理。历史[表格式增强图](../../outputs/experiments/formal/balrog-image-ablation/20261101-152302-image-ablation-detailed-figure-26f42f/README.md)仍保留供追溯。
+
+左图横轴为AR、EAGLE-3与DFlash，每种方法均画带图、去图两根柱，颜色在所有方法间统一表示输入条件。左轴柱高定义为 `100 × 方法吞吐率 / 相同输入条件下的AR吞吐率`。因同条件下三方法输出token数一致，它严格等于100倍纯解码加速比；AR两根柱固定100。200表示达到对应AR的两倍，不是提升200%。图a恢复完整高度，只保留速度柱及吞吐率折线；接受长度移到图b。模型加速比仍不展示。
+
+| 方法 | 带图（AR=100） | 去图（AR=100） |
+| --- | ---: | ---: |
+| AR | 100.0 | 100.0 |
+| EAGLE-3 | 205.2 | 244.7 |
+| DFlash | 253.3 | 301.7 |
+
+折线仍显示带图/去图实际解码吞吐率，读取右轴token/s：AR为8.49/8.82，EAGLE-3为17.41/21.60，DFlash为21.50/26.63。两个纵轴均从0开始；两种单位不能互换。折线只引导跨方法比较，不表示连续或时间趋势。柱形误差线按原种子20261030、相同游戏分层和任务配对的10000次抽样，重新计算每种条件的归一化区间；AR固定100，不显示抽样误差线。原有相对效应区间仍复算核对；接受长度区间使用同一批分层任务抽样。完整数据、六根柱及四个接受长度点的定义见配套JSON/CSV。
+
+[上一版相对提升柱图](../../outputs/experiments/formal/balrog-image-ablation/20261101-155901-image-ablation-dual-axis-ar-e4cafe/README.md)与[四指标版](../../outputs/experiments/formal/balrog-image-ablation/20261101-153709-image-ablation-grouped-bars-055ab7/README.md)保留。
+
+右图改为**平均接受草稿长度**对照：每个点代表一个任务，横轴为带图条件、纵轴为去图条件，数值为该任务的接受草稿token总数除以验证总次数，不含root。EAGLE-3/DFlash分别保留全部100个点；上方和右方为相同等宽分箱的任务分布，不平滑、不删除离群点。两轴等比例、共同范围1.5–5.5 token，仅保留表示相等的对角虚线；20%辅助线及文字已移除。AR没有草稿，不参与接受长度散点。
+
+全部200个接受长度点和统计均从原始计数重新计算，不能沿用此前加速比图的87%/90%等标注。现EAGLE-3有90%任务的去图接受长度更长，任务相对增幅中位数14.9%；DFlash为89%和14.8%。这是任务等权统计；按全部验证次数加权的总体接受长度仍为EAGLE-3的2.831→3.493、DFlash的2.544→3.131 token，相对提高23.4%/23.1%，两者口径不同。主分析仍包含去图896个EOS、121个重复停止、31个长度截断及带图1048个EOS；这些信息保存在配套图注和数据中，图内不再放置底部说明。
+
+最新文件：[PDF](../../outputs/experiments/formal/balrog-image-ablation/20261102-161839-image-ablation-marginal-counts-f7c545/figures/pilot1-image-ablation-1x2-rich.pdf) · [SVG](../../outputs/experiments/formal/balrog-image-ablation/20261102-161839-image-ablation-marginal-counts-f7c545/figures/pilot1-image-ablation-1x2-rich.svg) · [PNG预览](../../outputs/experiments/formal/balrog-image-ablation/20261102-161839-image-ablation-marginal-counts-f7c545/figures/pilot1-image-ablation-1x2-rich.png) · [数据及图注](../../outputs/experiments/formal/balrog-image-ablation/20261102-161839-image-ablation-marginal-counts-f7c545/results/README.md)。
+
+解读沿用上一节的范围与限制：这里是冻结历史的图文消融，去图也会改变输入长度和输出分布；任务bootstrap不包含系统性的硬件/时段误差。新版绘图入口为 [plot_image_ablation_rich.py](../../scripts/image_ablation/plot_image_ablation_rich.py)，简版仍由 [plot_image_ablation.py](../../scripts/image_ablation/plot_image_ablation.py)复现。
+
+此前[不含AR的双轴版](../../outputs/experiments/formal/balrog-image-ablation/20261101-155049-image-ablation-dual-axis-d1f06d/README.md)保留供追溯。
+
+[未显示接受长度的上一版](../../outputs/experiments/formal/balrog-image-ablation/20261102-093047-image-ablation-ar100-conditions-99aa24/README.md)保留供追溯。
+
+[带左侧接受长度小图的旧版](../../outputs/experiments/formal/balrog-image-ablation/20261102-150331-image-ablation-speed-and-acceptance-77dab1/README.md)保留供追溯；本次只移除图内子图，不删除旧产物。
+
+当前样式将(a)/(b)标题居中放在子图下方，删除顶部副说明、底部样本说明、右图任务统计框和20%辅助线，保留坐标轴、必要图例与数值标签；图b上方及右方边缘直方图均保留 Task counts 标注和计数刻度，使用相同计数范围。左图的柱/线图例按输入条件合并，所有绘图数据和统计量均与[上一版](../../outputs/experiments/formal/balrog-image-ablation/20261102-152002-image-ablation-acceptance-scatter-1957cc/README.md)完全一致。
+
+本次仅恢复边缘分布的计数标注，绘图数据与[上一版精简样式](../../outputs/experiments/formal/balrog-image-ablation/20261102-155706-image-ablation-clean-labels-04c7bf/README.md)完全一致。

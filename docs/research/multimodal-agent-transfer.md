@@ -1,5 +1,21 @@
 # 多模态专用投机解码的 Agent 迁移实验
 
+## 2026-11-03：新增AI2D单轮对照
+
+**14:06正式完成并核对**：[正式汇总](../../outputs/experiments/formal/multimodal-agent-transfer/20261103-140018-ai2d-hivis-balanced-static-100-e75df6/summary.json)与接续运行均退出0；100题×AR/HiViS共200条唯一回复，100项两方法对照全部逐token一致，六个worker退出0，异常重启0次。两方法均100/100 EOS、81/100正确、99/100格式有效，格式失败题保留。AR/HiViS纯解码吞吐分别18.788/29.850 token/s；HiViS模型耗时加速1.481×、纯解码加速1.589×、平均接受长度2.675、接受率74.256%。统计使用累计token/累计时间，以及累计实际提交草稿token/累计验证周期（长度）或选中路径提议token（接受率）。原始周期和完整时间、协议结果已归档，可供后续同ScienceQA/BALROG归一化曲线对照；GPU0–5已释放。
+
+用户要求再运行一个类似ScienceQA的单轮多模态基准。本轮选择AI2D科学示意图多选问答，只测AR和HiViS。[数据准备](../../outputs/experiments/smoke/multimodal-agent-transfer/20261103-135337-ai2d-test100-data-freeze-8b4429/summary.json)已退出0：采用[lmms-lab-encoder/ai2d](https://huggingface.co/datasets/lmms-lab-encoder/ai2d)固定提交 `c83a9b9692933aff8349157c88a413df9d02c4e5` 的两份test parquet（共139466424字节），逐文件验证发布者LFS SHA256。按分片文件名顺序拼接3088行，`Random(1234).sample`抽取100题再按行号排序，无模型反馈筛选；包含92张不同图片。行ID仅对应该固定版本的打包顺序，不称为作者原始题号。
+
+为了不使用AI2D测试题调参，有限smoke和预热沿用已固定的ScienceQA validation8；它们只检查同一科学图文多选接口、完整解释/Final解析和两方法逐token一致性。AI2D的图片、问题/选项、答案范围、数据文件SHA及与开发图片不重叠已在零推理的数据审计中验证。独立保存public inputs和private scoring，答案不进入提示。新静态入口的17项CPU协议/汇总检查已通过，正式前还须同入口的16条GPU smoke退出0。
+
+[自动接续运行](../../outputs/experiments/formal/multimodal-agent-transfer/20261103-135742-ai2d-hivis-ar-single-turn-100-bc984e/README.md)于13:57启动，会话 `stage2-20261103-135742-ai2d-hivis-ar-single-turn-100-bc984e`。[实时状态](../../outputs/experiments/formal/multimodal-agent-transfer/20261103-135742-ai2d-hivis-ar-single-turn-100-bc984e/live.json)指向当前GPU验证或正式子运行，`results/gpu-smoke.json`、`results/formal100.json`保存各自日志和退出状态。正式100×2=200条响应，使用GPU0–5三组双卡，同一题两方法固定同物理卡组，顺序在卡组间轮换；此前BALROG继续使用GPU6–7。
+
+[GPU smoke](../../outputs/experiments/smoke/multimodal-agent-transfer/20261103-135805-ai2d-hivis-balanced-static-8-0768af/summary.json)已退出0：16/16回复有效、8/8逐token对照一致，六个worker正常退出。[正式100题](../../outputs/experiments/formal/multimodal-agent-transfer/20261103-140018-ai2d-hivis-balanced-static-100-e75df6/README.md)于14:00:23实际启动；[run.json](../../outputs/experiments/formal/multimodal-agent-transfer/20261103-140018-ai2d-hivis-balanced-static-100-e75df6/run.json)记录版本、物理卡组及参数，[results](../../outputs/experiments/formal/multimodal-agent-transfer/20261103-140018-ai2d-hivis-balanced-static-100-e75df6/results/README.md)包含实时分组进度和原始周期，已核对三卡组均生成正式响应。输入含预热的最大长度661 token，远低于共同预留上下文预算。
+
+模型、FP32/TF32关闭、图像处理、temperature0、显式解释+Final、65535总上下文及8192回复上限与ScienceQA保持一致。单轮独立任务不跨题复用KV；每worker两次独立验证预热排除，首个正式请求保留真实冷启动计算。无正式请求/墙钟时限。OOM或worker退出最多全局3次、同请求1次重启；已完成请求不重复计入，失败尝试和实际退出码保留。GPU smoke只验语法/一致性；正式错误答案、格式失败和长度上限均保留，禁止事后重筛成功集。
+
+汇总报告正确数、格式有效数、模型/纯解码/总时间、解码吞吐、平均接受长度、接受率、相对AR加速；原始逐周期记录可用于与ScienceQA和BALROG的百分比进度曲线对照。采样包含共享图片，后续不确定性估计应考虑图像聚类；不同benchmark为不同测量时段，不能把绝对耗时差直接归因于任务领域。入口：[数据脚本](../../scripts/multimodal_transfer/prepare_stage2_ai2d.py)、[自动接续](../../scripts/multimodal_transfer/run_ai2d_experiment.py)、[共享静态运行器](../../scripts/multimodal_transfer/run_stage2_static.py)。
+
 这是第二个现象实验的权威方案，记录 2026-10-28 用户最新决定。它属于[研究规划](long-horizon-multimodal-agent-sd-plan.md)的第一步“现象验证”，不是该规划的第二步“原因分析”全部内容。第一组 Gemma 实验已完成，见[成功子集记录](success-conditioned-agent.md)。旧模型选择、thinking 要求和资源状态以本页对第二组的更新为准。
 
 **2026-10-29最新授权：直接采用实验一Gemma三方法均成功的固定100题开展实验二，不再要求Qwen重新筛满100成功。** 这100题已有Qwen/HiViS闭环轨迹，28成功、72失败全部保留；其他候选停止筛选。正式矩阵仍为AR、HiViS、HiViS＋ViSkip，FP32、TF32关闭、65535总上下文、每轮8192输出、无正式时限。ScienceQA固定test100已完成，继续复用；新增完整历史回放和去历史消融，同一输入的三方法必须逐token及停止条件一致。候选身份来自Gemma成功集，输入历史与标签来自真实Qwen轨迹，不输入Gemma答案或未来观测。
@@ -30,7 +46,7 @@
 
 三种条件共同遵循同一输出协议、图像处理和生成参数；每个条件内部严格配对同目标 AR/SD。完整历史与去历史按 task_id、turn_id 配对；原始请求与派生请求分别保存及哈希。首轮两种历史条件应完全一致。
 
-当前 Qwen 后端每次请求重建目标和草稿缓存；把每一轮单独调用不会额外消除历史预填充。不能把未来观测、该轮已生成答案、任务成功标签、评分字段或参考推理加入请求。禁止将历史压平成一个 user 文本后宣称输入完全相同。
+原始正式结果的 Qwen 后端每次请求重建目标和草稿缓存；把每一轮单独调用不会额外消除历史预填充。2026-11-02用户授权完善并验收跨轮缓存，新完整历史协议与状态见[缓存专题](cross-turn-cache.md)，新旧运行独立归档。不能把未来观测、该轮已生成答案、任务成功标签、评分字段或参考推理加入请求。禁止将历史压平成一个 user 文本后宣称输入完全相同。
 
 ## 常规图文数据与筛选边界
 
@@ -232,4 +248,69 @@ HiViS权重已于16:19:19校验完成；四组完整7B的20响应/15逐token对�
 
 完整历史的decode加速仍有1.861×/1.860×，但HiViS两种配置的prefill占模型时间约79.8%；去历史约18.6%。因此当前结果支持本配置下Agent完整历史的模型总耗时加速收益下降，不能把它表述为decode本身完全失效。完整历史草稿路径接受率85.30%、每次验证接受长度4.300（不含根/补偿token）；去历史78.14%、2.977。两个SD配置的聚合周期/token计数相同，其策略实际触发情况需结合原始周期进一步解释，不把两者当成独立草稿模型的证据。
 
-这是固定Gemma成功集上的Qwen冻结输入回放，四组并行；静态使用三组。去历史改变可见信息及输出分布，尚不能仅据三条件差异作单一原因的因果断言；这里报告一次测量的汇总比值，任务级置信区间尚未补充。原始测量与按任务/源成功失败分组的指标均位于[results](../../outputs/experiments/formal/multimodal-agent-transfer/20261029-092511-balrog-hivis-history-100-8be71a/results/README.md)。
+这是固定Gemma成功集上的Qwen冻结输入回放，四组并行；静态使用三组。去历史改变可见信息及输出分布，尚不能仅据三条件差异作单一原因的因果断言；这里报告一次测量的汇总比值；完成当时尚无任务级置信区间，后于11-02的全量统计中补充。原始测量与按任务/源成功失败分组的指标均位于[results](../../outputs/experiments/formal/multimodal-agent-transfer/20261029-092511-balrog-hivis-history-100-8be71a/results/README.md)。
+
+## 2026-11-02：预实验二全量数据统计
+
+[独立formal统计归档](../../outputs/experiments/formal/multimodal-agent-transfer/20261102-163535-pilot2-all-outcome-statistics-369973/README.md)重读并核对两次正式运行，零新增推理。保留ScienceQA全部100题和BALROG全部100题、4734轮，两种历史条件均保留28源成功、58环境步数上限、14模型轮次上限。共28704条测量响应，剔除开发预热，没有按答案正确性、源任务结局或长度过滤。所有响应EOS；ScienceQA三方法均89/100正确、99/100格式有效；BALROG三方法在相同条件下逐token一致，完整历史精确复现全部100条源轨迹。去历史不提供新的闭环成功率。
+
+| 条件 | 方法 | 模型时间(s) | prefill(s) | decode(s) | 模型加速比 | 解码加速比 | 解码吞吐(token/s) | 接受长度(token) | 路径接受率 | prefill占比 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| ScienceQA 静态 | AR | 444.547 | 47.669 | 396.878 | 1.0000× | 1.0000× | 18.829 | — | — | 10.72% |
+| ScienceQA 静态 | HiViS | 288.917 | 47.748 | 241.169 | 1.5387× | 1.6456× | 30.987 | 2.807 | 73.63% | 16.53% |
+| ScienceQA 静态 | HiViS＋ViSkip | 290.540 | 47.727 | 242.813 | 1.5301× | 1.6345× | 30.777 | 2.814 | 73.80% | 16.43% |
+| BALROG 完整历史 | AR | 65615.039 | 44621.786 | 20993.253 | 1.0000× | 1.0000× | 12.016 | — | — | 68.01% |
+| BALROG 完整历史 | HiViS | 55786.878 | 44507.392 | 11279.486 | 1.1762× | 1.8612× | 22.364 | 4.300 | 85.30% | 79.78% |
+| BALROG 完整历史 | HiViS＋ViSkip | 55798.832 | 44512.482 | 11286.351 | 1.1759× | 1.8601× | 22.350 | 4.300 | 85.30% | 79.77% |
+| BALROG 去历史 | AR | 16253.966 | 1919.717 | 14334.248 | 1.0000× | 1.0000× | 18.913 | — | — | 11.81% |
+| BALROG 去历史 | HiViS | 10329.230 | 1917.766 | 8411.464 | 1.5736× | 1.7041× | 32.230 | 2.977 | 78.14% | 18.57% |
+| BALROG 去历史 | HiViS＋ViSkip | 10340.144 | 1918.180 | 8421.965 | 1.5719× | 1.7020× | 32.190 | 2.977 | 78.14% | 18.55% |
+
+模型时间为各请求prefill＋decode的累计值；加速比为同条件累计AR时间/累计方法时间，吞吐为累计输出token/累计decode时间，均不是多卡并行墙钟吞吐或环境端到端时间。接受长度为累计实际提交的草稿token/验证次数，不含root或补偿token；路径接受率分母为所选草稿路径token数，不能与全部树节点利用率混用。
+
+| 条件 | 每方法请求数 | 平均输入token | 平均输出token | 平均图片数 | 最大输入token |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| ScienceQA 静态 | 100 | 403.02 | 74.73 | 1.00 | 576 |
+| BALROG 完整历史 | 4734 | 7521.84 | 53.29 | 31.72 | 28107 |
+| BALROG 去历史 | 4734 | 417.69 | 57.27 | 1.00 | 653 |
+
+这些正式数据使用逐请求重建target/draft缓存，**没有跨轮KV复用**。完整历史平均输入约7522 token，HiViS预填充占79.78%；去历史平均约418 token，预填充占18.57%。当前数据支持“完整历史模型总耗时加速收益下降”；纯解码加速比和草稿接受长度反而更高，因此不支持把下降归因于草稿接受能力退化。输入、图像与输出分布共同变化，不能单凭此表作单因素因果结论。
+
+**ViSkip实际触发**：ScienceQA测得1952次视觉探测、28次gate命中及28次强制AR步骤，涉及22/100题；完整历史47596次、去历史68163次探测均0命中。其最大视觉注意力比值分别为0.2234/0.2265，低于配置阈值0.35。因而BALROG中两配置具有相同的草稿计数，不能视为两套独立投机机制都发生了性能退化。
+
+新增10000次任务配对bootstrap（seed=20261102，95%百分位区间）：BALROG按游戏分层，以整条任务为簇，三方法和两种历史条件共享抽样；ScienceQA按题独立抽样。HiViS模型加速比分别为静态1.5387 [1.5001, 1.5786]、完整历史1.1762 [1.1697, 1.1827]、去历史1.5736 [1.5442, 1.6026]。置信区间只反映任务抽样变异；静态三卡组、BALROG四卡组及单次测量的硬件/时段差异仍然存在。完整区间、成功/失败子组、停止统计和ViSkip计数见JSON。
+
+[全部统计JSON](../../outputs/experiments/formal/multimodal-agent-transfer/20261102-163535-pilot2-all-outcome-statistics-369973/results/statistics.json) · [九组指标CSV](../../outputs/experiments/formal/multimodal-agent-transfer/20261102-163535-pilot2-all-outcome-statistics-369973/results/metrics.csv) · [任务级统计CSV](../../outputs/experiments/formal/multimodal-agent-transfer/20261102-163535-pilot2-all-outcome-statistics-369973/results/task-totals.csv) · [逐请求ViSkip计数CSV](../../outputs/experiments/formal/multimodal-agent-transfer/20261102-163535-pilot2-all-outcome-statistics-369973/results/viskip-requests.csv)。复算入口为[summarize_pilot2.py](../../scripts/multimodal_transfer/summarize_pilot2.py)，原始实验记录保持只读。
+
+## 2026-11-02：完整历史接受长度差距诊断
+
+[独立debug分析](../../outputs/experiments/debug/multimodal-agent-transfer/20261102-164658-pilot2-history-acceptance-gap-c5967a/README.md)核对100任务、4734对正式请求，零新增推理；HiViS与HiViS＋ViSkip逐请求接受计数一致。以下为探索性诊断，不新增或替换正式实验。
+
+平均接受长度为累计接受草稿token/累计验证次数。恒等拆分为“实际选中路径的平均长度 × 路径接受率”：完整历史为5.04065×85.304%=4.29990，去历史为3.81007×78.143%=2.97729，前者高44.42%。两条件共享同一树配置，路径长度差是实际生成/选路统计，不是人为使用不同草稿长度。
+
+| 源轨迹轮次（从1开始） | 配对请求数 | 完整历史接受长度 | 去历史接受长度 |
+| --- | ---: | ---: | ---: |
+| 1 | 100 | 2.925 | 2.925 |
+| 2-4 | 285 | 4.765 | 2.990 |
+| 5-16 | 893 | 5.007 | 2.988 |
+| 17-32 | 1152 | 4.676 | 2.975 |
+| 33-64 | 2304 | 3.944 | 2.975 |
+
+首轮100对输入指纹、输出token和接受计数均相同；加入历史后立即出现差异。完整历史接受长度并不随轮次单调上升，后半段反而下降，不能概括为“上下文越长接受率越高”。不同轮次区间的任务构成有所变化，表中只保证每区间两条件配对一致。
+
+排除首轮后，完整历史3018/4634（65.13%）回复与上一轮完整历史源回复逐token相同；去历史当前回复与同一份上一轮源回复相同的比例为649/4634（14.01%）。两者对前一源回复的平均4-gram覆盖率为87.72%/43.01%，是措辞相似度，不是推理质量指标。所有回复EOS，这是跨轮重复而非单次回复无限生成。
+
+完整历史回复与上一轮完全相同的3018对中，接受长度4.379/3.024；不完全相同的1616对中仍为4.289/2.895。因此不能把整个接受长度差距归因于逐字重复，或声称已测出复制历史的独立因果贡献。
+
+差距也不是仅由少量长失败任务加权造成：100任务等权平均为4.279/3.049，98/100任务完整历史更高；仅28个源成功任务仍为4.091/2.993，72失败任务为4.306/2.977。成功任务仅126轮，失败任务4608轮，原 pooled 指标仍受长轨迹较大权重影响，需与任务等权结果区分。
+
+较符合现有证据的解释是：历史中的既有回答/动作模式为草稿和目标提供了共同上下文，使后续输出更易一致预测；去历史改变了条件分布，既缩短实际选中路径，也降低路径接受率。该机制是基于观测的解释，尚未通过保留上下文长度但打乱/移除历史回答等控制实验分离。高接受长度不代表高任务成功率，当前数据也不支持“历史必然使投机接受能力退化”。
+
+[诊断JSON](../../outputs/experiments/debug/multimodal-agent-transfer/20261102-164658-pilot2-history-acceptance-gap-c5967a/results/diagnosis.json) · [逐轮配对CSV](../../outputs/experiments/debug/multimodal-agent-transfer/20261102-164658-pilot2-history-acceptance-gap-c5967a/results/paired-turns.csv) · [任务等权输入CSV](../../outputs/experiments/debug/multimodal-agent-transfer/20261102-164658-pilot2-history-acceptance-gap-c5967a/results/tasks.csv)。
+
+
+## 2026-11-02：跨轮缓存正式回放启动
+
+按用户最新要求，完整历史每轮作为测量单元，三方法均复用正常会话KV；新正式运行共100题/4734轮/14202响应，仅完整历史，保留全部源成功/失败任务。51项CPU检查、42组暖/冷对照、30条开发回放与12条关闭缓存检查通过。机制、验收原始记录及正式实时入口统一见[跨轮缓存专题](cross-turn-cache.md)。本次不是重新执行闭环游戏环境，也不把缓存优化的收益预设为SD接受率下降。
+
+2026-11-03 01:01上述正式回放已完成：14202/14202响应，9468项配对均一致，所有输出与源轨迹一致。全量模型时间加速为HiViS 1.919×、HiViS＋ViSkip 1.916×；本次完整结果和统计口径见[跨轮缓存专题](cross-turn-cache.md#2026-11-03正式回放完成)。

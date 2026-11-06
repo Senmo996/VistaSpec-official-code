@@ -125,3 +125,17 @@ MSD小模型检查另覆盖原版单图隐藏状态/KV的逐元素兼容，以�
 - [test_hivis_long.py](test_hivis_long.py)：7项实际小模型检查：分块隐藏状态/KV/logits、原生AR对照、逐图与批量视觉特征（含44图）、强制ViSkip及EOS/预算检查；单图视觉路径要求逐位相同。
 
 - [test_stage2_history.py](test_stage2_history.py)：历史消融不得泄漏当前答案、首轮两条件输入相同、输入/物理卡组不同时不得判为可比、停止或token差异必须报错、统计使用累计计数与累计耗时；与真实四卡组GPU smoke共同验证正式回放入口。
+
+- [test_image_ablation_rebalance.py](test_image_ablation_rebalance.py)：未完成单元不重复分配、两条件同卡组、半完成轮次固定原卡组、显式跨卡对照与严格token/停止原因比较。命令：`python3 -B -m unittest tests.test_image_ablation_rebalance -v`。
+
+- [test_round_cache.py](test_round_cache.py)：目标图像/位置边界、会话隔离、轮次回退，以及真实小型Qwen/HiViS连续三轮生成内容KV、不同embedding来源与强制ViSkip的一致性。`envs/qwen-msd/bin/python -B -m unittest discover -s tests -p test_round_cache.py -v`。
+
+- [test_cached_failure_extension.py](test_cached_failure_extension.py)：失败轨迹扩充必须排除已有任务及同游戏/seed别名、按固定候选顺序选择、排除不完整和基础设施失败；禁止用smoke来源填充正式样本。两方法汇总及空成功子组由 `test_stage2_history.py` 同时覆盖。
+
+- [test_miniwob_agent.py](test_miniwob_agent.py)：坐标边界、单动作/多动作拒绝、无效语法与显式说明解析；真实浏览器交互由MiniWoB页面smoke另外验证。
+
+- [test_maze_agent.py](test_maze_agent.py)：迷宫方向及终止标记严格解析、公开输入边界和完整历史/显式stop检查；用visgym-maze解释器执行unittest。
+
+- [test_sokoban_agent.py](test_sokoban_agent.py)：推箱动作/标记边界、公开输入、自动通关、完整历史、原始/放大图尺寸；使用envs/sokoban解释器执行unittest。
+
+- [test_sokoban_resume.py](test_sokoban_resume.py)：断点矩阵缺口选择、重复/非连续记录检测、逐轮缓存恢复保持原始提示、输出差异继续与输入/配置/设备变化硬失败。

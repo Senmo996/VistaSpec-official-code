@@ -70,3 +70,9 @@
 ## 新增内容
 
 同一主题的定位、规划与阶段进展优先更新现有文档；独立研究主题在本目录新建文件，放入上表对应分组，并同步更新[项目文档索引](../README.md)。跨专题的阶段摘要追加到[项目进度记录](progress-log.md)。
+
+- [MiniWoB++截图Agent试跑](miniwob-agent-pilot.md)：新网页Agent环境的页面可达性、8条开发任务、缓存配对与周期接受率；接入或查看新基准状态时使用。
+
+- [Maze 2D图像Agent](maze-agent-pilot.md)：替代网页坐标点击的8条VisGym easy试跑；查阅固定协议、CPU/GPU验收及趋势解释边界时使用。
+
+- [Sokoban图像Agent100题](sokoban-agent-experiment.md)：VAGEN地图、BALROG对齐协议、四题独立验收及自动启动formal100；查阅新增推箱子实验时使用。

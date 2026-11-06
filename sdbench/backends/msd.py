@@ -198,6 +198,8 @@ class MsdBackend(QwenBackend):
                               previous_length=state["input_ids"].shape[1], tree_indices=selected)
                 state["input_ids"] = torch.cat((state["input_ids"], tokens[:, selected]), dim=1)
                 state["hidden"], state["root"] = hidden[:, selected], tokens.new_tensor([[next_token]])
+                if hasattr(self, '_retain_committed_hidden'):
+                    self._retain_committed_hidden(state["hidden"])
                 ratio = self.model._visual_attention_ratio(result.attentions, visual,
                     query_index=int(retrieve[best, accepted])) if probe else None
                 cycle["visual_attention_ratio"] = ratio
@@ -232,6 +234,8 @@ class MsdBackend(QwenBackend):
                         forced_event = self._end(fs)
                         state["input_ids"] = torch.cat((state["input_ids"], state["root"]), dim=1)
                         state["hidden"] = hidden
+                        if hasattr(self, '_retain_committed_hidden'):
+                            self._retain_committed_hidden(hidden)
                         state["root"] = self._suppress(logits[:, -1].clone(), generation).argmax(-1, keepdim=True)
                         ds = self._begin()
                         pending = self._draft_tree(state, False)
@@ -241,6 +245,8 @@ class MsdBackend(QwenBackend):
                 iteration += 1
         finally:
             self.target_decoder.tree_mask = None
+        if hasattr(self, '_finish_round_cache'):
+            self._finish_round_cache(output, state)
         decode = self._end(decode_start)
         self._synchronize()
         for cycle, (draft, verify, total, prefetch) in zip(cycles, events):
