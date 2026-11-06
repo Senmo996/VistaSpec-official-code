@@ -1,0 +1,72 @@
+{
+ "eagle3/with_image": {
+  "prompt": {
+   "share": 0.16590086938791293,
+   "drafted_rate": 0.8660655633489437
+  },
+  "self": {
+   "share": 0.32909478894580124,
+   "drafted_rate": 0.8219138571977952
+  },
+  "novel": {
+   "share": 0.5050043416662858,
+   "drafted_rate": 0.640511660285416
+  },
+  "overall_drafted_rate": 0.7376297666046764
+ },
+ "eagle3/text_only": {
+  "prompt": {
+   "share": 0.18076558374753648,
+   "drafted_rate": 0.8649169873745383
+  },
+  "self": {
+   "share": 0.35110998177919356,
+   "drafted_rate": 0.8344659594372761
+  },
+  "novel": {
+   "share": 0.46812443447326996,
+   "drafted_rate": 0.6483161500653681
+  },
+  "overall_drafted_rate": 0.7528291830385364
+ },
+ "dflash/with_image": {
+  "prompt": {
+   "share": 0.16590086938791293,
+   "drafted_rate": 0.8348943654510393
+  },
+  "self": {
+   "share": 0.32909478894580124,
+   "drafted_rate": 0.7954215271546383
+  },
+  "novel": {
+   "share": 0.5050043416662858,
+   "drafted_rate": 0.6260807518273581
+  },
+  "overall_drafted_rate": 0.7164522785838082
+ },
+ "dflash/text_only": {
+  "prompt": {
+   "share": 0.18076558374753648,
+   "drafted_rate": 0.8371718279920116
+  },
+  "self": {
+   "share": 0.35110998177919356,
+   "drafted_rate": 0.8065151007007573
+  },
+  "novel": {
+   "share": 0.46812443447326996,
+   "drafted_rate": 0.6334552435169709
+  },
+  "overall_drafted_rate": 0.731043234131165
+ },
+ "eagle3/composition_explained": {
+  "gap_points": 1.5199416433860025,
+  "from_composition_points": 0.7317833525877893,
+  "share_of_gap": 0.48145490043787587
+ },
+ "dflash/composition_explained": {
+  "gap_points": 1.4590955547356788,
+  "from_composition_points": 0.6838134966159926,
+  "share_of_gap": 0.46865573292755885
+ }
+}

@@ -1,0 +1,58 @@
+{
+ "early/hivis": {
+  "prompt": {
+   "share": 0.8205234072286095,
+   "drafted_rate": 0.8479581962454035
+  },
+  "self": {
+   "share": 0.0017785682525566918,
+   "drafted_rate": 0.875
+  },
+  "novel": {
+   "share": 0.17769802451883376,
+   "drafted_rate": 0.6929401251117069
+  }
+ },
+ "late/hivis": {
+  "prompt": {
+   "share": 0.9435220290234018,
+   "drafted_rate": 0.7988430095607593
+  },
+  "self": {
+   "share": 0.0,
+   "drafted_rate": 0.0
+  },
+  "novel": {
+   "share": 0.05647797097659825,
+   "drafted_rate": 0.5196759259259259
+  }
+ },
+ "late/hivis_window2048": {
+  "prompt": {
+   "share": 0.9435220290234018,
+   "drafted_rate": 0.8329291949563531
+  },
+  "self": {
+   "share": 0.0,
+   "drafted_rate": 0.0
+  },
+  "novel": {
+   "share": 0.05647797097659825,
+   "drafted_rate": 0.6255787037037037
+  }
+ },
+ "late/hivis_window4096": {
+  "prompt": {
+   "share": 0.9435220290234018,
+   "drafted_rate": 0.8313357350699737
+  },
+  "self": {
+   "share": 0.0,
+   "drafted_rate": 0.0
+  },
+  "novel": {
+   "share": 0.05647797097659825,
+   "drafted_rate": 0.6342592592592593
+  }
+ }
+}

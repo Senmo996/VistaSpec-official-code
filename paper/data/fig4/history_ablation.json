@@ -1,0 +1,78 @@
+{
+ "full_history/0-7": {
+  "accepted_length": 4.478078425698162,
+  "decode_speedup": 2.275953309597703,
+  "mean_input_tokens": 1175.7560975609756,
+  "replies": 697
+ },
+ "full_history/8-15": {
+  "accepted_length": 4.980787890549195,
+  "decode_speedup": 2.294192622975819,
+  "mean_input_tokens": 3083.461273666093,
+  "replies": 581
+ },
+ "full_history/16-31": {
+  "accepted_length": 4.67643784786642,
+  "decode_speedup": 2.0759232772131164,
+  "mean_input_tokens": 5856.194444444444,
+  "replies": 1152
+ },
+ "full_history/32-47": {
+  "accepted_length": 4.186641803695542,
+  "decode_speedup": 1.817706200508671,
+  "mean_input_tokens": 9547.861111111111,
+  "replies": 1152
+ },
+ "full_history/48-63": {
+  "accepted_length": 3.723791878956307,
+  "decode_speedup": 1.6026172990336054,
+  "mean_input_tokens": 13239.527777777777,
+  "replies": 1152
+ },
+ "no_history/0-7": {
+  "accepted_length": 2.9878447395301326,
+  "decode_speedup": 1.7076756438914118,
+  "mean_input_tokens": 417.5824964131994,
+  "replies": 697
+ },
+ "no_history/8-15": {
+  "accepted_length": 2.9769221571206503,
+  "decode_speedup": 1.7042351017215593,
+  "mean_input_tokens": 417.79001721170397,
+  "replies": 581
+ },
+ "no_history/16-31": {
+  "accepted_length": 2.9752849430113977,
+  "decode_speedup": 1.7036152540966087,
+  "mean_input_tokens": 417.69444444444446,
+  "replies": 1152
+ },
+ "no_history/32-47": {
+  "accepted_length": 2.9752849430113977,
+  "decode_speedup": 1.703577419993604,
+  "mean_input_tokens": 417.69444444444446,
+  "replies": 1152
+ },
+ "no_history/48-63": {
+  "accepted_length": 2.9752849430113977,
+  "decode_speedup": 1.7030713920380685,
+  "mean_input_tokens": 417.69444444444446,
+  "replies": 1152
+ },
+ "full_history/paired_change_0-7_to_48-63": {
+  "percent": -18.512772454844562,
+  "ci95": [
+   -22.322007053079574,
+   -14.546882221749268
+  ],
+  "tasks": 72
+ },
+ "no_history/paired_change_0-7_to_48-63": {
+  "percent": -0.33688847362811636,
+  "ci95": [
+   -2.1426325533056567,
+   1.4797356444909537
+  ],
+  "tasks": 72
+ }
+}

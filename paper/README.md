@@ -15,7 +15,7 @@ idea 原图见 [../idea.jpg](../idea.jpg)。第 1 步“验证通用方法下，
 | 图 1 | 基于文本的投机解码方法（EAGLE-3、DFlash）在文本输入上的收益高于多模态输入 |
 | 图 2 | 专为多模态设计的投机解码方法（HiViS）在 Agent 场景下同样存在性能损失 |
 
-第 2 步“找出原因”目前可用的证据见下文“原因线索”。
+第 2 步“找出原因”由图 3、图 4 支撑；下文“原因线索”是更早的补充证据。
 
 ## 图 1：同一任务去图后，投机解码收益更高
 
@@ -67,7 +67,20 @@ idea 原图见 [../idea.jpg](../idea.jpg)。第 1 步“验证通用方法下，
   输出文本相同而接受变差，说明问题出在不断变长的多模态历史上下文，而不是生成内容本身。数据见 [data/evidence/same-output-early-vs-late.json](data/evidence/same-output-early-vs-late.json)，来源运行为 [20261103-104812-pilot2-cached-trajectory-trends-cb297b](../outputs/experiments/formal/multimodal-agent-transfer/20261103-104812-pilot2-cached-trajectory-trends-cb297b/README.md)。
 - **跨轮 KV 缓存不改变结论**：BALROG 上缓存开/关的 14202 条响应逐 token 一致，接受率曲线几乎重合。见 [20261103-102659-pilot2-cached-versus-uncached-851f41](../outputs/experiments/formal/multimodal-agent-transfer/20261103-102659-pilot2-cached-versus-uncached-851f41/README.md)。
 
+## 图 3 和图 4：收益下降的原因（论文 2.3）
+
+- **文件**：[figures/fig3-token-sources.pdf](figures/fig3-token-sources.pdf)、[figures/fig4-history-and-window.pdf](figures/fig4-history-and-window.pdf)（另有 `.svg`、`.png`）；正文草稿见 [drafts/preliminaries-2.3-2.4.tex](drafts/preliminaries-2.3-2.4.tex)。
+- **图 3**：有图时输出中“全新内容”更多（50.5% 对 46.8%），草稿对同类 token 的命中率不受图像影响。按构成差异推算，能解释约一半的接受率差距（EAGLE-3 48%，DFlash 47%）。
+- **图 4**：
+  - HiViS 在完整历史下接受长度随轮次下降 18.5%，无历史时不变；
+  - 只让草稿看 4k 窗口（目标不变、输出不变），BALROG 后期接受长度从 3.61 回到 4.56（前期 4.57）；
+  - Sokoban 上再去掉历史图片（155/160 输出不变），后期从 2.69 回到 4.21（前期 4.16）。
+- **数据**：[data/fig3/](data/fig3/) 和 [data/fig4/](data/fig4/) 下是各图对应的分析结果与绘图数据。
+- **来源**：[agent-sd-cause-analysis 归档](../outputs/experiments/formal/agent-sd-cause-analysis/20261106-224509-existing-data-analyses-794263/README.md)；全部结论与来源运行见 [docs/research/agent-sd-cause-analysis.md](../docs/research/agent-sd-cause-analysis.md)。
+
 ## 目录
+
+- [drafts/](drafts/README.md)：章节正文草稿，目前有 2.3 / 2.4。
 
 - [template/](template/README.md)：用户指定的 LaTeX 写作模板、示例 PDF、原始压缩包及导入记录。
 - [figures/](figures/README.md)：两张图的 PDF、SVG、PNG。

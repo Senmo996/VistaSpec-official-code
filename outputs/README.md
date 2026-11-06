@@ -211,3 +211,23 @@ Draft-only attention window on BALROG full-history requests (Qwen2.5-VL-7B + HiV
 ### formal: agent-sd-cause-analysis `20261106-142251-existing-data-analyses-5c3778`
 
 Zero-model-call cause analyses on existing formal results (image ablation, experiment one/two traces). [run](experiments/formal/agent-sd-cause-analysis/20261106-142251-existing-data-analyses-5c3778/run.json), [summary](experiments/formal/agent-sd-cause-analysis/20261106-142251-existing-data-analyses-5c3778/summary.json), [log](logs/profile/formal/20261106-142251-existing-data-analyses-5c3778.20261106-142251-27541a.launcher.log), [status](logs/profile/formal/20261106-142251-existing-data-analyses-5c3778.20261106-142251-27541a.status).
+
+### smoke: agent-sd-cause-analysis `20261106-185602-draft-window-sokoban-smoke-e36fb4`
+
+Smoke: Draft-only attention window on Sokoban full-history requests (Qwen2.5-VL-7B + HiViS, 196 visual tokens per image): does restricting the drafter to its first 1024 and last 3072/1024 positions restore mid-trajectory acceptance? Target unchanged; outputs must equal AR. [run](experiments/smoke/agent-sd-cause-analysis/20261106-185602-draft-window-sokoban-smoke-e36fb4/run.json), [summary](experiments/smoke/agent-sd-cause-analysis/20261106-185602-draft-window-sokoban-smoke-e36fb4/summary.json), [log](logs/profile/smoke/20261106-185602-draft-window-sokoban-smoke-e36fb4.20261106-185602-94b3c0.launcher.log), [status](logs/profile/smoke/20261106-185602-draft-window-sokoban-smoke-e36fb4.20261106-185602-94b3c0.status).
+
+### formal: agent-sd-cause-analysis `20261106-191248-draft-window-sokoban-268739`
+
+Draft-only attention window on Sokoban full-history requests (Qwen2.5-VL-7B + HiViS, 196 visual tokens per image): does restricting the drafter to its first 1024 and last 3072/1024 positions restore mid-trajectory acceptance? Target unchanged; outputs must equal AR. [run](experiments/formal/agent-sd-cause-analysis/20261106-191248-draft-window-sokoban-268739/run.json), [summary](experiments/formal/agent-sd-cause-analysis/20261106-191248-draft-window-sokoban-268739/summary.json), [log](logs/profile/formal/20261106-191248-draft-window-sokoban-268739.20261106-191248-89e344.launcher.log), [status](logs/profile/formal/20261106-191248-draft-window-sokoban-268739.20261106-191248-89e344.status).
+
+### smoke: agent-sd-cause-analysis `20261106-213409-sokoban-past-images-removed-smoke-2b448e`
+
+Smoke: Sokoban late turns with past images removed from the request (text history and current image kept), AR/HiViS/HiViS+2k draft window: does accumulated visual history drive the drafter decline that the window does not fix? [run](experiments/smoke/agent-sd-cause-analysis/20261106-213409-sokoban-past-images-removed-smoke-2b448e/run.json), [summary](experiments/smoke/agent-sd-cause-analysis/20261106-213409-sokoban-past-images-removed-smoke-2b448e/summary.json), [log](logs/profile/smoke/20261106-213409-sokoban-past-images-removed-smoke-2b448e.20261106-213409-eb6b9b.launcher.log), [status](logs/profile/smoke/20261106-213409-sokoban-past-images-removed-smoke-2b448e.20261106-213409-eb6b9b.status).
+
+### formal: agent-sd-cause-analysis `20261106-213839-sokoban-past-images-removed-055777`
+
+Sokoban late turns with past images removed from the request (text history and current image kept), AR/HiViS/HiViS+2k draft window: does accumulated visual history drive the drafter decline that the window does not fix? [run](experiments/formal/agent-sd-cause-analysis/20261106-213839-sokoban-past-images-removed-055777/run.json), [summary](experiments/formal/agent-sd-cause-analysis/20261106-213839-sokoban-past-images-removed-055777/summary.json), [log](logs/profile/formal/20261106-213839-sokoban-past-images-removed-055777.20261106-213839-e9a5c6.launcher.log), [status](logs/profile/formal/20261106-213839-sokoban-past-images-removed-055777.20261106-213839-e9a5c6.status).
+
+### formal: agent-sd-cause-analysis `20261106-224509-existing-data-analyses-794263`
+
+Zero-model-call cause analyses on existing formal results (image ablation, experiment one/two traces). [run](experiments/formal/agent-sd-cause-analysis/20261106-224509-existing-data-analyses-794263/run.json), [summary](experiments/formal/agent-sd-cause-analysis/20261106-224509-existing-data-analyses-794263/summary.json), [log](logs/profile/formal/20261106-224509-existing-data-analyses-794263.20261106-224509-0605de.launcher.log), [status](logs/profile/formal/20261106-224509-existing-data-analyses-794263.20261106-224509-0605de.status).

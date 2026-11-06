@@ -1,0 +1,341 @@
+{
+ "turns": 897,
+ "words": {
+  "with_image": 337589,
+  "text_only": 356015
+ },
+ "more_with_image": [
+  {
+   "word": "image",
+   "ratio": 1778.0238396393247,
+   "with_image": 1685,
+   "text_only": 0,
+   "turns_with_image": 366,
+   "turns_text_only": 0
+  },
+  {
+   "word": "triangle",
+   "ratio": 1166.3667655048005,
+   "with_image": 1105,
+   "text_only": 0,
+   "turns_with_image": 443,
+   "turns_text_only": 0
+  },
+  {
+   "word": "bottom",
+   "ratio": 478.77984768461073,
+   "with_image": 453,
+   "text_only": 0,
+   "turns_with_image": 220,
+   "turns_text_only": 0
+  },
+  {
+   "word": "cell",
+   "ratio": 195.4490420797677,
+   "with_image": 555,
+   "text_only": 2,
+   "turns_with_image": 122,
+   "turns_text_only": 2
+  },
+  {
+   "word": "images",
+   "ratio": 184.55170340265818,
+   "with_image": 174,
+   "text_only": 0,
+   "turns_with_image": 91,
+   "turns_text_only": 0
+  },
+  {
+   "word": "row",
+   "ratio": 25.885173983749475,
+   "with_image": 269,
+   "text_only": 10,
+   "turns_with_image": 77,
+   "turns_text_only": 7
+  },
+  {
+   "word": "grid",
+   "ratio": 18.289450443332832,
+   "with_image": 606,
+   "text_only": 34,
+   "turns_with_image": 311,
+   "turns_text_only": 31
+  },
+  {
+   "word": "shows",
+   "ratio": 15.730835670988489,
+   "with_image": 536,
+   "text_only": 35,
+   "turns_with_image": 442,
+   "turns_text_only": 35
+  },
+  {
+   "word": "corridor",
+   "ratio": 11.600392785309944,
+   "with_image": 208,
+   "text_only": 18,
+   "turns_with_image": 93,
+   "turns_text_only": 16
+  },
+  {
+   "word": "faces",
+   "ratio": 9.935264634308517,
+   "with_image": 178,
+   "text_only": 18,
+   "turns_with_image": 57,
+   "turns_text_only": 10
+  },
+  {
+   "word": "agent",
+   "ratio": 7.73913104932632,
+   "with_image": 3727,
+   "text_only": 507,
+   "turns_with_image": 668,
+   "turns_text_only": 149
+  },
+  {
+   "word": "top",
+   "ratio": 7.283967562869037,
+   "with_image": 296,
+   "text_only": 42,
+   "turns_with_image": 159,
+   "turns_text_only": 36
+  },
+  {
+   "word": "some",
+   "ratio": 5.526005290456737,
+   "with_image": 130,
+   "text_only": 24,
+   "turns_with_image": 112,
+   "turns_text_only": 22
+  },
+  {
+   "word": "looking",
+   "ratio": 4.337538171898502,
+   "with_image": 472,
+   "text_only": 114,
+   "turns_with_image": 310,
+   "turns_text_only": 92
+  },
+  {
+   "word": "area",
+   "ratio": 4.323782765433707,
+   "with_image": 245,
+   "text_only": 59,
+   "turns_with_image": 136,
+   "turns_text_only": 43
+  },
+  {
+   "word": "description",
+   "ratio": 3.596392168872315,
+   "with_image": 132,
+   "text_only": 38,
+   "turns_with_image": 80,
+   "turns_text_only": 34
+  },
+  {
+   "word": "currently",
+   "ratio": 3.355485516411968,
+   "with_image": 419,
+   "text_only": 131,
+   "turns_with_image": 399,
+   "turns_text_only": 122
+  },
+  {
+   "word": "south",
+   "ratio": 3.0396751148673125,
+   "with_image": 489,
+   "text_only": 169,
+   "turns_with_image": 64,
+   "turns_text_only": 37
+  },
+  {
+   "word": "slightly",
+   "ratio": 3.036466450073294,
+   "with_image": 166,
+   "text_only": 57,
+   "turns_with_image": 141,
+   "turns_text_only": 54
+  },
+  {
+   "word": "find",
+   "ratio": 2.8385422474266635,
+   "with_image": 610,
+   "text_only": 226,
+   "turns_with_image": 504,
+   "turns_text_only": 136
+  },
+  {
+   "word": "west",
+   "ratio": 2.758135347556212,
+   "with_image": 1087,
+   "text_only": 415,
+   "turns_with_image": 113,
+   "turns_text_only": 68
+  },
+  {
+   "word": "face",
+   "ratio": 2.753415543752906,
+   "with_image": 717,
+   "text_only": 274,
+   "turns_with_image": 246,
+   "turns_text_only": 168
+  },
+  {
+   "word": "red",
+   "ratio": 2.703748472651915,
+   "with_image": 1586,
+   "text_only": 618,
+   "turns_with_image": 479,
+   "turns_text_only": 63
+  },
+  {
+   "word": "y",
+   "ratio": 2.640810679150199,
+   "with_image": 3332,
+   "text_only": 1330,
+   "turns_with_image": 373,
+   "turns_text_only": 175
+  },
+  {
+   "word": "x",
+   "ratio": 2.5763070941864643,
+   "with_image": 3490,
+   "text_only": 1428,
+   "turns_with_image": 379,
+   "turns_text_only": 177
+  },
+  {
+   "word": "north",
+   "ratio": 2.407354239459306,
+   "with_image": 992,
+   "text_only": 434,
+   "turns_with_image": 163,
+   "turns_text_only": 99
+  },
+  {
+   "word": "alternatively",
+   "ratio": 2.3258570839787067,
+   "with_image": 160,
+   "text_only": 72,
+   "turns_with_image": 159,
+   "turns_text_only": 71
+  },
+  {
+   "word": "facing",
+   "ratio": 2.295506933547955,
+   "with_image": 3904,
+   "text_only": 1793,
+   "turns_with_image": 680,
+   "turns_text_only": 333
+  },
+  {
+   "word": "wants",
+   "ratio": 2.2849258516519595,
+   "with_image": 740,
+   "text_only": 341,
+   "turns_with_image": 740,
+   "turns_text_only": 341
+  },
+  {
+   "word": "east",
+   "ratio": 2.244268808028259,
+   "with_image": 597,
+   "text_only": 280,
+   "turns_with_image": 109,
+   "turns_text_only": 63
+  }
+ ],
+ "more_text_only": [
+  {
+   "word": "choose",
+   "ratio": 2.9472440995691427,
+   "with_image": 36,
+   "text_only": 114
+  },
+  {
+   "word": "sequence",
+   "ratio": 2.9856864139113486,
+   "with_image": 73,
+   "text_only": 232
+  },
+  {
+   "word": "sense",
+   "ratio": 3.0382503947466097,
+   "with_image": 48,
+   "text_only": 156
+  },
+  {
+   "word": "objective",
+   "ratio": 3.063556742963509,
+   "with_image": 142,
+   "text_only": 461
+  },
+  {
+   "word": "mentioned",
+   "ratio": 3.2134927211244224,
+   "with_image": 35,
+   "text_only": 121
+  },
+  {
+   "word": "other",
+   "ratio": 3.42292867216132,
+   "with_image": 40,
+   "text_only": 147
+  },
+  {
+   "word": "f",
+   "ratio": 3.5157960716866947,
+   "with_image": 129,
+   "text_only": 481
+  },
+  {
+   "word": "game",
+   "ratio": 3.5184834021629774,
+   "with_image": 37,
+   "text_only": 140
+  },
+  {
+   "word": "changes",
+   "ratio": 3.568844673296452,
+   "with_image": 54,
+   "text_only": 206
+  },
+  {
+   "word": "r",
+   "ratio": 3.6165575725349957,
+   "with_image": 85,
+   "text_only": 327
+  },
+  {
+   "word": "possible",
+   "ratio": 3.9404795990181434,
+   "with_image": 44,
+   "text_only": 186
+  },
+  {
+   "word": "repeat",
+   "ratio": 4.082716162084306,
+   "with_image": 35,
+   "text_only": 154
+  },
+  {
+   "word": "over",
+   "ratio": 4.325322385637705,
+   "with_image": 56,
+   "text_only": 259
+  },
+  {
+   "word": "option",
+   "ratio": 4.385627361206691,
+   "with_image": 39,
+   "text_only": 184
+  },
+  {
+   "word": "any",
+   "ratio": 5.442094586879278,
+   "with_image": 22,
+   "text_only": 131
+  }
+ ]
+}
