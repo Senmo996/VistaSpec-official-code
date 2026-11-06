@@ -14,13 +14,6 @@
 
 上述环境对应实际子目录，由 venv/pip 管理。新增环境需要说明对应方法及其隔离原因，不升级共享环境。
 
-swe-marshmallow-py310（本机待恢复：`swe-marshmallow-py310/`）：系统Python3.10.12的独立CPU工具环境；marshmallow3.0.0/pytest7.4.4。用途与验证见[SWE环境说明](../docs/research/swe-dev-environment.md)。
-
-swe-tools-unit-test（本机待恢复：`swe-tools-unit-test/`）：CPU回归自动创建的无pip系统Python venv，仅供受限命令边界测试，由测试管理。
-
-- interlv-retriever/（本机待恢复：`interlv-retriever/README.md`）：本地检索的 Python3.12 环境，通过 .pth 只读复用 Gemma 环境，单独安装 qwen-vl-utils/av；目标模型环境未修改。
-
-- sglang/（本机待恢复：`sglang/README.md`）（依赖安装完成，GPU未验收）：独立Python3.12，SGLang固定版本及CUDA12.8依赖；balrog/（本机待恢复：`balrog/README.md`）（离线环境检查通过）：独立Python3.10，Crafter与旧Gym依赖。流程见[接入计划](../docs/research/balrog-sglang-integration.md)。
 
 - [balrog-games/](balrog-games/README.md)：独立CPU游戏环境，BabyAI/Baba Is AI及Crafter备用；部署见[说明](../docs/research/balrog-easy-games.md)。
 
@@ -28,8 +21,5 @@ swe-tools-unit-test（本机待恢复：`swe-tools-unit-test/`）：CPU回归自
 
 - [alfworld-text/](alfworld-text/)：ALFWorld文本版独立CPU环境，安装状态与版本锁见[接入记录](../docs/research/alfworld-text-experiment.md)；不用于GPU模型推理。
 
-- [miniwob/](miniwob/README.md): 独立CPU网页环境，Selenium＋Gymnasium；固定浏览器见 MiniWoB准备运行，真实页面加载需另行验收。
-
-- [visgym-maze/](visgym-maze/README.md)：Maze2D独立CPU渲染环境，固定NumPy/Pygame/Pillow，通过.pth引用未修改VisGym。GPU仍使用qwen-msd；见[专题](../docs/research/maze-agent-pilot.md)。
 
 - [sokoban/](sokoban/README.md)：独立CPU Gym／Pillow环境，加载固定gym-sokoban与VAGEN生成器；模型推理仍为qwen-msd，见[专题](../docs/research/sokoban-agent-experiment.md)。

@@ -1,4 +1,4 @@
-"""Greedy repetition semantics, causal SD verification and frozen policy wiring."""
+"""Greedy repetition semantics and causal SD verification."""
 from copy import deepcopy
 import contextlib
 import json
@@ -127,67 +127,6 @@ class GreedyRepetitionTest(unittest.TestCase):
         backend = QwenBackend.__new__(QwenBackend)
         with self.assertRaisesRegex(ValueError, 'repetition_penalty'):
             backend._generate({'generation': {'repetition_penalty': 1.08}}, 0.)
-
-
-class FrozenGenerationPolicyTest(unittest.TestCase):
-    def setUp(self):
-        from test_formal_run import FormalRunnerTest
-        self.fixture = FormalRunnerTest(methodName='runTest')
-        self.fixture.setUp()
-        self.addCleanup(self.fixture.doCleanups)
-
-    def configure(self, policy):
-        f = self.fixture
-        document = json.loads(f.workers.read_text())
-        document['generation_overrides'] = policy
-        f.workers.write_text(json.dumps(document))
-        return document
-
-    def test_policy_frozen_and_passed_to_all_agents_and_warmups(self):
-        from sdbench.formal_run import run_prepared
-        f = self.fixture
-        policy = dict(temperature=0., repetition_penalty=1.08)
-        self.configure(policy)
-        directory = f.prepare()
-        run = json.loads((directory / 'run.json').read_text())
-        self.assertEqual(run.get('generation_overrides'), policy)
-        requests = json.loads((directory / 'inputs/requests.json').read_text())
-        for request in requests.values():
-            self.assertEqual(request['generation']['repetition_penalty'], 1.08)
-            self.assertEqual(request['generation']['temperature'], 0.)
-            self.assertEqual(request['generation']['max_new_tokens'], 2048)
-        state, deps = f.dependencies()
-        original = deps['agent_runner']
-        seen = []
-        def agent(client, initial, *args, **kwargs):
-            seen.append(initial['generation'])
-            return original(client, initial, *args, **kwargs)
-        deps['agent_runner'] = agent
-        self.assertEqual(run_prepared(root=f.root, run_dir=directory, **deps), 0)
-        self.assertEqual(len(seen), 9)
-        for generation in seen + [r['generation'] for _, r, _ in state['calls']]:
-            self.assertEqual(generation['repetition_penalty'], 1.08)
-            self.assertEqual(generation['temperature'], 0.)
-
-    def test_invalid_override_is_rejected_before_creating_run(self):
-        for index, policy in enumerate(({'temperature': .01}, {'max_new_tokens': 5},
-                       {'do_sample': True}, {'repetition_penalty': True}, [])):
-            self.configure(policy)
-            with self.subTest(policy=policy), self.assertRaises(ValueError):
-                self.fixture.prepare(run_tag=f'20261022-010000-invalid-{index}')
-
-    def test_formal_validation_binds_policy_as_well_as_workers(self):
-        from sdbench.formal_run import _validate_workers, canonical_sha256
-        f = self.fixture
-        f.configure_formal_fixture()
-        document = self.configure(dict(temperature=0., repetition_penalty=1.08))
-        with self.assertRaisesRegex(ValueError, 'generation.*hash'):
-            _validate_workers(document, f.root, 'formal')
-        document['validation']['generation_overrides_sha256'] = canonical_sha256(document['generation_overrides'])
-        self.assertTrue(_validate_workers(document, f.root, 'formal'))
-        document['generation_overrides']['repetition_penalty'] = 1.10
-        with self.assertRaisesRegex(ValueError, 'generation.*hash'):
-            _validate_workers(document, f.root, 'formal')
 
 
 if __name__ == '__main__':

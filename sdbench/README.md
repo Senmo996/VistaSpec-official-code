@@ -10,7 +10,6 @@
 | [metrics.py](metrics.py) | 从 trace 复算接受长度、接受率、提交长度与计时覆盖率 |
 | [compare.py](compare.py) | 逐 token 严格比较与输入/元数据一致性检查 |
 | [runner.py](runner.py) | 完整矩阵核验、实际生成条件、逐请求真实 SD 证据及跨 worker 比较 |
-| [benchmarks.py](benchmarks.py) | 固定开发数据的初始请求白名单、评分字段隔离与 MMBC 初筛 |
 | [worker.py](worker.py) | 每个进程加载一个真实后端，逐请求保存响应/trace；失败显式记录并非零退出 |
 | [stream_worker.py](stream_worker.py)、[client.py](client.py) | 持久进程按 Agent 轮次接收请求，逐行保留原始结果；[调用说明](../docs/research/persistent-worker-client.md) |
 | [runtime.py](runtime.py) | 统一停止规则、模型默认 EOS/抑制 token、完整消息与本地图像内容哈希 |
@@ -20,12 +19,6 @@
 | [../tests/README.md](../tests/README.md) | 纯 CPU 测试入口和覆盖范围 |
 | [agent.py](agent.py) | 有界真实Agent循环、工具反馈、完整请求与事件留证 |
 | [gemma_agent.py](gemma_agent.py) | Gemma 原生工具声明、严格动作/思考解析和结构化历史；实际预填前缀只用于解析，原始生成记录不变 |
-| [interlv_agent.py](interlv_agent.py) | InterLV状态感知工具说明、合法图片编号、可审计纠错反馈与恢复证据；包装检索器，保持索引和解码器不变 |
-| [swe_tools.py](swe_tools.py) | 固定SWE副本的离线受限命令、超时与完整日志 |
-| [web_tools.py](web_tools.py)、[web_fetch.py](web_fetch.py) | 有界静态网页、原始图片与PDF指定页观察、独立子进程截止、下载证据与重复图片统计；[工具说明](../docs/research/web-observation-tools.md) |
-| [search_tools.py](search_tools.py) | 固定Bing区域入口的网页/图片候选搜索，复用WebTools预算、原始响应与独立解析记录；[接入说明](../docs/research/web-observation-tools.md#搜索接入可行性检查) |
-| [duckduckgo_search.py](duckduckgo_search.py) | MMBC网页搜索固定DuckDuckGo Lite入口，图片搜索沿用Bing；共用预算、原始响应与来源验证 |
-| [mmbc_agent.py](mmbc_agent.py) | MMBC冻结开发清单与模型配置核验、启动预算、图片反馈与来源统计；[入口协议](../docs/research/mmbrowsecomp-agent-smoke.md) |
 
 新增公共数据规则放入 `contracts.py`；指标公式放入 `metrics.py`；输出比较规则放入 `compare.py`。真实模型检查由 [产物索引](../outputs/README.md) 导航；CPU fixture 通过不代表完整模型或真实 Agent 已验收。
 
@@ -132,21 +125,14 @@ assert comparison["matched"]
 
 一致性比较递归检查键存在性、数组顺序、标量类型和值；缺失与 null、布尔与数值、整数与浮点数均区分，生成配置先规范化。公共计数与 `timing_observations` 必须为非负整数，不能使用布尔值。计时单值及聚合结果须在有限浮点范围内，超范围抛出 `ContractError`。
 
-- [interlv_data.py](interlv_data.py)：Level 2 的固定数据校验、开发划分、答案隔离与全 KB 图片就绪检查。
-
-- [interlv_retrieval.py](interlv_retrieval.py)：完整本地知识库索引、严格 Qwen3 视觉编码和三种检索动作；图片句柄与哈希回传，缺图或哈希变化明确拒绝。
-
-- [swe_oci.py](swe_oci.py)：官方OCI来源固定、工具安装、受预算约束的下载与解包。
 
 - [formal_run.py](formal_run.py)：正式任务矩阵冻结、持久worker调度、整条重试与归档汇总。
 
-- [formal_tools.py](formal_tools.py)：正式SWE官方rootfs工具与共享InterLV索引，每次尝试状态独立。
 
-正式控制器当前采用每次8192 token、请求/轨迹时限None、零整条重试。长度截断和普通任务失败保留全部已观测解码指标，主汇总为all_attempts；逐请求model-metrics.jsonl与覆盖范围见[正式控制器说明](../docs/research/formal-runner.md)。
+正式控制器当前采用每次8192 token、请求/轨迹时限None、零整条重试。长度截断和普通任务失败保留全部已观测解码指标，主汇总为all_attempts；逐请求model-metrics.jsonl与覆盖范围见正式控制器说明。
 
-Gemma 原生工具输入在 `gemma_agent.py` 中派生工具图片边界模板，`backends/gemma.py` 对所有方法统一应用。原模型文件保持只读；结果记录源模板、有效模板哈希和 `tool_image_boundary_policy`。验收边界见[重复问题诊断](../docs/research/gemma-greedy-repetition.md)。
+Gemma 原生工具输入在 `gemma_agent.py` 中派生工具图片边界模板，`backends/gemma.py` 对所有方法统一应用。原模型文件保持只读；结果记录源模板、有效模板哈希和 `tool_image_boundary_policy`。验收边界见重复问题诊断。
 
-InterLV 的 `interlv_agent.py` 只复用连续完全相同且前次成功的只读查询，工具反馈明确标记旧结果；`calls`/`retrieval_executions` 记录真实检索调用，`duplicate_queries` 记录复用，`search_requests` 为两者之和。Agent模型轮次和解码指标保留重复响应。
 
 - [balrog_sglang.py](balrog_sglang.py)：本地SGLang请求、thinking与原生投机计数留存，以及有限Crafter循环；接受统计与旧周期trace分开。
 
@@ -160,11 +146,5 @@ InterLV 的 `interlv_agent.py` 只复用连续完全相同且前次成功的只�
 
 - [stage2_balrog.py](stage2_balrog.py)：Qwen/MSD实验的显式说明与最终动作驱动。生成前冻结完整多图历史，严格解析合法动作；分别记录EOS、token/轮次/上下文上限和环境成功。
 
-- [miniwob_agent.py](miniwob_agent.py)：固定本地MiniWoB网页、截图坐标动作、完整历史和网络证据；取消页面墙钟截止但保留官方转移与raw reward。见[试跑协议](../docs/research/miniwob-agent-pilot.md)。
-
-
-MiniWoB截图采集现等待HTML/CSS图像解码、字体及两帧绘制完成，再保存原始像素；见[重复点击诊断](../docs/research/miniwob-agent-pilot.md#2026-11-03重复点击诊断)。等待发生在模型计时外，不向模型追加DOM信息。
-
-- [maze_agent.py](maze_agent.py)：VisGym Maze 2D截图、官方反馈、离散方向/stop严格解析及完整历史轨迹；隐藏地图仅审计，协议见[专题](../docs/research/maze-agent-pilot.md)。
 
 - [sokoban_agent.py](sokoban_agent.py)：VAGEN固定初态、gym-sokoban原始动作/终止、可见Explanation与严格方向解析、完整历史；原始图和统一放大图均保留，隐藏状态仅审计。

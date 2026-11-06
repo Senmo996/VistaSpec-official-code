@@ -72,7 +72,7 @@ python -B -m unittest discover -s tests -p test_stream_worker.py -v
 
 ## 固定请求回放
 
-真实轨迹的接线与产物见 [SWE Agent smoke](swe-agent-smoke.md)。其 `results/requests.jsonl` 保存每轮完整输入，可在新运行中由各方法解码：
+真实轨迹的接线与产物见 SWE Agent smoke。其 `results/requests.jsonl` 保存每轮完整输入，可在新运行中由各方法解码：
 
 ```bash
 python scripts/decode/prepare_decode_smoke.py --family gemma \
@@ -103,4 +103,4 @@ python scripts/decode/prepare_decode_smoke.py --family gemma \
 
 GPU验收：[24K阶梯与联合检索](../../outputs/experiments/debug/gemma-memory/20261022-023053-target-retriever-handoff-fixed/summary.json)及[两输入四路径回放](../../outputs/experiments/smoke/decode-consistency/20261022-023053-gemma-idle-cleanup-replay/summary.json)均通过，前者12条共有响应不变且查询向量完全一致，后者8响应/6组比较完全一致。旧失败debug保留。
 
-当前正式运行策略：真实题目的request_timeout=None；加载/预热仍使用独立有限时限。8192 token长度停止会正常写出完整response与cycles，然后控制器结束该题；错误响应保留部分token、trace及可解析的已有计时。逐响应指标写入对应attempt的model-metrics.jsonl，不依赖轨迹是否完成。具体口径见[正式控制器](formal-runner.md)。
+当前正式运行策略：真实题目的request_timeout=None；加载/预热仍使用独立有限时限。8192 token长度停止会正常写出完整response与cycles，然后控制器结束该题；错误响应保留部分token、trace及可解析的已有计时。逐响应指标写入对应attempt的model-metrics.jsonl，不依赖轨迹是否完成。具体口径见正式控制器。

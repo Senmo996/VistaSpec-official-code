@@ -1,8 +1,0 @@
-# DRAFT: earlier MMSpec/ViSpec proposal only; installation is paused.
-# Not a verified environment for EAGLE-3 or DFlash.
-# Proposed base: torch 2.7.1+cu126 and torchvision 0.22.1+cu126.
-# Reassess dependencies after target/backend selection; see
-# docs/research/stage1-resource-setup.md.
-transformers==4.51.3
-accelerate==1.6.0
-qwen-vl-utils==0.0.11

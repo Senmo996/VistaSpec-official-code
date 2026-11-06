@@ -66,7 +66,7 @@ Gemma现另支持 `dtype=float32, vision_dtype=bfloat16` 正确性模式：目�
 
 - [gemma_memory.py](gemma_memory.py)：保留7 token回滚空间的滑窗KV及指定层隐藏状态捕获；Gemma配置显式开启，默认旧路径保留。
 
-Gemma的`generation.repetition_penalty`现支持有限且不小于1的系数，保持temperature=0。原生generate与公共AR/SD目标校验按完整因果前缀应用相同惩罚，草稿提议策略不变；惩罚处理计入原有prefill/verify计时。具体诊断与适用范围见[贪心重复修复](../../docs/research/gemma-greedy-repetition.md)。Qwen路径仍只接受rep=1。
+Gemma的`generation.repetition_penalty`现支持有限且不小于1的系数，保持temperature=0。原生generate与公共AR/SD目标校验按完整因果前缀应用相同惩罚，草稿提议策略不变；惩罚处理计入原有prefill/verify计时。具体诊断与适用范围见贪心重复修复。Qwen路径仍只接受rep=1。
 
 ## 双卡Gemma放置
 

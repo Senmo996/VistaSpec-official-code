@@ -90,16 +90,11 @@
 
   `prepare-replot --source-run <已有分析目录>` 仅读取已冻结统计，单独导出原b图；原双图保持不变，新图另行归档，保持三组曲线、置信区间与坐标范围。
 
-- [prepare_miniwob.py](prepare_miniwob.py)、[check_miniwob_pages.py](check_miniwob_pages.py)、[run_miniwob_pilot.py](run_miniwob_pilot.py)：依次准备独立CPU网页环境、实际验证页面/资源/交互、运行8条AR/HiViS缓存Agent开发轨迹并绘制周期图；[协议](../../docs/research/miniwob-agent-pilot.md)。
-
-- [check_miniwob_protocol.py](check_miniwob_protocol.py)：在4类独立开发截图上并行检查AR/HiViS显式Observation/Progress/Decision及严格动作解析，核对8条回复、4项逐token一致性；通过后才启动新提示词的8任务试跑。
 
 
-- [diagnose_miniwob_clicks.py](diagnose_miniwob_clicks.py)：对已停止试跑逐回复审计图像哈希、完整历史与动作解析，在独立真实浏览器重放错误点击，捕获可信事件坐标并以DOM定位作诊断正对照；DOM不送入模型，结果归debug。
 
-- [check_miniwob_native.py](check_miniwob_native.py)：固定四类截图的首轮/第六轮，用未修改的Transformers目标forward及每请求新KV核对8次原始输出；另用4次首轮请求检查只改变图像处理分辨率的影响。不是性能评测或新正式任务。
 
-- VisGym Maze 2D：[prepare_maze.py](prepare_maze.py)安装和验证CPU环境，[check_maze_protocol.py](check_maze_protocol.py)验收显式说明与配对输出，[run_maze_pilot.py](run_maze_pilot.py)运行8条缓存轨迹及周期统计。详见[专题](../../docs/research/maze-agent-pilot.md)。
+
 
 - Sokoban：[prepare_sokoban.py](prepare_sokoban.py)固定地图及CPU验收，[run_sokoban.py](run_sokoban.py)运行smoke/formal配对，[start_sokoban_pipeline.py](start_sokoban_pipeline.py)验收通过后自动启动formal100；见[专题](../../docs/research/sokoban-agent-experiment.md)。
 
