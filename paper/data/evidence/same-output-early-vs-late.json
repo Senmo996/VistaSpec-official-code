@@ -1,0 +1,308 @@
+{
+ "same_output_early_late": {
+  "early_turns_1based": [
+   1,
+   8
+  ],
+  "late_turns_1based": [
+   57,
+   64
+  ],
+  "matched_reply_pairs": 441,
+  "tasks": 70,
+  "changes": {
+   "ar": {
+    "decode_tokens_per_second": {
+     "early": 17.94602876626728,
+     "late": 8.761617021374443,
+     "change_percent": -51.177961790390945,
+     "ci95_change_percent": [
+      -51.51925430943161,
+      -50.80820871736704
+     ],
+     "tasks_decreasing": 70,
+     "tasks_increasing": 0,
+     "tasks_equal": 0
+    },
+    "cycle_milliseconds": {
+     "early": 55.72263440698791,
+     "late": 114.13418294367871,
+     "change_percent": 104.82553303216706,
+     "ci95_change_percent": [
+      103.2859495305797,
+      106.26745437932787
+     ],
+     "tasks_decreasing": 0,
+     "tasks_increasing": 70,
+     "tasks_equal": 0
+    },
+    "decode_speedup_vs_ar": {
+     "early": 1.0,
+     "late": 1.0,
+     "change_percent": 0.0,
+     "ci95_change_percent": [
+      0.0,
+      0.0
+     ],
+     "tasks_decreasing": 0,
+     "tasks_increasing": 0,
+     "tasks_equal": 70
+    }
+   },
+   "hivis": {
+    "decode_tokens_per_second": {
+     "early": 44.04235728728319,
+     "late": 15.389771710965293,
+     "change_percent": -65.05688464725084,
+     "ci95_change_percent": [
+      -66.04092660436947,
+      -64.02271846523334
+     ],
+     "tasks_decreasing": 70,
+     "tasks_increasing": 0,
+     "tasks_equal": 0
+    },
+    "mean_accepted_length": {
+     "early": 4.861957064403395,
+     "late": 3.590109460516028,
+     "change_percent": -26.159169796030145,
+     "ci95_change_percent": [
+      -28.700032819468227,
+      -23.536202702862237
+     ],
+     "tasks_decreasing": 63,
+     "tasks_increasing": 4,
+     "tasks_equal": 3
+    },
+    "cycle_milliseconds": {
+     "early": 133.09816788793862,
+     "late": 298.25715070520187,
+     "change_percent": 124.08809635630602,
+     "ci95_change_percent": [
+      122.3867599394839,
+      125.72420033869885
+     ],
+     "tasks_decreasing": 0,
+     "tasks_increasing": 70,
+     "tasks_equal": 0
+    },
+    "decode_speedup_vs_ar": {
+     "early": 2.4541561735412207,
+     "late": 1.7564990199207642,
+     "change_percent": -28.427577720686504,
+     "ci95_change_percent": [
+      -30.270135350281997,
+      -26.52505211562522
+     ],
+     "tasks_decreasing": 70,
+     "tasks_increasing": 0,
+     "tasks_equal": 0
+    }
+   },
+   "hivis_vskip": {
+    "decode_tokens_per_second": {
+     "early": 43.9223370669505,
+     "late": 15.37585932183202,
+     "change_percent": -64.99307562255919,
+     "ci95_change_percent": [
+      -65.98594321615674,
+      -63.96368855612114
+     ],
+     "tasks_decreasing": 70,
+     "tasks_increasing": 0,
+     "tasks_equal": 0
+    },
+    "mean_accepted_length": {
+     "early": 4.861957064403395,
+     "late": 3.590109460516028,
+     "change_percent": -26.159169796030145,
+     "ci95_change_percent": [
+      -28.700032819468227,
+      -23.536202702862237
+     ],
+     "tasks_decreasing": 63,
+     "tasks_increasing": 4,
+     "tasks_equal": 3
+    },
+    "cycle_milliseconds": {
+     "early": 133.46186600836054,
+     "late": 298.52701981986655,
+     "change_percent": 123.67963879747172,
+     "ci95_change_percent": [
+      121.97540244592439,
+      125.31104674600194
+     ],
+     "tasks_decreasing": 0,
+     "tasks_increasing": 70,
+     "tasks_equal": 0
+    },
+    "decode_speedup_vs_ar": {
+     "early": 2.447468330682176,
+     "late": 1.7549111407542435,
+     "change_percent": -28.2968805457392,
+     "ci95_change_percent": [
+      -30.147630607560618,
+      -26.381653036019067
+     ],
+     "tasks_decreasing": 70,
+     "tasks_increasing": 0,
+     "tasks_equal": 0
+    }
+   }
+  },
+  "scope": "Conditional exact-output subset; whole task clusters resampled, not independent reply pairs."
+ },
+ "same_output_turns9_16_vs57_64": {
+  "early_turns_1based": [
+   9,
+   16
+  ],
+  "late_turns_1based": [
+   57,
+   64
+  ],
+  "matched_reply_pairs": 568,
+  "tasks": 72,
+  "changes": {
+   "ar": {
+    "decode_tokens_per_second": {
+     "early": 16.1976754110902,
+     "late": 8.812189469278534,
+     "change_percent": -45.59596210179012,
+     "ci95_change_percent": [
+      -45.84033378887914,
+      -45.35347363444663
+     ],
+     "tasks_decreasing": 72,
+     "tasks_increasing": 0,
+     "tasks_equal": 0
+    },
+    "cycle_milliseconds": {
+     "early": 61.737253934309706,
+     "late": 113.47917603068414,
+     "change_percent": 83.8098859262989,
+     "ci95_change_percent": [
+      82.99424803520441,
+      84.6392472402349
+     ],
+     "tasks_decreasing": 0,
+     "tasks_increasing": 72,
+     "tasks_equal": 0
+    },
+    "decode_speedup_vs_ar": {
+     "early": 1.0,
+     "late": 1.0,
+     "change_percent": 0.0,
+     "ci95_change_percent": [
+      0.0,
+      0.0
+     ],
+     "tasks_decreasing": 0,
+     "tasks_increasing": 0,
+     "tasks_equal": 72
+    }
+   },
+   "hivis": {
+    "decode_tokens_per_second": {
+     "early": 39.231297252715386,
+     "late": 15.529841109139628,
+     "change_percent": -60.41466330032017,
+     "ci95_change_percent": [
+      -61.63937434884428,
+      -59.14779914021094
+     ],
+     "tasks_decreasing": 72,
+     "tasks_increasing": 0,
+     "tasks_equal": 0
+    },
+    "mean_accepted_length": {
+     "early": 4.984350237717908,
+     "late": 3.6015232292460015,
+     "change_percent": -27.743375616097065,
+     "ci95_change_percent": [
+      -30.451853663062646,
+      -24.953672941950764
+     ],
+     "tasks_decreasing": 68,
+     "tasks_increasing": 0,
+     "tasks_equal": 4
+    },
+    "cycle_milliseconds": {
+     "early": 152.54020786436527,
+     "late": 296.30201602886405,
+     "change_percent": 94.24518963047959,
+     "ci95_change_percent": [
+      93.11933097109247,
+      95.36774045680991
+     ],
+     "tasks_decreasing": 0,
+     "tasks_increasing": 72,
+     "tasks_equal": 0
+    },
+    "decode_speedup_vs_ar": {
+     "early": 2.422032560663277,
+     "late": 1.762313572952611,
+     "change_percent": -27.238237768777186,
+     "ci95_change_percent": [
+      -29.299245020002257,
+      -25.09684698907835
+     ],
+     "tasks_decreasing": 72,
+     "tasks_increasing": 0,
+     "tasks_equal": 0
+    }
+   },
+   "hivis_vskip": {
+    "decode_tokens_per_second": {
+     "early": 39.09489341112215,
+     "late": 15.521413955102288,
+     "change_percent": -60.29810391889549,
+     "ci95_change_percent": [
+      -61.515428764356415,
+      -59.035573436933674
+     ],
+     "tasks_decreasing": 72,
+     "tasks_increasing": 0,
+     "tasks_equal": 0
+    },
+    "mean_accepted_length": {
+     "early": 4.984350237717908,
+     "late": 3.6015232292460015,
+     "change_percent": -27.743375616097065,
+     "ci95_change_percent": [
+      -30.451853663062646,
+      -24.953672941950764
+     ],
+     "tasks_decreasing": 68,
+     "tasks_increasing": 0,
+     "tasks_equal": 4
+    },
+    "cycle_milliseconds": {
+     "early": 153.07242751083734,
+     "late": 296.46288943497717,
+     "change_percent": 93.67491210263061,
+     "ci95_change_percent": [
+      92.67005070506981,
+      94.66516507417072
+     ],
+     "tasks_decreasing": 0,
+     "tasks_increasing": 72,
+     "tasks_equal": 0
+    },
+    "decode_speedup_vs_ar": {
+     "early": 2.4136113620572197,
+     "late": 1.76135726645617,
+     "change_percent": -27.02399010274408,
+     "ci95_change_percent": [
+      -29.126671272764558,
+      -24.888336741455433
+     ],
+     "tasks_decreasing": 72,
+     "tasks_increasing": 0,
+     "tasks_equal": 0
+    }
+   }
+  },
+  "scope": "Conditional exact-output subset; whole task clusters resampled, not independent reply pairs."
+ }
+}

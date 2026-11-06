@@ -25,6 +25,7 @@
 
 | 目录入口 | 内容 | 查阅时机 |
 | --- | --- | --- |
+| [paper 写作模板、论文用图与关键数据](../paper/README.md) | [用户指定的 LaTeX 模板](../paper/template/README.md)、两张预实验定稿图（图 1 去图对照、图 2 接受率随任务进度下降）、图中数字的数据与验收、原因线索 | 写论文、引用图和数字时，优先从这里开始 |
 | [docs 文档目录](README.md) | 本索引、论文写作参考、文献调研与研究专题 | 查找项目说明或新增文档时 |
 | [refs 参考资料目录](../refs/README.md) | 外部参考资料；[papers/](../refs/papers/README.md) 为论文 PDF 本地语料（91 篇，含清单） | 精读论文、核对方法与数字时 |
 | [repro 可移植复现输入](../repro/README.md) | BALROG 固定协议、初态、依赖锁、上游补丁与历史配方 | 在新服务器复现或核对固定输入时 |
@@ -47,7 +48,7 @@
 | └ [跨服务器复现](research/cross-server-reproduction.md) | 新服务器安装、资源校验、有限检查与正式启动 | 在新机器复现时 |
 | └ [项目进度记录](research/progress-log.md) | 2026-10-22 至 10-30 的历次阶段进度 | 追溯某次运行的当时状态时 |
 | [surveys/ 文献调研](surveys/README.md) | 外部研究现状与相关工作；当前为[多模态 Agent 投机解码调研](surveys/multimodal-agent-speculative-decoding.md) | 确定课题方向、查找相关工作时 |
-| [writing/ 论文写作](writing/README.md) | 论文结构、论证与语言风格；[AI 实验论文架构与写作风格参考](writing/ai-paper-structure-and-style-guide.md) | 起草或修改论文时 |
+| [writing/ 论文写作](writing/README.md) | [用户指定的 LaTeX 模板](../paper/template/README.md)；论文结构、论证与语言风格；[AI 实验论文架构与写作风格参考](writing/ai-paper-structure-and-style-guide.md) | 起草或修改论文时 |
 
 ## 常用入口
 

@@ -1,0 +1,863 @@
+% ============================================================================
+%  AI Paper LaTeX Template  (基于 ACL 双栏格式,面向人工智能领域论文写作)
+% ----------------------------------------------------------------------------
+%  HOW TO USE:
+%  1. 全局搜索 "YOUR" / "TODO" / "FIXME" 标记,替换为你自己的内容;
+%  2. 编译: pdflatex main && bibtex main && pdflatex main && pdflatex main
+%     (或直接上传 Overleaf,引擎选 pdflatex,设置里添加 main.tex 为主文档);
+%  3. 投稿前: 将 \usepackage[preprint]{acl} 改为 final 或 review
+%     (见下方注释);
+%  4. 章节里的 【写作指南】注释是给作者看的提示,写完正文后可整段删除。
+% ============================================================================
+
+\documentclass[11pt]{article}
+
+% --- 提交模式 -------------------------------------------------------------
+% preprint : 非匿名,带页码(默认,适合 arXiv 初稿)
+% review   : 匿名投稿版(删掉作者信息)
+% final    : camera-ready 版
+% 注: acl.sty 内部已加载 xcolor,这里把 table 选项提前传递给它,避免冲突
+\PassOptionsToPackage{table}{xcolor}
+\usepackage[preprint]{acl}
+
+% ----------------------------------------------------------------------------
+% 通用宏包(几乎每篇 AI 论文都用得到,保留即可)
+% ----------------------------------------------------------------------------
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}          % 拉丁字符正确渲染与断词(含 bib)
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}            % 微排版,节省版面
+\usepackage{inconsolata}          % 等宽字体美化
+\usepackage{amssymb, amsmath, amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}             % 三线表
+\usepackage{multirow}             % 表格跨行
+\usepackage{tabularx}
+\usepackage{longtable}            % 跨页长表(附录常用)
+\usepackage{array}
+\usepackage{algorithm}
+\usepackage{algpseudocode}        % 伪代码
+\usepackage{soul}                 % 文本高亮 \hl{}
+\usepackage{fontawesome5}         % 图标(如 GitHub 链接)
+\usepackage{mwe}                  % 示例图片(编译演示用,可删)
+
+\definecolor{myred}{RGB}{156, 39, 33}
+\definecolor{myblue}{RGB}{31, 90, 153}
+\definecolor{mygreen}{RGB}{46, 125, 50}
+
+% ----------------------------------------------------------------------------
+% 可复用排版宏(从实战论文中提炼,强烈建议保留)
+% ----------------------------------------------------------------------------
+% 1) 表格中标记"相对基线的涨跌",如 \poschg{21.0}
+\newcommand{\poschg}[1]{\textcolor{mygreen}{\scriptsize{(+#1)}}}
+\newcommand{\negchg}[1]{\textcolor{myred}{\scriptsize{(-#1)}}}
+% 2) 单元格底色:分别突出方法A / 方法B / 完整方法
+\newcommand{\acell}[1]{\cellcolor{myred!12}#1}
+\newcommand{\hcell}[1]{\cellcolor{myblue!12}#1}
+\newcommand{\fcell}[1]{\cellcolor{gray!22}#1}
+% 3) 行底色(配合 \rowcolor{gray!12} 等)
+\newcommand{\randcell}[1]{\cellcolor{gray!12}{#1}}
+% 4) 正文中高亮自己的方法名。建议在引言后立即定义,全文统一:
+\newcommand{\methodA}{<YOUR - Method A Name>}   % TODO
+\newcommand{\methodB}{<YOUR - Method B Name>}   % TODO
+% 5) 写作/审稿辅助: 待办与评论(自动标注,别忘了删)
+\newcommand{\todo}[1]{\textcolor{myred}{\textbf{[TODO: #1]}}}
+\newcommand{\draftnote}[1]{\textcolor{myblue!70!black}{\small{[Note: #1]}}}
+
+% 标题区高度不足时,取消注释并调整尺寸
+%\setlength\titlebox{<dim>}
+
+% ============================================================================
+% 标题与作者
+% ----------------------------------------------------------------------------
+% 【写作指南】标题句式:
+%   a) 观点/主张式:  "Beyond X: ..."、"Rethinking/Scalable/Unified ... for ..."
+%   b) 所答问题式:  "How to ... ?"、"When Does ... ?"
+%   c) 任务+方法式: "<Task>: <Method>" (较少用于一作贡献型)
+% 副标题可做双关,但正文引言第一句必须立刻展开标题的核心词。
+% ============================================================================
+\title{<YOUR TITLE: e.g., "Beyond Simple Scaling: ... for Multimodal Agents">}
+
+% 【写作指南】作者与单位模板:
+%   - 等贡献 / 通讯作者通过 \footnotemark + \footnotetext 标注;
+%   - 多位作者同单位用 \textsuperscript{n} 上标分组,再用 \\ 换行列单位;
+%   - 提交 review 模式时必须匿名,勿填实名。
+\author{<First Author>\textsuperscript{1,2},
+        <Second Author>\textsuperscript{1,2}\footnotemark[1],
+        <Third Author>\textsuperscript{1}, \\
+        \textbf{<Senior Author>\textsuperscript{1,2}},
+        \textbf{<Corresponding Author>\textsuperscript{1,2}\footnotemark[2]} \\
+\textsuperscript{1}<Affiliation / Dept, University, City, Country> \\
+\textsuperscript{2}<Second Affiliation> \\
+\texttt{<email1@domain>}, \texttt{<email2@domain>}
+}
+
+% 不同单位的另一种写法:
+% \author{Author 1 \\ Address \\ \texttt{email}
+%         \And Author 2 \\ Address \\ \texttt{email}}
+
+\begin{document}
+\maketitle
+
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+\footnotetext[1]{Equal Contribution.}
+\footnotetext[2]{Corresponding authors.}
+
+% ============================================================================
+\begin{abstract}
+% 【写作指南】摘要 = 四句逻辑,严格按序:
+%   1) 背景/现状 + 被忽视的问题(1-2 句,延续标题关键词);
+%   2) 我们的发现/分析(可选,若论文以"发现问题"为主线则必有);
+%   3) 提出的方法(通常两个方法,各一句话,给方法名+作用);
+%   4) 核心实验结果(给数字,如 "achieves a 143.2\% relative gain")。
+% 摘要里不要出现未定义的缩写;方法名首次出现即给出全称+缩写。
+% 若有可公开的代码/主页,末尾用 \href 附上(如 faGithub 图标)。
+% TODO: 替换或按上述四句重写。
+Abstract content here: background, gap, our findings, method, results.
+
+\href{<https://github.com/your/repo>}{\faGithub\ \textbf{Code}}
+\end{abstract}
+
+% ============================================================================
+\section{Introduction}
+\label{sec:introduction}
+
+% 【写作指南】引言标准五段式(本模板即按此组织):
+%   段1 背景段: 领域大背景 + 当前主流做法 + 对应引用。
+%        句式: "Recent advances in X are shifting the focus from A to B."
+%   段2 问题段: 用你自己的实验/观察指出主流做法的局限。
+%        句式: "However, we find that ... does not always benefit. ...
+%               We further analyze the limitations through a series of
+%               experiments (Section~\ref{sec:preliminaries})."
+%        要点: 局限不能只靠"现有工作没做过"来论证,要有证据
+%              (一张现象图 / 一个概括性数字 / 一个对照实验)。
+%   段3 研究问题段: 把问题提升为"研究问题 + 提出评估维度"。
+%        句式: "Thus our research question is: \textbf{how can we ...?}
+%               We argue that ... should be evaluated along two dimensions:
+%               \emph{<dim-1>} and \emph{<dim-2>}."
+%   段4 方法概览段(可拆成两段,各配一个 \textbf{(1)(2)}):
+%        每段句式: "\textbf{(1) For <dim-1>}, we propose \textbf{<Method A>}.
+%               <一句话动机> + <两句话机制>."
+%   段5 结果与贡献段: 核心数字 + 一句升华("These results highlight ...")。
+% 参考实现见论文 "Beyond Simply Environment Scaling: Designing Effective
+% Environment Distributions for Multimodal Agent Learning" 的 1~5 段。
+% TODO: 替换下面的占位文本。
+
+\textbf{(1) Background.} Recent advances in \textit{<field>} are shifting the
+focus of model training from static datasets~\cite{example:key} to dynamic
+environments. To improve different abilities of agents, a growing body of work
+constructs large-scale <data-pools> and trains models jointly on them.
+
+\textbf{(2) Problem / observation.} However, existing efforts mainly
+emphasize the quality of each individual sample. We refer to this perspective
+as \textbf{sample-level quality}. Such checks are necessary but not sufficient.
+We find that simply increasing the number of <data> does not always benefit,
+and conduct a series of experiments in Section~\ref{sec:preliminaries} to
+analyze the limitations. The results show that <key finding 1> and
+<key finding 2>.
+
+\textbf{(3) Research question.} Thus our research question is: \textbf{how can
+we evaluate and design effective <data distributions> for <agents>?} We argue
+that the effectiveness should be evaluated along two dimensions:
+\textcolor{myred}{\emph{<diversity>}} and \textcolor{myblue}{\emph{<difficulty>}}.
+Diversity requires <...>, while difficulty requires <...>.
+
+\textbf{(4a) Method for <dim-1>.} We propose \textbf{\methodA{}} to ...
+Instead of measuring <diversity> through surface-level signals, we argue that
+... From this perspective, \methodA{} ... by (1) ...; (2) ...; (3) ....
+
+\textbf{(4b) Method for <dim-2>.} We further study <dim-2> in
+Section~\ref{sec:method-2}. We first show that two major bottlenecks of
+<agents> are <bottleneck 1> and <bottleneck 2>. To this end, we propose
+\textbf{\methodB{}}, a <two-level curriculum>. Our design consists of
+<axis-1> and <axis-2>, where ... and ....
+
+\textbf{(5) Results.} We evaluate our framework on <number> settings. The
+experiments show that <methodA> can ... In addition, <methodB> leads to ...
+Together, \methodA{} and \methodB{} achieve a <X.X\%> average relative gain
+across different settings \todo{Fill in the core improvement number}. These results highlight
+that designing effective <distributions> is an important and promising
+direction.
+
+% 【写作指南】贡献列表(三 ~ 四点,动词开头,每点一句话):
+%   - 放引言末段,审稿人最爱看;
+%   - 第一点通常是"发现问题+提出新视角",后两点对应两个方法,
+%     最后可加一点"系统性实验/开源资源"。
+% 可选:
+% \begin{itemize}
+%     \item We identify that <scaling> is not always beneficial, and propose
+%           to rethink <task> from the perspective of <distribution-level quality>.
+%     \item We propose \methodA{}, a <one-line mechanism>.
+%     \item We propose \methodB{}, which <one-line mechanism>.
+%     \item We build <resources> and release code at \url{...}.
+% \end{itemize}
+
+% ----------------------------------------------------------------------------
+\section{Preliminaries (Diagnosis of the Problem)}
+\label{sec:preliminaries}
+% 【写作指南】"先诊断、后解决"型论文的核心章节,通常 3~4 个分析实验,
+% 最终收敛到一个研究问题。每个分析 = 一个 subsection:
+%   设置(1句) -> 结果(给图/表 + 数字) -> 结论(1句 Takeaway)。
+% 本节内容全部来自你自己的小实验,篇幅约占正文 1/4,是中立审稿人认为
+% 最有说服力的部分。若你的论文偏"方法驱动型",本节可压缩为 1 小节"Motivation"。
+
+% 开篇:交代实验资源与统一设置,然后指向附录细节。
+We first collect and unify <200> <instances> based on prior works
+~\cite{example:key}. Then we conduct a series of controlled experiments to
+analyze the key problems. Detailed settings are provided in
+Appendix~\ref{appendix:exp_details}.
+
+\subsection{<Naive Scaling> Is Not Always Beneficial}
+\label{sec:find-1}
+% 句式: 问题 -> 实验设计(关键变量,如预算固定/逐步加量) -> 现象 -> 含义。
+To study whether <scaling> always benefits, we train models with different
+numbers of <items> while keeping the total compute budget fixed. As shown in
+Figure~\ref{fig:example-a}, model performance does not monotonically improve;
+under some scales it may even decrease. This indicates that <scaling> may
+introduce redundancy or conflicts, and we need to analyze the \emph{distribution}
+itself.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.9\columnwidth]{example-image-a} % TODO 换成你的图
+  \caption{<Effect of scaling. Caption convention: result -> explanation>}
+  \label{fig:example-a}
+  \vspace{-10pt}
+\end{figure}
+
+\subsection{<Our setting> Is More Prone to Negative Transfer}
+\label{sec:find-2}
+% 句式: 做一个受控对照(如把视觉转成文本),突出"我们的场景"的额外难度。
+% 结果建议用一张核心小表(正文) + 完整转移矩阵(附录)。
+To determine whether the degradation comes from <confounds>, we conduct a
+controlled comparison: we construct two versions of the same data (version A
+vs. version B) and compare single-training vs. mixed-training. As shown in
+Table~\ref{tab:example-summary}, version A is more stable under mixed training
+(a $1.3\%$ drop) while version B suffers $10.7\%$ drop, indicating stronger
+negative transfer. Appendix~\ref{appendix:more-results} provides the full
+transfer matrices.
+
+% 单栏小表示例(核心数字表,放正文):
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lccc}
+\toprule
+Setting & Avg. Single & Avg. Mixed & Drop \\
+\midrule
+Version A & 70.4 & 69.5 & -1.3\% \\
+Version B & 48.4 & 43.2 & -10.7\% \\
+\bottomrule
+\end{tabular}
+\caption{
+<Results of mixed-training. Avg. Single denotes ...; Avg. Mixed denotes ....>
+%\draftnote{表注要解释每个缩写,这是 ACL/NeurIPS 审稿红线}
+}
+\label{tab:example-summary}
+\vspace{-14pt}
+\end{table}
+
+We further analyze training conflicts from the gradient perspective. Given two
+<items> $e_i$ and $e_j$, we compute their training gradients $g_i$ and $g_j$,
+and use cosine similarity to measure the consistency of their update
+directions. A large $|\cos(g_i, g_j)|$ indicates strong coupling, and negative
+values suggest conflict. As shown in Figure~\ref{fig:example-b}, version B
+exhibits more polarized similarities. Overall, these results motivate a closer
+study of how to construct effective <distributions>.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{example-image-b} % TODO 换成你的图
+  \caption{<Gradient similarity analysis.>}
+  \label{fig:example-b}
+  \vspace{-10pt}
+\end{figure}
+
+\subsection{<Specific> Failure Modes of Our Setting}
+\label{sec:find-3}
+% 若论文提出针对某场景专用的方法(如多模态、多智能体),此节给出
+% 手动错误分析(200 条失败轨迹 + 人工标注 + 柱状图),提炼出两大瓶颈,
+% 为后面方法设计提供直接依据。结论句式:
+% "These findings are consistent with recent studies ... However, these
+%  bottlenecks cannot be solved simply by scaling, and require ...
+%  tailored to the unique challenges of <our setting>."
+
+We examine <200> failure trajectories and conduct manual error analysis. As
+shown in Figure~\ref{fig:example-c}, model failures mainly stem from two
+factors: (1) \emph{<bottleneck 1, e.g. visual state extraction>}; (2)
+\emph{<bottleneck 2, e.g. world modeling>}. These findings are consistent with
+recent studies~\cite{example:key}, but the two bottlenecks cannot be solved by
+simply increasing data; instead, they require a difficulty schedule tailored
+to the unique challenges of <our setting>.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.95\columnwidth]{example-image-c} % TODO 换成你的错误分析图
+  \caption{<Error analysis.>}
+  \label{fig:example-c}
+  \vspace{-15pt}
+\end{figure}
+
+\subsection{From <Naive Scaling> to <Effective Distribution>}
+\label{sec:converge}
+% 收束段: 把三个发现总结成一句话,正式提出研究问题与两个评估维度,
+% 并预告两个方法对应的章节。
+The preliminary experiments show that the key is not merely to construct more
+``usable'' <items>, but a more \textbf{effective training distribution}.
+Therefore, we argue that the effectiveness of a <distribution> should be
+evaluated along two core dimensions: \textcolor{myred}{\textbf{<diversity>}}
+and \textcolor{myblue}{\textbf{<difficulty>}}. In the following sections, we
+study these two dimensions and introduce corresponding methods.
+
+% ----------------------------------------------------------------------------
+\section{Method for <Dimension 1, e.g. Diversity>: \methodA{}}
+\label{sec:method-1}
+% 【写作指南】方法章节组织(每章同理):
+%   1) 动机段: 为什么现有做法不行(1 段,带引用);
+%   2) 子节一: 核心表示 —— 先把"怎么度量"讲清楚(定义 + 公式 + 构造过程);
+%   3) 子节二: Algorithm —— 基于该表示的目标函数 + 选择/优化过程;
+%   4) 中间/末尾放一张方法总览图(figure* 双栏),正文引用它。
+% 公式规范: 每个符号首次出现解释一次; 用 \{eqnarray-free\} 单行 equation。
+
+The first key dimension is \textcolor{myred}{\textbf{<diversity>}}. Existing
+works often measure it using surface representations such as <task
+descriptions>~\cite{example:key}. However, these representations do not
+necessarily reflect the actual abilities that models need to learn. Therefore,
+we characterize <diversity> from the perspective of \emph{<ability diversity>},
+and propose \textbf{\methodA{}} to select a compact and complementary subset.
+Figure~\ref{fig:methodology-overview} shows the complete pipeline.
+
+\subsection{Representation: Building <Profiles>}
+\label{sec:rep}
+% 【写作指南】表示学习小节:
+%   - 数据来源: 收集轨迹(注明模型与数量,强弱模型各半是常见招数);
+%   - 提取：用强模型(如 GPT-x)做标注/分解,注明人工质检来控制质量;
+%   - 聚合：合并同义、算频率、建图,得到每个 item 的 profile;
+%   - 结尾给出一个数量级结论(如 "we summarize 72 core abilities")。
+For each <item $e$>, we collect <40> <trajectories>: half from a weaker model
+and half from a stronger model~\cite{example:key}. Using models with different
+capability levels allows the pool to contain both successful strategies and
+failure patterns. We then use a strong annotation model to perform <ability
+segmentation>, pre-define the granularity with few-shot examples, and manually
+inspect outputs to filter low-quality labels. After aggregating and merging
+semantically equivalent abilities, each <item> is represented by a profile
+$P_e$ --- containing abilities, transition edges, and their frequencies ---
+with abilities divided into \textit{core} and \textit{soft} ones.
+
+\subsection{Algorithm: \methodA{}}
+\label{sec:alg-1}
+% 【写作指南】目标函数小节:
+%   给三个可加和的项,再合成 Gain,一句一句解释每一项的作用;
+%   符号表或公式内注释帮助审稿人,避免"黑箱公式"。
+For each candidate <item> $e$, the new coverage brought by adding it to the
+selected set $S$ is defined as:
+\[
+\mathrm{NewCoverage}(e, S)=\sum_{a \in C(e)\setminus C(S)} w_a,
+\]
+where $w_a$ is the weight of ability $a$ and $C(S)$ is the union of abilities
+already covered. We also penalize redundancy (similarity between profiles) and
+conflict (negative gradient cosine similarity):
+\[
+\mathrm{Redundancy}(e,S)=\max_{e' \in S} \mathrm{sim}(P_e, P_{e'}),
+\qquad
+\mathrm{Conflict}(e,S)=\max_{e' \in S} \max(0, -\cos(g_e,g_{e'})),
+\]
+where $\mathrm{sim}(\cdot,\cdot)$ is the weighted profile similarity, and
+$g_e$ denotes the training gradient of environment $e$. Finally, in each
+selection step, the gain is:
+\[
+\mathrm{Gain}(e \mid S) = \lambda_1 \mathrm{NewCoverage}(e,S)
+- \lambda_2 \mathrm{Redundancy}(e,S) - \lambda_3 \mathrm{Conflict}(e,S),
+\]
+with $\lambda_1,\lambda_2,\lambda_3$ controlling the relative weights. The
+algorithm starts from an empty set and greedily adds the item with the highest
+gain until all core abilities are covered.
+
+% 双栏总览图(方法图,通常横跨两栏):
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\linewidth]{example-image-golden} % TODO 换成方法总览图
+  \caption{An overview of our method for <task>.
+  %\draftnote{图注元素: 左上/右/下各面板做什么,一句话说清}
+  }
+  \label{fig:methodology-overview}
+  \vspace{-15pt}
+\end{figure*}
+
+% ----------------------------------------------------------------------------
+\section{Method for <Dimension 2, e.g. Difficulty>: \methodB{}}
+\label{sec:method-2}
+
+The experiments in Section~\ref{sec:find-3} show that the bottleneck of
+<agents> comes more from <bottleneck 1> and <bottleneck 2>. Based on this, we
+design several <scaffolds/harnesses> to help models overcome the bottlenecks.
+We evaluate their effect in Table~\ref{tab:harness-table}: with scaffold
+assistance, the model can solve more instances, providing more reliable
+training signals.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{0.95}
+% 带跨列分组的表(booktabs + cmidrule 标准用法):
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\multirow{2}{*}{\textbf{Scaffold}}
+& \multicolumn{2}{c}{\textbf{Group 1}}
+& \multicolumn{2}{c}{\textbf{Group 2}}
+& \multicolumn{2}{c}{\textbf{Avg.}} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(l){6-7}
+& \textbf{ST} & \textbf{MT} & \textbf{ST} & \textbf{MT} & \textbf{ST} & \textbf{MT} \\
+\midrule
+None     & 13.1 & 11.9 & 13.8 & 9.5  & 13.5 & 10.7 \\
+Text Obs.& 28.2 & 18.7 & 30.6 & 17.1 & 29.4 & 17.9 \\
+\rowcolor{gray!12}
+\textbf{Full} & \textbf{30.5} & \textbf{20.3} & \textbf{32.9} & \textbf{21.4} & \textbf{31.7} & \textbf{20.9} \\
+\bottomrule
+\end{tabular}
+\caption{<The effects of different scaffolds. ST/MT denote ....>}
+\label{tab:harness-table}
+\vspace{-10pt}
+\end{table}
+
+\subsection{<Outer Curriculum: Weakening the Scaffold>}
+\label{sec:outer}
+% 【写作指南】给"课程/难度轴"第一层:
+%   定义离散级别(如 H0~H4)、给定每级的配置表(放附录)、
+%   给出采样分布公式(指数衰减避免分布突移与遗忘)。
+We divide the outer axis into five difficulty levels $H_0$ to $H_4$: $H_0$
+corresponds to full scaffolds; as the level increases, scaffolds are gradually
+removed; $H_4$ retains only basic information. Table~\ref{tab:config-table} in
+Appendix summarizes the scaffolds at each level. In practice, samples are not
+always generated from the current frontier $r_e$; instead, earlier levels are
+also sampled to avoid abrupt distribution shifts:
+\[
+h \sim D_e(h \mid r_e), \qquad
+w_h = \exp\big(-\alpha (r_e-h)\big),
+\quad
+D_e(h \mid r_e) = (1-p_{\mathrm{cur}}) \frac{w_h}{\sum_{j<r_e} w_j},
+\quad h<r_e.
+\]
+
+\subsection{<Inner Curriculum: Instance-Scale Progression>}
+\label{sec:inner}
+% 【写作指南】给"课程/难度轴"第二层:
+%   定义 scale level 及其与环境参数分布的对应;采样用滑动窗口
+%   (避免卡在最难、也避免退化到最易);推进条件用阈值。
+For each <item> $e$, we define state-scale levels $\{0,1,\ldots,S_e\}$; a level
+$s$ corresponds to a range of environment-specific parameters
+$\theta \sim Q_e(\theta \mid s)$. During training, each <item> independently
+maintains a current frontier $u_e$, and we sample $s$ from a sliding window:
+\[
+s \sim \mathrm{Uniform}\big(\{\ell_e,\ell_e+1,\ldots,u_e\}\big), \qquad
+\ell_e = \max(0, u_e - \Delta d).
+\]
+
+\subsection{Overall Algorithm}
+\label{sec:overall}
+% 【写作指南】整体算法小节:
+%   用"每个 item 独立维护课程状态 + 每次采样的三步(选 item -> 选层 -> 生成实例)"描述;
+%   渐进推进条件写成两行更新规则;伪代码放附录,正文只放更新规则。
+Each <item> $e$ independently maintains its curriculum state $(r_e, \ell_e,
+u_e)$. Each training sample is generated as follows: (1) sample $e \sim
+\mathcal{E}_{\mathrm{train}}$; (2) sample harness level $h \sim D_e(h \mid
+r_e)$; (3) sample scale level $s \sim \mathrm{Uniform}(\{\ell_e,\ldots,u_e\})$
+; (4) generate an instance according to $(e,h,s)$ and optimize the policy.
+
+The curriculum is updated hierarchically: when the model reaches the scale
+threshold $\tau_s$, advance the inner curriculum $u_e \leftarrow u_e + 1$;
+when $u_e$ reaches the target level and the harness threshold $\tau_h$ is
+satisfied, advance the outer curriculum $r_e \leftarrow r_e + 1$ and reset the
+scale. Pseudocode is provided in Algorithm~\ref{alg:curriculum} of the
+Appendix~\ref{appendix:alg}.
+
+% ----------------------------------------------------------------------------
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Experimental Setup}
+\label{sec:exp_setup}
+% 【写作指南】"实验设置"清单(每项 1~2 句):
+%   - 模型: 基础模型 + 型号; 训练算法(如 GRPO/PPO/DPO)与框架;
+%   - 数据: 来源、数量、拆分方式(ID / OOD);
+%   - 预算: 统一 compute budget(公平对比的命根子,一句话交代);
+%   - 指标: 每个指标一句话定义(若上表已解释则不需重复);
+%   - 对照组设计: 一个"名义上等价"的基线(如随机选K)必须有;
+%   - 其余细节全部指向附录。
+We conduct the main experiments on <BaseModel>-4B/8B-Instruct
+~\cite{example:key}. As a control baseline, we construct \textbf{Random-$K$}
+by sampling $K$ <items> evenly across human-annotated categories. We further
+evaluate the trained models on several general benchmarks of different types.
+All methods use the same total compute budget. Detailed settings are provided
+in Appendix~\ref{appendix:exp_details}.
+
+\subsection{Main Results}
+\label{sec:main_results}
+% 【写作指南】主结果写作模板: 每个方法一个加粗小标题段落
+% "Effect of <MethodName>.":
+%   1) 结果句(给表格引用 + 相对基线提升数字);
+%   2) 解读句(为什么提升/这个结果说明什么);
+%   3) 泛化句(换模型/换集合仍有效 -> 方法鲁棒)。
+% 大表横跨双栏,行用灰底标记完整方法,加 \colorbox 图例。
+\textbf{Effect of \methodA{}.}
+Training on the \methodA{}-selected subset outperforms both baseline
+Random-$K$ and the full set: it obtains a <X\%> relative gain over the base
+model, compared with <Y\%> for the full set (Table~\ref{tab:main}). This
+suggests that using more <items> is not always better, since large pools may
+contain redundant or conflicting members. \methodA{} selections also transfer
+to a larger model, achieving <a Z\%> relative gain on ID and <W\%> on OOD,
+indicating robustness.
+
+\textbf{Effect of \methodB{}.}
+\methodB{} further improves performance across settings. The strongest result
+combines \methodA{} and \methodB{}, achieving an average relative gain of
+<143.2\%> over the base model across ID/OOD groups and two model scales
+(Table~\ref{tab:main}). This shows that the two dimensions are not only
+important on their own, but also complementary. \methodB{} also improves
+Random-$K$, suggesting that difficulty scheduling can partially mitigate the
+instability caused by heterogeneous data.
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.8pt}
+\renewcommand{\arraystretch}{1.08}
+% 主结果大表(跨双栏): 行=方法, 列=分组的指标
+\resizebox{\textwidth}{!}{
+\begin{tabular}{lllcccccc}
+\toprule
+\multirow{2}{*}{\textbf{Model}}
+& \multirow{2}{*}{\textbf{Method}}
+& \multirow{2}{*}{\textbf{Split}}
+& \multicolumn{3}{c}{\textbf{ID}}
+& \multicolumn{3}{c}{\textbf{OOD}} \\
+\cmidrule(lr){4-6} \cmidrule(lr){7-9}
+& & & \textbf{ST} & \textbf{MT} & \textbf{Rel.} & \textbf{ST} & \textbf{MT} & \textbf{Rel.} \\
+\midrule
+\multirow{5}{*}{\textbf{4B}}
+& Base Model & Random  & 15.7 & 13.1 & 0.0 & 13.8 & 9.5 & 0.0 \\
+& Full Set   & Full    & 25.4 & 19.8 & 80.1 & 17.6 & 8.3 & 7.5  \\
+& Random-$K$ & Random  & 32.2 & 21.3 & 83.8 & 17.9 & 7.1 & 2.2  \\
+& \acell{\methodA{}} & \acell{\methodA{}} & \acell{37.7} & \acell{25.4} & \acell{150.6} & \acell{21.0} & \acell{12.2} & \acell{40.3} \\
+& \fcell{\textbf{\methodA{} + \methodB{}}} & \fcell{\methodA{}} & \fcell{\textbf{45.0}} & \fcell{\textbf{36.2}} & \fcell{\textbf{223.9}} & \fcell{\textbf{22.1}} & \fcell{\textbf{16.8}} & \fcell{\textbf{68.5}} \\
+\bottomrule
+\end{tabular}
+}
+\caption{
+Main results. ST denotes \todo{define the metric}; MT denotes \todo{define the metric}.
+Rel. is the relative gain over the corresponding base model.
+\colorbox{gray!25}{Gray rows} denote \textbf{our complete method}.
+}
+\label{tab:main}
+\end{table*}
+
+\subsection{Ablation Study}
+\label{sec:ablation}
+% 【写作指南】消融写作模板: 每个方法一段,
+%   句式: "Ablation on <Method>. We ablate two key components. As shown in
+%   Table~\ref{...}, removing component X degrades metric from A to B;
+%   removing Y degrades it to C. Both components are important."
+% 注意: 消融表用 4 列小表即可; 每个组件一句话结论,不要堆砌解释。
+\textbf{Ablation on \methodA{}.}
+\methodA{} consists of three key factors: coverage, redundancy and conflict
+control. We ablate the latter two separately (Table~\ref{tab:ablation-1}):
+removing redundancy control reduces the relative gain from <40.3\%> to
+<25.3\%>, while removing conflict control reduces it to <2.8\%>. These results
+show that both components are important, with conflict control especially
+critical.
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5.5pt}
+\renewcommand{\arraystretch}{1.02}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Method} & \textbf{\#Item} & \textbf{OOD-ST} & \textbf{OOD-MT} & \textbf{Rel.} \\
+\midrule
+Base Model           & -- & 13.8 & 9.5 & 0.0 \\
+\methodA{} w/o Redund. & 41 & 18.6 & 11.0 & 25.3 \\
+\methodA{} w/o Conflict & 34 & 18.5 & 6.8 & 2.8 \\
+\rowcolor{gray!12}
+\textbf{\methodA{}}   & \textbf{30} & \textbf{21.0} & \textbf{12.2} & \textbf{40.3} \\
+\bottomrule
+\end{tabular}
+\caption{<Results of ablation experiments on \methodA{}.>}
+\label{tab:ablation-1}
+\vspace{-10pt}
+\end{table*}
+
+\textbf{Ablation on \methodB{}.}
+We ablate the two axes of \methodB{} (Table~\ref{tab:ablation-2}): the
+scale-only curriculum brings a relative gain of <11.5\%>, the harness-only
+curriculum a larger <18.1\%>, and combining both achieves <27.7\%>. The two
+axes are complementary and jointly improve training.
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4.0pt}
+\renewcommand{\arraystretch}{1.02}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\multirow{2}{*}{\textbf{Method}} & \multicolumn{2}{c}{\textbf{ID}}
+& \multicolumn{2}{c}{\textbf{OOD}} & \multirow{2}{*}{\textbf{Rel.}} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+& \textbf{ST} & \textbf{MT} & \textbf{ST} & \textbf{MT} & \\
+\midrule
+Base Model     & 13.1 & 11.9 & 13.8 & 9.5 & -- \\
+\methodA{}             & 37.7 & 25.4 & 21.0 & 12.2 & 0.0 \\
+\methodA{} + Scale-only & 40.7 & 29.8 & 21.6 & 14.1 & 11.5 \\
+\methodA{} + Harness-only & 41.9 & 33.1 & 21.2 & 15.3 & 18.1 \\
+\rowcolor{gray!12}
+\textbf{\methodA{} + \methodB{}} & \textbf{45.0} & \textbf{36.2} & \textbf{22.1} & \textbf{16.8} & \textbf{27.7} \\
+\bottomrule
+\end{tabular}
+\caption{<Results of ablation experiments on \methodB{}.>}
+\label{tab:ablation-2}
+\vspace{-10pt}
+\end{table*}
+
+% ----------------------------------------------------------------------------
+\section{Related Works}
+\label{sec:related_works}
+% 【写作指南】相关工作组织(ACL/NeurIPS 惯例: 放实验之后):
+%   - 用 3~5 个主题聚类(如: 环境/数据构建; 质量验证; 多样性控制;
+%     难度分级与课程学习; 无监督环境设计),每主题一段;
+%   - 每段结构: 该方向的主流做法 + 引用 -> 一句批评/缺口 -> 引回本文
+%     ("In contrast, we ..." / "To bridge this gap, we ...");
+%   - 关键任务: 把审稿人可能引用的"最相关工作"一网打尽,并在 Related Works
+%     里明确区分自己的贡献(否则容易被指 missing citation)。
+We summarize the research most relevant to our core ideas, and provide more
+discussions in Appendix~\ref{appendix:more-related}.
+\textbf{<Theme 1>}. One line of work studies <A>~\cite{example:key}, focusing
+on <thing>. However, how to assess <gap> remains less systematically studied.
+\textbf{<Theme 2>}. Another line of work studies <B>~\cite{example:key}.
+Current methods often rely on <surface signals>, which makes it difficult to
+capture <the underlying factors>. To bridge this gap, we analyze <dim 1> and
+<dim 2> separately and propose corresponding methods.
+
+% ----------------------------------------------------------------------------
+\section{Conclusion}
+\label{sec:conclusion}
+% 【写作指南】结论 3~4 句,严格对应摘要的反向:
+%   发现句 -> 提出方法句 -> 实验结论句(可带数字) -> 一句展望(可选)。
+% 不要再引入新的符号/方法/结果。
+In this paper, we show that <scaling> is not always effective for <task>. Our
+analyses reveal that the effectiveness of a <distribution> depends on both
+<dim 1> and <dim 2>. Based on this insight, we propose \methodA{} to
+construct <diverse subsets>, and \methodB{} specific to <our setting>.
+Experiments demonstrate that \methodA{} and \methodB{} consistently improve
+<training>.
+
+% ----------------------------------------------------------------------------
+\section*{Limitations}
+% 【写作指南】ACL/NeurIPS 近年强制要求。诚实地写 3 条:
+%   预算/资源限制、评估范围限制、方法成本限制(如额外离线计算)。
+%   每一条句式: "Due to <constraint>, we ... Future work can ..."
+%   审稿人对"过度防御性限制"评价负面,写真实约束即可。
+%
+% Although we have conducted extensive experiments, there are still some
+% aspects that need improvement. First, due to cost constraints, ...
+% Second, due to limited computational resources, ... Third, <our method>
+% requires additional offline computation compared with ...
+% Future work can further validate <our findings> under larger budgets.
+
+% ----------------------------------------------------------------------------
+\section*{Ethics and Artifact Use Statement}
+% 【写作指南】ACL 强制声明,子块列表:
+%   Potential risks / Artifacts, licenses, and intended use /
+%   Data privacy and content safety / Use of AI assistants。
+\textbf{Potential risks.}
+<Describe risks and how you mitigate them in controlled environments.>
+
+\textbf{Artifacts, licenses, and intended use.}
+We properly cite all assets and adhere to their licenses and terms of use.
+
+\textbf{Data privacy and content safety.}
+<Declare whether real-user data is involved.>
+
+\textbf{Use of AI assistants.}
+<Declare LLM usage in annotation and writing, and confirm results unchanged.>
+
+% 致谢(如需要):
+%\section*{Acknowledgments}
+
+% 参考文献(custom.bib 里的条目就是 bgkey 引文;顶会通常用 natbib 著者-年份):
+\bibliography{custom}
+
+% ============================================================================
+% 附录
+% ============================================================================
+\appendix
+
+% --- 附录组织建议 ---------------------------------------------------------
+% 1. More Related Works(正文放不下 & 需要区分贡献的相关工作合集)
+% 2. Experiment Details(type 设置: 训练超参、评估细节、标注流程)
+% 3. Method Details(公式推导、伪代码、配置表、示例/案例)
+% 4. More Experimental Results(转移矩阵、扩展预算、跨架构验证、训练曲线)
+% 5. Prompts(LLM 标注 prompt 全文,近年审稿人常要求附上)
+% --------------------------------------------------------------------------
+
+\section{More Related Works}
+\label{appendix:more-related}
+In this appendix, we provide a detailed review of <areas>~\cite{example:key}.
+
+\subsection{<Sub-area 1>}
+Recent research on <topic>~\cite{example:key} has gradually shifted from
+static datasets to dynamic interactive environments. <Continue with
+category-wise discussion, one paragraph per sub-area.>
+
+\section{Experiment Details}
+\label{appendix:exp_details}
+
+\subsection{General Settings}
+\textbf{Training.}
+We use <BaseModel>~\cite{example:key} as the base model for training. To
+ensure fair comparison, all runs use the same total number of training
+samples. We use <GRPO/PPO> as the training algorithm~\cite{example:key} and
+set the rollout group size to <16>. All training experiments are conducted on
+<4> \todo{HW} GPUs.
+
+\textbf{Evaluation.}
+We consider in-distribution (ID) and out-of-distribution (OOD) evaluation.
+ID uses unseen instances generated from training <types>. OOD uses <30>
+held-out <items> never seen during training. For each type, we generate
+<100> instances for evaluation. General benchmarks are evaluated with
+<lmms-eval>~\todo{state the eval tool and split}.
+
+\section{Details of \methodA{}}
+% 【写作指南】方法细节附录的常见子节:
+%   1) 数据/标注流程的精确数量(轨迹数、实例数、质检标准);
+%   2) 表示构造的阈值(频率过滤线、权重设置);
+%   3) 超参表(\lambda 等的取值)与实现备注。
+\subsection{Data Collection and Annotation}
+We first use <models> to generate <20> trajectories per <item>. For atomic
+ability segmentation, we use <GPT-x> as the annotation model (prompt in
+Appendix~\ref{appendix:prompt}). Outputs are manually inspected to adjust the
+granularity.
+
+\subsection{Implementation Settings}
+Our selection method computes the utility of each candidate based on three
+factors. We set $\lambda=1$ for all weights. For redundancy, the weight of a
+core ability vector is its frequency, while soft-ability and edge vectors are
+$0.3\times$ their frequencies.
+
+\section{Details of \methodB{}}
+\label{appendix:alg}
+\subsection{Pseudocode}
+% 伪代码模板(algpseudocode)。\todo{替换为你的算法}
+\begin{algorithm}[t]
+\caption{<Your Algorithm Name>}
+\label{alg:curriculum}
+\begin{algorithmic}[1]
+\Require Training set $\mathcal{E}_{\mathrm{train}}$
+\Require Sampling distribution $D_e$ and range $[\ell_e, u_e^\star]$, $\ell_e = 0$
+\Require Thresholds $\tau_{\mathrm{inner}}$ and $\tau_{\mathrm{outer}}$
+\State Initialize $r_e=0$ and $u_e=\ell_e$ for each $e \in \mathcal{E}_{\mathrm{train}}$
+\For{each training step}
+    \State Sample $e \sim \mathcal{E}_{\mathrm{train}}$
+    \State Sample $h \sim D_e(h \mid r_e)$
+    \State Sample $s \sim \mathrm{Uniform}(\{\ell_e,\ldots,u_e\})$
+    \State Generate an instance with $(e,h,s)$ and update the policy
+    \State Estimate recent performance $p_e$ on scale $u_e$
+    \If{$p_e > \tau_{\mathrm{inner}}$}
+        \State $u_e \leftarrow \min(u_e+1, u_e^\star)$
+    \EndIf
+    \If{$u_e = u_e^\star$ and $p_e > \tau_{\mathrm{outer}}$}
+        \State $r_e \leftarrow r_e + 1$; reset $u_e \leftarrow \ell_e$
+    \EndIf
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Configuration Tables}
+% 正文引用了本表(见 Section~\ref{sec:outer} 的 Table~\ref{tab:config-table});
+% 把每个难度级别下可用的配置列成表,是"级别表"的标准做法。
+\begin{table}[t]
+\centering
+\small
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{c|cccc|c}
+\toprule
+Level & Text Obs. & Text State & Text Hint & Rule & Basic Info. \\
+\midrule
+$H_0$ & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+$H_1$ & -- & \checkmark & \checkmark & \checkmark & \checkmark \\
+$H_2$ & -- & -- & \checkmark & \checkmark & \checkmark \\
+$H_3$ & -- & -- & -- & \checkmark & \checkmark \\
+$H_4$ & -- & -- & -- & -- & \checkmark \\
+\bottomrule
+\end{tabular}
+}
+\caption{<Scaffold levels used in the outer curriculum.>}
+\label{tab:config-table}
+\end{table}
+
+% 跨页长表模板(附录常用,需 \clearpage\onecolumn ... \twocolumn 过渡):
+% \clearpage\onecolumn
+% \begin{longtable}{p{0.2\textwidth} p{0.12\textwidth} p{0.62\textwidth}}
+%   <表头与 endfirsthead/endhead/endfoot/endlastfoot 分节>
+% \end{longtable}
+% \clearpage\twocolumn
+% 详见 README 中"附录长表"一节。
+
+\section{More Experimental Results}
+\label{appendix:more-results}
+% 【写作指南】把正文放不下的完整结果放这里:
+%   完整转移矩阵、扩展预算实验(排除"预算不够"的confound)、
+%   跨架构/跨模型验证、与更多 baseline 的对比表、训练曲线。
+% 每小节: 1~2 句动机 + 表/图 + 一句结论。
+This section provides additional results for Section~\ref{sec:main_results}.
+
+\subsection{Expanded-Budget Experiments}
+Our main experiments use a fixed total budget. To control for the potential
+confound that scaling reduces per-<item> samples, we conduct expanded-budget
+experiments where each <item> is assigned a fixed number of samples and the
+total budget grows linearly. Performance remains non-monotonic even under the
+expanded budget, confirming that the degradation is not explained by
+insufficient per-<item> samples.
+
+\subsection{Comparison with <Existing> Baselines}
+To isolate the contribution of our method, we compare with recent baselines
+<RLVE, VCRL, ...>~\cite{example:key}. All methods use the same subset and the
+same total budget. \methodB{} achieves the best performance across all
+settings; improvements are particularly pronounced on <multi-turn> tasks.
+
+\subsection{Training Curves}
+This section illustrates the effectiveness of our <curriculum>. We train a
+model on a single <item> and visualize the recent success rate as training
+progresses. The shaded regions represent different <stages>, showing an
+adaptive learning process.
+
+\section{Prompt for <Annotation>}
+\label{appendix:prompt}
+% 【写作指南】LLM prompt 附录: 全文贴 system prompt + 指令 + 输出格式,
+% 用 \begin{table*}[h] + minipage 排版(参考原论文 "Prompt for Atomic
+% Ability Annotation" 的排版方式)。若用 AI 辅助标注,这也是
+% "Use of AI assistants" 声明的支撑材料。
+This appendix presents the prompt used to annotate <data>.
+\begin{table*}[h]
+\caption{<System prompt for annotation.>}
+\label{tab:annotation-prompt}
+\centering
+\small
+\begin{tabular}{p{0.97\linewidth}}
+\toprule
+\underline{\textbf{Prompt}} \\
+\vspace{-1mm}
+\begin{minipage}{0.97\linewidth}
+\raggedright
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+<paste your full prompt here>
+\end{minipage}
+\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\end{document}

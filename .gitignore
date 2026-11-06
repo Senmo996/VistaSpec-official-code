@@ -41,5 +41,6 @@ __pycache__/
 *.tar
 *.tar.gz
 *.zip
+!/paper/template/写作模板.zip
 dist/
 build/

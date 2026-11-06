@@ -1,0 +1,57 @@
+{
+  "imported_at": "2026-11-06T13:05:51+08:00",
+  "purpose": "User-selected writing template for this project; imported without manuscript drafting or compilation.",
+  "source_attachment": "/home/weiyiliang/.codex/attachments/ed67b12a-926b-4be6-96bb-dd64fec3bd32/写作模板.zip",
+  "archive": {
+    "path": "写作模板.zip",
+    "bytes": 298432,
+    "sha256": "46eddfa8f0d3dd41fc256d254e33d4ff51835dc1836660e3245999f01d93dc9f"
+  },
+  "archive_files": [
+    {
+      "path": "README.md",
+      "bytes": 6137,
+      "sha256": "e670db1516d7b6ea9fe211c3fff3ecae6f2b10de50fa20419e55d72c136178db"
+    },
+    {
+      "path": "acl.sty",
+      "bytes": 11615,
+      "sha256": "19dfeddc2c0e448f3926a0bef048a9db3f3611b46265b760caabd7ada4f361de"
+    },
+    {
+      "path": "acl_natbib.bst",
+      "bytes": 45186,
+      "sha256": "e332fd51dcea48e2a8a89754892c3cb99674a1cd70b527b661e9aaffc235e83c"
+    },
+    {
+      "path": "custom.bib",
+      "bytes": 2401,
+      "sha256": "b10048b4e5330358ac938ab049d78629299f331b1e474b24cac2a50069bc02ed"
+    },
+    {
+      "path": "main.tex",
+      "bytes": 41543,
+      "sha256": "4a9c2c95b64306447d61d5b74832e5a3e0da6e81c68d57c4db38dc67daf0602e"
+    },
+    {
+      "path": "main.pdf",
+      "bytes": 263176,
+      "sha256": "23ef1acc881021ea0ea30cf41277ebc3a7e435d6a8142906dadcc18620ca58a8"
+    }
+  ],
+  "local_changes": [
+    {
+      "path": "README.md",
+      "change": "Appended project navigation and import notes; preserved original template instructions.",
+      "imported_sha256": "9f5e561d3f618a881aae62a5c905fd045f758754d63f2580b6e07862ca06d338"
+    }
+  ],
+  "verification": {
+    "zip_crc_passed": true,
+    "source_archive_preserved": true,
+    "unchanged_files": 5,
+    "readme_original_content_preserved": true,
+    "latex_compiled": false,
+    "pdf_source": "Supplied in the original attachment."
+  }
+}

@@ -1,0 +1,5 @@
+method,condition,mean_length,ci95,unit
+eagle3,with_image,2.8314222694573363,"[2.786613468691791, 2.877853825866058]",accepted draft tokens per verification; root excluded
+eagle3,text_only,3.4933253829240116,"[3.375375296054659, 3.60319650055632]",accepted draft tokens per verification; root excluded
+dflash,with_image,2.5436579089054527,"[2.496754864964043, 2.5910149411934755]",accepted draft tokens per verification; root excluded
+dflash,text_only,3.1310322852532146,"[3.0129790548727713, 3.2393484154707703]",accepted draft tokens per verification; root excluded

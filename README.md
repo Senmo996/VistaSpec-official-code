@@ -28,6 +28,7 @@ python3 scripts/reproduction/bootstrap_reproduction.py plan
 
 ## 项目入口
 
+- [paper/](paper/README.md)：用户指定的 LaTeX 写作模板、两张预实验定稿图、图中数字的数据与验收、原因线索；写论文从这里开始。
 - [docs/](docs/README.md)：复现、实验协议、研究与写作资料；先读这里。
 - [repro/](repro/README.md)：可移植的固定协议、初态、依赖锁和历史上游补丁。
 - [sdbench/](sdbench/README.md)：统一请求、worker、解码后端和 Agent 控制器。

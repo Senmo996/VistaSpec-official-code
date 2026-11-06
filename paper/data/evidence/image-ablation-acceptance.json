@@ -1,0 +1,243 @@
+{
+ "run_tag": "20261106-115747-image-ablation-independent-acceptance",
+ "run_type": "debug",
+ "check_passed": true,
+ "exit_code": 0,
+ "finished_at": "2026-11-06T12:04:15.553648+08:00",
+ "logs": {
+  "log": "outputs/logs/profile/debug/20261106-115747-image-ablation-independent-acceptance.log"
+ },
+ "raw_results": "outputs/experiments/debug/balrog-image-ablation/20261106-115747-image-ablation-independent-acceptance/results/acceptance.json",
+ "conclusion": "Accepted. 6306/6306 raw responses revalidated against frozen requests with the stop rule (0 problems); run combined rows identical (0 differences); with-image source reproduction 3153/3153; 3 method-disagreement turns (0.29%, limit 10) excluded; fresh 10000-replicate bootstraps equal the earlier audit in every scope. Preregistered rule met: both full and both-AR-EOS intervals exceed 1 for EAGLE-3 and DFlash on decode speedup ratio and accepted length ratio.",
+ "primary": {
+  "eagle3": {
+   "decode_speedup_ratio": {
+    "all_complete": {
+     "point": 1.1928,
+     "ci95": [
+      1.1612,
+      1.222
+     ],
+     "verdict": "text_only_better"
+    },
+    "both_ar_eos": {
+     "point": 1.0767,
+     "ci95": [
+      1.0591,
+      1.0944
+     ],
+     "verdict": "text_only_better"
+    },
+    "same_physical_pair": {
+     "point": 1.2027,
+     "ci95": [
+      1.1671,
+      1.2346
+     ],
+     "verdict": "text_only_better"
+    },
+    "same_pair_both_ar_eos": {
+     "point": 1.0788,
+     "ci95": [
+      1.0597,
+      1.0978
+     ],
+     "verdict": "text_only_better"
+    }
+   },
+   "accepted_length_ratio": {
+    "all_complete": {
+     "point": 1.2338,
+     "ci95": [
+      1.1935,
+      1.2719
+     ],
+     "verdict": "text_only_better"
+    },
+    "both_ar_eos": {
+     "point": 1.0835,
+     "ci95": [
+      1.06,
+      1.1071
+     ],
+     "verdict": "text_only_better"
+    },
+    "same_physical_pair": {
+     "point": 1.2473,
+     "ci95": [
+      1.2015,
+      1.2892
+     ],
+     "verdict": "text_only_better"
+    },
+    "same_pair_both_ar_eos": {
+     "point": 1.0867,
+     "ci95": [
+      1.0616,
+      1.1116
+     ],
+     "verdict": "text_only_better"
+    }
+   }
+  },
+  "dflash": {
+   "decode_speedup_ratio": {
+    "all_complete": {
+     "point": 1.1911,
+     "ci95": [
+      1.1584,
+      1.2222
+     ],
+     "verdict": "text_only_better"
+    },
+    "both_ar_eos": {
+     "point": 1.0758,
+     "ci95": [
+      1.0583,
+      1.0932
+     ],
+     "verdict": "text_only_better"
+    },
+    "same_physical_pair": {
+     "point": 1.201,
+     "ci95": [
+      1.1639,
+      1.2345
+     ],
+     "verdict": "text_only_better"
+    },
+    "same_pair_both_ar_eos": {
+     "point": 1.0775,
+     "ci95": [
+      1.058,
+      1.0967
+     ],
+     "verdict": "text_only_better"
+    }
+   },
+   "accepted_length_ratio": {
+    "all_complete": {
+     "point": 1.2309,
+     "ci95": [
+      1.1874,
+      1.2727
+     ],
+     "verdict": "text_only_better"
+    },
+    "both_ar_eos": {
+     "point": 1.0757,
+     "ci95": [
+      1.0519,
+      1.0996
+     ],
+     "verdict": "text_only_better"
+    },
+    "same_physical_pair": {
+     "point": 1.245,
+     "ci95": [
+      1.1957,
+      1.2903
+     ],
+     "verdict": "text_only_better"
+    },
+    "same_pair_both_ar_eos": {
+     "point": 1.0784,
+     "ci95": [
+      1.0523,
+      1.1045
+     ],
+     "verdict": "text_only_better"
+    }
+   }
+  }
+ },
+ "coverage": {
+  "planned_turns": 1051,
+  "analysed_turns": 1048,
+  "excluded_turns": 3,
+  "incomplete_turns": 0,
+  "method_mismatch_turns": [
+   "20261023-112628-balrog-paired-formal-84bad9:ar:babyai-goto-13-s203924718:14",
+   "20261026-091026-screening-capacity-recovery-cd0dc3:ar:babyai-goto-screen-059-s898639495:3",
+   "20261026-091026-screening-capacity-recovery-cd0dc3:ar:babyai-pickup-screen-017-s1211677031:6"
+  ]
+ },
+ "workload": {
+  "with_image": {
+   "ar_outputs": 1051,
+   "mean_input_tokens": 2571.1341579448144,
+   "mean_output_tokens": 685.0247383444339,
+   "stop_reasons": {
+    "eos": 1051
+   },
+   "protocol_valid_fraction": 0.9581351094196003,
+   "mean_tail_repetition": 0.006723621114790177,
+   "tail_repetition_at_least_half": 0
+  },
+  "text_only": {
+   "ar_outputs": 1051,
+   "mean_input_tokens": 625.2102759276879,
+   "mean_output_tokens": 1162.2844909609896,
+   "stop_reasons": {
+    "length": 31,
+    "eos": 897,
+    "repetition": 123
+   },
+   "protocol_valid_fraction": 0.8506184586108468,
+   "mean_tail_repetition": 0.07360958983031142,
+   "tail_repetition_at_least_half": 53
+  }
+ },
+ "disagreements": [
+  {
+   "request_id": "20261023-112628-balrog-paired-formal-84bad9:ar:babyai-goto-13-s203924718:14/text_only",
+   "method": "eagle3",
+   "first_difference": 4421,
+   "ar_tokens": 7092,
+   "sd_tokens": 8192,
+   "ar_stop": "repetition",
+   "sd_stop": "length",
+   "same_pair": true
+  },
+  {
+   "request_id": "20261026-091026-screening-capacity-recovery-cd0dc3:ar:babyai-goto-screen-059-s898639495:3/text_only",
+   "method": "eagle3",
+   "first_difference": 1022,
+   "ar_tokens": 1375,
+   "sd_tokens": 1116,
+   "ar_stop": "eos",
+   "sd_stop": "eos",
+   "same_pair": false
+  },
+  {
+   "request_id": "20261026-091026-screening-capacity-recovery-cd0dc3:ar:babyai-goto-screen-059-s898639495:3/text_only",
+   "method": "dflash",
+   "first_difference": 1022,
+   "ar_tokens": 1375,
+   "sd_tokens": 1116,
+   "ar_stop": "eos",
+   "sd_stop": "eos",
+   "same_pair": true
+  },
+  {
+   "request_id": "20261026-091026-screening-capacity-recovery-cd0dc3:ar:babyai-pickup-screen-017-s1211677031:6/text_only",
+   "method": "eagle3",
+   "first_difference": 3727,
+   "ar_tokens": 7360,
+   "sd_tokens": 8192,
+   "ar_stop": "repetition",
+   "sd_stop": "length",
+   "same_pair": true
+  },
+  {
+   "request_id": "20261026-091026-screening-capacity-recovery-cd0dc3:ar:babyai-pickup-screen-017-s1211677031:6/text_only",
+   "method": "dflash",
+   "first_difference": 3727,
+   "ar_tokens": 7360,
+   "sd_tokens": 8192,
+   "ar_stop": "repetition",
+   "sd_stop": "length",
+   "same_pair": true
+  }
+ ]
+}

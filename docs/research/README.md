@@ -1,5 +1,7 @@
 # 研究规划
 
+> 2026-11-06 产物整理：只保留论文用图（[../../paper/README.md](../../paper/README.md)）的来源链路，其余运行已删除，下列文档中指向已删运行的链接因此失效。删除清单见 [../../outputs/logs/index/20261106-130223-paper-focused-cleanup/README.md](../../outputs/logs/index/20261106-130223-paper-focused-cleanup/README.md)。
+
 本目录保存本项目的研究定位、研究问题、分阶段规划与各组实验的专题文档，用于把研究想法细化为可执行的实验方案。外部研究现状与参考文献统一维护在[文献调研目录](../surveys/README.md)；实际实验记录与产物按[项目规范](../../AGENTS.md)归入 `outputs/`，专题文档通过路径引用。
 
 ## 组织方式
