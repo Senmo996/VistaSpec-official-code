@@ -1,91 +1,99 @@
 % Draft of Preliminaries 2.3 / 2.4 (why SD gains drop in multimodal agents).
 % Evidence, sources and every number: docs/research/agent-sd-cause-analysis.md.
 % Figures: paper/figures/fig3-token-sources.pdf, paper/figures/fig4-history-and-window.pdf.
+% Style: docs/writing/paper-writing-rules.md, rule 4.
 
-\subsection{Why Do Drafters Fall Behind in Multimodal Agents?}
+\subsection{Visual Content and Growing History Both Weaken the Drafter}
 \label{sec:find-3}
 
-We trace the loss to two bottlenecks that act on different time scales: images change \emph{what} the
-target writes, and the growing multimodal history changes \emph{how well} the drafter can use its context.
+Finally, we analyze why drafters fall behind in multimodal agents. We find that the loss stems from two
+bottlenecks that act on different time scales. The first is that images change what the target model
+writes. The second is that the growing multimodal history makes the drafter worse at using its context.
 
-\paragraph{Images shift generation toward content the drafter cannot copy.}
-We split every output token of the image-ablation replay (Section~\ref{sec:find-1}) by where it can be
-found: in the textual prompt, earlier in the same reply, or nowhere (\emph{novel}). On turns where both
-conditions end normally, the drafter predicts each kind of token equally well with and without images
-(Figure~\ref{fig:token-sources}b): 86.6\% vs.\ 86.5\% for prompt copies and 64.1\% vs.\ 64.8\% for
-novel tokens with EAGLE-3. What changes is the mix (Figure~\ref{fig:token-sources}a): with images,
-novel tokens rise from 46.8\% to 50.5\% of the output, and this shift alone accounts for about half of
-the acceptance gap (48\% for EAGLE-3, 47\% for DFlash). The extra content describes the screen:
-\texttt{image} (1{,}685 vs.\ 0 occurrences), \texttt{triangle} (the agent icon; 1{,}105 vs.\ 0),
-\texttt{cell}, \texttt{grid} and \texttt{bottom} appear almost only when the image is present. These
-tokens are grounded in pixels rather than in any text the drafter can copy, and the gap is already
-present at the first turn, when the context holds a single image.
+For the first bottleneck, we ask whether images make each token harder to predict or change which tokens
+the target model writes. To answer this, we split every output token of the image-ablation replay in
+Section~\ref{sec:find-1} by where it can be found: in the text of the prompt, earlier in the same reply, or
+nowhere. We call the last kind \emph{novel} and use the turns where both conditions end normally. As shown
+in Figure~\ref{fig:token-sources}, the drafter predicts each kind of token about equally well with and
+without images. With EAGLE-3, it predicts 86.6\% versus 86.5\% of prompt copies and 64.1\% versus 64.8\% of
+novel tokens. What changes is the mix: with images, novel tokens rise from 46.8\% to 50.5\% of the output.
+This shift alone accounts for about half of the acceptance gap: 48\% for EAGLE-3 and 47\% for DFlash. The
+extra tokens describe the screen. The word ``image'' appears 1{,}685 times with images and never without
+them, and ``triangle'', which names the agent icon, appears 1{,}105 times versus never. The words ``cell'',
+``grid'' and ``bottom'' likewise appear almost only when the image is present. These tokens come from pixels
+rather than from any text the drafter can copy, and the gap is already present at the first turn, when the
+context holds a single image. This indicates that images reduce acceptance mainly by changing what the
+target model writes, not by making the drafter worse at the same tokens.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{figures/fig3-token-sources.pdf}
-  \caption{Output tokens of the image-ablation replay grouped by source (Gemma~4 12B, EAGLE-3; turns
-  where both conditions end with EOS). (a) With images, more tokens are novel, i.e.\ found neither in
-  the prompt nor earlier in the reply. (b) The drafter predicts each kind of token equally well in both
-  conditions; novel tokens are the hardest.}
+  \caption{Output tokens of the image-ablation replay grouped by source, for Gemma~4 12B with EAGLE-3 on
+  turns where both conditions end with an end-of-sequence token. Bars on the left axis give the share of
+  output tokens; novel tokens are found neither in the prompt nor earlier in the reply. Diamonds on the right
+  axis give the share of each kind of token that the drafter predicts.}
   \label{fig:token-sources}
   \vspace{-10pt}
 \end{figure}
 
-\paragraph{A growing history makes the drafter worse at using its context.}
-For HiViS on BALROG, we replay the same requests with the full interaction history and with only the
-current observation. With full history, the accepted length falls by 18.5\% from the first eight turns
-to the last sixteen (95\% CI $[-22.3, -14.5]$) as the input grows from about 1.2k to 13k tokens; with
-only the current observation, it stays flat ($-0.3\%$, Figure~\ref{fig:history}a). Harder outputs do not
-explain the drop: on 441 reply pairs whose output tokens are identical early and late in the same task,
-the accepted length still falls from 4.86 to 3.59 and the speedup from 2.45$\times$ to 1.76$\times$.
-Late replies are in fact easier to copy, as 94\% of their tokens appear verbatim in the history (82\%
-early), yet the drafter predicts these tokens less often (80.3\% vs.\ 84.8\%). About three quarters of
-the speedup loss comes from shorter accepted drafts; the rest comes from per-cycle costs that grow faster
-than autoregressive decoding with context length.
-
-\paragraph{Reading less history restores acceptance.}
-If the long history is the cause, the drafter should recover when it reads less of it. We keep the target
-unchanged and let the drafter attend only to its first 1{,}024 positions and the most recent 3{,}072
-(\emph{4k window}) or 1{,}024 (\emph{2k window}), roughly the length of its multimodal training samples.
-Verification still uses the full context, so outputs remain identical to autoregressive decoding. On late
-BALROG turns (about 14k input tokens), the 4k window raises the accepted length from 3.61 to 4.56,
-matching early turns (4.57; task-paired difference $-0.2\%$, 95\% CI $[-2.8, +2.2]$), and the decode
-speedup from 1.56$\times$ to 1.84$\times$ (Figure~\ref{fig:history}b). The remaining speed gap is the
-per-cycle cost of verifying against a long context, which the window does not remove.
-
-\paragraph{Past images hurt the drafter even when it cannot see them.}
-Sokoban is more visual: each image adds 196 visual tokens, and late turns carry about 6k of them. Here
-the window helps less (2.69 to 3.17 with the 2k window, vs.\ 4.16 early; Figure~\ref{fig:history}c),
-although 96\% of late output tokens again appear verbatim in the history. HiViS hides visual tokens from
-the drafter, but the drafter reads target features computed over the whole multimodal context. We
-therefore remove only the past images from late requests and keep all text and the current image. 155 of
-160 replies stay token-identical, and on exactly these replies the accepted length rises by 30.7\% (95\%
-CI $[27.3, 34.4]$, all 39 tasks improve). Combined with the 2k window, it reaches 4.21, back to the
-early-turn level. Accumulated visual history thus degrades drafting on top of context length, a cost
-specific to multimodal agents.
-
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig4-history-and-window.pdf}
-  \caption{(a) HiViS accepted length on BALROG by interaction turn, with the full history or only the
-  current observation. (b,c) Late turns with a draft-only attention window: the drafter attends to its
-  first 1k and last 3k (\emph{4k window}) or 1k (\emph{2k window}) positions while the target keeps the
-  full context, so outputs are unchanged. (c) also removes past images from Sokoban requests (text history
-  and current image kept; 155 of 160 replies unchanged). Labels give the accepted length and the decode
-  speedup over autoregressive decoding.}
+  \caption{(a) HiViS accepted length on BALROG by turn, with the full history or only the current
+  observation. (b,c) Late turns with a draft-only attention window: the drafter attends to its first 1k
+  positions plus its last 3k, the \emph{4k window}, or plus its last 1k, the \emph{2k window}, while the
+  target model keeps the full context. (c) also removes past images from Sokoban requests while keeping the
+  text history and the current image. Labels give the accepted length and the decode speedup over
+  autoregressive decoding.}
   \label{fig:history}
 \end{figure*}
+
+For the second bottleneck, we ask whether the growing history itself hurts the drafter. We replay the same
+HiViS requests on BALROG twice: with the full interaction history and with only the current observation. As
+shown in Figure~\ref{fig:history}a, with the full history the accepted length falls by 18.5\% from the first
+eight turns to the last sixteen, as the input grows from about 1.2k to 13k tokens. With only the current
+observation, it changes by just $-0.3\%$. Harder outputs do not explain the drop. On 441 reply pairs whose
+output tokens are identical early and late in the same task, the accepted length still falls from 4.86 to
+3.59, and the decode speedup from 2.45$\times$ to 1.76$\times$. Late replies are in fact easier to copy: 94\%
+of their tokens appear verbatim in the history, compared with 82\% early. Yet the drafter predicts these
+tokens less often, 80.3\% versus 84.8\%. About three quarters of the speedup loss comes from shorter
+accepted lengths, and the rest comes from per-cycle costs that grow faster than autoregressive decoding with
+context length. This suggests that the drafter becomes worse at using a long context.
+
+If the long history is the cause, the drafter should recover when it reads less of it. To test this, we
+keep the target model unchanged and let the drafter attend only to its first 1{,}024 positions and its most
+recent 3{,}072, which we call the \emph{4k window}, or its most recent 1{,}024, which we call the \emph{2k
+window}. Both are close to the length of its multimodal training samples. Verification still uses the full
+context, so the outputs stay identical to autoregressive decoding. On late BALROG turns, whose inputs reach
+about 14k tokens, the 4k window raises the accepted length from 3.61 to 4.56, as
+Figure~\ref{fig:history}b shows. This matches the early-turn value of 4.57, with a task-paired difference of
+only $-0.2\%$. The decode speedup rises from 1.56$\times$ to 1.84$\times$. The remaining speed gap is the
+per-cycle cost of verifying against a long context, which the window does not remove. This shows that on
+BALROG, reading a long history accounts for the whole loss in accepted length.
+
+We next ask whether the same holds on Sokoban, where images take up much more of the history. Each Sokoban
+image adds 196 visual tokens, and late turns carry about 6k of them. Here the window helps less. As
+Figure~\ref{fig:history}c shows, the 2k window raises the late-turn accepted length only from 2.69 to 3.17,
+against 4.16 in early turns, although 96\% of late output tokens again appear verbatim in the history.
+HiViS hides visual tokens from the drafter, but the drafter reads target features computed over the whole
+multimodal context. We therefore remove only the past images from late requests and keep all text and the
+current image. Of 160 replies, 155 stay token-identical. On exactly these replies, the accepted length rises
+by 30.7\%, and all 39 tasks improve. Combined with the 2k window, it reaches 4.21, back to the early-turn
+level. This shows that accumulated visual history degrades drafting on top of context length, a cost
+specific to multimodal agents.
 
 \subsection{From Accelerating Generation to Accelerating Interaction}
 \label{sec:converge}
 
-The findings share a cause: drafters are built for single-turn generation, where the needed information
-sits in a short textual context. A multimodal agent breaks both assumptions. Its replies describe what
-it sees, which the drafter cannot copy from text, and its context grows with every step, mostly with
-images, far beyond what the drafter was trained to read. Our research question is therefore:
-\textbf{how can a drafter stay accurate when the evidence it needs is visual and the context it must
-read keeps growing?} We study two dimensions: \textcolor{myred}{\textbf{visual grounding}}, giving the
-drafter compact evidence from the current observation, and \textcolor{myblue}{\textbf{multimodal history
-management}}, deciding which parts of a long multimodal history the drafter reads and limiting the
-influence of stale images. Both act only on the drafter, so decoding stays lossless.
+The preliminary experiments show that the key to accelerating multimodal agents is not merely a stronger
+drafter for single-turn generation, but a drafter that fits how agents interact. Existing drafters assume
+that the information they need sits in a short textual context. A multimodal agent breaks both assumptions.
+Its replies describe what it sees, which the drafter cannot copy from text. Its context grows with every
+step, mostly with images, far beyond what the drafter was trained to read. Thus our research question is:
+\textbf{how can a drafter stay accurate when the evidence it needs is visual and the context it must read
+keeps growing?} We argue that this question should be addressed along two dimensions. The first is
+\textcolor{myred}{\textbf{visual grounding}}, which gives the drafter compact evidence from the current
+observation. The second is \textcolor{myblue}{\textbf{multimodal history management}}, which decides which
+parts of a long multimodal history the drafter reads and limits the influence of stale images. Both act only
+on the drafter, so decoding stays lossless. In the following sections, we study these two dimensions and
+introduce corresponding methods.

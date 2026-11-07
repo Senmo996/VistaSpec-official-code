@@ -8,7 +8,7 @@
 
 为了不使用AI2D测试题调参，有限smoke和预热沿用已固定的ScienceQA validation8；它们只检查同一科学图文多选接口、完整解释/Final解析和两方法逐token一致性。AI2D的图片、问题/选项、答案范围、数据文件SHA及与开发图片不重叠已在零推理的数据审计中验证。独立保存public inputs和private scoring，答案不进入提示。新静态入口的17项CPU协议/汇总检查已通过，正式前还须同入口的16条GPU smoke退出0。
 
-[自动接续运行](../../outputs/experiments/formal/multimodal-agent-transfer/20261103-135742-ai2d-hivis-ar-single-turn-100-bc984e/README.md)于13:57启动，会话 `stage2-20261103-135742-ai2d-hivis-ar-single-turn-100-bc984e`。[实时状态](../../outputs/experiments/formal/multimodal-agent-transfer/20261103-135742-ai2d-hivis-ar-single-turn-100-bc984e/live.json)指向当前GPU验证或正式子运行，`results/gpu-smoke.json`、`results/formal100.json`保存各自日志和退出状态。正式100×2=200条响应，使用GPU0–5三组双卡，同一题两方法固定同物理卡组，顺序在卡组间轮换；此前BALROG继续使用GPU6–7。
+自动接续运行于13:57启动，会话 `stage2-20261103-135742-ai2d-hivis-ar-single-turn-100-bc984e`。实时状态指向当前GPU验证或正式子运行，`results/gpu-smoke.json`、`results/formal100.json`保存各自日志和退出状态。正式100×2=200条响应，使用GPU0–5三组双卡，同一题两方法固定同物理卡组，顺序在卡组间轮换；此前BALROG继续使用GPU6–7。
 
 [GPU smoke](../../outputs/experiments/smoke/multimodal-agent-transfer/20261103-135805-ai2d-hivis-balanced-static-8-0768af/summary.json)已退出0：16/16回复有效、8/8逐token对照一致，六个worker正常退出。[正式100题](../../outputs/experiments/formal/multimodal-agent-transfer/20261103-140018-ai2d-hivis-balanced-static-100-e75df6/README.md)于14:00:23实际启动；[run.json](../../outputs/experiments/formal/multimodal-agent-transfer/20261103-140018-ai2d-hivis-balanced-static-100-e75df6/run.json)记录版本、物理卡组及参数，[results](../../outputs/experiments/formal/multimodal-agent-transfer/20261103-140018-ai2d-hivis-balanced-static-100-e75df6/results/README.md)包含实时分组进度和原始周期，已核对三卡组均生成正式响应。输入含预热的最大长度661 token，远低于共同预留上下文预算。
 
@@ -16,7 +16,7 @@
 
 汇总报告正确数、格式有效数、模型/纯解码/总时间、解码吞吐、平均接受长度、接受率、相对AR加速；原始逐周期记录可用于与ScienceQA和BALROG的百分比进度曲线对照。采样包含共享图片，后续不确定性估计应考虑图像聚类；不同benchmark为不同测量时段，不能把绝对耗时差直接归因于任务领域。入口：[数据脚本](../../scripts/multimodal_transfer/prepare_stage2_ai2d.py)、[自动接续](../../scripts/multimodal_transfer/run_ai2d_experiment.py)、[共享静态运行器](../../scripts/multimodal_transfer/run_stage2_static.py)。
 
-这是第二个现象实验的权威方案，记录 2026-10-28 用户最新决定。它属于[研究规划](long-horizon-multimodal-agent-sd-plan.md)的第一步“现象验证”，不是该规划的第二步“原因分析”全部内容。第一组 Gemma 实验已完成，见[成功子集记录](success-conditioned-agent.md)。旧模型选择、thinking 要求和资源状态以本页对第二组的更新为准。
+这是第二个现象实验的权威方案，记录 2026-10-28 用户最新决定。它属于研究规划（文档已删除，见 git 提交 93e419b）的第一步“现象验证”，不是该规划的第二步“原因分析”全部内容。第一组 Gemma 实验已完成，见成功子集记录（文档已删除，见 git 提交 93e419b）。旧模型选择、thinking 要求和资源状态以本页对第二组的更新为准。
 
 **2026-10-29最新授权：直接采用实验一Gemma三方法均成功的固定100题开展实验二，不再要求Qwen重新筛满100成功。** 这100题已有Qwen/HiViS闭环轨迹，28成功、72失败全部保留；其他候选停止筛选。正式矩阵仍为AR、HiViS、HiViS＋ViSkip，FP32、TF32关闭、65535总上下文、每轮8192输出、无正式时限。ScienceQA固定test100已完成，继续复用；新增完整历史回放和去历史消融，同一输入的三方法必须逐token及停止条件一致。候选身份来自Gemma成功集，输入历史与标签来自真实Qwen轨迹，不输入Gemma答案或未来观测。
 
@@ -108,22 +108,22 @@ Explanation: 根据可见信息给出本轮选择的说明。
 - [MSD后端](../../sdbench/backends/msd.py)已接入统一worker，原生AR为`qwen-msd-native/ar`，共享自定义目标为`qwen-msd/ar,msd,msd_vskip`。目标及草稿严格加载、TF32关闭、三轴mRoPE位置保持；[补丁](../../repro/patches/MMSpec.patch)将原单图视觉特征旁路扩展到多图历史。
 - [8项真实随机小模型CPU检查](../../outputs/experiments/smoke/multimodal-agent-transfer/20261028-124930-msd-tiny-correctness-env-0baba5/summary.json)已全部通过、零跳过：原生/自定义AR与MSD/ViSkip逐token一致，包含不等长多图、强制触发门控、EOS/预算与抑制。先前误选系统Python而跳过8项的运行记为失败，未计作验收。
 - 首轮[完整7B检查](../../outputs/experiments/smoke/multimodal-agent-transfer/20261028-125228-msd-viskip-fp32-gpu-matrix-3016c6/README.md)16个请求均执行，但验收失败：原生/自定义AR四题全部一致，两条SD都出现偏差。原因是MMSpec自定义Qwen目标显式跳过eager模式的投机树分支遮罩。已在同一补丁补齐遮罩，并按真实KV前缀定位树列。
-- 修复后的[10项CPU验收](../../outputs/experiments/smoke/multimodal-agent-transfer/20261028-130807-msd-eager-tree-isolation-ff557c/summary.json)已全部通过，新增逐节点全logits对照独立因果路径，避免随机小模型仅比较argmax漏检。单图草稿隐藏状态/KV与未修改上游逐元素一致；[33项运行器回归](../../outputs/experiments/smoke/multimodal-agent-transfer/20261028-125948-msd-worker-runner-regression-corrected-c20761/summary.json)也通过。
+- 修复后的[10项CPU验收](../../outputs/experiments/smoke/multimodal-agent-transfer/20261028-130807-msd-eager-tree-isolation-ff557c/summary.json)已全部通过，新增逐节点全logits对照独立因果路径，避免随机小模型仅比较argmax漏检。单图草稿隐藏状态/KV与未修改上游逐元素一致；33项运行器回归也通过。
 - [当前完整7B重验](../../outputs/experiments/smoke/multimodal-agent-transfer/20261028-130921-msd-viskip-fp32-gpu-matrix-e29b96/README.md)已于13:10:03退出0：GPU0/2/4/6各一条路径，16个短请求、12项逐token对照全部通过，四个worker均退出0，显式说明和最终答案解析通过。最大128输出token；其中文本fixture按64-token诊断预算停止，不代表完整Agent任务成功。复用首轮已完成的资源SHA验收，并检查全部文件的inode、大小、mtime/ctime未变；不重复读取18GB权重。单卡短输入放置不预先决定正式长历史双卡方案。入口：[check_msd_backend.py](../../scripts/multimodal_transfer/check_msd_backend.py)。
-- [显式协议11项CPU检查](../../outputs/experiments/smoke/multimodal-agent-transfer/20261028-101638-visible-protocol-and-replay-ff25ac/summary.json)已通过；实际BALROG环境接线及容量检查已按下述运行启动。
+- 显式协议11项CPU检查已通过；实际BALROG环境接线及容量检查已按下述运行启动。
 - [双卡小模型检查](../../outputs/experiments/smoke/multimodal-agent-transfer/20261028-141322-msd-paired-placement-4e16dd/summary.json)两项通过；[双卡完整7B矩阵](../../outputs/experiments/smoke/multimodal-agent-transfer/20261028-141435-msd-viskip-paired-gpu-matrix-178225/summary.json)于14:15:35退出0，16响应、12项逐token对照和四条路径的显式最终值全部通过。目标第8层为双卡分界，视觉/嵌入/输出头与草稿在主卡；每请求后释放KV引用，不改变计算精度。
-- 新[Agent驱动CPU检查](../../outputs/experiments/smoke/multimodal-agent-transfer/20261028-142421-stage2-balrog-driver-cpu-corrected-cffbbc/summary.json)14项通过、零跳过；先前同名`tests`包遮蔽导致的导入失败保留为独立失败运行。
-- [真实多轮与容量检查](../../outputs/experiments/smoke/multimodal-agent-transfer/20261028-142440-msd-balrog-and-context-013ebd/README.md)于14:25启动。GPU0/1、2/3、4/5分别运行AR/MSD/MSD＋ViSkip容量阶梯，GPU6/7执行五类BALROG开发题（seed4242，每题最多8轮、每轮512输出），随后在同卡组回放两种SD并检查去历史输入。开发题不会进入正式100题。
+- 新Agent驱动CPU检查14项通过、零跳过；先前同名`tests`包遮蔽导致的导入失败保留为独立失败运行。
+- 真实多轮与容量检查于14:25启动。GPU0/1、2/3、4/5分别运行AR/MSD/MSD＋ViSkip容量阶梯，GPU6/7执行五类BALROG开发题（seed4242，每题最多8轮、每轮512输出），随后在同卡组回放两种SD并检查去历史输入。开发题不会进入正式100题。
 - 容量阶梯使用两张112×112开发观测、实际处理器输入4096/8192/12288/16384/24576/32728 token，先强制32输出；每方法首次OOM后停止加长并保存该worker真实退出码1。共同档位逐token一致后，在不超过8192的共同输入档强制实际生成8192 token，再次核对三方法输出；禁用EOS仅用于此容量诊断。该运行不直接启动正式筛选，需先检查容量/协议结果并冻结正式配置。
-- 上述联合检查的容量部分已完成：三方法4096/8192输入＋32输出均一致，首次OOM均为12288输入；随后8192输入＋8192实际输出全部完成、两项长输出对比逐token一致，三个压力worker均退出0。证据：[长输出对比](../../outputs/experiments/smoke/multimodal-agent-transfer/20261028-142440-msd-balrog-and-context-013ebd/results/stress-comparison.json)。这是两个112×112图像、32视觉token的负载下界，不是任意多图输入的绝对容量上限。
+- 上述联合检查的容量部分已完成：三方法4096/8192输入＋32输出均一致，首次OOM均为12288输入；随后8192输入＋8192实际输出全部完成、两项长输出对比逐token一致，三个压力worker均退出0。证据：长输出对比。这是两个112×112图像、32视觉token的负载下界，不是任意多图输入的绝对容量上限。
 - 联合检查整体仍为**failed**：其37个完整历史请求和5个去历史请求的84项AR/SD对照全部一致，但两类Baba开发题未遵守最终标记，未执行动作；BabyAI-goto完成任务，另两类BabyAI达到8轮开发上限。不得因容量通过将整个联合运行改为通过。
-- [明确列举合法最终行的修订检查](../../outputs/experiments/smoke/multimodal-agent-transfer/20261028-143324-balrog-explicit-final-reminder-a64067/summary.json)已于14:38:58通过：9响应、6对照和三worker退出均正常；列举所有合法值，不提供正确答案。公共`final_line_reminder()`用于统一追加当前轮格式要求，解析规则保持严格；不得容错执行格式不完整的动作。
-- [修订后的五游戏多轮检查](../../outputs/experiments/smoke/multimodal-agent-transfer/20261028-144238-balrog-visible-final-multiturn-fa7822/README.md)于14:42:38启动，GPU6/7，使用`repeat_final_lines=true`、每轮8192输出预留、总上下文16384，开发每题仍8轮。仍是smoke，该轮于14:54:35退出0：37个完整历史请求、5个去历史请求、84项AR/SD对比全部一致，五类游戏均无格式错误。开发8轮预算内只有BabyAI-goto成功，其他四题达到开发轮次上限；不当作正式成功率。
+- 明确列举合法最终行的修订检查已于14:38:58通过：9响应、6对照和三worker退出均正常；列举所有合法值，不提供正确答案。公共`final_line_reminder()`用于统一追加当前轮格式要求，解析规则保持严格；不得容错执行格式不完整的动作。
+- 修订后的五游戏多轮检查于14:42:38启动，GPU6/7，使用`repeat_final_lines=true`、每轮8192输出预留、总上下文16384，开发每题仍8轮。仍是smoke，该轮于14:54:35退出0：37个完整历史请求、5个去历史请求、84项AR/SD对比全部一致，五类游戏均无格式错误。开发8轮预算内只有BabyAI-goto成功，其他四题达到开发轮次上限；不当作正式成功率。
 - [ScienceQA数据准备](../../outputs/experiments/smoke/multimodal-agent-transfer/20261028-144339-scienceqa-data-freeze-12a88e/summary.json)于14:44:43退出0。官方JSON提交`2cbf8318e07b9ece895bb2ae605e71e38d623264`，HF revision `f18b0a70359ebfb41f658fd564208d0355b013f4`；test的2017个有图ID按数值排序再用seed1234抽100，validation独立抽8。[数据及哈希入口](../../outputs/data/scienceqa/stage2-f18b0a70359e-12a88e/manifest.json)。首轮数据准备因同文异图题的歧义ID而失败；复用已校验parquet，对歧义项从官方S3 ZIP按ID读取图像，以ETag固定HTTP ranges，再与HF图像原始字节精确匹配，保持原抽样ID不变。出处为官方仓库`tools/download.sh`中的ZIP地址，不按行号猜测重复题身份。
-- [ScienceQA验证题GPU运行](../../outputs/experiments/smoke/multimodal-agent-transfer/20261028-144723-scienceqa-visible-validation-771c47/README.md)完成24响应且三个worker均退出0，但控制器汇总误把task_id当作响应顶层字段，失败记录保留。[独立汇总复核](../../outputs/experiments/smoke/multimodal-agent-transfer/20261028-144856-scienceqa-validation-summary-88a971/summary.json)读取已完成的原始GPU记录、未重复推理，24项严格解析与16项逐token对照全部通过，三方法均答对7/8；正确率不是此smoke的通过门槛。100题test尚未推理。
-- [正式运行器的三题验证检查](../../outputs/experiments/smoke/multimodal-agent-transfer/20261028-145729-scienceqa-balanced-static-3-24451c/summary.json)已通过：同一执行器的三组双卡、轮换顺序、每worker两次验证预热、结果排除预热及配对汇总正常。
-- **正式静态实验已启动**：[ScienceQA test100](../../outputs/experiments/formal/multimodal-agent-transfer/20261028-145846-scienceqa-balanced-static-100-cc73d5/README.md)，正式推理于15:00:10开始。GPU0/1、2/3、4/5按固定任务rank模3分组，同一题的三方法保持同一物理卡组，方法顺序分别为AR→MSD→ViSkip、MSD→ViSkip→AR、ViSkip→AR→MSD。共300个测量响应和18个独立validation预热响应，测量重复数1；无请求/墙钟时限。精度FP32、TF32关闭、总上下文16384、输出8192，所有静态输入已用真实处理器确认输入＋8192＋7≤16384，未截断或替换题目。错误答案、格式失败及长度限制都保留在固定test集合；输出不一致使lossless性能比较失败。入口：[run_stage2_static.py](../../scripts/multimodal_transfer/run_stage2_static.py)。
-- **正式BALROG筛选已启动**：[MSD成功集筛选](../../outputs/experiments/formal/multimodal-agent-transfer/20261028-150624-balrog-msd-screen-success100-139184/README.md)。候选按五游戏交替排列，每游戏60个新seed（20261028至20261087），共300，目标前100个成功任务；不使用开发seed4242。仅MSD执行筛选，FP32双卡、每轮8192输出、64轮，总上下文16384；保留所有候选失败和原始模型输出。GPU6/7立即开始，其他三组明确等待正式静态run成功退出，不能凭瞬时空显存抢占正在加载的静态worker。之后四个独立游戏进程共用文件锁队列，按已完整结束的候选前缀取成功题；达到100后停止新分配，至多3个已在运行的更高rank候选完成并另行保留。候选耗尽不足100时明确记录，不自动扩大范围。入口：[screen_stage2_balrog.py](../../scripts/multimodal_transfer/screen_stage2_balrog.py)，[六项队列/选择边界CPU检查](../../outputs/experiments/smoke/multimodal-agent-transfer/20261028-150505-stage2-screen-rank-check-b909d5/summary.json)通过。
+- ScienceQA验证题GPU运行完成24响应且三个worker均退出0，但控制器汇总误把task_id当作响应顶层字段，失败记录保留。独立汇总复核读取已完成的原始GPU记录、未重复推理，24项严格解析与16项逐token对照全部通过，三方法均答对7/8；正确率不是此smoke的通过门槛。100题test尚未推理。
+- 正式运行器的三题验证检查已通过：同一执行器的三组双卡、轮换顺序、每worker两次验证预热、结果排除预热及配对汇总正常。
+- **正式静态实验已启动**：ScienceQA test100，正式推理于15:00:10开始。GPU0/1、2/3、4/5按固定任务rank模3分组，同一题的三方法保持同一物理卡组，方法顺序分别为AR→MSD→ViSkip、MSD→ViSkip→AR、ViSkip→AR→MSD。共300个测量响应和18个独立validation预热响应，测量重复数1；无请求/墙钟时限。精度FP32、TF32关闭、总上下文16384、输出8192，所有静态输入已用真实处理器确认输入＋8192＋7≤16384，未截断或替换题目。错误答案、格式失败及长度限制都保留在固定test集合；输出不一致使lossless性能比较失败。入口：[run_stage2_static.py](../../scripts/multimodal_transfer/run_stage2_static.py)。
+- **正式BALROG筛选已启动**：MSD成功集筛选。候选按五游戏交替排列，每游戏60个新seed（20261028至20261087），共300，目标前100个成功任务；不使用开发seed4242。仅MSD执行筛选，FP32双卡、每轮8192输出、64轮，总上下文16384；保留所有候选失败和原始模型输出。GPU6/7立即开始，其他三组明确等待正式静态run成功退出，不能凭瞬时空显存抢占正在加载的静态worker。之后四个独立游戏进程共用文件锁队列，按已完整结束的候选前缀取成功题；达到100后停止新分配，至多3个已在运行的更高rank候选完成并另行保留。候选耗尽不足100时明确记录，不自动扩大范围。入口：[screen_stage2_balrog.py](../../scripts/multimodal_transfer/screen_stage2_balrog.py)，六项队列/选择边界CPU检查通过。
 - 筛选的完成不等于实验二全部完成：待成功集冻结后，仍需补齐三方法的完整历史回放、去历史消融及完整任务核对，按统一任务口径统计迁移收益。当前两个正式run均为新归档，没有将smoke/debug移动或改标签作为正式结果。
 - 后续顺序：真实一致性验收 → BALROG开发轨迹与容量检查 → 冻结数据/正式配置 → 单方法筛选与入选题补齐 → 三条件配对分析。资源及smoke结果不改标签作为正式结果。
 
@@ -147,13 +147,13 @@ DREAM代码提交`c578195bef0138f00edfe0b98c6d149f3b103316`；公开草稿`Hideo
 
 候选核对后的用户决定已落实为本页开头的AR/MSD/MSD＋ViSkip矩阵；其余候选仅保留调研记录。Cloudriver模型卡引用原作者Qwen2-VL草稿，尚无证据证明为Qwen2.5重新训练。结论必须限定为所用公开权重及适配版本；需要先确认常规图文条件下确有可测加速，避免将草稿与目标匹配问题直接归因为Agent迁移。
 
-正式静态test100已完成（见[汇总](../../outputs/experiments/formal/multimodal-agent-transfer/20261028-145846-scienceqa-balanced-static-100-cc73d5/summary.json)）：300个测量响应、200项配对对照全部一致，九个worker退出0。三方法各7473个输出token、89/100答对、99/100格式有效；1个格式失败样本保留且计错，未筛除。累计预填充＋解码时间AR447.386秒、MSD330.120秒、MSD＋ViSkip330.428秒，对应加速比1.3552×和1.3540×；这是本机FP32双卡、一次平衡顺序测量的静态对照，尚不代表Agent迁移收益。总请求墙钟另见汇总。
+正式静态test100已完成（见汇总）：300个测量响应、200项配对对照全部一致，九个worker退出0。三方法各7473个输出token、89/100答对、99/100格式有效；1个格式失败样本保留且计错，未筛除。累计预填充＋解码时间AR447.386秒、MSD330.120秒、MSD＋ViSkip330.428秒，对应加速比1.3552×和1.3540×；这是本机FP32双卡、一次平衡顺序测量的静态对照，尚不代表Agent迁移收益。总请求墙钟另见汇总。
 
 静态正式run成功退出后，BALROG监督器已实际将其余三卡组加入，当前四组双卡均在MSD候选筛选；保留300候选/100成功目标和无墙钟时限。
 
 ## 2026-10-28 15:52：取消MSD，核对HiViS128K
 
-MSD筛选已通过原tmux会话发送SIGINT停止，真实退出码1；四个模型worker均已退出，8张GPU显存归零。已完成45个候选、8个环境成功，另4个在途任务的部分记录保留；[取消记录](../../outputs/experiments/formal/multimodal-agent-transfer/20261028-150624-balrog-msd-screen-success100-139184/cancellation.json)区分主动取消和基础设施故障，不自动续跑。旧静态100题的MSD速度结果不改名为HiViS结果。
+MSD筛选已通过原tmux会话发送SIGINT停止，真实退出码1；四个模型worker均已退出，8张GPU显存归零。已完成45个候选、8个环境成功，另4个在途任务的部分记录保留；取消记录区分主动取消和基础设施故障，不自动续跑。旧静态100题的MSD速度结果不改名为HiViS结果。
 
 HiViS固定资源：官方代码提交`6db36b241eaf733ec313cbc9b86206c0f20762c9`，草稿仓库`Irisssme/HiViS-Qwen2.5-VL-7B-Instruct` revision `6dd8717d912a5626d6ad4e81b124c54bb8a08ef2`。本地配置`max_position_embeddings=128000`；`cnets_hivis.py:LlamaRotaryEmbedding.forward`在请求长度超过缓存时重建缓存。`model_hivis.py`中的32768覆盖仅作用于非Qwen目标，Qwen分支保留自身配置。
 
@@ -173,7 +173,7 @@ HiViS固定资源：官方代码提交`6db36b241eaf733ec313cbc9b86206c0f20762c9`
 
 HiViS权重已于16:19:19校验完成；四组完整7B的20响应/15逐token对照全部通过，原GPU控制器因汇总字段误读退出1，失败记录保留。[独立汇总复核](../../outputs/experiments/smoke/multimodal-agent-transfer/20261028-162428-hivis-matrix-summary-audit-245b0e/summary.json)读取原始响应重算检查，退出0且没有重复推理。
 
-[65535容量与开发Agent](../../outputs/experiments/smoke/multimodal-agent-transfer/20261028-162444-hivis-balrog-and-65535-context-3aa866/README.md)已启动四组双卡，512-token因果预填充分块不截断历史。[重跑接续控制器](../../outputs/experiments/formal/multimodal-agent-transfer/20261028-162752-hivis-65535-authorized-reruns-3a6acd/README.md)等待真实退出0后自动运行validation8，再新建正式ScienceQA100与BALROG筛选。正式阶段先三组静态＋一组筛选，静态结束后四组筛选；所有正式工作无固定墙钟时限。该控制器当前范围是重跑此前已执行的静态与筛选阶段；成功集之后的正式完整历史/去历史配对分析仍须独立归档，不把该控制器退出等同于实验二全部完成。
+[65535容量与开发Agent](../../outputs/experiments/smoke/multimodal-agent-transfer/20261028-162444-hivis-balrog-and-65535-context-3aa866/README.md)已启动四组双卡，512-token因果预填充分块不截断历史。重跑接续控制器等待真实退出0后自动运行validation8，再新建正式ScienceQA100与BALROG筛选。正式阶段先三组静态＋一组筛选，静态结束后四组筛选；所有正式工作无固定墙钟时限。该控制器当前范围是重跑此前已执行的静态与筛选阶段；成功集之后的正式完整历史/去历史配对分析仍须独立归档，不把该控制器退出等同于实验二全部完成。
 
 ## 17:15：Gemma成功任务优先
 
@@ -181,10 +181,9 @@ HiViS权重已于16:19:19校验完成；四组完整7B的20响应/15逐token对�
 
 [独立CPU准备检查](../../outputs/experiments/smoke/multimodal-agent-transfer/20261028-171354-gemma-success-priority-candidates-ecd36d/summary.json)已退出0：300份Gemma正式成功汇总的SHA核对通过，100个初态与当前环境一致，300个候选唯一，按已完成前缀取前100成功的逻辑仍通过；零新增模型调用。[候选清单](../../outputs/data/balrog/20261028-171354-gemma-success-priority-candidates-ecd36d/manifest.json)保留Gemma任务ID和原正式记录映射。优先100题构成为BabyAI-goto54、pickup31、open12、Baba-goto3，没有Baba-make-win；完整300候选仍含五类游戏，最终选中分布需如实报告。
 
-[新接续控制器](../../outputs/experiments/formal/multimodal-agent-transfer/20261028-171541-hivis-65535-gemma-priority-reruns-bad8cf/README.md)已启动，替代尚未生成静态/筛选子任务的旧控制器。旧控制器的真实退出1和源码快照保留；已有GPU容量/Agent检查没有重启或中断。ScienceQA100、FP32、65535/8192/64预算及无正式时限均保持。
+新接续控制器已启动，替代尚未生成静态/筛选子任务的旧控制器。旧控制器的真实退出1和源码快照保留；已有GPU容量/Agent检查没有重启或中断。ScienceQA100、FP32、65535/8192/64预算及无正式时限均保持。
 
 该改动使任务选择以Gemma成功为优先条件，便于检查实验一/二共同任务，但不代表无条件BALROG总体分布。每题仍由当前Qwen＋HiViS真实重新执行；失败保留并按候选顺序补足。模型提示只使用当前环境观测和公共规则，不含Gemma输出或未来动作。
-
 
 ## 2026-10-28 19:35：静态完成、多图视觉故障修复及续跑
 
@@ -204,10 +203,9 @@ HiViS权重已于16:19:19校验完成；四组完整7B的20响应/15逐token对�
 
 当前阶段仍是构建成功任务集；正式完整历史回放、去历史消融及跨静态/Agent比较尚未完成。不能从当前静态加速或2个筛选成功推出迁移性能损失。
 
-
 ## 2026-10-29 09:08：成功与失败任务的阶段性性能分析
 
-[独立debug分析](../../outputs/experiments/debug/multimodal-agent-transfer/20261029-090808-hivis-success-failure-performance-e159b5/summary.json)冻结了224个已终止候选（41成功、183失败），核对11728个完整响应及逐周期计数，零新增模型调用。活动worker文件按固定字节前缀读取并保存SHA256，运行中任务和预热不进入统计。完整结果见[分组比较](../../outputs/experiments/debug/multimodal-agent-transfer/20261029-090808-hivis-success-failure-performance-e159b5/results/comparison.json)及[游戏/输入/输出分层](../../outputs/experiments/debug/multimodal-agent-transfer/20261029-090808-hivis-success-failure-performance-e159b5/results/strata.json)。
+独立debug分析冻结了224个已终止候选（41成功、183失败），核对11728个完整响应及逐周期计数，零新增模型调用。活动worker文件按固定字节前缀读取并保存SHA256，运行中任务和预热不进入统计。完整结果见分组比较及游戏/输入/输出分层。
 
 主口径排除8个修复前完成任务和1个混合实现任务，只统计视觉修复后相同后端的39成功/176失败任务（196/11076个响应）。所有旧结果另列，不删除。平均决策轮数5.03/62.93，平均每轮输出56.86/72.36 token，平均输入1144.35/9260.99 token。草稿路径接受率84.676%/83.487%，每次验证接受长度4.242/3.995（不含根/补偿token）；平均提交长度5.242/4.995。
 
@@ -216,7 +214,6 @@ HiViS权重已于16:19:19校验完成；四组完整7B的20响应/15逐token对�
 以任务为单位bootstrap2000次（seed20261029），失败减成功的接受率差95%区间为[-2.59,+0.44]个百分点，覆盖零；同一BabyAI-goto中失败接受率85.815%反而略高于成功84.794%，但模型吞吐仍为4.797/22.184 token/s。排除3个输出截断任务后，失败接受率83.410%、模型吞吐4.190 token/s，主要现象仍存在。首轮单独统计会被少量8192长输出影响，因此游戏/输入/输出分层另存，不能将原始首轮组均值作为公平的加速对照。
 
 目前可见差异主要体现为更长历史与更高prefill占比，尚无证据据此给出失败/成功任务的相对AR加速比。对应AR、HiViS＋ViSkip在相同冻结输入上的正式配对回放仍未完成。本分析是中途debug记录，不改写为正式结论，不据此调整测试集或方法参数。
-
 
 ## 2026-10-29：改用固定100题，启动正式历史对照
 
@@ -228,11 +225,9 @@ HiViS权重已于16:19:19校验完成；四组完整7B的20响应/15逐token对�
 
 完整历史是固定输入回放；源Qwen闭环的28%成功率与方法对源输出的逐token复现分别报告，不将去历史离线回答当作新的Agent闭环成功率。若某方法完整复现某源轨迹所有输出，则记录该轨迹的动作/终态复现证据；不把回放的模型时间称为新的环境端到端耗时。所有方法在相同请求上重新计时，常规静态、完整历史和去历史各自计算同目标AR/SD的累计耗时比，并分别保留源成功/失败子组。
 
-
 09:24:50，[同运行器GPU smoke](../../outputs/experiments/smoke/multimodal-agent-transfer/20261029-092028-balrog-hivis-history-5-7259ee/summary.json)真实退出0：60测量响应、40方法间逐token/停止/输入对照全部通过，四lane及12次模型worker正常退出；所测完整历史输出也与原开发源响应一致。仅开发数据，不纳入正式统计。
 
 09:25:11，[正式100题回放](../../outputs/experiments/formal/multimodal-agent-transfer/20261029-092511-balrog-hivis-history-100-8be71a/README.md)启动，tmux为`stage2-20261029-092511-balrog-hivis-history-100-8be71a`。[运行计划](../../outputs/experiments/formal/multimodal-agent-transfer/20261029-092511-balrog-hivis-history-100-8be71a/run.json)固定数据、源码SHA、物理卡组与方法顺序；[实时状态](../../outputs/experiments/formal/multimodal-agent-transfer/20261029-092511-balrog-hivis-history-100-8be71a/live.json)和[结果汇总](../../outputs/experiments/formal/multimodal-agent-transfer/20261029-092511-balrog-hivis-history-100-8be71a/summary.json)分别记录在途与最终结果。每个方法测量9468个请求，其中完整历史4734、去历史4734；三方法共28404。所有首轮在两条件中仍分别真实计时，不通过复制测量结果减少调用；新正式计时不复用旧筛选或smoke耗时。
-
 
 ## 2026-10-30：固定100题正式历史对照完成
 
@@ -284,7 +279,7 @@ HiViS权重已于16:19:19校验完成；四组完整7B的20响应/15逐token对�
 
 ## 2026-11-02：完整历史接受长度差距诊断
 
-[独立debug分析](../../outputs/experiments/debug/multimodal-agent-transfer/20261102-164658-pilot2-history-acceptance-gap-c5967a/README.md)核对100任务、4734对正式请求，零新增推理；HiViS与HiViS＋ViSkip逐请求接受计数一致。以下为探索性诊断，不新增或替换正式实验。
+独立debug分析核对100任务、4734对正式请求，零新增推理；HiViS与HiViS＋ViSkip逐请求接受计数一致。以下为探索性诊断，不新增或替换正式实验。
 
 平均接受长度为累计接受草稿token/累计验证次数。恒等拆分为“实际选中路径的平均长度 × 路径接受率”：完整历史为5.04065×85.304%=4.29990，去历史为3.81007×78.143%=2.97729，前者高44.42%。两条件共享同一树配置，路径长度差是实际生成/选路统计，不是人为使用不同草稿长度。
 
@@ -305,9 +300,6 @@ HiViS权重已于16:19:19校验完成；四组完整7B的20响应/15逐token对�
 差距也不是仅由少量长失败任务加权造成：100任务等权平均为4.279/3.049，98/100任务完整历史更高；仅28个源成功任务仍为4.091/2.993，72失败任务为4.306/2.977。成功任务仅126轮，失败任务4608轮，原 pooled 指标仍受长轨迹较大权重影响，需与任务等权结果区分。
 
 较符合现有证据的解释是：历史中的既有回答/动作模式为草稿和目标提供了共同上下文，使后续输出更易一致预测；去历史改变了条件分布，既缩短实际选中路径，也降低路径接受率。该机制是基于观测的解释，尚未通过保留上下文长度但打乱/移除历史回答等控制实验分离。高接受长度不代表高任务成功率，当前数据也不支持“历史必然使投机接受能力退化”。
-
-[诊断JSON](../../outputs/experiments/debug/multimodal-agent-transfer/20261102-164658-pilot2-history-acceptance-gap-c5967a/results/diagnosis.json) · [逐轮配对CSV](../../outputs/experiments/debug/multimodal-agent-transfer/20261102-164658-pilot2-history-acceptance-gap-c5967a/results/paired-turns.csv) · [任务等权输入CSV](../../outputs/experiments/debug/multimodal-agent-transfer/20261102-164658-pilot2-history-acceptance-gap-c5967a/results/tasks.csv)。
-
 
 ## 2026-11-02：跨轮缓存正式回放启动
 

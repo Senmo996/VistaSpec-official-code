@@ -2,7 +2,7 @@
 
 ## 用途
 
-实验一 Gemma 4 12B（AR / EAGLE-3 / DFlash）在五类 BALROG 游戏上的公开复现入口，以及本机 8×A40 双卡复现、恢复与诊断。新服务器流程见[跨服务器复现指南](../../docs/research/cross-server-reproduction.md)，本机流程见[8×A40双卡复现](../../docs/research/a40-paired-reproduction.md)。
+实验一 Gemma 4 12B（AR / EAGLE-3 / DFlash）在五类 BALROG 游戏上的公开复现入口，以及本机 8×A40 双卡复现、恢复与诊断。新服务器流程见跨服务器复现指南，本机流程见8×A40双卡复现，两篇文档均已删除，见 git 提交 93e419b。
 
 ## 组织方式
 
@@ -22,15 +22,15 @@
 
 以下条目自原 `scripts/README.md` 迁入，命令路径已更新。
 
-新服务器使用 [bootstrap_reproduction.py](bootstrap_reproduction.py)、[reproduce_balrog.py](reproduce_balrog.py) 和 [check_reproduction_decode.py](check_reproduction_decode.py)。完整命令见 [复现指南](../../docs/research/cross-server-reproduction.md)。本目录其余脚本服务于原服务器和本机 A40 部署，部分包含原机路径或默认 GPU，不用于新服务器安装。
+新服务器使用 [bootstrap_reproduction.py](bootstrap_reproduction.py)、[reproduce_balrog.py](reproduce_balrog.py) 和 [check_reproduction_decode.py](check_reproduction_decode.py)。完整命令见 复现指南（文档已删除，见 git 提交 93e419b）。本目录其余脚本服务于原服务器和本机 A40 部署，部分包含原机路径或默认 GPU，不用于新服务器安装。
 
 - [check_balrog_game_installation.py](check_balrog_game_installation.py)：CPU部署检查，每种任务一次reset及最多2个手动动作，保存图片与状态，不调用模型。
 
-- [run_balrog_formal.py](run_balrog_formal.py)：冻结五任务各20题及AR/EAGLE-3/DFlash矩阵，或执行既有formal运行。正式协议与命令见[BALROG专题](../../docs/research/balrog-easy-games.md)。
+- [run_balrog_formal.py](run_balrog_formal.py)：冻结五任务各20题及AR/EAGLE-3/DFlash矩阵，或执行既有formal运行。正式协议与命令见BALROG专题（文档已删除，见 git 提交 93e419b）。
 
 ### 本机A40复现入口
 
-[双卡并行运行器](reproduce_balrog_parallel.py)负责独立GPU卡组的smoke/formal运行；[CPU代码检查](check_reproduction_cpu_units.py)归档回归结果。[主机准备](prepare_reproduction_host.py)、[并行模型下载](download_reproduction_models.py)、[中断源码恢复](repair_reproduction_sources.py)用于本次部署。参数与验收顺序统一见[本机说明](../../docs/research/a40-paired-reproduction.md)。
+[双卡并行运行器](reproduce_balrog_parallel.py)负责独立GPU卡组的smoke/formal运行；[CPU代码检查](check_reproduction_cpu_units.py)归档回归结果。[主机准备](prepare_reproduction_host.py)、[并行模型下载](download_reproduction_models.py)、[中断源码恢复](repair_reproduction_sources.py)用于本次部署。参数与验收顺序统一见本机说明（文档已删除，见 git 提交 93e419b）。
 
 - [cache_reproduction_torch.py](cache_reproduction_torch.py)：从国内镜像缓存固定CUDA wheels，按官方SHA256校验，供离线安装复用。
 
@@ -42,12 +42,12 @@
 
 - [check_balrog_recovery.py](check_balrog_recovery.py)：仅用CPU回放已保存的游戏动作，逐步核对观察、奖励及待生成轮次；不重复调用模型，检查摘要绑定来源运行与当前代码。
 
-- [run_balrog_auto_recovery.py](run_balrog_auto_recovery.py)：具名tmux监督正式续跑，显式CUDA OOM后最多自动恢复3次，沿用300条唯一轨迹。新正式运行默认无固定时限；取消旧运行继承的截止时间使用用户已授权的`--no-time-limit`，并在新记录中保留变更来源。同一输入在新worker中继续OOM、非OOM错误或验收不通过时保留诊断并停止。启动参数见[本机说明](../../docs/research/a40-paired-reproduction.md)。
+- [run_balrog_auto_recovery.py](run_balrog_auto_recovery.py)：具名tmux监督正式续跑，显式CUDA OOM后最多自动恢复3次，沿用300条唯一轨迹。新正式运行默认无固定时限；取消旧运行继承的截止时间使用用户已授权的`--no-time-limit`，并在新记录中保留变更来源。同一输入在新worker中继续OOM、非OOM错误或验收不通过时保留诊断并停止。启动参数见本机说明（文档已删除，见 git 提交 93e419b）。
 
 - [analyze_balrog_outputs.py](analyze_balrog_outputs.py)：CPU只读检查已结束BALROG轨迹的8192截断、重复片段、思考闭合与跨方法原始token一致性；`prepare --source-run <formal目录>`建立独立debug快照，不修改正式配置或重新生成。
 
 - [check_balrog_native_generation.py](check_balrog_native_generation.py)：独立开发初态上的原生 Transformers `generate`/标准 DynamicCache 与当前 AR/回滚缓存对照；先检查4条32-token响应，再执行4条最多8192-token响应，总预算100分钟、无自动重试。保存原始token、文本、输入一致性和重复统计。
 
-- [run_balrog_reserved_pair.py](run_balrog_reserved_pair.py)：为上述有限诊断暂留第0组GPU，沿用原正式运行器及最多3次OOM恢复策略；另外三组立即继续，诊断子进程结束后第0组自动归队。独立封存适配器与资源预约，不改动已经验证的解码源码。交接与运行入口见[本机说明](../../docs/research/a40-paired-reproduction.md)。
+- [run_balrog_reserved_pair.py](run_balrog_reserved_pair.py)：为上述有限诊断暂留第0组GPU，沿用原正式运行器及最多3次OOM恢复策略；另外三组立即继续，诊断子进程结束后第0组自动归队。独立封存适配器与资源预约，不改动已经验证的解码源码。交接与运行入口见本机说明（文档已删除，见 git 提交 93e419b）。
 
 - [check_gemma_official_sampling.py](check_gemma_official_sampling.py)：使用固定版本官方 `generation_config.json` 的采样值（temperature1、top_p0.95、top_k64），在同样两个开发输入上运行原生generate。保留FP32、thinking和8192预算，固定随机种子1234，每64 token存文本快照；两条32-token smoke后执行两条debug长响应，长阶段60分钟、总65分钟。可由独立formal预约提供GPU，结束后归还；不会改动生产的贪心解码契约。实际环境和冻结产物按控制/推理进程角色分别核对，兼容Transformers未指定默认参数为None的表示。

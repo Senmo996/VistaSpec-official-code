@@ -28,6 +28,6 @@
 
 ## 论文用图
 
-- [plot_cause_figures.py](plot_cause_figures.py)：由归档结果生成图 3（token 来源）和图 4（历史效应与草稿窗口）。用法：`envs/qwen-msd/bin/python -B scripts/cause_analysis/plot_cause_figures.py 输出目录 分析运行 BALROG窗口运行 [Sokoban窗口运行]`。
+- [plot_cause_figures.py](plot_cause_figures.py)：由归档结果生成图 3（token 来源）和图 4（历史效应与草稿窗口），样式遵循[作图规范](../../docs/writing/figure-guidelines.md)；论文用图统一通过 [scripts/paper/plot_paper_figures.py](../paper/plot_paper_figures.py) 重绘。用法：`envs/qwen-msd/bin/python -B scripts/cause_analysis/plot_cause_figures.py 输出目录 分析运行 BALROG窗口运行 [Sokoban窗口运行]`。
 
 新增的原因分析脚本放在本目录，并在此登记。

@@ -2,7 +2,7 @@
 
 2026-10-28第二组已选择Qwen2.5-VL目标及MSD草稿：权重下载和固定SHA-256校验已完成，完整GPU验收另行进行；MSD与MSD＋ViSkip共用该草稿。ViSpec/HiViS仅保留已有文件，不进入当前矩阵。真实状态见[第二组方案](../docs/research/multimodal-agent-transfer.md)，目录存在或旧verified字段本身不构成推理验收。
 
-Git 保存本说明和 [manifest.json](manifest.json)，权重由 [新复现入口](../docs/research/cross-server-reproduction.md) 下载、核验，clone 中尚未恢复的模型目录不会存在。manifest 内旧 source 路径仅作来源记录，安装器使用 repo_id/revision 和当前 clone 的相对目标。
+Git 保存本说明和 [manifest.json](manifest.json)，权重由 新复现入口（文档已删除，见 git 提交 93e419b） 下载、核验，clone 中尚未恢复的模型目录不会存在。manifest 内旧 source 路径仅作来源记录，安装器使用 repo_id/revision 和当前 clone 的相对目标。
 
 按上游名称保存目标与草稿模型。当前实验所需模型的下载及校验状态分别记录；版本及哈希以 [manifest.json](manifest.json) 和 [资源准备记录](../outputs/README.md) 为准。权重校验通过不代表已通过 GPU 解码。
 
@@ -19,7 +19,7 @@ Git 保存本说明和 [manifest.json](manifest.json)，权重由 [新复现入�
 
 完整版本、文件大小与 SHA256 写入清单。共享目录由其他项目维护，不能改写其配置、权重或 README。新增下载按上游名称建目录；下载工具内部 `.cache/` 用于续传，不作为实验结果。
 
-入口：[资源配置](../configs/resources.json)、[准备脚本](../scripts/decode/prepare_resources.py)、[实施计划](../docs/research/unified-sd-implementation-plan.md)。本轮不下载已退出首轮的旧 EAGLE、DREAM 或其他目标模型。
+入口：[资源配置](../configs/resources.json)、[准备脚本](../scripts/decode/prepare_resources.py)、实施计划（文档已删除，见 git 提交 93e419b）。本轮不下载已退出首轮的旧 EAGLE、DREAM 或其他目标模型。
 
 - Qwen3-VL-Embedding-2B（本机待恢复：`Qwen3-VL-Embedding-2B/README.md`）：InterLV 本地检索编码器，约 4.3 GB；已下载并校验固定 revision，属于检索资源，不属于目标/草稿方法矩阵。
 

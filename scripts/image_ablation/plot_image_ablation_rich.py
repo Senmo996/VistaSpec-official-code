@@ -60,7 +60,7 @@ def prepare(run_type):
         budget={'gpu_count': 0, 'new_model_calls': 0, 'cpu_threads': 2, 'wall_clock_limit': None},
         acceptance=['Source completion and hashes verified.', 'All original points and confidence intervals reproduced.',
                     'All 200 method-task points plotted without cropping; histograms count 100 tasks per method/condition.',
-                    'PDF/SVG/PNG and data/caption archived.'],
+                    'PDF/PNG and data/caption archived.'],
         limitations=['Frozen replay; not a closed-loop task success comparison.',
                     'Image removal changes input length and output distribution.',
                     'Task bootstrap does not cover systematic hardware or timing effects.'])
@@ -213,7 +213,15 @@ def collect_data():
                 stop_counts={c: stats['metrics'][c]['ar']['stop_counts'] for c in ('with_image', 'text_only')})
 
 
-def render(data, figdir):
+def render(data, stem, layout='wide'):
+    """Draw figure 1 in the shared style; write <stem>.pdf/.png and return the paths.
+
+    layout='wide' puts the two panels side by side at full text width (the archived 1x2 version);
+    layout='stacked' puts (a) above (b) at single-column width for the paper.
+    """
+    if layout not in ('wide', 'stacked'):
+        raise ValueError(f'unknown layout: {layout}')
+    stacked = layout == 'stacked'
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -223,23 +231,26 @@ def render(data, figdir):
     from matplotlib.ticker import MultipleLocator
     import matplotlib.patheffects as path_effects
     import numpy as np
-    ink, muted, rule = '#26364A', '#6B7788', '#DCE3EB'
-    plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 10.5,
-                         'text.color': ink, 'axes.labelcolor': ink, 'xtick.color': muted, 'ytick.color': muted,
-                         'axes.edgecolor': '#ABB6C4', 'axes.linewidth': .8,
-                         'pdf.fonttype': 42, 'ps.fonttype': 42, 'svg.fonttype': 'none'})
-    fig = plt.figure(figsize=(14.4, 5.7), facecolor='white')
-    for x, title in [(.282, '(a) Aggregate performance'), (.770, '(b) Accepted draft length')]:
-        fig.text(x, .035, title, fontsize=13, weight='semibold', ha='center', va='center')
-
-    bars = fig.add_axes([.077, .160, .410, .29 * 14.4 / 5.7])
+    from scripts.common.figures import (DOUBLE_COLUMN, SINGLE_COLUMN, INK, apply_style, check_axis_titles, check_no_text_overlap, check_text_style,
+                                        panel_titles_below, save_figure)
+    muted, rule = '#6B7788', '#DCE3EB'
+    apply_style()
+    if stacked:
+        fig = plt.figure(figsize=(SINGLE_COLUMN, 4.75))
+        grid = fig.add_gridspec(2, 1, height_ratios=[1, 1.12])
+    else:
+        fig = plt.figure(figsize=(DOUBLE_COLUMN, 2.45))
+        grid = fig.add_gridspec(1, 2, width_ratios=[1.3, 1])
+    bars = fig.add_subplot(grid[0])
     lines = bars.twinx()
     positions = np.array([0., 1.3, 2.6])
     bars.set_xlim(-.6, 3.2)
     bars.set_ylim(0, 350)
-    lines.set_ylim(0, 35)
+    # In the narrow stacked panel a taller throughput axis keeps the lines clear of the bar labels.
+    throughput_top = 40 if stacked else 35
+    lines.set_ylim(0, throughput_top)
     bars.axvspan(-.6, .6, color='#F4F6F8', zorder=0)
-    bars.axhline(100, color='#8F9BA9', lw=1.1, ls=(0, (4, 3)), zorder=2)
+    bars.axhline(100, color='#8F9BA9', lw=.8, ls=(0, (4, 3)), zorder=2)
     for i, m in enumerate(THROUGHPUT_METHODS):
         for condition, offset in [('with_image', -.20), ('text_only', .20)]:
             color = CONDITION_COLORS[condition]
@@ -247,102 +258,98 @@ def render(data, figdir):
             index = r['ar100_index']
             low, high = r['ci95']
             x = positions[i] + offset
-            bars.bar(x, index, width=.33, color=color, alpha=.9, edgecolor='white', linewidth=.7, zorder=3)
+            bars.bar(x, index, width=.36, color=color, alpha=.9, edgecolor='white', linewidth=.5, zorder=3)
             if m != 'ar':
                 bars.errorbar(x, index, yerr=[[index-low], [high-index]], fmt='none',
-                              ecolor=ink, elinewidth=1.2, capsize=3.5, capthick=1.1, zorder=4)
+                              ecolor=INK, elinewidth=.8, capsize=2, capthick=.8, zorder=4)
+            if m == 'ar' and stacked:
+                continue  # the dashed AR = 100 line labels these bars; two labels do not fit side by side
             label = '100' if m == 'ar' else f'{index:.1f}'
-            bars.text(x, 80 if m == 'ar' else high + 9, label, ha='center', va='bottom', fontsize=10.2,
-                      weight='semibold', color=ink if m == 'ar' else color, zorder=5)
+            nudge = 0 if m == 'ar' else (-3 if condition == 'with_image' else 3)
+            bars.annotate(label, (x, 78 if m == 'ar' else high + 4), xytext=(nudge, 0), textcoords='offset points',
+                          ha='center', va='bottom', color=INK if m == 'ar' else color, zorder=5)
     line_styles = [('with_image', '#5B758A', 'o', (0, (4, 3)), 'white'),
                    ('text_only', '#1D514B', 'D', '-', '#1D514B')]
     for condition, color, marker, ls, face in line_styles:
         vals = [next(r for r in data['effects'] if r['method'] == m and r['metric'] == 'decode_throughput_ratio')[condition]
                 for m in THROUGHPUT_METHODS]
-        line, = lines.plot(positions, vals, color=color, ls=ls, marker=marker, ms=7,
-                           markerfacecolor=face, markeredgewidth=1.5, lw=1.9, zorder=6)
-        line.set_path_effects([path_effects.Stroke(linewidth=3.6, foreground='white'), path_effects.Normal()])
+        line, = lines.plot(positions, vals, color=color, ls=ls, marker=marker, ms=4,
+                           markerfacecolor=face, markeredgewidth=1, lw=1.2, zorder=6)
+        line.set_path_effects([path_effects.Stroke(linewidth=2.4, foreground='white'), path_effects.Normal()])
         for i, value in enumerate(vals):
-            offset = {'with_image': [(0, -16), (0, -15), (12, -14)],
-                      'text_only': [(0, 16), (-4, -15), (9, -14)]}[condition][i]
+            offset = {'with_image': [(0, -9), (0, -9), (8, -9)],
+                      'text_only': [(0, 9), (-16, 0) if stacked else (-3, -9), (6, -9)]}[condition][i]
             lines.annotate(f'{value:.2f}', (positions[i], value), xytext=offset,
-                           textcoords='offset points', ha='center', va='center',
-                           fontsize=9.5, weight='semibold', color=color,
-                           bbox=dict(facecolor='white', edgecolor='none', alpha=.88, pad=1.5), zorder=7)
+                           textcoords='offset points', ha='center', va='center', color=color,
+                           bbox=dict(facecolor='white', edgecolor='none', alpha=.88, pad=.8), zorder=7)
     bars.set_xticks(positions, [LABELS[m] for m in THROUGHPUT_METHODS])
-    bars.tick_params(axis='x', length=0, pad=12, labelsize=12)
-    for label in bars.get_xticklabels():
-        label.set_weight('semibold')
-        label.set_color(ink)
+    bars.set_xlabel('Decoding method')
+    bars.tick_params(axis='x', length=0)
     bars.set_yticks(np.arange(0, 351, 50))
-    bars.tick_params(axis='y', labelsize=9.5, length=3)
-    bars.set_ylabel('Decode speedup (AR = 100)', fontsize=10.5, labelpad=10)
-    lines.set_yticks(np.arange(0, 36, 5))
-    lines.tick_params(axis='y', labelsize=9.5, length=3, colors=ink)
-    lines.set_ylabel('Throughput (tokens/s)', fontsize=10.5, labelpad=10, color=ink)
+    bars.set_ylabel('Decode speedup (AR = 100)')
+    lines.set_yticks(np.arange(0, throughput_top + 1, 5))
+    lines.set_ylabel('Throughput (tokens/s)')
     bars.set_axisbelow(True)
-    bars.grid(axis='y', color=rule, lw=.65, alpha=.85)
-    bars.spines[['top', 'right']].set_visible(False)
+    bars.grid(axis='y', color=rule, lw=.5, alpha=.85)
     lines.spines[['top', 'left', 'bottom']].set_visible(False)
+    lines.spines['right'].set_visible(True)
     handles = [(Patch(facecolor=CONDITION_COLORS['with_image']),
-                Line2D([], [], color='#5B758A', marker='o', mfc='white', ls=(0, (4, 3)))),
+                Line2D([], [], color='#5B758A', marker='o', ms=4, mfc='white', ls=(0, (4, 3)))),
                (Patch(facecolor=CONDITION_COLORS['text_only']),
-                Line2D([], [], color='#1D514B', marker='D', mfc='#1D514B'))]
+                Line2D([], [], color='#1D514B', marker='D', ms=4, mfc='#1D514B'))]
     bars.legend(handles=handles, labels=['With image', 'Text only'], handler_map={tuple: HandlerTuple(ndivide=None, pad=.3)},
-                loc='lower center', bbox_to_anchor=(.5, 1.035), ncol=2, frameon=False,
-                fontsize=10.5, handlelength=3.0, handleheight=.95, columnspacing=2.8, borderaxespad=0)
+                loc='lower center', bbox_to_anchor=(.5, 1.0), ncol=2, handlelength=2.6, borderaxespad=.2)
 
-    # Main joint plot has equal data-unit scaling; empirical marginals share its bins and bounds.
-    x0, y0, w = .625, .160, .29
-    h = w * 14.4 / 5.7
-    ax = fig.add_axes([x0, y0, w, h])
-    top = fig.add_axes([x0, y0+h+.011, w, .066], sharex=ax)
-    right = fig.add_axes([x0+w+.007, y0, .043, h], sharey=ax)
+    # Empirical marginals share the joint plot's bins and bounds. The wide layout keeps equal data-unit scaling;
+    # the stacked layout stretches (b) so its frame spans the same width as (a); the diagonal is still y = x.
+    ax = fig.add_subplot(grid[1])
+    top = ax.inset_axes([0, 1.03, 1, .13], sharex=ax)
+    right = ax.inset_axes([1.03, 0, .13, 1], sharey=ax)
     lo, hi = data['scatter_limits']
     ax.fill_between([lo, hi], [lo, hi], [hi, hi], color='#F3F7FA', zorder=0)
-    ax.plot([lo, hi], [lo, hi], color='#7D8998', lw=1.2, ls=(0, (4, 3)), zorder=1)
+    ax.plot([lo, hi], [lo, hi], color='#7D8998', lw=.8, ls=(0, (4, 3)), zorder=1)
     bins = data['histograms']['bin_edges']
     for m in METHODS:
         group = [p for p in data['points'] if p['method'] == m]
-        xs = [p['with_image'] for p in group]
-        ys = [p['text_only'] for p in group]
-        ax.scatter(xs, ys, s=31 if m == 'eagle3' else 29, marker=MARKERS[m], c=COLORS[m], alpha=.69,
-                   edgecolors='white', linewidth=.45, label=LABELS[m], zorder=3)
+        ax.scatter([p['with_image'] for p in group], [p['text_only'] for p in group], s=9, marker=MARKERS[m],
+                   c=COLORS[m], alpha=.69, edgecolors='white', linewidth=.3, label=LABELS[m], zorder=3)
         counts = data['histograms']['counts'][m]
         for axis, key, orientation in [(top, 'with_image', 'vertical'), (right, 'text_only', 'horizontal')]:
             axis.stairs(counts[key], bins, fill=True, color=COLORS[m], alpha=.13, orientation=orientation)
-            axis.stairs(counts[key], bins, color=COLORS[m], lw=1.05, orientation=orientation)
+            axis.stairs(counts[key], bins, color=COLORS[m], lw=.7, orientation=orientation)
     ax.set_xlim(lo, hi)
     ax.set_ylim(lo, hi)
-    ax.set_aspect('equal', adjustable='box')
+    if not stacked:
+        ax.set_aspect('equal', adjustable='box')
     tick_step = .5 if hi-lo <= 3.5 else 1
     ax.xaxis.set_major_locator(MultipleLocator(tick_step))
     ax.yaxis.set_major_locator(MultipleLocator(tick_step))
-    ax.tick_params(labelsize=9, length=3)
-    ax.set_xlabel('With-image accepted draft length (tokens)', fontsize=10.4, labelpad=9)
-    ax.set_ylabel('Text-only accepted draft length (tokens)', fontsize=10.4, labelpad=8)
-    ax.grid(color=rule, lw=.55, alpha=.65)
-    ax.spines[['top', 'right']].set_visible(False)
-    ax.legend(loc='upper left', bbox_to_anchor=(.018, .993), frameon=False, fontsize=10,
-              handletextpad=.35, labelspacing=.6, borderaxespad=.3)
+    ax.set_xlabel('With image (tokens)')
+    ax.set_ylabel('Text only (tokens)')
+    ax.grid(color=rule, lw=.45, alpha=.65)
+    ax.legend(loc='upper left', handletextpad=.2, borderaxespad=.2)
     for marg in (top, right):
         marg.spines[:].set_visible(False)
         marg.tick_params(left=False, bottom=False, labelleft=False, labelbottom=False)
     max_count = max(max(v) for counts in data['histograms']['counts'].values() for v in counts.values())
     top.set_ylim(0, max_count*1.06)
     right.set_xlim(0, max_count*1.06)
-    top.set_yticks([0, max(10, int(max_count//10*10))])
-    top.tick_params(axis='y', labelleft=True, labelsize=7.5, pad=3)
-    top.text(.98, .78, 'Task counts', ha='right', transform=top.transAxes, fontsize=9, color=muted)
-    right.set_xticks([0, max(10, int(max_count//10*10))])
-    right.tick_params(axis='x', bottom=True, labelbottom=True, length=2, labelsize=7.5, pad=3)
-    right.text(1.40, .5, 'Task counts', ha='center', va='center', rotation=270,
-               transform=right.transAxes, fontsize=9, color=muted)
-    paths = []
-    for ext in ('pdf', 'svg', 'png'):
-        path = figdir / ('pilot1-image-ablation-1x2-rich.' + ext)
-        fig.savefig(path, dpi=240, facecolor='white')
-        paths.append(str(path))
+    count_ticks = [0, max(10, int(max_count//10*10))]
+    top.set_yticks(count_ticks)
+    top.tick_params(axis='y', left=True, labelleft=True, length=1.5)
+    top.text(.98, .9, 'Task counts', ha='right', va='top', transform=top.transAxes, color=muted)
+    right.set_xticks(count_ticks)
+    right.tick_params(axis='x', bottom=True, labelbottom=True, length=1.5)
+    right.text(1.08, .5, 'Task counts', ha='left', va='center', rotation=270, transform=right.transAxes, color=muted)
+    if stacked:
+        fig.align_ylabels([bars, ax])
+    else:
+        fig.align_xlabels([bars, ax])
+    panel_titles_below(fig, [bars, ax], ['(a) Aggregate performance', '(b) Accepted draft length'])
+    check_text_style(fig)
+    check_no_text_overlap(fig)
+    check_axis_titles(fig)
+    paths = [str(p) for p in save_figure(fig, stem)]
     plt.close(fig)
     return paths
 
@@ -355,7 +362,7 @@ def execute(out):
             assert digest(p) == expected, p
         data = collect_data()
         res = directory(out / 'results', '# Figure data\n\n[plot-data.json](plot-data.json) records all plotted values and histogram bins; [condition-bars.csv](condition-bars.csv) records the six AR=100 bars and intervals; [accepted-lengths.csv](accepted-lengths.csv) records the four draft-length estimates and intervals; [aggregate-metrics.csv](aggregate-metrics.csv) and [task-points.csv](task-points.csv) provide flat exports; [caption.txt](caption.txt) describes the definitions and limits. No subdirectories.\n')
-        figdir = directory(out / 'figures', '# Detailed 1×2 figure\n\n[PNG](pilot1-image-ablation-1x2-rich.png) is the preview; [PDF](pilot1-image-ablation-1x2-rich.pdf) and [SVG](pilot1-image-ablation-1x2-rich.svg) are vector exports. All use identical data, layout and labels. No subdirectories.\n')
+        figdir = directory(out / 'figures', '# Detailed 1×2 figure\n\n[PNG](pilot1-image-ablation-1x2-rich.png) is the preview; [PDF](pilot1-image-ablation-1x2-rich.pdf) is the vector export. All use identical data, layout and labels. No subdirectories.\n')
         write(res / 'plot-data.json', data, exclusive=True)
         for name, rows in [('aggregate-metrics', data['effects']), ('condition-bars', data['condition_bars']),
                            ('accepted-lengths', data['accepted_lengths']), ('task-points', data['points'])]:
@@ -394,7 +401,7 @@ def execute(out):
             'Removing images changes input length and output distribution. This frozen replay does not '
             'measure text-only closed-loop task success. Task bootstrap does not capture systematic '
             'hardware/timing effects; the source documents the GPU reassignment and sensitivity analyses.\n')
-        paths = render(data, figdir)
+        paths = render(data, figdir / 'pilot1-image-ablation-1x2-rich')
         result = dict(source_tasks=100, source_turns=1048, source_responses=6288,
                       original_intervals_reproduced=True, task_summary=data['task_summary'], ar_baseline=data['ar_baseline'],
                       condition_bars=data['condition_bars'], accepted_lengths=data['accepted_lengths'],

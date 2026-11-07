@@ -86,12 +86,12 @@ python scripts/decode/prepare_decode_smoke.py --family gemma \
 
 ## 请求结束后的GPU资源交接（2026-10-22实施状态）
 
-[合成复现](../../outputs/experiments/debug/gemma-memory/20261022-021610-target-retriever-handoff/summary.json)在18491-token输入结束后，目标进程仍占76980 MiB，设备仅空闲3613 MiB；检索模型迁入CUDA时OOM。目标与检索在不同进程，检索进程自身empty_cache无法归还目标缓存。模型生成本身已成功。
+合成复现在18491-token输入结束后，目标进程仍占76980 MiB，设备仅空闲3613 MiB；检索模型迁入CUDA时OOM。目标与检索在不同进程，检索进程自身empty_cache无法归还目标缓存。模型生成本身已成功。
 
 - [x] 在公共worker的生成/校验完成后、响应发布前调用可选后端清理hook；Gemma hook做gc.collect与本进程CUDA empty_cache，保留模型及有效持久状态，三方法同策略，无新IPC。
 - [x] 生成/校验异常先构造可序列化留证并退出except作用域，再清理；清理失败不能返回成功，原错误/部分token/trace保留。
 - [x] cleanup_seconds单列并计入worker_seconds及请求/任务墙钟；纯解码timer保持既有口径。
-- [x] CPU先RED后GREEN覆盖成功/失败顺序、生成栈引用已释放、清理失败留证、计时、无hook兼容及三方法一致适用；8项新测试和75项关联回归通过，见[CPU证据](../../outputs/experiments/debug/gemma-memory/20261022-022641-worker-idle-release-cpu/summary.json)。
+- [x] CPU先RED后GREEN覆盖成功/失败顺序、生成栈引用已释放、清理失败留证、计时、无hook兼容及三方法一致适用；8项新测试和75项关联回归通过，见CPU证据。
 - [x] 独立规格与质量复核均通过，证据已归入同一CPU运行的results/。
 - [x] 新运行复验相同阶梯与同512图，另做短文本/图文三方法固定输入一致性检查。仍在原03:16:23截止预算内，无自动重试，旧失败记录不改标。
 
@@ -101,6 +101,6 @@ python scripts/decode/prepare_decode_smoke.py --family gemma \
 
 该修复只处理请求间闲置allocator缓存归还，不改变模型权重、索引、输入、采样或投机接受逻辑。
 
-GPU验收：[24K阶梯与联合检索](../../outputs/experiments/debug/gemma-memory/20261022-023053-target-retriever-handoff-fixed/summary.json)及[两输入四路径回放](../../outputs/experiments/smoke/decode-consistency/20261022-023053-gemma-idle-cleanup-replay/summary.json)均通过，前者12条共有响应不变且查询向量完全一致，后者8响应/6组比较完全一致。旧失败debug保留。
+GPU验收：24K阶梯与联合检索及两输入四路径回放均通过，前者12条共有响应不变且查询向量完全一致，后者8响应/6组比较完全一致。旧失败debug保留。
 
 当前正式运行策略：真实题目的request_timeout=None；加载/预热仍使用独立有限时限。8192 token长度停止会正常写出完整response与cycles，然后控制器结束该题；错误响应保留部分token、trace及可解析的已有计时。逐响应指标写入对应attempt的model-metrics.jsonl，不依赖轨迹是否完成。具体口径见正式控制器。

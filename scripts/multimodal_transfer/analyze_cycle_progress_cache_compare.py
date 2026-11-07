@@ -58,7 +58,7 @@ def plot(out,results):
     fig.legend(*ax.get_legend_handles_labels(),loc='upper center',ncol=2,frameon=False,fontsize=9.2,
         bbox_to_anchor=(.53,.99),labelspacing=.7,columnspacing=1.8,handlelength=2.8)
     fig.subplots_adjust(left=.105,right=.985,top=.80,bottom=.22)
-    for ext in ('png','pdf','svg'):
+    for ext in ('png', 'pdf'):
         fig.savefig(out/'figures'/('cycle-progress.'+ext),dpi=260,bbox_inches='tight')
     plt.close(fig)
 
@@ -138,7 +138,7 @@ def execute(out):
 def prepare():
     out,run=archive('formal','pilot2-cycle-progress-cache-paired','profile')
     directory(out/'results','# Paired cache acceptance audit\n\nNo subdirectories. trends.json/bins.csv preserve all-cycle and displayed terminal-excluded results; paired-audit.json records input/output matching and individual cycle-count differences. task-counts.json stores additive counts for the same72 tasks in both cache conditions. Static100 curves are reused from the completed three-benchmark analysis.')
-    directory(out/'figures','# Full-history cache comparison\n\n[PNG](cycle-progress.png), [PDF](cycle-progress.pdf), [SVG](cycle-progress.svg) show cached and uncached HiViS on the SAME72 failed64-turn BALROG trajectories, plus the previous ScienceQA100 andAI2D100 references. Every BALROG request retains full conversation/image history; uncached means KV recomputed per request, not history removal. Dashed purple uncached line is drawn over the solid blue cached line without artificial offsets. Their coincident95% band is drawn once. Every reply final speculative cycle is excluded before task normalization. No subdirectories.')
+    directory(out/'figures','# Full-history cache comparison\n\n[PNG](cycle-progress.png), [PDF](cycle-progress.pdf) show cached and uncached HiViS on the SAME72 failed64-turn BALROG trajectories, plus the previous ScienceQA100 andAI2D100 references. Every BALROG request retains full conversation/image history; uncached means KV recomputed per request, not history removal. Dashed purple uncached line is drawn over the solid blue cached line without artificial offsets. Their coincident95% band is drawn once. Every reply final speculative cycle is excluded before task normalization. No subdirectories.')
     paths=[Path(__file__).resolve(),ROOT/'scripts/multimodal_transfer/analyze_cycle_progress.py',REFERENCE/'results/trends.json',
            Path(read(CACHED/'run.json')['manifest'])]
     for source in [UNCACHED,CACHED,REFERENCE]:paths.extend([source/'run.json',source/'summary.json'])
@@ -152,7 +152,7 @@ def prepare():
             display='Remove the final verification cycle of EVERY reply symmetrically, concatenate across turns, normalize,10deciles.',
             acceptance='Cumulative committed draft tokens / proposed tokens on selected paths, excluding root.',
             bootstrap='5000 identical game-stratified task resamples for the paired BALROG conditions; reuse static shared-image cluster intervals.',seed=SEED),
-        acceptance='Accepted formal sources; same task/input/output/config except cache;4608paired replies validated; cycle discrepancies retained; PNG/PDF/SVG and machine-readable audit saved.',
+        acceptance='Accepted formal sources; same task/input/output/config except cache;4608paired replies validated; cycle discrepancies retained; PNG/PDF and machine-readable audit saved.',
         limitations=['Controlled comparison uses72 overlapping long failures, not the latest100 failure cohort; added28 have no independent same-protocol uncached replay.',
             'Clearing KV does not remove history from model inputs. This is not the no-history ablation.',
             'Acceptance-curve overlap does not imply equal prefill/decode latency or speedup.'])

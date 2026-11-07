@@ -196,7 +196,7 @@ def analyze(out):
     ax.set(xlim=(0,100),ylim=(0,100),xlabel='Speculative-cycle progress within a task (%)',ylabel='Committed draft acceptance (%)')
     ax.spines[['top','right']].set_visible(False);ax.grid(axis='y',alpha=.22);ax.legend(frameon=False)
     ax.text(.5,-.24,'Excluding each reply’s final cycle',transform=ax.transAxes,ha='center');fig.subplots_adjust(bottom=.23)
-    for ext in ['png','pdf','svg']:fig.savefig(out/'figures'/('cycle-progress.'+ext),dpi=220,bbox_inches='tight')
+    for ext in ['png', 'pdf']:fig.savefig(out/'figures'/('cycle-progress.'+ext),dpi=220,bbox_inches='tight')
     plt.close(fig)
 
 
@@ -269,7 +269,7 @@ def prepare(environment, run_type, protocol=None):
     out,run=archive(run_type,'sokoban-cached-agent-'+str(count))
     for name,description in [('workers','Frozen FP32 AR/HiViS configurations.'),('results','Raw worker cycles, paired metrics, cache checks and per-lane status.'),
         ('episodes','Frozen requests, original/enlarged pixel screenshots, hidden audit state and outcomes per task.')]:directory(out/name,'# '+name+'\n\n'+description)
-    if run_type=='formal':directory(out/'figures','# Figures\n\nTask-normalized cycle progress PNG/PDF/SVG with raw counts in results/.')
+    if run_type=='formal':directory(out/'figures','# Figures\n\nTask-normalized cycle progress PNG/PDF with raw counts in results/.')
     configs={}
     for method in ['ar','hivis']:
         c=deepcopy(source['workers']['custom_ar' if method=='ar' else method]);c['cross_turn_cache']=True

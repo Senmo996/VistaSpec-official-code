@@ -70,7 +70,7 @@ Gemma的`generation.repetition_penalty`现支持有限且不小于1的系数，�
 
 ## 双卡Gemma放置
 
-[gemma_placement.py](gemma_placement.py)支持显式target_split_layer=24，将目标解码器分至两个可见CUDA设备，保留FP32文本/草稿及BF16视觉。原单卡默认路径不变；硬件适配和验收见[本机说明](../../docs/research/a40-paired-reproduction.md)。
+[gemma_placement.py](gemma_placement.py)支持显式target_split_layer=24，将目标解码器分至两个可见CUDA设备，保留FP32文本/草稿及BF16视觉。原单卡默认路径不变；硬件适配和验收见本机说明（文档已删除，见 git 提交 93e419b）。
 
 - [msd.py](msd.py)：第二组Qwen2.5的AR/MSD/MSD＋ViSkip适配，`qwen-msd-native/ar`为原生对照。严格加载、FP32、三轴位置、多图历史与共同EOS/token停止；沿用MMSpec的视觉门控及预取/替换顺序，省略终止后的无用预取。容量与正式配置以[第二组方案](../../docs/research/multimodal-agent-transfer.md)为准。
 

@@ -7,7 +7,7 @@
 - [patches/](patches/README.md)：历史 ViSpec/HiViS 源码的本地修复，恢复对应固定提交后应用。
 - [manifest.json](manifest.json)：输入文件 SHA256 和来源运行标识。
 
-使用入口是 [跨服务器复现指南](../docs/research/cross-server-reproduction.md)。新增协议使用有明确名称的新目录，保留现有协议快照，避免改写已发布实验输入。
+使用入口是 跨服务器复现指南（文档已删除，见 git 提交 93e419b）。新增协议使用有明确名称的新目录，保留现有协议快照，避免改写已发布实验输入。
 
 - [history/](history/README.md)：保留历史 InterLV 恢复配方及原路径映射，不分发题面或图片。
 

@@ -70,7 +70,8 @@ def calculate(data,original):
             length_equals_acceptance_times_proposal_length=True))
 
 
-def plot(out,results,length_style='line',show_rate_ci=True,compact=False):
+def plot(out,results,length_style='line',show_rate_ci=True,compact=False,stem=None):
+    """Draw the figure at full text width in the shared style (docs/writing/figure-guidelines.md)."""
     import numpy as np
     import matplotlib
     matplotlib.use('Agg')
@@ -78,9 +79,9 @@ def plot(out,results,length_style='line',show_rate_ci=True,compact=False):
     from matplotlib.lines import Line2D
     from matplotlib.patches import Patch
     from matplotlib.ticker import FuncFormatter
-    plt.rcParams.update({'font.family':'DejaVu Sans','font.size':10,'axes.labelsize':10.5,
-        'axes.linewidth':.8,'pdf.fonttype':42,'ps.fonttype':42,'savefig.facecolor':'white'})
-    fig,left=plt.subplots(figsize=(8.2,4.15) if compact else (8.2,5.2));right=left.twinx()
+    from scripts.common.figures import DOUBLE_COLUMN,EXPORT_PAD_INCHES,apply_style,check_axis_titles,check_no_text_overlap,check_text_style,save_figure
+    apply_style()
+    fig,left=plt.subplots(figsize=(DOUBLE_COLUMN,2.3) if compact else (DOUBLE_COLUMN,3.0));right=left.twinx()
     styles=[('balrog100','#247BA0','o','BALROG (100 failed trajectories)'),
         ('sokoban100','#7865AB','^','Sokoban (100 failed trajectories)'),
         ('scienceqa100','#D17A32','s','ScienceQA (100 questions)'),
@@ -96,21 +97,21 @@ def plot(out,results,length_style='line',show_rate_ci=True,compact=False):
         if show_rate_ci:
             left.fill_between(x,[b['acceptance_ci95_low'] for b in bins],[b['acceptance_ci95_high'] for b in bins],
                 color=color,alpha=.055 if length_style=='bars' else .08,linewidth=0,zorder=1)
-        left.plot(x,[b['acceptance_change_pp'] for b in bins],color=color,linewidth=2.1,linestyle='-',
-            marker=marker,markersize=3.8,markeredgecolor='white',markeredgewidth=.5,zorder=3)
+        left.plot(x,[b['acceptance_change_pp'] for b in bins],color=color,linewidth=1.3,linestyle='-',
+            marker=marker,markersize=2.8,markeredgecolor='white',markeredgewidth=.4,zorder=3)
         error_x=x
         if length_style=='bars':
             error_x=x+bar_offsets[j]
-            right.bar(error_x,y,width=bar_width,color=color,edgecolor=color,linewidth=.45,alpha=.45,zorder=1)
+            right.bar(error_x,y,width=bar_width,color=color,edgecolor=color,linewidth=.3,alpha=.45,zorder=1)
             if not all(b['start_percent']<=pos-bar_width/2 and pos+bar_width/2<=b['end_percent'] for pos,b in zip(error_x,bins)):
                 raise ValueError('Grouped bar extends beyond its progress bin')
         else:
-            right.plot(x,y,color=color,linewidth=1.35,linestyle=(0,(5,3)),alpha=.9,
-                marker=marker,markevery=ERROR_BINS,markersize=4.4,markerfacecolor='white',markeredgewidth=1,zorder=4)
+            right.plot(x,y,color=color,linewidth=.9,linestyle=(0,(5,3)),alpha=.9,
+                marker=marker,markevery=ERROR_BINS,markersize=3,markerfacecolor='white',markeredgewidth=.7,zorder=4)
         for i in ERROR_BINS:
             lo=bins[i]['accepted_length_ci95_low'];hi=bins[i]['accepted_length_ci95_high']
-            right.vlines(error_x[i],lo,hi,color=color,linewidth=.75,alpha=.8,zorder=2)
-            right.plot([error_x[i],error_x[i]],[lo,hi],linestyle='None',marker='_',markersize=4,color=color,alpha=.8,zorder=2)
+            right.vlines(error_x[i],lo,hi,color=color,linewidth=.6,alpha=.8,zorder=2)
+            right.plot([error_x[i],error_x[i]],[lo,hi],linestyle='None',marker='_',markersize=3,color=color,alpha=.8,zorder=2)
     left_limit=5*np.ceil(max(abs(b[k]) for v in results.values() for b in v['bins'] for k in ['acceptance_ci95_low','acceptance_ci95_high'])/5)
     right_limit=float(np.ceil(max(abs(b[k]) for v in results.values() for b in v['bins'] for k in ['accepted_length_ci95_low','accepted_length_ci95_high'])))
     left.set(xlim=(0,100),ylim=(-left_limit,left_limit),xticks=[0,20,40,60,80,100],yticks=np.arange(-left_limit,left_limit+1,5))
@@ -119,29 +120,25 @@ def plot(out,results,length_style='line',show_rate_ci=True,compact=False):
     for ax in [left,right]:
         ax.yaxis.set_major_formatter(formatter);ax.spines['top'].set_visible(False)
         for spine in ax.spines.values():spine.set_color('#8D98A4')
-        ax.tick_params(length=3.5,color='#8D98A4')
-    left.spines['right'].set_visible(False);right.spines['left'].set_visible(False)
-    left.axhline(0,color='#697582',linewidth=1.05,zorder=2)
-    left.grid(axis='y',color='#CBD2D9',linewidth=.65,alpha=.55);left.set_axisbelow(True)
-    left.set_xlabel('Speculative-cycle progress within a task (%)',labelpad=5 if compact else 8)
-    left.set_ylabel('Acceptance-rate change (pp)',labelpad=5 if compact else 8)
-    right.set_ylabel('Mean accepted length change (tokens/cycle)' if compact else 'Mean accepted draft length change\n(tokens per verification cycle)',labelpad=7 if compact else 10)
-    benchmark_handles=[Line2D([],[],color=color,marker=marker,linestyle='None',markersize=6,
+        ax.tick_params(color='#8D98A4')
+    left.spines['right'].set_visible(False);right.spines['left'].set_visible(False);right.spines['right'].set_visible(True)
+    left.axhline(0,color='#697582',linewidth=.7,zorder=2)
+    left.grid(axis='y',color='#CBD2D9',linewidth=.5,alpha=.55);left.set_axisbelow(True)
+    left.set_xlabel('Speculative-cycle progress within a task (%)')
+    left.set_ylabel('Acceptance-rate change (pp)')
+    right.set_ylabel('Length change (tokens/cycle)' if compact else 'Mean accepted draft length change\n(tokens per verification cycle)')
+    benchmark_handles=[Line2D([],[],color=color,marker=marker,linestyle='None',markersize=4,
         label=label.split(' (')[0] if compact else label) for _,color,marker,label in styles]
     length_label='Accepted length' if compact else 'Accepted length · right axis'
-    length_handle=Patch(facecolor='#465463',edgecolor='#465463',alpha=.45,label=length_label) if length_style=='bars' else Line2D([],[],color='#465463',linewidth=1.35,linestyle=(0,(5,3)),marker='o',markersize=4,markerfacecolor='white',label=length_label)
-    metric_handles=[Line2D([],[],color='#465463',linewidth=2.1,label='Acceptance rate' if compact else 'Acceptance rate · left axis'),length_handle]
+    length_handle=Patch(facecolor='#465463',edgecolor='#465463',alpha=.45,label=length_label) if length_style=='bars' else Line2D([],[],color='#465463',linewidth=.9,linestyle=(0,(5,3)),marker='o',markersize=3,markerfacecolor='white',label=length_label)
+    metric_handles=[Line2D([],[],color='#465463',linewidth=1.3,label='Acceptance rate' if compact else 'Acceptance rate · left axis'),length_handle]
     if compact:
-        legend=left.legend(handles=benchmark_handles+metric_handles,loc='lower center',ncol=6,frameon=False,fontsize=9,
-            bbox_to_anchor=(.5,1.02),borderaxespad=0,columnspacing=1.1,handlelength=1.5,handletextpad=.5)
-        fig.subplots_adjust(left=.085,right=.925,top=.91,bottom=.14)
+        legend=left.legend(handles=benchmark_handles+metric_handles,loc='lower center',ncol=6,
+            bbox_to_anchor=(.5,1.0),borderaxespad=.2,columnspacing=1.4)
     else:
-        fig.legend(handles=benchmark_handles,loc='upper center',ncol=2,frameon=False,fontsize=9.2,
-            bbox_to_anchor=(.5,1.0),labelspacing=.6,columnspacing=2.0,handletextpad=.6)
-        fig.legend(handles=metric_handles,loc='upper center',ncol=2,frameon=False,fontsize=9,
-            bbox_to_anchor=(.5,.89),columnspacing=2.2,handlelength=3)
-        left.text(.5,-.28,'Relative to first 5%; excluding each reply’s final cycle',transform=left.transAxes,ha='center',fontsize=10)
-        fig.subplots_adjust(left=.095,right=.895,top=.775,bottom=.205)
+        fig.legend(handles=benchmark_handles+metric_handles,loc='outside upper center',ncol=3)
+        left.annotate('Relative to first 5%; excluding each reply’s final cycle',xy=(.5,0),xycoords=('axes fraction',lambda r:left.xaxis.get_tightbbox(r)),
+            xytext=(0,-3),textcoords='offset points',ha='center',va='top',annotation_clip=False)
     fig.canvas.draw()
     left_zero=left.transData.transform((0,0))[1];right_zero=right.transData.transform((0,0))[1]
     if abs(left_zero-right_zero)>1e-8:raise ValueError('Axis zero baselines do not align')
@@ -150,7 +147,8 @@ def plot(out,results,length_style='line',show_rate_ci=True,compact=False):
     if compact:
         legend_box=legend.get_window_extent(fig.canvas.get_renderer())
         if legend_box.width>left.get_window_extent().width:raise ValueError('Compact legend exceeds plot width')
-    for ext in ['png','pdf','svg']:fig.savefig(out/'figures'/('cycle-progress-dual-axis.'+ext),dpi=260,bbox_inches='tight',pad_inches=.025 if compact else .1)
+    check_text_style(fig);check_no_text_overlap(fig);check_axis_titles(fig)
+    save_figure(fig,stem or out/'figures'/'cycle-progress-dual-axis')
     plt.close(fig)
     return dict(left_limits_pp=[-float(left_limit),float(left_limit)],right_limits_tokens_per_cycle=[-right_limit,right_limit],
         zero_alignment_pixels=abs(float(left_zero-right_zero)),length_errorbar_bins=ERROR_BINS,
@@ -159,7 +157,7 @@ def plot(out,results,length_style='line',show_rate_ci=True,compact=False):
         bar_offsets_percent=bar_offsets.tolist() if length_style=='bars' else None,
         grouped_bars_within_original_bins=length_style=='bars',acceptance_ci_shown=show_rate_ci,acceptance_band_count=rate_band_count,
         compact_layout=compact,legend_count=1 if compact else 2,legend_rows=1 if compact else 3,
-        explanatory_footer_shown=not compact,export_padding_inches=.025 if compact else .1)
+        explanatory_footer_shown=not compact,export_padding_inches=EXPORT_PAD_INCHES)
 
 
 def execute(out):
@@ -183,7 +181,7 @@ def execute(out):
         with (out/'results/bins.csv').open('x') as f:
             writer=csv.DictWriter(f,fieldnames=list(table[0]));writer.writeheader();writer.writerows(table)
         render=plot(out,results,run.get('length_style','line'),run.get('show_rate_ci',True),run.get('compact',False));write(out/'results/render-audit.json',render,exclusive=True)
-        for ext in ['png','pdf','svg']:
+        for ext in ['png', 'pdf']:
             if not (out/'figures'/('cycle-progress-dual-axis.'+ext)).stat().st_size:raise ValueError('Missing figure')
         code=0
     except Exception as exc:
@@ -198,7 +196,7 @@ def execute(out):
 def prepare(length_style='line',show_rate_ci=True,compact=False):
     out,run=archive('formal','pilot2-cycle-progress-dual-axis'+('-bars' if length_style=='bars' else '')+('-no-rate-ci' if not show_rate_ci else '')+('-compact' if compact else ''),'profile')
     directory(out/'results','# Dual-axis statistics\n\nNo subdirectories. [trends.json](trends.json) and [bins.csv](bins.csv) retain all20bins of absolute/relative acceptance rates and accepted lengths, paired95%intervals, proposal lengths, and task coverage. [render-audit.json](render-audit.json) records axis limits, zero alignment and displayed length-errorbar bins. Additive counts and cluster identities are referenced in ../run.json. Future tables belong here.')
-    directory(out/'figures','# Dual-axis figure\n\n[PNG](cycle-progress-dual-axis.png), [PDF](cycle-progress-dual-axis.pdf), [SVG](cycle-progress-dual-axis.svg): solid acceptance-rate changes on the left, thin dashed accepted-length changes on the right. Colors/markers identify four benchmarks. Both use their first0–5%bin as baseline. Rate95%bands and length95%errorbars at fixed17.5/37.5/57.5/77.5/97.5%points; complete intervals are in ../results/bins.csv. No subdirectories; exports belong here.')
+    directory(out/'figures','# Dual-axis figure\n\n[PNG](cycle-progress-dual-axis.png), [PDF](cycle-progress-dual-axis.pdf): solid acceptance-rate changes on the left, thin dashed accepted-length changes on the right. Colors/markers identify four benchmarks. Both use their first0–5%bin as baseline. Rate95%bands and length95%errorbars at fixed17.5/37.5/57.5/77.5/97.5%points; complete intervals are in ../results/bins.csv. No subdirectories; exports belong here.')
     paths=[Path(__file__).resolve(),SOURCE/'run.json',SOURCE/'summary.json',SOURCE/'results/task-counts.json',SOURCE/'results/trends.json',
         Path(read(SOURCE/'run.json')['logs']['status']),ROOT/'scripts/multimodal_transfer/analyze_cycle_progress.py',ROOT/'scripts/multimodal_transfer/analyze_cycle_progress_current.py']
     if length_style=='bars':paths.extend([PREVIOUS_DUAL/'run.json',PREVIOUS_DUAL/'summary.json',PREVIOUS_DUAL/'results/trends.json',Path(read(PREVIOUS_DUAL/'run.json')['logs']['status'])])
@@ -214,7 +212,7 @@ def prepare(length_style='line',show_rate_ci=True,compact=False):
             confidence='5000 same-draw paired whole-cluster bootstrap differences, seed20261103, source strata and image clusters preserved. Acceptance values and intervals reproduced to1e-10.',
             rendering='One color/marker per benchmark; solid acceptance-rate lines over grouped accepted-length bars, four bars entirely within each original5%bin. Original rate95%bands and length95%errorbars at the same fixed every-fourth bin. All source metrics/intervals reused exactly.' if length_style=='bars' else 'One color/marker per benchmark; solid acceptance and thin dashed length. Rate95%bands; length95%errorbars at fixed every-fourth bin; all intervals exported.',
             axis_scaling='Independent symmetric limits, rounded outward to5pp and1token/cycle based on full confidence extents. Zero positions checked; scales not chosen to match curve slopes.'),
-        acceptance='Source formal run accepted; all400tasks/236409cycles preserved; original acceptance statistics unchanged; correct length denominator; paired baseline0; aligned axis zeros; PNG/PDF/SVG and CSV/JSON.',
+        acceptance='Source formal run accepted; all400tasks/236409cycles preserved; original acceptance statistics unchanged; correct length denominator; paired baseline0; aligned axis zeros; PNG/PDF and CSV/JSON.',
         limitations=['Agent cohorts are failed trajectories; QA retains all outcomes and per-bin coverage varies.',
             'Dual-axis slopes and visual overlap do not compare effect magnitudes across metrics or establish causality.',
             'Mean accepted length shares the accepted-token numerator with acceptance; these are related measurements, not independent replications.'])
@@ -227,7 +225,7 @@ def prepare(length_style='line',show_rate_ci=True,compact=False):
     seal(out,run,[ROOT/'envs/qwen-msd/bin/python','-B','-u',__file__,'execute','--run-dir',out])
     append_once(out/'README.md','[Figures](figures/README.md) contain the new dual-axis view; [results](results/README.md) contain both metrics and uncertainty at every bin. The previous single-axis plot remains unchanged in its source archive.')
     if length_style=='bars':
-        (out/'figures/README.md').write_text('# Bar-and-line dual-axis figure\n\n[PNG](cycle-progress-dual-axis.png), [PDF](cycle-progress-dual-axis.pdf), [SVG](cycle-progress-dual-axis.svg): acceptance-rate lines on the left axis and four grouped accepted-length bars per5%bin on the right. Colors identify benchmarks; both metrics use their first0–5%bin as baseline. Prior95%bands/errorbars and all statistics are unchanged. Bar offsets indicate within-bin categories, not shifted measurement times. No subdirectories; exports belong here.\n')
+        (out/'figures/README.md').write_text('# Bar-and-line dual-axis figure\n\n[PNG](cycle-progress-dual-axis.png), [PDF](cycle-progress-dual-axis.pdf): acceptance-rate lines on the left axis and four grouped accepted-length bars per5%bin on the right. Colors identify benchmarks; both metrics use their first0–5%bin as baseline. Prior95%bands/errorbars and all statistics are unchanged. Bar offsets indicate within-bin categories, not shifted measurement times. No subdirectories; exports belong here.\n')
     if not show_rate_ci:
         f=out/'figures/README.md';f.write_text(f.read_text().replace('Prior95%bands/errorbars and all statistics are unchanged.','Acceptance-rate confidence bands are hidden; length95%errorbars and all statistics remain unchanged. Full acceptance intervals remain in ../results/bins.csv.').replace('Rate95%bands and length95%errorbars','Rate95%bands are hidden, with full values retained in ../results/bins.csv; length95%errorbars remain'))
     if compact:

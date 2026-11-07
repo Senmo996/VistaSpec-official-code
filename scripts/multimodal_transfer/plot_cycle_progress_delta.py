@@ -171,7 +171,7 @@ def plot(out,results):
     fig.legend(*ax.get_legend_handles_labels(),loc='upper center',ncol=2,frameon=False,fontsize=9.1,
         bbox_to_anchor=(.53,1.0),labelspacing=.65,handlelength=2.3,columnspacing=1.8)
     fig.subplots_adjust(left=.105,right=.985,top=.81,bottom=.23)
-    for ext in ['png','pdf','svg']:fig.savefig(out/'figures'/('cycle-progress-delta.'+ext),dpi=260,bbox_inches='tight')
+    for ext in ['png', 'pdf']:fig.savefig(out/'figures'/('cycle-progress-delta.'+ext),dpi=260,bbox_inches='tight')
     plt.close(fig)
 
 
@@ -197,7 +197,7 @@ def execute(out):
         with (out/'results/bins.csv').open('x') as f:
             writer=csv.DictWriter(f,fieldnames=list(table[0]));writer.writeheader();writer.writerows(table)
         plot(out,results)
-        for ext in ['png','pdf','svg']:
+        for ext in ['png', 'pdf']:
             if not (out/'figures'/('cycle-progress-delta.'+ext)).stat().st_size:raise ValueError('Missing figure')
         code=0
     except Exception as exc:
@@ -213,7 +213,7 @@ def prepare(nbins=10):
     if nbins<10 or nbins%10:raise ValueError('Bin count must be a positive multiple of10')
     out,run=archive('formal','pilot2-cycle-progress-baseline-change'+(f'-{nbins}bins' if nbins!=10 else ''),'profile')
     directory(out/'results','# Baseline-relative statistics\n\nNo subdirectories. [trends.json](trends.json) and [bins.csv](bins.csv) contain absolute rates, first-decile baselines, percentage-point changes and paired cluster-bootstrap intervals. Frozen additive counts and sampling strata remain in the source run linked by ../run.json. Future tables belong here.')
-    directory(out/'figures','# Acceptance change figure\n\n[PNG](cycle-progress-delta.png), [PDF](cycle-progress-delta.pdf), [SVG](cycle-progress-delta.svg): change from each benchmark’s first0–10%task-progress decile, in percentage points. Solid lines are failed Agent trajectories; dashed lines are QA questions. Shared zero line and symmetric scale; no smoothing or selection changes. Every reply final cycle remains excluded. No subdirectories; future exports belong here.')
+    directory(out/'figures','# Acceptance change figure\n\n[PNG](cycle-progress-delta.png), [PDF](cycle-progress-delta.pdf): change from each benchmark’s first0–10%task-progress decile, in percentage points. Solid lines are failed Agent trajectories; dashed lines are QA questions. Shared zero line and symmetric scale; no smoothing or selection changes. Every reply final cycle remains excluded. No subdirectories; future exports belong here.')
     paths=[Path(__file__).resolve(),SOURCE/'run.json',SOURCE/'summary.json',SOURCE/'results/task-counts.json',SOURCE/'results/trends.json',
         Path(read(SOURCE/'run.json')['logs']['status']),ROOT/'scripts/multimodal_transfer/analyze_cycle_progress.py',ROOT/'scripts/multimodal_transfer/analyze_cycle_progress_current.py']
     if nbins!=10:
@@ -231,13 +231,13 @@ def prepare(nbins=10):
             unchanged=f'Same400tasks and236409shown cycles, terminal-cycle exclusion and weights as the absolute figure;{nbins}bins from original cycles, no interpolation or smoothing.',
             confidence='5000 paired whole-cluster bootstrap draws, seed20261103: subtract each resampled first-bin rate from that same draw at every bin. Preserve source strata/image clusters; first-bin change and CI identically0.',
             validation='Reproduce all original ten-bin absolute rates and95%bootstrap intervals to1e-10. Fine counts must coarsen exactly to archived ten-bin counts; report per-bin coverage; never zero-fill missing per-task ratios.'),
-        acceptance='Source formal run exit0; exact baseline0; all original rates and CIs reproduced; paired change CIs finite; exported PNG/PDF/SVG and CSV/JSON.',
+        acceptance='Source formal run exit0; exact baseline0; all original rates and CIs reproduced; paired change CIs finite; exported PNG/PDF and CSV/JSON.',
         limitations=['Agent cohorts are failed trajectories; QA sets retain all outcomes.',
             'Subtracting initial level does not control absolute context length, images, content or generation length; no causal identification.',
             'Confidence bands are pointwise sampling intervals, not simultaneous bands or independent repeated-inference variation.'])
     seal(out,run,[ROOT/'envs/qwen-msd/bin/python','-B','-u',__file__,'execute','--run-dir',out])
     append_once(out/'README.md',f'[Figures](figures/README.md) show{nbins}bins with a shared-zero first0–{width:g}%baseline; [results](results/README.md) preserve absolute values, changes and recomputed paired uncertainty. Original plots remain in source runs.')
-    (out/'figures/README.md').write_text(f'# Acceptance change figure\n\n[PNG](cycle-progress-delta.png), [PDF](cycle-progress-delta.pdf), [SVG](cycle-progress-delta.svg):{nbins}bins, each{width:g}%task progress, relative to the first0–{width:g}%bin in percentage points. Agent solid and QA dashed curves;95%paired bootstrap bands. Every reply final cycle excluded. No subdirectories; exports belong here.\n')
+    (out/'figures/README.md').write_text(f'# Acceptance change figure\n\n[PNG](cycle-progress-delta.png), [PDF](cycle-progress-delta.pdf):{nbins}bins, each{width:g}%task progress, relative to the first0–{width:g}%bin in percentage points. Agent solid and QA dashed curves;95%paired bootstrap bands. Every reply final cycle excluded. No subdirectories; exports belong here.\n')
     if nbins!=10:
         append_once(out/'results/README.md','[Rebin audit](rebin-audit.json) contains source response/cycle totals and per-bin coverage. [Fine task counts](task-counts.json) preserve raw additive counts and clusters. [Original-decile validation](original-decile-validation.json) records exact recovery of source rates and CIs. Empty task/bin contributions are absent counts, never zero-valued acceptance observations.')
     code=subprocess.run(['bash',str(out/'launch.sh')],cwd=ROOT).returncode

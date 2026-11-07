@@ -89,7 +89,7 @@ def prepare(run_tag, validation):
     run = {'run_tag': run_tag, 'run_type': 'formal', 'created_at': now(),
         'purpose': 'Measure AR/EAGLE-3/DFlash decoding on interleaved offline multimodal agent games',
         'question': 'How do acceptance and latency change across game tasks and interaction depth?',
-        'plan': 'docs/research/balrog-easy-games.md', 'command': command,
+        'plan': 'git:93e419b:docs/research/balrog-easy-games.md', 'command': command,
         'prepare_command': sys.argv, 'config_snapshot': 'config.json', 'samples': 'samples.jsonl',
         'matrix': {'samples': 100, 'methods': list(METHODS), 'episodes': 300, 'max_turns': 64},
         'models': {w['config']['method']: w['config'] for w in old['workers']},

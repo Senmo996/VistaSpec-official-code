@@ -1,0 +1,85 @@
+% Draft of the Preliminaries opening and Sections 2.1 / 2.2 (the two phenomena).
+% Numbers: paper/README.md, paper/data/fig1/, paper/data/fig2/. Protocols: docs/research/balrog-image-ablation.md,
+% docs/research/multimodal-agent-transfer.md, docs/research/cross-turn-cache.md, docs/research/sokoban-agent-experiment.md.
+% Style: docs/writing/paper-writing-rules.md, rule 4.
+% Citations for EAGLE-3, DFlash, HiViS, BALROG, VAGEN, ScienceQA and AI2D are still to be added.
+
+We first build a testbed of multimodal agent tasks and run speculative decoding on it. The agent tasks are
+five BALROG games from BabyAI and Baba Is AI, and Sokoban from VAGEN. In each turn, the agent receives the
+current image together with a text observation, and its request carries the full history of past
+observations and replies, for up to 64 turns. We test two kinds of drafters. EAGLE-3 and DFlash are general
+drafters trained on text: EAGLE-3 drafts one token at a time, and DFlash drafts a block of tokens in
+parallel. We pair both with Gemma~4 12B. HiViS is a drafter designed for vision-language models, and we
+pair it with Qwen2.5-VL-7B. All runs use greedy decoding, under which speculative decoding leaves the
+output unchanged. We call one round of drafting and verification a \emph{speculative cycle}, and report the
+\emph{accepted length}, the number of draft tokens accepted per cycle, and the \emph{decode speedup}, the
+decoding time of autoregressive decoding divided by that of speculative decoding. We then conduct a series
+of controlled experiments on this testbed.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig1-pilot1-image-ablation.pdf}
+  \caption{Decoding the same BALROG requests with and without images, for Gemma~4 12B. (a) Bars give the
+  decode speedup over autoregressive decoding, scaled so that autoregressive decoding is 100; lines give the
+  decode throughput. Error bars give 95\% intervals from a task-level bootstrap. (b) Mean accepted length of
+  each task; points above the diagonal are tasks where the drafter accepts more tokens without images.}
+  \label{fig:image-ablation}
+\end{figure}
+
+\subsection{General Drafters Gain Less When the Agent Sees Images}
+\label{sec:find-1}
+
+General drafters are trained mainly on text. Do they keep their gains when the agent also observes images?
+To study this question, we take 100 BALROG tasks that Gemma~4 12B solves with all three decoding methods,
+and freeze the requests of all their 1{,}051 turns. We replay every request twice: once as it is, and once
+with the images of all turns removed. The text, including the system prompt and the text observations, stays
+word for word the same. The text observations already list the objects and their relative positions, so the
+tasks remain solvable without images. Images make up about three quarters of the input, 1{,}931 of 2{,}571
+tokens per turn on average. Speculative decoding does not accelerate the prefill of this input, so we compare
+decode speedup rather than end-to-end time. After we exclude three turns where the methods disagree, 1{,}048
+turns remain.
+
+As shown in Figure~\ref{fig:image-ablation}a, removing images raises the decode speedup of EAGLE-3 from
+2.05$\times$ to 2.45$\times$ and that of DFlash from 2.53$\times$ to 3.02$\times$, a gain of 19\% for both
+drafters. The accepted length rises by 23\%, from 2.83 to 3.49 tokens for EAGLE-3 and from 2.54 to 3.13 for
+DFlash. The gain holds across tasks: as Figure~\ref{fig:image-ablation}b shows, the drafter accepts more
+tokens without images in 90 of 100 tasks with EAGLE-3 and in 89 with DFlash. Some replies in either condition
+end at a repetition loop or at the length limit. On the 896 turns where both conditions end with an
+end-of-sequence token, the gain is smaller, 8\% for both drafters, but has the same direction. This indicates
+that the same drafter loses part of its gain once the agent sees images, even though the task and the textual
+context are unchanged. Section~\ref{sec:find-3} examines where this loss comes from.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2-pilot2-acceptance-progress.pdf}
+  \caption{Change in HiViS acceptance as a task proceeds, for Qwen2.5-VL-7B. The x-axis is the position of a
+  speculative cycle among all cycles of its task, in 20 bins. Lines give the change in acceptance rate and
+  bars the change in accepted length, both relative to the first bin. BALROG and Sokoban are agent tasks;
+  ScienceQA and AI2D are single-turn questions. Error bars give 95\% intervals from a task-level bootstrap.}
+  \label{fig:progress}
+\end{figure*}
+
+\subsection{Multimodal Drafters Also Degrade over Agent Trajectories}
+\label{sec:find-2}
+
+Drafters designed for vision-language models might avoid this loss. Do they keep their gains over a long
+interaction? To study this question, we run HiViS with Qwen2.5-VL-7B on 100 BALROG tasks and 100 Sokoban
+tasks with the full history. Every BALROG task runs 64 turns, and Sokoban tasks run 62.7 turns on average.
+For comparison, we run the
+same model on 100 single-turn questions from each of ScienceQA and AI2D. Within each task, we order all
+speculative cycles and divide them into 20 bins by position. We drop the last cycle of each reply, which is
+cut short when generation stops. We then compare each bin with the first, which holds the first 5\% of
+cycles. Besides the accepted length, we report the \emph{acceptance rate}, the share of proposed draft tokens
+that the target model accepts.
+
+As shown in Figure~\ref{fig:progress}, acceptance falls as the agent tasks proceed. In the last bin, the
+acceptance rate is 7.9 percentage points lower than in the first bin on BALROG and 18.0 points lower on
+Sokoban, and the accepted length is 0.67 and 2.00 tokens shorter. Sokoban declines from the start, while
+BALROG first rises over the first tenth of the task and then declines steadily. The single-turn tasks show no
+such decline. Their acceptance rate fluctuates and ends 8.8 points higher on ScienceQA and 12.9 points higher
+on AI2D. Reusing the key-value cache across turns does not change the trend: on 72 BALROG tasks replayed with
+and without the cache, the two acceptance curves differ by less than 0.01 percentage points. This indicates
+that a drafter designed for multimodal inputs still loses acceptance in agent tasks, and that the loss grows
+with the interaction rather than appearing in single-turn generation. Together with Section~\ref{sec:find-1},
+these results point to two candidate causes, the visual content of the replies and the growing multimodal
+history, which we examine next.

@@ -68,7 +68,7 @@ def plot(out,results):
     fig.legend(*ax.get_legend_handles_labels(),loc='upper center',ncol=1,frameon=False,
         fontsize=9.5,bbox_to_anchor=(.53,1.01),labelspacing=.45,handlelength=2.3)
     fig.subplots_adjust(left=.105,right=.985,top=.77,bottom=.22)
-    for ext in ('png','pdf','svg'):
+    for ext in ('png', 'pdf'):
         fig.savefig(out/'figures'/('cycle-progress.'+ext),dpi=260,bbox_inches='tight')
     plt.close(fig)
 
@@ -150,7 +150,7 @@ def execute(out):
 def prepare():
     out,run=archive('formal','pilot2-cycle-progress-three-benchmarks','profile')
     directory(out/'results','# Three-benchmark cycle statistics\n\nNo subdirectories. trends.json and bins.csv contain both all-cycle audits and displayed terminal-cycle-excluded results. task-counts.json preserves per-task additive counts, image clusters and source/game strata. BALROG uses100 failed64-turn trajectories; ScienceQA and AI2D use all100 fixed questions. original72/additional28 sensitivity is retained in JSON.')
-    directory(out/'figures','# Updated cycle-progress figure\n\n[PNG](cycle-progress.png), [PDF](cycle-progress.pdf), [SVG](cycle-progress.svg) render one panel only, for HiViS on BALROG100 failed trajectories, ScienceQA100 andAI2D100. Every reply final speculative cycle is removed in all datasets, then task progress is renormalized. Shading is5000-resample95% percentile intervals: BALROG whole-task sampling stratified by game and original72/additional28 selection, ScienceQA/AI2D by shared image clusters. Actual decile coverage is reported in ../results/bins.csv. Relative progress does not match absolute history length or cycle count. No subdirectories; future exports belong here.')
+    directory(out/'figures','# Updated cycle-progress figure\n\n[PNG](cycle-progress.png), [PDF](cycle-progress.pdf) render one panel only, for HiViS on BALROG100 failed trajectories, ScienceQA100 andAI2D100. Every reply final speculative cycle is removed in all datasets, then task progress is renormalized. Shading is5000-resample95% percentile intervals: BALROG whole-task sampling stratified by game and original72/additional28 selection, ScienceQA/AI2D by shared image clusters. Actual decile coverage is reported in ../results/bins.csv. Relative progress does not match absolute history length or cycle count. No subdirectories; future exports belong here.')
     paths=[Path(__file__).resolve(),ROOT/'scripts/multimodal_transfer/analyze_cycle_progress.py',
         MERGED/'results/cohorts.json',MERGED/'results/measurements.jsonl',identity_path(SCIENCEQA),identity_path(AI2D)]
     for source in SOURCES:paths.extend([source/'run.json',source/'summary.json'])
@@ -165,7 +165,7 @@ def prepare():
             acceptance='Cumulative committed draft tokens / cumulative proposed tokens on selected paths; root excluded. No smoothing or per-cycle ratio averaging.',
             confidence='5000 whole-cluster bootstrap draws, seed20261103; BALROG task clusters stratified by game and selection source; static questions clustered by shared image SHA256.',
             seed=SEED,retained_audit='All-cycle tables plus original72/additional28 sensitivity; no extra panel.'),
-        acceptance='All source formal runs completed with exit0; unique complete100-task cohorts; each raw reply reconstructed and counted,6400BALROG raw responses match merged measurements; exported one-panel PNG/PDF/SVG and CSV/JSON.',
+        acceptance='All source formal runs completed with exit0; unique complete100-task cohorts; each raw reply reconstructed and counted,6400BALROG raw responses match merged measurements; exported one-panel PNG/PDF and CSV/JSON.',
         limitations=['BALROG100 is an outcome-conditioned failure cohort with two selection strata; static test sets retain every outcome.',
             'Normalized progress does not equate absolute context length, images or generated token counts across tasks.',
             'Terminal-cycle exclusion is the explicitly requested display condition; unfiltered counts remain in the audit tables.',

@@ -52,7 +52,7 @@ def plot(out, results):
     fig.legend(*ax.get_legend_handles_labels(), loc='upper center', ncol=2, frameon=False,
         fontsize=9.1, bbox_to_anchor=(.53,1.0), labelspacing=.65, handlelength=2.3, columnspacing=1.8)
     fig.subplots_adjust(left=.105, right=.985, top=.81, bottom=.23)
-    for ext in ['png','pdf','svg']:
+    for ext in ['png', 'pdf']:
         fig.savefig(out/'figures'/('cycle-progress.'+ext), dpi=260, bbox_inches='tight')
     plt.close(fig)
 
@@ -101,7 +101,7 @@ def execute(out):
             old_source=str(PREVIOUS), added_source=str(SOKOBAN), retained_sokoban_output_differences=4)
         write(out/'results/input-audit.json',audit,exclusive=True)
         plot(out,results)
-        for ext in ['png','pdf','svg']:
+        for ext in ['png', 'pdf']:
             if not (out/'figures'/('cycle-progress.'+ext)).stat().st_size: raise ValueError('Empty figure')
         metrics = {c:results[c]['omit_each_reply_terminal'] for c in COHORTS}; code = 0
     except Exception as exc:
@@ -116,7 +116,7 @@ def execute(out):
 def prepare():
     out,run=archive('formal','pilot2-cycle-progress-four-benchmarks','profile')
     directory(out/'results','# Four-benchmark plot data\n\nNo subdirectories. [trends.json](trends.json) and [bins.csv](bins.csv) preserve both cycle inclusion conditions. [task-counts.json](task-counts.json) contains additive bootstrap inputs and source clusters. [input-audit.json](input-audit.json) verifies original curves unchanged and all400tasks covered. Future tabular exports belong here.')
-    directory(out/'figures','# Four-benchmark cycle progress\n\n[PNG](cycle-progress.png), [PDF](cycle-progress.pdf), [SVG](cycle-progress.svg): HiViS on BALROG100 and Sokoban100 failed trajectories, ScienceQA100 and AI2D100 questions. Each reply final cycle is excluded before per-task normalization. Shading retains the existing95% cluster-bootstrap intervals. No subdirectories; future exports belong here.')
+    directory(out/'figures','# Four-benchmark cycle progress\n\n[PNG](cycle-progress.png), [PDF](cycle-progress.pdf): HiViS on BALROG100 and Sokoban100 failed trajectories, ScienceQA100 and AI2D100 questions. Each reply final cycle is excluded before per-task normalization. Shading retains the existing95% cluster-bootstrap intervals. No subdirectories; future exports belong here.')
     paths=[Path(__file__).resolve(), ROOT/'scripts/multimodal_transfer/analyze_cycle_progress.py',
         ROOT/'scripts/multimodal_transfer/analyze_cycle_progress_current.py',PREVIOUS/'results/trends.json',
         PREVIOUS/'results/task-counts.json',SOKOBAN/'results/cycle-progress.json',SOKOBAN/'results/cycle-counts.json']
@@ -131,7 +131,7 @@ def prepare():
             progress='Omit every reply final cycle, concatenate task cycles, normalize midpoint(i+0.5)/N into10deciles; no smoothing.',
             confidence='Reuse accepted5000-resample95% bootstrap intervals, seed20261103; BALROG stratified task clusters, Sokoban whole tasks, static questions shared-image clusters.',
             unchanged='Original three curves and intervals exactly retained; Sokoban equals its complete formal summary.'),
-        acceptance='Formal sources exit0; complete100-task counts per benchmark; additive counts verify plotted rates, exactly12870terminal cycles omitted; preserve old curves; export PNG/PDF/SVG and CSV/JSON.',
+        acceptance='Formal sources exit0; complete100-task counts per benchmark; additive counts verify plotted rates, exactly12870terminal cycles omitted; preserve old curves; export PNG/PDF and CSV/JSON.',
         limitations=['Agent cohorts are failed trajectories; static benchmarks retain all answers.',
             'Sokoban4AR/HiViSoutput differences are retained as authorized; plotted curve uses HiViS only.',
             'Normalized progress does not match absolute context, output length, image count or environment difficulty; curves do not identify a causal mechanism.'])

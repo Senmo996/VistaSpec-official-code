@@ -231,3 +231,199 @@ Sokoban late turns with past images removed from the request (text history and c
 ### formal: agent-sd-cause-analysis `20261106-224509-existing-data-analyses-794263`
 
 Zero-model-call cause analyses on existing formal results (image ablation, experiment one/two traces). [run](experiments/formal/agent-sd-cause-analysis/20261106-224509-existing-data-analyses-794263/run.json), [summary](experiments/formal/agent-sd-cause-analysis/20261106-224509-existing-data-analyses-794263/summary.json), [log](logs/profile/formal/20261106-224509-existing-data-analyses-794263.20261106-224509-0605de.launcher.log), [status](logs/profile/formal/20261106-224509-existing-data-analyses-794263.20261106-224509-0605de.status).
+
+### debug: paper-build `20261107-130155-paper-draft-preview-11e992`
+
+Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-130155-paper-draft-preview-11e992/run.json), [summary](experiments/debug/paper-build/20261107-130155-paper-draft-preview-11e992/summary.json), [PDF](experiments/debug/paper-build/20261107-130155-paper-draft-preview-11e992/results/draft-preview.pdf), [log](logs/other/debug/20261107-130155-paper-draft-preview-11e992.20261107-130615-787b8c.launcher.log), [status](logs/other/debug/20261107-130155-paper-draft-preview-11e992.20261107-130615-787b8c.status).
+
+### debug: paper-build `20261107-130956-paper-draft-preview-6ba408`
+
+Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-130956-paper-draft-preview-6ba408/run.json), [summary](experiments/debug/paper-build/20261107-130956-paper-draft-preview-6ba408/summary.json), [PDF](experiments/debug/paper-build/20261107-130956-paper-draft-preview-6ba408/results/draft-preview.pdf), [log](logs/other/debug/20261107-130956-paper-draft-preview-6ba408.20261107-130956-efc3bc.launcher.log), [status](logs/other/debug/20261107-130956-paper-draft-preview-6ba408.20261107-130956-efc3bc.status).
+
+### formal: agent-sd-cause-analysis `20261107-131127-fig3-fig4-panel-titles-below-908d4d`
+
+Superseded by paper-figures `20261107-132319-paper-figures-unified-style-222432`. Redraw paper figures 3 and 4 from archived results under the figure guidelines: panel titles below each panel, PDF and PNG only (no SVG). Zero model calls; plotted values must equal the previous plot-data.json. [run](experiments/formal/agent-sd-cause-analysis/20261107-131127-fig3-fig4-panel-titles-below-908d4d/run.json), [summary](experiments/formal/agent-sd-cause-analysis/20261107-131127-fig3-fig4-panel-titles-below-908d4d/summary.json), [log](logs/other/formal/20261107-131127-fig3-fig4-panel-titles-below-908d4d.20261107-131127-8945af.launcher.log), [status](logs/other/formal/20261107-131127-fig3-fig4-panel-titles-below-908d4d.20261107-131127-8945af.status).
+
+### debug: paper-build `20261107-131709-paper-draft-preview-ebdc17`
+
+Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-131709-paper-draft-preview-ebdc17/run.json), [summary](experiments/debug/paper-build/20261107-131709-paper-draft-preview-ebdc17/summary.json), [PDF](experiments/debug/paper-build/20261107-131709-paper-draft-preview-ebdc17/results/draft-preview.pdf), [log](logs/other/debug/20261107-131709-paper-draft-preview-ebdc17.20261107-131709-3574de.launcher.log), [status](logs/other/debug/20261107-131709-paper-draft-preview-ebdc17.20261107-131709-3574de.status).
+
+### smoke: paper-figures `20261107-132251-paper-figures-unified-style-74323f`
+
+All paper figures redrawn in the shared figure style; no model calls. [run](experiments/smoke/paper-figures/20261107-132251-paper-figures-unified-style-74323f/run.json), [summary](experiments/smoke/paper-figures/20261107-132251-paper-figures-unified-style-74323f/summary.json), [figures](experiments/smoke/paper-figures/20261107-132251-paper-figures-unified-style-74323f/figures/README.md), [log](logs/other/smoke/20261107-132251-paper-figures-unified-style-74323f.20261107-132251-fbdef9.launcher.log), [status](logs/other/smoke/20261107-132251-paper-figures-unified-style-74323f.20261107-132251-fbdef9.status).
+
+### formal: paper-figures `20261107-132319-paper-figures-unified-style-222432`
+
+All paper figures redrawn in the shared figure style; no model calls. [run](experiments/formal/paper-figures/20261107-132319-paper-figures-unified-style-222432/run.json), [summary](experiments/formal/paper-figures/20261107-132319-paper-figures-unified-style-222432/summary.json), [figures](experiments/formal/paper-figures/20261107-132319-paper-figures-unified-style-222432/figures/README.md), [log](logs/other/formal/20261107-132319-paper-figures-unified-style-222432.20261107-132319-d722e9.launcher.log), [status](logs/other/formal/20261107-132319-paper-figures-unified-style-222432.20261107-132319-d722e9.status).
+
+### debug: paper-build `20261107-132337-paper-draft-preview-59a995`
+
+Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-132337-paper-draft-preview-59a995/run.json), [summary](experiments/debug/paper-build/20261107-132337-paper-draft-preview-59a995/summary.json), [PDF](experiments/debug/paper-build/20261107-132337-paper-draft-preview-59a995/results/draft-preview.pdf), [log](logs/other/debug/20261107-132337-paper-draft-preview-59a995.20261107-132338-9a9525.launcher.log), [status](logs/other/debug/20261107-132337-paper-draft-preview-59a995.20261107-132338-9a9525.status).
+
+### debug: paper-build `20261107-133108-paper-draft-preview-c10dc9`
+
+Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-133108-paper-draft-preview-c10dc9/run.json), [summary](experiments/debug/paper-build/20261107-133108-paper-draft-preview-c10dc9/summary.json), [PDF](experiments/debug/paper-build/20261107-133108-paper-draft-preview-c10dc9/results/draft-preview.pdf), [log](logs/other/debug/20261107-133108-paper-draft-preview-c10dc9.20261107-133108-8f74b4.launcher.log), [status](logs/other/debug/20261107-133108-paper-draft-preview-c10dc9.20261107-133108-8f74b4.status).
+
+### debug: paper-build `20261107-133424-paper-draft-preview-799fe7`
+
+Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-133424-paper-draft-preview-799fe7/run.json), [summary](experiments/debug/paper-build/20261107-133424-paper-draft-preview-799fe7/summary.json), [PDF](experiments/debug/paper-build/20261107-133424-paper-draft-preview-799fe7/results/draft-preview.pdf), [log](logs/other/debug/20261107-133424-paper-draft-preview-799fe7.20261107-133424-ddc219.launcher.log), [status](logs/other/debug/20261107-133424-paper-draft-preview-799fe7.20261107-133424-ddc219.status).
+
+### formal: paper-figures `20261107-133453-paper-figures-unified-style-9fe9ba`
+
+All paper figures redrawn in the shared figure style; no model calls. [run](experiments/formal/paper-figures/20261107-133453-paper-figures-unified-style-9fe9ba/run.json), [summary](experiments/formal/paper-figures/20261107-133453-paper-figures-unified-style-9fe9ba/summary.json), [figures](experiments/formal/paper-figures/20261107-133453-paper-figures-unified-style-9fe9ba/figures/README.md), [log](logs/other/formal/20261107-133453-paper-figures-unified-style-9fe9ba.20261107-133453-4a7066.launcher.log), [status](logs/other/formal/20261107-133453-paper-figures-unified-style-9fe9ba.20261107-133453-4a7066.status).
+
+### formal: paper-figures `20261107-133514-paper-figures-unified-style-bb33ba`
+
+All paper figures redrawn in the shared figure style; no model calls. [run](experiments/formal/paper-figures/20261107-133514-paper-figures-unified-style-bb33ba/run.json), [summary](experiments/formal/paper-figures/20261107-133514-paper-figures-unified-style-bb33ba/summary.json), [figures](experiments/formal/paper-figures/20261107-133514-paper-figures-unified-style-bb33ba/figures/README.md), [log](logs/other/formal/20261107-133514-paper-figures-unified-style-bb33ba.20261107-133514-1721c6.launcher.log), [status](logs/other/formal/20261107-133514-paper-figures-unified-style-bb33ba.20261107-133514-1721c6.status).
+
+### debug: paper-build `20261107-133525-paper-draft-preview-03ea3d`
+
+Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-133525-paper-draft-preview-03ea3d/run.json), [summary](experiments/debug/paper-build/20261107-133525-paper-draft-preview-03ea3d/summary.json), [PDF](experiments/debug/paper-build/20261107-133525-paper-draft-preview-03ea3d/results/draft-preview.pdf), [log](logs/other/debug/20261107-133525-paper-draft-preview-03ea3d.20261107-133526-b7228a.launcher.log), [status](logs/other/debug/20261107-133525-paper-draft-preview-03ea3d.20261107-133526-b7228a.status).
+
+### smoke: paper-figures `20261107-133817-paper-figures-unified-style-af3578`
+
+All paper figures redrawn in the shared figure style; no model calls. [run](experiments/smoke/paper-figures/20261107-133817-paper-figures-unified-style-af3578/run.json), [summary](experiments/smoke/paper-figures/20261107-133817-paper-figures-unified-style-af3578/summary.json), [figures](experiments/smoke/paper-figures/20261107-133817-paper-figures-unified-style-af3578/figures/README.md), [log](logs/other/smoke/20261107-133817-paper-figures-unified-style-af3578.20261107-133817-b0d03f.launcher.log), [status](logs/other/smoke/20261107-133817-paper-figures-unified-style-af3578.20261107-133817-b0d03f.status).
+
+### smoke: paper-figures `20261107-133827-paper-figures-unified-style-b5855c`
+
+All paper figures redrawn in the shared figure style; no model calls. [run](experiments/smoke/paper-figures/20261107-133827-paper-figures-unified-style-b5855c/run.json), [summary](experiments/smoke/paper-figures/20261107-133827-paper-figures-unified-style-b5855c/summary.json), [figures](experiments/smoke/paper-figures/20261107-133827-paper-figures-unified-style-b5855c/figures/README.md), [log](logs/other/smoke/20261107-133827-paper-figures-unified-style-b5855c.20261107-133827-6fd371.launcher.log), [status](logs/other/smoke/20261107-133827-paper-figures-unified-style-b5855c.20261107-133827-6fd371.status).
+
+### smoke: paper-figures `20261107-133840-paper-figures-unified-style-7dc73f`
+
+All paper figures redrawn in the shared figure style; no model calls. [run](experiments/smoke/paper-figures/20261107-133840-paper-figures-unified-style-7dc73f/run.json), [summary](experiments/smoke/paper-figures/20261107-133840-paper-figures-unified-style-7dc73f/summary.json), [figures](experiments/smoke/paper-figures/20261107-133840-paper-figures-unified-style-7dc73f/figures/README.md), [log](logs/other/smoke/20261107-133840-paper-figures-unified-style-7dc73f.20261107-133840-5393bc.launcher.log), [status](logs/other/smoke/20261107-133840-paper-figures-unified-style-7dc73f.20261107-133840-5393bc.status).
+
+### formal: paper-figures `20261107-133908-paper-figures-unified-style-dd1918`
+
+All paper figures redrawn in the shared figure style; no model calls. [run](experiments/formal/paper-figures/20261107-133908-paper-figures-unified-style-dd1918/run.json), [summary](experiments/formal/paper-figures/20261107-133908-paper-figures-unified-style-dd1918/summary.json), [figures](experiments/formal/paper-figures/20261107-133908-paper-figures-unified-style-dd1918/figures/README.md), [log](logs/other/formal/20261107-133908-paper-figures-unified-style-dd1918.20261107-133908-cdd69d.launcher.log), [status](logs/other/formal/20261107-133908-paper-figures-unified-style-dd1918.20261107-133908-cdd69d.status).
+
+### debug: paper-build `20261107-133915-paper-draft-preview-7c0a96`
+
+Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-133915-paper-draft-preview-7c0a96/run.json), [summary](experiments/debug/paper-build/20261107-133915-paper-draft-preview-7c0a96/summary.json), [PDF](experiments/debug/paper-build/20261107-133915-paper-draft-preview-7c0a96/results/draft-preview.pdf), [log](logs/other/debug/20261107-133915-paper-draft-preview-7c0a96.20261107-133915-1721cf.launcher.log), [status](logs/other/debug/20261107-133915-paper-draft-preview-7c0a96.20261107-133915-1721cf.status).
+
+### smoke: paper-figures `20261107-134320-paper-figures-unified-style-63614d`
+
+All paper figures redrawn in the shared figure style; no model calls. [run](experiments/smoke/paper-figures/20261107-134320-paper-figures-unified-style-63614d/run.json), [summary](experiments/smoke/paper-figures/20261107-134320-paper-figures-unified-style-63614d/summary.json), [figures](experiments/smoke/paper-figures/20261107-134320-paper-figures-unified-style-63614d/figures/README.md), [log](logs/other/smoke/20261107-134320-paper-figures-unified-style-63614d.20261107-134321-9099f6.launcher.log), [status](logs/other/smoke/20261107-134320-paper-figures-unified-style-63614d.20261107-134321-9099f6.status).
+
+### smoke: paper-figures `20261107-134354-paper-figures-unified-style-75d926`
+
+All paper figures redrawn in the shared figure style; no model calls. [run](experiments/smoke/paper-figures/20261107-134354-paper-figures-unified-style-75d926/run.json), [summary](experiments/smoke/paper-figures/20261107-134354-paper-figures-unified-style-75d926/summary.json), [figures](experiments/smoke/paper-figures/20261107-134354-paper-figures-unified-style-75d926/figures/README.md), [log](logs/other/smoke/20261107-134354-paper-figures-unified-style-75d926.20261107-134354-11daa3.launcher.log), [status](logs/other/smoke/20261107-134354-paper-figures-unified-style-75d926.20261107-134354-11daa3.status).
+
+### formal: paper-figures `20261107-134415-paper-figures-unified-style-98c81a`
+
+All paper figures redrawn in the shared figure style; no model calls. [run](experiments/formal/paper-figures/20261107-134415-paper-figures-unified-style-98c81a/run.json), [summary](experiments/formal/paper-figures/20261107-134415-paper-figures-unified-style-98c81a/summary.json), [figures](experiments/formal/paper-figures/20261107-134415-paper-figures-unified-style-98c81a/figures/README.md), [log](logs/other/formal/20261107-134415-paper-figures-unified-style-98c81a.20261107-134415-6cac95.launcher.log), [status](logs/other/formal/20261107-134415-paper-figures-unified-style-98c81a.20261107-134415-6cac95.status).
+
+### debug: paper-build `20261107-134420-paper-draft-preview-85d0d0`
+
+Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-134420-paper-draft-preview-85d0d0/run.json), [summary](experiments/debug/paper-build/20261107-134420-paper-draft-preview-85d0d0/summary.json), [PDF](experiments/debug/paper-build/20261107-134420-paper-draft-preview-85d0d0/results/draft-preview.pdf), [log](logs/other/debug/20261107-134420-paper-draft-preview-85d0d0.20261107-134420-00bb0c.launcher.log), [status](logs/other/debug/20261107-134420-paper-draft-preview-85d0d0.20261107-134420-00bb0c.status).
+
+### smoke: paper-figures `20261107-134547-paper-figures-unified-style-7b0629`
+
+All paper figures redrawn in the shared figure style; no model calls. [run](experiments/smoke/paper-figures/20261107-134547-paper-figures-unified-style-7b0629/run.json), [summary](experiments/smoke/paper-figures/20261107-134547-paper-figures-unified-style-7b0629/summary.json), [figures](experiments/smoke/paper-figures/20261107-134547-paper-figures-unified-style-7b0629/figures/README.md), [log](logs/other/smoke/20261107-134547-paper-figures-unified-style-7b0629.20261107-134547-0e49c5.launcher.log), [status](logs/other/smoke/20261107-134547-paper-figures-unified-style-7b0629.20261107-134547-0e49c5.status).
+
+### smoke: paper-figures `20261107-134559-paper-figures-unified-style-af0152`
+
+All paper figures redrawn in the shared figure style; no model calls. [run](experiments/smoke/paper-figures/20261107-134559-paper-figures-unified-style-af0152/run.json), [summary](experiments/smoke/paper-figures/20261107-134559-paper-figures-unified-style-af0152/summary.json), [figures](experiments/smoke/paper-figures/20261107-134559-paper-figures-unified-style-af0152/figures/README.md), [log](logs/other/smoke/20261107-134559-paper-figures-unified-style-af0152.20261107-134559-075ed5.launcher.log), [status](logs/other/smoke/20261107-134559-paper-figures-unified-style-af0152.20261107-134559-075ed5.status).
+
+### formal: paper-figures `20261107-135627-paper-figures-unified-style-bcb155`
+
+All paper figures redrawn in the shared figure style; no model calls. [run](experiments/formal/paper-figures/20261107-135627-paper-figures-unified-style-bcb155/run.json), [summary](experiments/formal/paper-figures/20261107-135627-paper-figures-unified-style-bcb155/summary.json), [figures](experiments/formal/paper-figures/20261107-135627-paper-figures-unified-style-bcb155/figures/README.md), [log](logs/other/formal/20261107-135627-paper-figures-unified-style-bcb155.20261107-135627-90fb87.launcher.log), [status](logs/other/formal/20261107-135627-paper-figures-unified-style-bcb155.20261107-135627-90fb87.status).
+
+### debug: paper-build `20261107-135646-paper-draft-preview-63ec22`
+
+Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-135646-paper-draft-preview-63ec22/run.json), [summary](experiments/debug/paper-build/20261107-135646-paper-draft-preview-63ec22/summary.json), [PDF](experiments/debug/paper-build/20261107-135646-paper-draft-preview-63ec22/results/draft-preview.pdf), [log](logs/other/debug/20261107-135646-paper-draft-preview-63ec22.20261107-135647-2e4ce4.launcher.log), [status](logs/other/debug/20261107-135646-paper-draft-preview-63ec22.20261107-135647-2e4ce4.status).
+
+### formal: paper-figures `20261107-140110-paper-figures-unified-style-3d5cb2`
+
+All paper figures redrawn in the shared figure style; no model calls. [run](experiments/formal/paper-figures/20261107-140110-paper-figures-unified-style-3d5cb2/run.json), [summary](experiments/formal/paper-figures/20261107-140110-paper-figures-unified-style-3d5cb2/summary.json), [figures](experiments/formal/paper-figures/20261107-140110-paper-figures-unified-style-3d5cb2/figures/README.md), [log](logs/other/formal/20261107-140110-paper-figures-unified-style-3d5cb2.20261107-140110-ac574e.launcher.log), [status](logs/other/formal/20261107-140110-paper-figures-unified-style-3d5cb2.20261107-140110-ac574e.status).
+
+### debug: paper-build `20261107-140128-paper-draft-preview-cd0cc3`
+
+Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-140128-paper-draft-preview-cd0cc3/run.json), [summary](experiments/debug/paper-build/20261107-140128-paper-draft-preview-cd0cc3/summary.json), [PDF](experiments/debug/paper-build/20261107-140128-paper-draft-preview-cd0cc3/results/draft-preview.pdf), [log](logs/other/debug/20261107-140128-paper-draft-preview-cd0cc3.20261107-140128-a863ce.launcher.log), [status](logs/other/debug/20261107-140128-paper-draft-preview-cd0cc3.20261107-140128-a863ce.status).
+
+### formal: paper-figures `20261107-140256-paper-figures-unified-style-132153`
+
+All paper figures redrawn in the shared figure style; no model calls. [run](experiments/formal/paper-figures/20261107-140256-paper-figures-unified-style-132153/run.json), [summary](experiments/formal/paper-figures/20261107-140256-paper-figures-unified-style-132153/summary.json), [figures](experiments/formal/paper-figures/20261107-140256-paper-figures-unified-style-132153/figures/README.md), [log](logs/other/formal/20261107-140256-paper-figures-unified-style-132153.20261107-140256-6f200b.launcher.log), [status](logs/other/formal/20261107-140256-paper-figures-unified-style-132153.20261107-140256-6f200b.status).
+
+### debug: paper-build `20261107-140302-paper-draft-preview-b0b75b`
+
+Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-140302-paper-draft-preview-b0b75b/run.json), [summary](experiments/debug/paper-build/20261107-140302-paper-draft-preview-b0b75b/summary.json), [PDF](experiments/debug/paper-build/20261107-140302-paper-draft-preview-b0b75b/results/draft-preview.pdf), [log](logs/other/debug/20261107-140302-paper-draft-preview-b0b75b.20261107-140303-1fccb0.launcher.log), [status](logs/other/debug/20261107-140302-paper-draft-preview-b0b75b.20261107-140303-1fccb0.status).
+
+### formal: paper-figures `20261107-140553-paper-figures-unified-style-02908c`
+
+All paper figures redrawn in the shared figure style; no model calls. [run](experiments/formal/paper-figures/20261107-140553-paper-figures-unified-style-02908c/run.json), [summary](experiments/formal/paper-figures/20261107-140553-paper-figures-unified-style-02908c/summary.json), [figures](experiments/formal/paper-figures/20261107-140553-paper-figures-unified-style-02908c/figures/README.md), [log](logs/other/formal/20261107-140553-paper-figures-unified-style-02908c.20261107-140553-1d8d66.launcher.log), [status](logs/other/formal/20261107-140553-paper-figures-unified-style-02908c.20261107-140553-1d8d66.status).
+
+### formal: paper-figures `20261107-140722-paper-figures-unified-style-e4a42a`
+
+All paper figures redrawn in the shared figure style; no model calls. [run](experiments/formal/paper-figures/20261107-140722-paper-figures-unified-style-e4a42a/run.json), [summary](experiments/formal/paper-figures/20261107-140722-paper-figures-unified-style-e4a42a/summary.json), [figures](experiments/formal/paper-figures/20261107-140722-paper-figures-unified-style-e4a42a/figures/README.md), [log](logs/other/formal/20261107-140722-paper-figures-unified-style-e4a42a.20261107-140722-acdaa5.launcher.log), [status](logs/other/formal/20261107-140722-paper-figures-unified-style-e4a42a.20261107-140722-acdaa5.status).
+
+### formal: paper-figures `20261107-141130-paper-figures-unified-style-58526b`
+
+All paper figures redrawn in the shared figure style; no model calls. [run](experiments/formal/paper-figures/20261107-141130-paper-figures-unified-style-58526b/run.json), [summary](experiments/formal/paper-figures/20261107-141130-paper-figures-unified-style-58526b/summary.json), [figures](experiments/formal/paper-figures/20261107-141130-paper-figures-unified-style-58526b/figures/README.md), [log](logs/other/formal/20261107-141130-paper-figures-unified-style-58526b.20261107-141130-f69afc.launcher.log), [status](logs/other/formal/20261107-141130-paper-figures-unified-style-58526b.20261107-141130-f69afc.status).
+
+### debug: paper-build `20261107-141246-paper-draft-preview-f33145`
+
+Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-141246-paper-draft-preview-f33145/run.json), [summary](experiments/debug/paper-build/20261107-141246-paper-draft-preview-f33145/summary.json), [PDF](experiments/debug/paper-build/20261107-141246-paper-draft-preview-f33145/results/draft-preview.pdf), [log](logs/other/debug/20261107-141246-paper-draft-preview-f33145.20261107-141246-3cf198.launcher.log), [status](logs/other/debug/20261107-141246-paper-draft-preview-f33145.20261107-141246-3cf198.status).
+
+### debug: paper-build `20261107-142425-paper-draft-preview-f8ae69`
+
+Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-142425-paper-draft-preview-f8ae69/run.json), [summary](experiments/debug/paper-build/20261107-142425-paper-draft-preview-f8ae69/summary.json), [PDF](experiments/debug/paper-build/20261107-142425-paper-draft-preview-f8ae69/results/draft-preview.pdf), [log](logs/other/debug/20261107-142425-paper-draft-preview-f8ae69.20261107-142426-d09525.launcher.log), [status](logs/other/debug/20261107-142425-paper-draft-preview-f8ae69.20261107-142426-d09525.status).
+
+### debug: paper-build `20261107-143005-paper-draft-preview-6b268a`
+
+Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-143005-paper-draft-preview-6b268a/run.json), [summary](experiments/debug/paper-build/20261107-143005-paper-draft-preview-6b268a/summary.json), [PDF](experiments/debug/paper-build/20261107-143005-paper-draft-preview-6b268a/results/draft-preview.pdf), [log](logs/other/debug/20261107-143005-paper-draft-preview-6b268a.20261107-143005-ea0616.launcher.log), [status](logs/other/debug/20261107-143005-paper-draft-preview-6b268a.20261107-143005-ea0616.status).
+
+### debug: paper-build `20261107-143023-paper-draft-preview-5d7fce`
+
+Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-143023-paper-draft-preview-5d7fce/run.json), [summary](experiments/debug/paper-build/20261107-143023-paper-draft-preview-5d7fce/summary.json), [PDF](experiments/debug/paper-build/20261107-143023-paper-draft-preview-5d7fce/results/draft-preview.pdf), [log](logs/other/debug/20261107-143023-paper-draft-preview-5d7fce.20261107-143024-176a41.launcher.log), [status](logs/other/debug/20261107-143023-paper-draft-preview-5d7fce.20261107-143024-176a41.status).
+
+### formal: paper-figures `20261107-143529-paper-figures-unified-style-cbe6c6`
+
+All paper figures redrawn in the shared figure style; no model calls. [run](experiments/formal/paper-figures/20261107-143529-paper-figures-unified-style-cbe6c6/run.json), [summary](experiments/formal/paper-figures/20261107-143529-paper-figures-unified-style-cbe6c6/summary.json), [figures](experiments/formal/paper-figures/20261107-143529-paper-figures-unified-style-cbe6c6/figures/README.md), [log](logs/other/formal/20261107-143529-paper-figures-unified-style-cbe6c6.20261107-143529-989c89.launcher.log), [status](logs/other/formal/20261107-143529-paper-figures-unified-style-cbe6c6.20261107-143529-989c89.status).
+
+### debug: paper-build `20261107-143555-paper-draft-preview-51f936`
+
+Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-143555-paper-draft-preview-51f936/run.json), [summary](experiments/debug/paper-build/20261107-143555-paper-draft-preview-51f936/summary.json), [PDF](experiments/debug/paper-build/20261107-143555-paper-draft-preview-51f936/results/draft-preview.pdf), [log](logs/other/debug/20261107-143555-paper-draft-preview-51f936.20261107-143556-2a4925.launcher.log), [status](logs/other/debug/20261107-143555-paper-draft-preview-51f936.20261107-143556-2a4925.status).
+
+### formal: paper-figures `20261107-143808-paper-figures-unified-style-a4b774`
+
+All paper figures redrawn in the shared figure style; no model calls. [run](experiments/formal/paper-figures/20261107-143808-paper-figures-unified-style-a4b774/run.json), [summary](experiments/formal/paper-figures/20261107-143808-paper-figures-unified-style-a4b774/summary.json), [figures](experiments/formal/paper-figures/20261107-143808-paper-figures-unified-style-a4b774/figures/README.md), [log](logs/other/formal/20261107-143808-paper-figures-unified-style-a4b774.20261107-143808-5fabab.launcher.log), [status](logs/other/formal/20261107-143808-paper-figures-unified-style-a4b774.20261107-143808-5fabab.status).
+
+### debug: paper-build `20261107-143816-paper-draft-preview-135eb4`
+
+Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-143816-paper-draft-preview-135eb4/run.json), [summary](experiments/debug/paper-build/20261107-143816-paper-draft-preview-135eb4/summary.json), [PDF](experiments/debug/paper-build/20261107-143816-paper-draft-preview-135eb4/results/draft-preview.pdf), [log](logs/other/debug/20261107-143816-paper-draft-preview-135eb4.20261107-143817-4b12d3.launcher.log), [status](logs/other/debug/20261107-143816-paper-draft-preview-135eb4.20261107-143817-4b12d3.status).
+
+### debug: agent-sd-method `20261107-145354-screen-copy-sources-347d3d`
+
+Screening (CPU, no model calls): estimated gain of a cross-turn copy branch added to HiViS drafting, and whether ordering past replies by observation-image similarity picks better copy sources than text-only keys. Replies that exactly repeat an earlier reply (agent loops) are reported separately. [run](experiments/debug/agent-sd-method/20261107-145354-screen-copy-sources-347d3d/run.json), [summary](experiments/debug/agent-sd-method/20261107-145354-screen-copy-sources-347d3d/summary.json), [log](logs/profile/debug/20261107-145354-screen-copy-sources-347d3d.20261107-145354-d48b1e.launcher.log), [status](logs/profile/debug/20261107-145354-screen-copy-sources-347d3d.20261107-145354-d48b1e.status).
+
+### debug: agent-sd-method `20261107-145832-screen-generation-memory-0836d6`
+
+Screening (CPU, no model calls) on Gemma 4 12B BALROG with-image replays: estimated gain of a copy branch drawn from the drafter-side generation memory (full past outputs incl. reasoning) for EAGLE-3 and DFlash, and whether an observation-image key retrieves better entries than recency or text keys. [run](experiments/debug/agent-sd-method/20261107-145832-screen-generation-memory-0836d6/run.json), [summary](experiments/debug/agent-sd-method/20261107-145832-screen-generation-memory-0836d6/summary.json), [log](logs/profile/debug/20261107-145832-screen-generation-memory-0836d6.20261107-145832-045f0b.launcher.log), [status](logs/profile/debug/20261107-145832-screen-generation-memory-0836d6.20261107-145832-045f0b.status).
+
+### smoke: agent-sd-method `20261107-150550-context-policy-screen-6a8ce8`
+
+Screening (1 BALROG + 1 Sokoban tasks, late turns): turn-aware drafter context policies versus position-based windows for HiViS on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/smoke/agent-sd-method/20261107-150550-context-policy-screen-6a8ce8/run.json), [summary](experiments/smoke/agent-sd-method/20261107-150550-context-policy-screen-6a8ce8/summary.json), [log](logs/profile/smoke/20261107-150550-context-policy-screen-6a8ce8.20261107-150550-cb82dd.launcher.log), [status](logs/profile/smoke/20261107-150550-context-policy-screen-6a8ce8.20261107-150550-cb82dd.status).
+
+### smoke: agent-sd-method `20261107-150923-feature-drift-bbb9ca`
+
+Feature drift (Sokoban late turns, 4 output-identical pairs): how much do past images shift the target features the HiViS drafter reads, is the shift a shared offset, and does removing it restore teacher-forced drafter top-1 agreement? No decoding; one GPU pair. [run](experiments/smoke/agent-sd-method/20261107-150923-feature-drift-bbb9ca/run.json), [summary](experiments/smoke/agent-sd-method/20261107-150923-feature-drift-bbb9ca/summary.json), [log](logs/profile/smoke/20261107-150923-feature-drift-bbb9ca.20261107-150923-a340d3.launcher.log), [status](logs/profile/smoke/20261107-150923-feature-drift-bbb9ca.20261107-150923-a340d3.status).
+
+### debug: agent-sd-method `20261107-151411-feature-drift-d8aa80`
+
+Feature drift (Sokoban late turns, 48 output-identical pairs): how much do past images shift the target features the HiViS drafter reads, is the shift a shared offset, and does removing it restore teacher-forced drafter top-1 agreement? No decoding; one GPU pair. [run](experiments/debug/agent-sd-method/20261107-151411-feature-drift-d8aa80/run.json), [summary](experiments/debug/agent-sd-method/20261107-151411-feature-drift-d8aa80/summary.json), [log](logs/profile/debug/20261107-151411-feature-drift-d8aa80.20261107-151412-a6b3b5.launcher.log), [status](logs/profile/debug/20261107-151411-feature-drift-d8aa80.20261107-151412-a6b3b5.status).
+
+### debug: agent-sd-method `20261107-160835-context-policy-screen-8bbda4`
+
+Screening (12 BALROG + 12 Sokoban tasks, late turns): turn-aware drafter context policies versus position-based windows for HiViS on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/debug/agent-sd-method/20261107-160835-context-policy-screen-8bbda4/run.json), [summary](experiments/debug/agent-sd-method/20261107-160835-context-policy-screen-8bbda4/summary.json), [log](logs/profile/debug/20261107-160835-context-policy-screen-8bbda4.20261107-160835-b2fc67.launcher.log), [status](logs/profile/debug/20261107-160835-context-policy-screen-8bbda4.20261107-160835-b2fc67.status).
+
+### debug: agent-sd-method `20261107-185705-feature-offset-calibration-080c54`
+
+Calibrate the visual-history feature offset (12 held-out tasks per benchmark, turns spread over the trajectory): mean last-layer feature difference between full-history and past-images-removed requests at output positions, fitted as one direction per benchmark with a log(1 + past images) scale. [run](experiments/debug/agent-sd-method/20261107-185705-feature-offset-calibration-080c54/run.json), [summary](experiments/debug/agent-sd-method/20261107-185705-feature-offset-calibration-080c54/summary.json), [log](logs/profile/debug/20261107-185705-feature-offset-calibration-080c54.20261107-185705-5ec695.launcher.log), [status](logs/profile/debug/20261107-185705-feature-offset-calibration-080c54.20261107-185705-5ec695.status).
+
+### smoke: agent-sd-method `20261107-185705-sokoban-sampled-histories-11dbf7`
+
+Non-looping Sokoban histories (2 fixed maps, up to 64 turns): the same episode driver and prompt as the Sokoban formal run, but every reply sampled (temperature 0.7, top-p 0.9) so that later greedy measurements are not dominated by verbatim repeats. [run](experiments/smoke/agent-sd-method/20261107-185705-sokoban-sampled-histories-11dbf7/run.json), [summary](experiments/smoke/agent-sd-method/20261107-185705-sokoban-sampled-histories-11dbf7/summary.json), [log](logs/data/smoke/20261107-185705-sokoban-sampled-histories-11dbf7.20261107-185705-47fda1.launcher.log), [status](logs/data/smoke/20261107-185705-sokoban-sampled-histories-11dbf7.20261107-185705-47fda1.status).
+
+### smoke: agent-sd-method `20261107-190548-visual-lexicon-0a87a8`
+
+Visual-lexicon prior screening (2 BALROG + 2 Sokoban tasks, late turns): does adding lambda * log P_vis, the averaged LM-head distribution of the current image's visual-token features, to the HiViS drafter scores raise teacher-forced top-1 agreement, especially on novel tokens? No decoding. [run](experiments/smoke/agent-sd-method/20261107-190548-visual-lexicon-0a87a8/run.json), [summary](experiments/smoke/agent-sd-method/20261107-190548-visual-lexicon-0a87a8/summary.json), [log](logs/profile/smoke/20261107-190548-visual-lexicon-0a87a8.20261107-190548-2393c1.launcher.log), [status](logs/profile/smoke/20261107-190548-visual-lexicon-0a87a8.20261107-190548-2393c1.status).

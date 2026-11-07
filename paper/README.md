@@ -1,6 +1,12 @@
 # paper —— 写作模板、论文用图与关键数据
 
-本目录存放后续论文写作直接要用的内容：用户指定的写作模板、两张预实验图，以及图中数字所依据的数据和验收结果。图表与数据是从原始运行复制的定稿副本，原始运行和生成脚本仍保留在 `outputs/`、`scripts/`，链接见下文。
+本目录存放后续论文写作直接要用的内容：用户指定的写作模板、章节正文及 PDF 预览、四张论文图，以及图中数字所依据的数据和验收结果。图表与数据是从原始运行复制的定稿副本，原始运行和生成脚本仍保留在 `outputs/`、`scripts/`，链接见下文。
+
+## 当前正文 PDF
+
+[查看已写正文（4 页）](drafts/current-draft.pdf)：2026-11-07 14:24 按用户提供的 ACL 双栏样式编译，包含完整的第 2 节 Preliminaries（2.1–2.4）和图 1–4。2.1 / 2.2 为新写，2.3 / 2.4 按[论文写作硬性规则](../docs/writing/paper-writing-rules.md)第 4 条的范例论文风格改写，数字不变。[编译记录](../outputs/experiments/debug/paper-build/20261107-142425-paper-draft-preview-f8ae69/summary.json)：两轮通过，写作规则与风格检查通过，待复核括号为空；有 3 条 Underfull 警告，逐页检查排版无误。参考文献引用尚未加入。14:30 按用户要求删去 2.2 中“任务失败”的说明，改为写明 BALROG 每个任务 64 轮、Sokoban 平均 62.7 轮，[编译记录](../outputs/experiments/debug/paper-build/20261107-143023-paper-draft-preview-5d7fce/summary.json)：两轮通过，检查同上，仍为 4 页。14:35 图 1 改为单栏上下子图，正文中改用单栏 `figure`，[编译记录](../outputs/experiments/debug/paper-build/20261107-143555-paper-draft-preview-51f936/summary.json)：通过，仍为 4 页，仅剩 1 条 Underfull 警告。14:38 子图 (b) 拉伸到与 (a) 左右对齐后重新编译，[编译记录](../outputs/experiments/debug/paper-build/20261107-143816-paper-draft-preview-135eb4/summary.json)：通过，仍为 4 页。
+
+编译入口为 [draft-preview.tex](draft-preview.tex)，在项目根目录执行 `python3 -B scripts/paper/build_preview.py`。本次[编译归档与检查](../outputs/experiments/debug/paper-build/20261107-130956-paper-draft-preview-6ba408/summary.json)记录 PDF、源文件校验和、日志和退出状态；两轮编译通过，无未解析引用、缺字或排版警告，已逐页检查。
 
 ## 写作模板
 
@@ -17,9 +23,11 @@ idea 原图见 [../idea.jpg](../idea.jpg)。第 1 步“验证通用方法下，
 
 第 2 步“找出原因”由图 3、图 4 支撑；下文“原因线索”是更早的补充证据。
 
+四张图于 2026-11-07 按[作图规范](../docs/writing/figure-guidelines.md)统一重绘（DejaVu Serif、按文字用途分级字号（子图标题 8 pt、轴标题 7.5 pt、刻度和图例 7 pt、数值注释 6.5 pt），字体效仿写作范例 Figure 3；按排版宽度绘制、子图标题在底部、紧凑无多余留白、只导出 PDF/PNG），绘图数据不变：[当前统一重绘运行](../outputs/experiments/formal/paper-figures/20261107-143808-paper-figures-unified-style-a4b774/README.md)，入口为 [scripts/paper/plot_paper_figures.py](../scripts/paper/plot_paper_figures.py)。下文各图的“绘图运行”是图中数据的来源。
+
 ## 图 1：同一任务去图后，投机解码收益更高
 
-- **文件**：[figures/fig1-pilot1-image-ablation.pdf](figures/fig1-pilot1-image-ablation.pdf)（另有 `.svg`、`.png`）；图注全文在 [data/fig1/caption.txt](data/fig1/caption.txt)。
+- **文件**：[figures/fig1-pilot1-image-ablation.pdf](figures/fig1-pilot1-image-ablation.pdf)（另有 `.png`），单栏宽度，子图 (a)(b) 上下排列；图注全文在 [data/fig1/caption.txt](data/fig1/caption.txt)。
 - **设置**：Gemma 4 12B（FP32），BALROG 固定 100 题，共 1051 轮冻结请求。每轮分别送入带图和去图（文本逐字不变）两种输入，测量 AR、EAGLE-3、DFlash。
 - **关键数字**：解码加速比之比 = 去图加速比 ÷ 带图加速比，95% 区间来自按任务配对、按游戏分层的 bootstrap（10000 次）。
 
@@ -39,7 +47,7 @@ idea 原图见 [../idea.jpg](../idea.jpg)。第 1 步“验证通用方法下，
 
 ## 图 2：Agent 任务中，HiViS 的接受率随任务进度下降
 
-- **文件**：[figures/fig2-pilot2-acceptance-progress.pdf](figures/fig2-pilot2-acceptance-progress.pdf)（另有 `.svg`、`.png`）。
+- **文件**：[figures/fig2-pilot2-acceptance-progress.pdf](figures/fig2-pilot2-acceptance-progress.pdf)（另有 `.png`）。
 - **设置**：Qwen2.5-VL-7B + HiViS（FP32）。比较 4 个基准，各 100 题：多轮 Agent 任务 BALROG、Sokoban，单轮问答 ScienceQA、AI2D。横轴是任务内投机周期的累计进度，分 20 个区间；纵轴是相对第一个区间（0–5%）的变化，统计时去掉每次回复的最后一个周期。Agent 轨迹均为失败轨迹，Qwen2.5-VL 无法完成这些任务。
 - **关键数字**：最后一个区间（95–100%）相对第一个区间的变化，95% 区间来自整任务 bootstrap（5000 次）。
 
@@ -69,7 +77,7 @@ idea 原图见 [../idea.jpg](../idea.jpg)。第 1 步“验证通用方法下，
 
 ## 图 3 和图 4：收益下降的原因（论文 2.3）
 
-- **文件**：[figures/fig3-token-sources.pdf](figures/fig3-token-sources.pdf)、[figures/fig4-history-and-window.pdf](figures/fig4-history-and-window.pdf)（另有 `.svg`、`.png`）；正文草稿见 [drafts/preliminaries-2.3-2.4.tex](drafts/preliminaries-2.3-2.4.tex)。
+- **文件**：[figures/fig3-token-sources.pdf](figures/fig3-token-sources.pdf)、[figures/fig4-history-and-window.pdf](figures/fig4-history-and-window.pdf)（另有 `.png`）；正文草稿见 [drafts/preliminaries-2.3-2.4.tex](drafts/preliminaries-2.3-2.4.tex)。
 - **图 3**：有图时输出中“全新内容”更多（50.5% 对 46.8%），草稿对同类 token 的命中率不受图像影响。按构成差异推算，能解释约一半的接受率差距（EAGLE-3 48%，DFlash 47%）。
 - **图 4**：
   - HiViS 在完整历史下接受长度随轮次下降 18.5%，无历史时不变；
@@ -80,10 +88,10 @@ idea 原图见 [../idea.jpg](../idea.jpg)。第 1 步“验证通用方法下，
 
 ## 目录
 
-- [drafts/](drafts/README.md)：章节正文草稿，目前有 2.3 / 2.4。
+- [drafts/](drafts/README.md)：章节正文草稿及最新 PDF 预览，目前为完整的第 2 节；根目录的 `draft-preview.tex` 负责汇编章节。
 
 - [template/](template/README.md)：用户指定的 LaTeX 写作模板、示例 PDF、原始压缩包及导入记录。
-- [figures/](figures/README.md)：两张图的 PDF、SVG、PNG。
+- [figures/](figures/README.md)：图 1–4 的 PDF、PNG。
 - [data/](data/README.md)：图中数字对应的数据（`fig1/`、`fig2/`）和验收及原因证据（`evidence/`）。
 
-新的论文用图放入 `figures/`，命名为 `figN-<内容>`；其数据放入 `data/figN/`；并在本页登记来源运行和关键数字。
+新的论文用图放入 `figures/`，命名为 `figN-<内容>`；其数据放入 `data/figN/`；并在本页登记来源运行和关键数字。作图须遵循[作图规范](../docs/writing/figure-guidelines.md)，并加入 [plot_paper_figures.py](../scripts/paper/plot_paper_figures.py) 统一重绘。

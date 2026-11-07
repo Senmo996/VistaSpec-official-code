@@ -17,7 +17,9 @@ Git 只分发来源清单与说明，论文 PDF 通过项目下载脚本按来�
 | `multimodal-sd/` | 18 | **token 级、多模态**投机解码：VLM 与视频 LLM（ViSpec/SpecVLM/DREAM/MMSpec/GLANCE 等） |
 | `diffusion-draft/` | 30 | **扩散 / 块并行 drafter**（draft 机制为扩散而非自回归）：DFlash、DSpark、DFlow、FlashMap、D-Loop、xPress、DScout、LongSpark 等 |
 
-合计 91 篇。不收录 VLA / 具身方向（已确认非本课题主线）。分类依据见调研文档 §2（两个正交维度：加速层级 token/action × 任务形态）。
+| [writing-reference/](writing-reference/README.md) | 1 | 用户指定的写作与作图范例：Kejian Zhu 等的 Beyond Simply Environment Scaling |
+
+合计 92 篇（原调研清单 91 篇，另加用户指定参考 1 篇）。不收录 VLA / 具身方向（已确认非本课题主线）。分类依据见调研文档 §2（两个正交维度：加速层级 token/action × 任务形态）。
 
 > `text-sd/` 的 drafter 机制**全部为自回归**（独立小模型 / 自投机 / Medusa-EAGLE 头 / 检索 / MTP）；以扩散模型做 drafter 的方法单独归入 `diffusion-draft/`。另有"为扩散 LLM 本身做投机解码"（target 是 dLLM）这一相邻家族，暂未收录，需要时另建分类。
 

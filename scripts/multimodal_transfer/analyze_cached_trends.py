@@ -171,8 +171,8 @@ def plot(out, records):
         if key=='decode_speedup_vs_ar': ax.set_ylim(1.5,2.7)
     fig.legend(handles,labels,loc='upper center',ncol=3,frameon=False,bbox_to_anchor=(.5,1.01))
     fig.subplots_adjust(left=.09,right=.985,top=.93,bottom=.15,wspace=.28,hspace=.82)
-    directory(out/'figures', '# Cached trajectory trends\n\nNo subdirectories. [PNG](cached-trajectory-trends.png), [PDF](cached-trajectory-trends.pdf), [SVG](cached-trajectory-trends.svg) show the same fixed 72 trajectories at every turn bin. All 72 are source failures; success trajectories end by turn13. Bands are stratified task-bootstrap 95% intervals for AR/HiViS; ViSkip intervals are in CSV and omitted from shading because of overlap. Captions below each panel; all-input/all-outcome tables remain in results/.\n')
-    for ext in ('png','pdf','svg'):
+    directory(out/'figures', '# Cached trajectory trends\n\nNo subdirectories. [PNG](cached-trajectory-trends.png), [PDF](cached-trajectory-trends.pdf) show the same fixed 72 trajectories at every turn bin. All 72 are source failures; success trajectories end by turn13. Bands are stratified task-bootstrap 95% intervals for AR/HiViS; ViSkip intervals are in CSV and omitted from shading because of overlap. Captions below each panel; all-input/all-outcome tables remain in results/.\n')
+    for ext in ('png', 'pdf'):
         fig.savefig(out/'figures'/('cached-trajectory-trends.'+ext), dpi=220, bbox_inches='tight')
     plt.close(fig)
 

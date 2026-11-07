@@ -8,7 +8,7 @@
 
 | 子目录 | 内容 |
 | --- | --- |
-| [papers/](./papers/README.md) | 论文 PDF 本地语料（投机解码相关），清单见其 `manifest.tsv` |
+| [papers/](./papers/README.md) | 论文 PDF 本地语料（投机解码相关及用户指定的写作、作图范例），清单见其 `manifest.tsv` |
 
 ## 约定
 

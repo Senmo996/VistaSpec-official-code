@@ -7,7 +7,7 @@
 - [resources.json](resources.json)：共享模型、需要下载的模型和上游代码。
 - [decode-matrix.json](decode-matrix.json)：Gemma/Qwen 原生 AR、方法 AR 与 SD 对比矩阵；独立解释器、权重版本和有界 smoke 预算。默认文本/草稿FP32、Gemma视觉BF16、65000MiB空闲门槛，与已验收配置一致。
 
-通过 [prepare_decode_smoke.py](../scripts/decode/prepare_decode_smoke.py) 生成运行配置，默认选择用户指定的物理GPU3 UUID；显式精度/GPU参数可用于独立诊断。完整验证范围与历史数值分歧见[实施计划](../docs/research/unified-sd-implementation-plan.md)。这些默认值用于工程正确性检查，不能据此报告正式性能。
+通过 [prepare_decode_smoke.py](../scripts/decode/prepare_decode_smoke.py) 生成运行配置，默认选择用户指定的物理GPU3 UUID；显式精度/GPU参数可用于独立诊断。完整验证范围与历史数值分歧见实施计划（文档已删除，见 git 提交 93e419b）。这些默认值用于工程正确性检查，不能据此报告正式性能。
 
 新增方法矩阵或 smoke 参数放在本目录，并在运行时复制到对应 `run.json`。
 

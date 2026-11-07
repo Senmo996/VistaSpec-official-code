@@ -158,7 +158,7 @@ def plot(out, results, terminal_only=False):
         fig.subplots_adjust(top=.82, bottom=.23, left=.12, right=.985)
     else:
         fig.subplots_adjust(top=.84, bottom=.28, left=.075, right=.99, wspace=.13)
-    for ext in ['png','pdf','svg']:
+    for ext in ['png', 'pdf']:
         fig.savefig(out/'figures'/('cycle-progress.'+ext), dpi=220, bbox_inches='tight')
     plt.close(fig)
 
@@ -188,14 +188,14 @@ def replot(out):
 
 def prepare_replot(source):
     out, run = archive('formal', 'pilot2-cycle-progress-panel-b', 'profile')
-    directory(out/'figures', '# Single-panel cycle progress\n\n[PNG](cycle-progress.png), [PDF](cycle-progress.pdf), [SVG](cycle-progress.svg) retain original panel b only, with identical curves,95% intervals and axis ranges. Both datasets exclude the final speculative cycle of each reply before progress normalization. Three original cohorts remain; no new model calls or statistical recalculation. The source analysis and all-cycle figure remain intact, referenced in ../run.json. No subdirectories; future image exports belong here.')
+    directory(out/'figures', '# Single-panel cycle progress\n\n[PNG](cycle-progress.png), [PDF](cycle-progress.pdf) retain original panel b only, with identical curves,95% intervals and axis ranges. Both datasets exclude the final speculative cycle of each reply before progress normalization. Three original cohorts remain; no new model calls or statistical recalculation. The source analysis and all-cycle figure remain intact, referenced in ../run.json. No subdirectories; future image exports belong here.')
     paths = [source/'results/trends.json', source/'summary.json', Path(__file__).resolve()]
     shutil.copyfile(__file__, out/'analysis-source.py')
     run.update(purpose='Render only original panel b of the normalized cycle-progress figure, as requested.',
         analysis_only=True, source_run=str(source), source_results=str(source/'results/trends.json'),
         input_hashes={str(p):digest(p) for p in paths},
         budget=dict(gpu_count=0,new_model_calls=0,figure_exports=3),
-        acceptance='One panel, original three cohorts and95% intervals; frozen source data unchanged; PNG/PDF/SVG exported.')
+        acceptance='One panel, original three cohorts and95% intervals; frozen source data unchanged; PNG/PDF exported.')
     seal(out,run,[ROOT/'envs/qwen-msd/bin/python','-B','-u',__file__,'replot','--run-dir',out])
     append_once(out/'README.md', '[Figures](figures/README.md) contain the standalone original panel b; [source snapshot](analysis-source.py) reproduces the rendering.')
     code=subprocess.run(['bash',str(out/'launch.sh')],cwd=ROOT).returncode
@@ -249,7 +249,7 @@ def execute(out):
 def prepare():
     out,run=archive('formal','pilot2-normalized-cycle-progress','profile')
     directory(out/'results','# Cycle-progress statistics\n\nNo subdirectories. trends.json and bins.csv summarize trajectory-level deciles. task-counts.json contains additive counts by task and bin for reproducibility. Sources remain read-only; no ongoing extension results are included.')
-    directory(out/'figures','# Normalized cycle progress\n\ncycle-progress.png/pdf/svg show HiViS acceptance on completed original100 BALROG tasks (including28 successes) and100 ScienceQA questions. Dashed line restricts BALROG to72 failed64-turn tasks. Left includes all cycles. Right symmetrically omits the final verification cycle of every reply, then renormalizes task progress. Bands:5000 task-bootstrap95% intervals, stratified by game for BALROG. Missing decile contributions from very short tasks are reported in results/bins.csv. Progress is relative, not equal absolute context length.')
+    directory(out/'figures','# Normalized cycle progress\n\ncycle-progress.png/pdf show HiViS acceptance on completed original100 BALROG tasks (including28 successes) and100 ScienceQA questions. Dashed line restricts BALROG to72 failed64-turn tasks. Left includes all cycles. Right symmetrically omits the final verification cycle of every reply, then renormalizes task progress. Bands:5000 task-bootstrap95% intervals, stratified by game for BALROG. Missing decile contributions from very short tasks are reported in results/bins.csv. Progress is relative, not equal absolute context length.')
     paths=[Path(__file__).resolve(),ROOT/'sdbench/metrics.py']
     for name,source in SOURCES.items():
         paths.extend([source/'run.json',source/'summary.json',*sorted((source/'results').glob(PATTERNS[name]))])

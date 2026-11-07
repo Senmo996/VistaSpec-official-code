@@ -4,7 +4,7 @@
 
 项目的安装、数据准备、检查、实验运行与分析脚本。脚本从项目根目录运行，路径基于脚本自身位置解析。各脚本的详细说明在所属子目录的 README 中维护，本页只负责导航、通用约定和路径映射。
 
-新服务器复现只需要 [reproduction/](reproduction/README.md) 中的 `bootstrap_reproduction.py`、`reproduce_balrog.py` 和 `check_reproduction_decode.py`，完整命令见[复现指南](../docs/research/cross-server-reproduction.md)。其他目录中的旧准备入口保留历史用途，部分包含原机路径或默认 GPU，不用于新服务器安装。
+新服务器复现只需要 [reproduction/](reproduction/README.md) 中的 `bootstrap_reproduction.py`、`reproduce_balrog.py` 和 `check_reproduction_decode.py`，完整命令见复现指南（文档已删除，见 git 提交 93e419b）。其他目录中的旧准备入口保留历史用途，部分包含原机路径或默认 GPU，不用于新服务器安装。
 
 ## 子目录
 
@@ -12,12 +12,14 @@
 
 | 目录 | 内容 | 对应专题 |
 | --- | --- | --- |
-| [reproduction/](reproduction/README.md) | 实验一 BALROG 复现主线：新服务器安装、CPU/GPU 检查、正式运行器，本机 A40 双卡复现、恢复与输出分析（20个） | [跨服务器复现](../docs/research/cross-server-reproduction.md)、[8×A40双卡复现](../docs/research/a40-paired-reproduction.md) |
-| [alfworld/](alfworld/README.md) | 实验一 ALFWorld 文本 Agent：环境与数据准备、文本接口、开发检查和正式运行（8个） | [ALFWorld文本接入](../docs/research/alfworld-text-experiment.md) |
-| [success_subset/](success_subset/README.md) | 实验一扩充：成功任务筛选、复核、续跑和条件性能分析（7个） | [成功任务筛选](../docs/research/success-conditioned-agent.md) |
+| [paper/](paper/README.md) | 已写章节的 ACL 双栏 PDF 编译、日志归档与文档完整性检查 | [当前论文正文](../paper/README.md#当前正文-pdf) |
+| [reproduction/](reproduction/README.md) | 实验一 BALROG 复现主线：新服务器安装、CPU/GPU 检查、正式运行器，本机 A40 双卡复现、恢复与输出分析（20个） | 跨服务器复现、8×A40双卡复现（文档均已删除，见 git 提交 93e419b） |
+| [alfworld/](alfworld/README.md) | 实验一 ALFWorld 文本 Agent：环境与数据准备、文本接口、开发检查和正式运行（8个） | ALFWorld文本接入（文档已删除，见 git 提交 93e419b） |
+| [success_subset/](success_subset/README.md) | 实验一扩充：成功任务筛选、复核、续跑和条件性能分析（7个） | 成功任务筛选（文档已删除，见 git 提交 93e419b） |
 | [multimodal_transfer/](multimodal_transfer/README.md) | 实验二 Qwen2.5-VL + HiViS / HiViS＋ViSkip（含历史 MSD）：资源、后端检查、ScienceQA、BALROG 历史回放、失败轨迹扩充与全量统计 | [多模态SD迁移方案](../docs/research/multimodal-agent-transfer.md) |
 | [image_ablation/](image_ablation/README.md) | BALROG 去图对照：同一冻结请求带图/去图的三方法回放、数据冻结、续跑调度与统计绘图 | [BALROG去图对照](../docs/research/balrog-image-ablation.md) |
-| [decode/](decode/README.md) | 跨实验的解码矩阵、固定请求回放、资源/环境准备与数值诊断（8个） | [持久worker](../docs/research/persistent-worker-client.md)、[实施计划](../docs/research/unified-sd-implementation-plan.md) |
+| [decode/](decode/README.md) | 跨实验的解码矩阵、固定请求回放、资源/环境准备与数值诊断（8个） | [持久worker](../docs/research/persistent-worker-client.md)、实施计划（文档已删除，见 git 提交 93e419b） |
+| [method/](method/README.md) | idea 第 3 步方法设计：候选组件的 CPU 离线筛选、HiViS 草稿上下文策略的 GPU 回放、特征漂移分析 | [方法设计](../docs/research/agent-sd-method.md) |
 | [cause_analysis/](cause_analysis/README.md) | 投机解码在多模态 Agent 中收益下降的原因分析：草稿注意力窗口等 GPU 实验与 CPU 分析 | [原因分析](../docs/research/agent-sd-cause-analysis.md) |
 | [common/](common/README.md) | 被多个实验目录导入的运行归档工具 `alfworld_runs.py` | — |
 

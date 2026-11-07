@@ -17,8 +17,8 @@
 | [test_gemma_precision.py](test_gemma_precision.py) | 目标/两种草稿的显式精度、CPU转换顺序、BF16视觉保留、FP32与TF32状态、默认配置及非法精度拒绝 |
 | [test_gemma_decode.py](test_gemma_decode.py)、[test_gemma_messages.py](test_gemma_messages.py) | Gemma 接受/纠正/EOS/cache/中途失败及工具历史；解码检查需要 Torch |
 | [test_qwen_backend.py](test_qwen_backend.py)、[test_qwen_patches.py](test_qwen_patches.py)、[test_qwen_tiny_models.py](test_qwen_tiny_models.py) | Qwen 多图/树 trace/上游补丁与真实小模型 CPU 一致性；按后端环境运行 |
+| [test_turn_policy.py](test_turn_policy.py) | HiViS 草稿的轮次感知上下文策略：对话段切分、保留全部即恒等、只保留回复 / 最近 K 轮 / 只保留观察的可见范围，以及缺少用户轮时报错；纯 CPU，无需模型 |
 | [test_agent.py](test_agent.py) | 真实观测回送、JSON错误、deadline、非有限值、原始证据及32768输出边界/提前结束 |
-| [test_pdf_observation.py](test_pdf_observation.py) | 真实Poppler合成PDF文字/页面渲染、原始与渲染哈希、页码与共享图像预算、截止清理；离线CPU，需要Pillow及系统Poppler |
 | [test_fixed_request_replay.py](test_fixed_request_replay.py) | 固定完整请求保留、来源摘要及输入数量/生成预算拒绝；默认三种模型组的精度/GPU/显存门槛、显式诊断覆盖和无关参数拒绝 |
 
 在项目根目录运行：
@@ -31,14 +31,11 @@ python -B -m unittest discover -s tests -p 'test_*.py' -v
 
 只运行公共协议三个模块时可分别将 pattern 设为 `test_contracts.py`、`test_metrics.py`、`test_compare.py`。基础 Python 不含 Torch 时，框架相关检查跳过；Gemma 与 Qwen 用各自环境按模块运行，入口见 [后端说明](../sdbench/backends/README.md)，不能在 Gemma 的 TF 5 环境运行 Qwen TF 4 上游测试。检查使用人工 token 或小型随机真实模型，不下载模型、不安装依赖、不占 GPU。通过这些测试仅证明公共协议和 CPU 行为，不代表完整权重一致性、速度或 benchmark 已验收。公共字段权威说明见 [sdbench/README.md](../sdbench/README.md)。
 
-
 - `test_fixed_request_replay.py`补充六条Qwen路径的图片预算传递、Gemma-only误传拒绝；与launcher/compare合计28项CPU检查通过。
-
 
 ## Gemma thinking 接入检查
 
 `test_agent.py` 覆盖完整 thought 后的 JSON、单个原生工具调用、严格开关、畸形/重复通道与参数拒绝、原始历史/token/耗时保留。`test_gemma_precision.py` 验证四条 Gemma 路径的模板开关和比较元数据；`test_fixed_request_replay.py` 验证 thinking 的配置传递及3600/600秒预算。
-
 
 原生调用兼容检查（本机待恢复：`../outputs/experiments/debug/agent-action-policy/20261021-222012-gemma-native-tool-parser/README.md`）另保存4条真实输出的只读解析审计；不执行其中的工具命令。
 
@@ -52,14 +49,10 @@ python -B -m unittest discover -s tests -p 'test_*.py' -v
 
 - [test_gemma_formal_runtime.py](test_gemma_formal_runtime.py)：低开销计时、跨尝试缓存隔离与选层特征一致性。
 
-- [test_formal_run.py](test_formal_run.py)：完整矩阵、数据/模型冻结、控制器解释器、重试与缺失成本统计。
-
-
 - [test_gemma_repetition.py](test_gemma_repetition.py)：temperature=0硬约束、HF重复惩罚等价、候选因果前缀/拒绝后历史、原生AR参数传递、Qwen拒绝及formal生成策略冻结。命令：`PYTHONPATH=tests:. envs/gemma/bin/python -B -m unittest test_gemma_repetition -v`。
 - [test_repetition_stop.py](test_repetition_stop.py)：精确循环停止规则，含检测器与暴力复算一致、EOS/循环/长度优先级、请求指纹兼容、响应须停在首次触发点、AR 与三种草稿错误位置下的 SD 在同一 token 截断（包括接受块中途触发），以及 Gemma 原生 AR、Qwen 显式拒绝。命令：`envs/gemma/bin/python -B -m unittest tests.test_repetition_stop -v`（Qwen 环境同样通过）。
 
 - `test_gemma_tool_image_boundary.py`：实际 Gemma processor 的工具图片边界、文本不变性、图像张量和多轮归属检查；使用 Gemma 环境。
-
 
 - [test_balrog_sglang.py](test_balrog_sglang.py)：thinking/greedy预算、截断指标、严格动作解析及重复游戏动作执行；不需要GPU。
 
@@ -67,12 +60,11 @@ python -B -m unittest discover -s tests -p 'test_*.py' -v
 
 - [test_balrog_formal.py](test_balrog_formal.py)：64轮边界、五任务交叉、真实CPU环境固定seed与步数、截断指标和错误恢复；设置BALROG_TEST_TMP为项目内临时目录，以PYTHONPATH=tests:.加载。
 
-
-可移植入口的检查为 test_bootstrap_reproduction.py、test_reproduce_balrog.py、test_reproduction_decode.py；新 clone 的推荐测试命令见 [复现指南](../docs/research/cross-server-reproduction.md)。历史数据相关测试需要对应本地归档。
+可移植入口的检查为 test_bootstrap_reproduction.py、test_reproduce_balrog.py、test_reproduction_decode.py；新 clone 的推荐测试命令见 复现指南（文档已删除，见 git 提交 93e419b）。历史数据相关测试需要对应本地归档。
 
 ## 双卡并行检查
 
-[test_reproduce_balrog_parallel.py](test_reproduce_balrog_parallel.py)验证300项不重不漏、卡组隔离和并发汇总的半行处理；[test_gemma_placement.py](test_gemma_placement.py)使用小型随机网络在明确选择的两卡上核对FP32逐位输出、缓存身份和隐藏状态归集，不加载模型权重。整模型验收另见[本机说明](../docs/research/a40-paired-reproduction.md)。
+[test_reproduce_balrog_parallel.py](test_reproduce_balrog_parallel.py)验证300项不重不漏、卡组隔离和并发汇总的半行处理；[test_gemma_placement.py](test_gemma_placement.py)使用小型随机网络在明确选择的两卡上核对FP32逐位输出、缓存身份和隐藏状态归集，不加载模型权重。整模型验收另见本机说明（文档已删除，见 git 提交 93e419b）。
 - [test_reproduction_download.py](test_reproduction_download.py)：镜像哈希不符时拒绝下载，断点文件和旧路径的保留检查。
 
 中断恢复由 `test_balrog_formal.py` 覆盖动作回放、错误状态拒绝、连续两次恢复及失败成本保留；`test_reproduce_balrog_parallel.py` 检查续跑来源、原截止时间、显式取消继承时限、不重复的剩余任务分块、无墙钟闹钟时的停止信号、资源精度限制和有/无时限下的有界OOM自动重启策略。`test_reproduce_balrog.py`检查默认null时限不会改变任务参数或旧协议。归档执行入口为 `envs/balrog-games/bin/python -B scripts/reproduction/check_reproduction_cpu_units.py test_reproduce_balrog test_balrog_formal test_reproduce_balrog_parallel`。
@@ -99,7 +91,6 @@ MSD小模型检查另覆盖原版单图隐藏状态/KV的逐元素兼容，以�
 - [test_round_cache.py](test_round_cache.py)：目标图像/位置边界、会话隔离、轮次回退，以及真实小型Qwen/HiViS连续三轮生成内容KV、不同embedding来源与强制ViSkip的一致性。`envs/qwen-msd/bin/python -B -m unittest discover -s tests -p test_round_cache.py -v`。
 
 - [test_cached_failure_extension.py](test_cached_failure_extension.py)：失败轨迹扩充必须排除已有任务及同游戏/seed别名、按固定候选顺序选择、排除不完整和基础设施失败；禁止用smoke来源填充正式样本。两方法汇总及空成功子组由 `test_stage2_history.py` 同时覆盖。
-
 
 - [test_sokoban_agent.py](test_sokoban_agent.py)：推箱动作/标记边界、公开输入、自动通关、完整历史、原始/放大图尺寸；使用envs/sokoban解释器执行unittest。
 

@@ -18,9 +18,9 @@
 
 **带折线置信带的柱线组合版**将右轴平均接受草稿长度变化由细虚线改为每个5%桶内四根并列柱，左轴接受率变化保留折线。沿用四基准配色、20桶、首0–5%基线、95%接受率置信带与同样五个间隔位置的长度误差棒；柱体放在折线后方，以透明度区分两项指标。最新隐藏折线置信带版本见上方。
 
-[PNG](../../outputs/experiments/formal/multimodal-agent-transfer/20261104-172440-pilot2-cycle-progress-dual-axis-bars-1ac93c/figures/cycle-progress-dual-axis.png) · [PDF](../../outputs/experiments/formal/multimodal-agent-transfer/20261104-172440-pilot2-cycle-progress-dual-axis-bars-1ac93c/figures/cycle-progress-dual-axis.pdf) · [SVG](../../outputs/experiments/formal/multimodal-agent-transfer/20261104-172440-pilot2-cycle-progress-dual-axis-bars-1ac93c/figures/cycle-progress-dual-axis.svg) · [数据CSV](../../outputs/experiments/formal/multimodal-agent-transfer/20261104-172440-pilot2-cycle-progress-dual-axis-bars-1ac93c/results/bins.csv)。[独立正式重绘](../../outputs/experiments/formal/multimodal-agent-transfer/20261104-172440-pilot2-cycle-progress-dual-axis-bars-1ac93c/README.md)于17:24:50退出0，无新增模型调用或bootstrap抽样；所有统计和区间与上一双折线版逐项一致。
+独立正式重绘于17:24:50退出0，无新增模型调用或bootstrap抽样；所有统计和区间与上一双折线版逐项一致。
 
-20组共80根柱（首桶四根高度为0）；柱宽0.78进度百分点，四个基准在桶中心分别偏移−1.35、−0.45、＋0.45、＋1.35，均完全落在各自原5%桶内。这些偏移只用于分组排版，不表示测量时间不同。左右轴仍为±20个百分点、±3token/验证周期，零点像素差为0；核对见[渲染审计](../../outputs/experiments/formal/multimodal-agent-transfer/20261104-172440-pilot2-cycle-progress-dual-axis-bars-1ac93c/results/render-audit.json)。入口：`python3 -B scripts/multimodal_transfer/plot_cycle_progress_dual_axis.py prepare --length-style bars`。单轴和双折线版本均保留供比较。
+20组共80根柱（首桶四根高度为0）；柱宽0.78进度百分点，四个基准在桶中心分别偏移−1.35、−0.45、＋0.45、＋1.35，均完全落在各自原5%桶内。这些偏移只用于分组排版，不表示测量时间不同。左右轴仍为±20个百分点、±3token/验证周期，零点像素差为0；核对见渲染审计。入口：`python3 -B scripts/multimodal_transfer/plot_cycle_progress_dual_axis.py prepare --length-style bars`。单轴和双折线版本均保留供比较。
 
 ## 2026-11-04：接受率与接受长度双轴图
 
@@ -53,7 +53,7 @@ BALROG和Sokoban每桶均覆盖100条轨迹。ScienceQA/AI2D每题保留周期�
 
 **10桶相对变化版**将四组接受率各自减去首个0–10%任务进度区间的接受率，纵轴为百分点变化：`Delta_j = 100 × (sum accepted_j / sum proposed_j − sum accepted_0 / sum proposed_0)`。这保持原来按token计数加权的基准汇总口径，不改为先求每题差值再平均。首个区间绘在5%位置、变化为0；正值表示提高，负值表示下降。使用统一且对称的−20至+20纵轴，Agent实线、QA虚线，颜色/标记沿用原图，无平滑、无样本重新筛选。最新20桶细化版见上方。
 
-[PNG](../../outputs/experiments/formal/multimodal-agent-transfer/20261104-152056-pilot2-cycle-progress-baseline-change-a9473b/figures/cycle-progress-delta.png) · [PDF](../../outputs/experiments/formal/multimodal-agent-transfer/20261104-152056-pilot2-cycle-progress-baseline-change-a9473b/figures/cycle-progress-delta.pdf) · [SVG](../../outputs/experiments/formal/multimodal-agent-transfer/20261104-152056-pilot2-cycle-progress-baseline-change-a9473b/figures/cycle-progress-delta.svg) · [绘图CSV](../../outputs/experiments/formal/multimodal-agent-transfer/20261104-152056-pilot2-cycle-progress-baseline-change-a9473b/results/bins.csv)。[分析归档](../../outputs/experiments/formal/multimodal-agent-transfer/20261104-152056-pilot2-cycle-progress-baseline-change-a9473b/README.md)于15:21:05退出0；仍为400题、12870条HiViS源回复、236409个删除末周期后的周期，无新增推理。
+分析归档于15:21:05退出0；仍为400题、12870条HiViS源回复、236409个删除末周期后的周期，无新增推理。
 
 | 基准 | 首0–10%绝对接受率 | 末90–100%相对首段变化（百分点，95%CI） |
 | --- | ---: | --- |
@@ -87,7 +87,7 @@ QA中段的实际波动保留，不能表述为全程单调上升。两Agent组�
 
 用户明确“无缓存单轮”是**保留完整历史、每次请求清空KV**，不是去历史消融。为控制任务组成，本图比较最新失败100中具有同协议冷/暖正式回放的共同72条64轮轨迹；新增28条只完成跨轮缓存的独立回放，不混入此缓存开关配对。ScienceQA100和AI2D100参照曲线及图片聚类置信区间原样复用三基准图。
 
-[新图PNG](../../outputs/experiments/formal/multimodal-agent-transfer/20261103-144146-pilot2-cycle-progress-cache-paired-d34e85/figures/cycle-progress.png) · [PDF](../../outputs/experiments/formal/multimodal-agent-transfer/20261103-144146-pilot2-cycle-progress-cache-paired-d34e85/figures/cycle-progress.pdf) · [SVG](../../outputs/experiments/formal/multimodal-agent-transfer/20261103-144146-pilot2-cycle-progress-cache-paired-d34e85/figures/cycle-progress.svg) · [配对审计](../../outputs/experiments/formal/multimodal-agent-transfer/20261103-144146-pilot2-cycle-progress-cache-paired-d34e85/results/paired-audit.json)。分析于14:42:09退出0，零新增推理；4608项对应回复的输入、输出、物理卡组和每回复实际接受量/验证周期数全部匹配。仍采用删除每次回复末周期后跨回复累计并归一化的十等分口径。
+分析于14:42:09退出0，零新增推理；4608项对应回复的输入、输出、物理卡组和每回复实际接受量/验证周期数全部匹配。仍采用删除每次回复末周期后跨回复累计并归一化的十等分口径。
 
 无缓存接受率前20%为92.4574%，后20%83.3641%，下降9.0933个百分点（95%CI[−10.4400,−7.6446]）；跨轮缓存对应92.4574%→83.3619%，下降9.0955个百分点。两条曲线几乎重合，十个区间最大差距0.00436个百分点。逐周期审计发现一条回复的第5–7号周期有接受token分配/提议路径计数变化；整条回复实际接受量及验证次数相同，路径分母累计差1，完整差异保存在JSON中，不能宣称每个周期都完全一致。
 
@@ -113,9 +113,9 @@ QA中段的实际波动保留，不能表述为全程单调上升。两Agent组�
 
 ## 2026-11-03：累计投机步数百分比与ScienceQA对照
 
-13:48展示版按用户要求仅保留原b图，改为单幅并去除子图编号；曲线、95%置信区间和坐标范围不变，图下保留删除回复末周期的条件说明。已导出[单图PNG](../../outputs/experiments/formal/multimodal-agent-transfer/20261103-134832-pilot2-cycle-progress-panel-b-c74198/figures/cycle-progress.png)、[PDF](../../outputs/experiments/formal/multimodal-agent-transfer/20261103-134832-pilot2-cycle-progress-panel-b-c74198/figures/cycle-progress.pdf)、[SVG](../../outputs/experiments/formal/multimodal-agent-transfer/20261103-134832-pilot2-cycle-progress-panel-b-c74198/figures/cycle-progress.svg)；原双图及全周期统计继续归档供追溯，不要求在当前展示版同时出现。入口：`analyze_cycle_progress.py prepare-replot --source-run <原分析目录>`，零新增推理与统计重算。最新三基准图见本页上方。
+13:48展示版按用户要求仅保留原b图，改为单幅并去除子图编号；曲线、95%置信区间和坐标范围不变，图下保留删除回复末周期的条件说明。入口：`analyze_cycle_progress.py prepare-replot --source-run <原分析目录>`，零新增推理与统计重算。最新三基准图见本页上方。
 
-用户明确横轴为每条任务轨迹内累计的投机验证步数，BALROG跨回复累计，再按周期中点 `(i+0.5)/N` 分配到十等分区间。[分析归档](../../outputs/experiments/formal/multimodal-agent-transfer/20261103-134349-pilot2-normalized-cycle-progress-f9e28f/README.md)于13:44退出0；只读已验收的原BALROG100题/4734回复和ScienceQA100题/100回复，HiViS分别47596和1963周期。此次不包含仍在补跑的28题。逐响应周期计数、输出重建与分箱总量均核对；不新增模型调用。
+用户明确横轴为每条任务轨迹内累计的投机验证步数，BALROG跨回复累计，再按周期中点 `(i+0.5)/N` 分配到十等分区间。分析归档于13:44退出0；只读已验收的原BALROG100题/4734回复和ScienceQA100题/100回复，HiViS分别47596和1963周期。此次不包含仍在补跑的28题。逐响应周期计数、输出重建与分箱总量均核对；不新增模型调用。
 
 接受率采用项目选中路径口径：实际提交的草稿token数 / `proposed_token_ids`总长度，不含root，也不是以整棵树58个节点为分母。主结果保留全部周期；敏感性分析对两个数据集统一删除**每次回复的最后一个验证周期**，再重新归一化，不按结果或接受率选取周期。置信区间为5000次整任务bootstrap，BALROG按游戏分层；CSV同时保存等任务权重均值、各箱覆盖任务数和平均接受长度。
 
@@ -129,8 +129,6 @@ QA中段的实际波动保留，不能表述为全程单调上升。两Agent组�
 BALROG全周期十等分曲线先升至约89.7%，随后持续下降至80.0%；固定72条64轮失败轨迹方向一致。ScienceQA前90%为73.7%–78.5%，最后10%降至59.2%；该箱198周期中94周期出现已验证接受量大于实际提交量的结束截断，其他箱没有此类周期。统一删除每次回复末周期后，ScienceQA末段上升，因此不能把“全程保持不变”写成结果；更准确的观察是“BALROG存在持续的后段退化，ScienceQA主要表现为回复结束边界效应，没有相同的持续下降”。末周期删除是明确敏感性检查，全周期图必须同时保留。
 
 百分比只统一任务的相对进度，并未匹配绝对上下文、投机次数、图像数量或输出内容；它支持描述性对照，不能单独证明多模态Agent本身导致退化。原BALROG全量含28成功/72失败，长轨迹在累计周期加权中占主导；固定72条曲线和等任务均值随附。图中阴影为任务抽样不确定性，ScienceQA部分短回复在个别箱没有周期，覆盖数96–100（主结果最低98），不会补零。
-
-[图PNG](../../outputs/experiments/formal/multimodal-agent-transfer/20261103-134349-pilot2-normalized-cycle-progress-f9e28f/figures/cycle-progress.png) · [矢量PDF](../../outputs/experiments/formal/multimodal-agent-transfer/20261103-134349-pilot2-normalized-cycle-progress-f9e28f/figures/cycle-progress.pdf) · [逐箱CSV](../../outputs/experiments/formal/multimodal-agent-transfer/20261103-134349-pilot2-normalized-cycle-progress-f9e28f/results/bins.csv)
 
 ## 2026-11-03：失败长轨迹扩充至100题
 
@@ -154,7 +152,7 @@ BALROG全周期十等分曲线先升至约89.7%，随后持续下降至80.0%；�
 - **空间与计时**：最多两个命名空间，目标静态 KV 按65535总上下文加树工作区分配。缓存查找、复制、后缀 prefill 和输出缓存保存均计入响应耗时；CUDA阶段内工作计入对应 prefill/decode。记录目标/草稿复用量、新计算量、已生成部分复用量、视觉命中数。首轮冷启动计入测量。
 - **恢复**：OOM/worker退出沿用全局最多3次、同请求最多1次重启；恢复时先重算同任务上一轮并核对输出，再测当前轮。恢复调用保存在原始trace，排除出正常响应性能统计；其冷启动成本不解释为正常暖缓存延迟。
 
-CPU：[51项检查](../../outputs/experiments/smoke/multimodal-agent-transfer/20261102-210519-hivis-round-cache-cpu-corrected-cb4b32/summary.json)全部通过，无跳过，含真实小模型连续三轮、生成内容复用、不同embedding来源、强制ViSkip。GPU：[五任务回放](../../outputs/experiments/smoke/multimodal-agent-transfer/20261102-210556-balrog-hivis-cached-history-5-517c92/summary.json)退出0：30/30响应与原无缓存源输出逐token一致、20/20跨方法对照一致、42/42暖缓存/重置对照一致。合成长历史最高44927输入token、45张图，超过正式输入最大28107；三方法均验证跨轮复用。另有[显式关闭缓存的12条对照](../../outputs/experiments/smoke/multimodal-agent-transfer/20261102-211156-hivis-cache-disabled-reference-0435a7/summary.json)全部通过。正式启动已核对验收状态和源码哈希。
+CPU：[51项检查](../../outputs/experiments/smoke/multimodal-agent-transfer/20261102-210519-hivis-round-cache-cpu-corrected-cb4b32/summary.json)全部通过，无跳过，含真实小模型连续三轮、生成内容复用、不同embedding来源、强制ViSkip。GPU：[五任务回放](../../outputs/experiments/smoke/multimodal-agent-transfer/20261102-210556-balrog-hivis-cached-history-5-517c92/summary.json)退出0：30/30响应与原无缓存源输出逐token一致、20/20跨方法对照一致、42/42暖缓存/重置对照一致。合成长历史最高44927输入token、45张图，超过正式输入最大28107；三方法均验证跨轮复用。另有显式关闭缓存的12条对照全部通过。正式启动已核对验收状态和源码哈希。
 
 正式协议：原固定100题、全部4734轮完整历史、三方法14202响应，保留28个源成功和72个源失败任务；FP32、TF32关闭、总上限65535、单回复8192、四组双卡，无正式请求或总墙钟时限。去历史不作为本轮正式条件。这是冻结轨迹回放，不是重新执行游戏环境。
 
@@ -174,10 +172,9 @@ CPU：[51项检查](../../outputs/experiments/smoke/multimodal-agent-transfer/20
 
 统计为全量累计token/累计时间与累计接受量/验证周期数，模型时间=prefill+decode；包含输入处理的响应总时间加速均约1.874×。每方法4634个非首轮响应全部命中目标缓存，按累计输入token加权复用约97.56%（AR）/97.57%（SD）。AR的prefill占本次模型时间6.60%，两种SD约12.66%。这些是固定完整历史回放指标，不能作为重新执行环境的任务成功率。
 
-
 ## 2026-11-03：缓存与无缓存并列比较
 
-[独立分析归档](../../outputs/experiments/formal/multimodal-agent-transfer/20261103-100021-pilot2-cached-versus-uncached-751222/README.md)仅重读已完成正式结果，不新增模型调用。14202条完整历史响应逐一核对输入指纹、物理卡组、任务/轮次、输出与停止条件；均一致。原先独立调用的回复仍带完整历史，故称“完整历史冷启动回放”，不能仅因没有跨轮缓存而视为无历史单轮任务。
+独立分析归档仅重读已完成正式结果，不新增模型调用。14202条完整历史响应逐一核对输入指纹、物理卡组、任务/轮次、输出与停止条件；均一致。原先独立调用的回复仍带完整历史，故称“完整历史冷启动回放”，不能仅因没有跨轮缓存而视为无历史单轮任务。
 
 | 条件 | 方法 | 模型时间加速 | 纯解码加速 | 解码吞吐(token/s) | 平均接受长度 | 平均prefill(s/回复) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -200,9 +197,6 @@ CPU：[51项检查](../../outputs/experiments/smoke/multimodal-agent-transfer/20
 
 新机制共同复用目标KV、草稿KV和视觉特征；当前对照未单独分离各组件。草稿初始化计入decode，因此缓存也可降低这一阶段的耗时。不同运行时段，以及旧版交替完整/去历史而新版只跑完整历史的顺序差异，仍影响精确耗时比较。ScienceQA和去历史改变输入/输出分布，不能由绝对吞吐率较低直接推出投机接受能力退化。
 
-[CSV](../../outputs/experiments/formal/multimodal-agent-transfer/20261103-100021-pilot2-cached-versus-uncached-751222/results/metrics.csv) · [完整JSON与配对审计](../../outputs/experiments/formal/multimodal-agent-transfer/20261103-100021-pilot2-cached-versus-uncached-751222/results/comparison.json)。
-
-
 ## 接受长度与解码吞吐的周期分解
 
 [扩展分析](../../outputs/experiments/formal/multimodal-agent-transfer/20261103-102659-pilot2-cached-versus-uncached-851f41/results/comparison.json)补充平均输入、每周期实际提交量、验证次数及摊销解码时间；零新增模型调用，原始累计统计已复算。以HiViS为例：
@@ -218,7 +212,6 @@ CPU：[51项检查](../../outputs/experiments/smoke/multimodal-agent-transfer/20
 吞吐=(累计输出/累计验证周期)/(累计decode时间/累计验证周期)。每周期产出增加33.25%，但摊销时间增加74.05%，因此吞吐下降23.44%。该时间包含草稿初始化/生成、目标验证、缓存操作等解码阶段工作，并非单独目标attention耗时。每周期均提议58个草稿节点，加root共59个验证节点；接受长度只计算最终提交路径上的草稿token。
 
 实现中缓存复用避免重新生成历史K/V，但每个新query仍与历史key计算注意力，再与历史value相乘；历史未因缓存被缩短。完整历史的目标仍保留图片和文本，HiViS只对草稿侧裁剪视觉token。长上下文是明确的额外计算/读取成本，但当前聚合数据没有单独量出各算子的贡献；不同运行时段和调度差异也仍保留。AR纯解码吞吐同样由去历史18.91降至完整历史12.02 token/s，两条件的HiViS相对AR加速分别为1.704×和2.052×。
-
 
 ## 2026-11-03：沿Agent轮次的轨迹内趋势
 

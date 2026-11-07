@@ -16,6 +16,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from scripts.common.alfworld_runs import ROOT, append_once, directory, digest, now, write
+from scripts.common.figures import panel_titles_below
 
 SOURCE = ROOT / 'outputs/experiments/formal/success-conditioned-agent/20261026-091026-screening-capacity-recovery-cd0dc3'
 METHODS = ('ar', 'eagle3', 'dflash')
@@ -294,7 +295,7 @@ def render(out, stats):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
-    figdir = directory(out/'figures', '# Diagnostic figures\n\nVector PDF/SVG and a PNG preview of the uniformly placed cohort. Values come from ../results/statistics.json; error bars resample tasks, not repeated timing measurements.\n')
+    figdir = directory(out/'figures', '# Diagnostic figures\n\nVector PDF and a PNG preview of the uniformly placed cohort. Values come from ../results/statistics.json; error bars resample tasks, not repeated timing measurements.\n')
     plt.rcParams.update({'font.family':'DejaVu Sans', 'font.size':10, 'pdf.fonttype':42,
                          'ps.fonttype':42, 'axes.spines.top':False, 'axes.spines.right':False})
     fig, axes = plt.subplots(1, 3, figsize=(11,3.5), constrained_layout=True)
@@ -312,14 +313,15 @@ def render(out, stats):
             ax.errorbar(x, y, yerr=np.maximum(0, np.vstack([y-ci[:,0],ci[:,1]-y])), fmt='none', color='#222222', capsize=3, lw=1, zorder=4)
             for xx, yy in zip(x,y): ax.annotate(f'{yy:.2f}'+('%' if key=='prefill_fraction' else '×'),(xx,yy),(0,7),textcoords='offset points',ha='center',fontsize=9)
         ax.set_xticks(np.arange(len(methods)), ['EAGLE-3','DFlash'] if len(methods)==2 else ['AR baseline'])
-        ax.set_title(title, loc='left', fontsize=11); ax.grid(axis='y', alpha=.2, zorder=0)
+        ax.grid(axis='y', alpha=.2, zorder=0)
         ax.set_ylim(0, ax.get_ylim()[1]*1.2)
         ax.set_ylabel('Fraction of model time (%)' if key=='prefill_fraction' else 'Ratio of summed times')
     axes[0].legend(frameon=False, loc='upper left', fontsize=9)
     fig.suptitle(f"Frozen success cohorts · uniform 16/32 placement · ALFWorld n={scopes['alfworld']['tasks']}, BALROG n={scopes['balrog']['tasks']}",fontsize=11)
+    panel_titles_below(fig, axes, ('(a) Model speedup','(b) Decode-only speedup','(c) AR prefill share'), fontsize=11)
     paths=[]
-    for ext in ('pdf','svg','png'):
-        p=figdir/('pilot1-gap-diagnosis.'+ext); fig.savefig(p,dpi=220); paths.append(str(p))
+    for ext in ('pdf', 'png'):
+        p=figdir/('pilot1-gap-diagnosis.'+ext); fig.savefig(p,dpi=220,bbox_inches='tight'); paths.append(str(p))
     plt.close(fig)
     return paths
 
@@ -381,7 +383,7 @@ def execute(out):
                       exact_tasks=dict(Counter(t['benchmark'] for t in tasks if t['exact_input_output'])),
                       primary_counts={b:stats['primary'][b]['tasks'] for b in BENCHES},primary=stats['primary'],
                       exclusions=exclusions,figures=figures,source_results=str(res),new_inference_calls=0,limitations=run['limitations'])
-        append_once(out/'README.md','[Results](results/README.md) contain source verification, all cohorts and accounting. [Figures](figures/README.md) contain PDF/SVG/PNG exports. This is a debug analysis of existing formal measurements, with zero new model calls.')
+        append_once(out/'README.md','[Results](results/README.md) contain source verification, all cohorts and accounting. [Figures](figures/README.md) contain PDF/PNG exports. This is a debug analysis of existing formal measurements, with zero new model calls.')
     except BaseException as e:
         traceback.print_exc();result['error']={'type':type(e).__name__,'message':str(e)}
     result['finished_at']=now();write(out/'summary.json',result)

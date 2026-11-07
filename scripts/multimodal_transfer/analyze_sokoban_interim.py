@@ -35,7 +35,7 @@ def prefix_rows(path, size):
 def prepare(sources):
     out, run = archive('debug', 'sokoban-interim-cycle-trend', 'profile')
     directory(out/'results', '# Interim results\n\nFrozen measurements, complete-task coverage, per-task bin counts and bootstrap trend summaries. No subdirectories; new derived tables belong here.')
-    directory(out/'figures', '# Interim figure\n\n[PNG](cycle-progress.png), [PDF](cycle-progress.pdf), [SVG](cycle-progress.svg) show only fully observed HiViS tasks; this is a diagnostic interim analysis.')
+    directory(out/'figures', '# Interim figure\n\n[PNG](cycle-progress.png), [PDF](cycle-progress.pdf) show only fully observed HiViS tasks; this is a diagnostic interim analysis.')
     snapshot = []; raw = []; seen = set()
     for source in sources:
         if read(source/'run.json')['run_type'] != 'formal':
@@ -155,7 +155,7 @@ def execute(out):
         ax.set(xlim=(0,100),ylim=(0,100),xlabel='Speculative-cycle progress within a task (%)',ylabel='Committed draft acceptance (%)')
         ax.spines[['top','right']].set_visible(False); ax.grid(axis='y',alpha=.2); ax.legend(frameon=False)
         fig.tight_layout()
-        for ext in ['png','pdf','svg']: fig.savefig(out/'figures'/('cycle-progress.'+ext),dpi=240,bbox_inches='tight')
+        for ext in ['png', 'pdf']: fig.savefig(out/'figures'/('cycle-progress.'+ext),dpi=240,bbox_inches='tight')
         plt.close(fig)
         details = dict(snapshot_at=run['snapshot_at'], total_method_responses=len(snap), hivis_responses=len(measured),
             completed_hivis_tasks=len(full), complete_task_responses=sum(len(tasks[t]) for t in full),

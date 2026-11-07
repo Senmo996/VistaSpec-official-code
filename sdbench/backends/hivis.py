@@ -99,6 +99,75 @@ def window_draft_attention(draft, sink, recent):
     draft.attention_window = dict(sink=sink, recent=recent)
 
 
+IM_START, ROLE_TOKENS = 151644, {8948: 'system', 872: 'user', 77091: 'assistant'}
+
+
+def turn_segments(ids):
+    """Split Qwen chat-template ids into (role, start, end) segments, each starting at <|im_start|>."""
+    starts = [i for i, t in enumerate(ids) if t == IM_START]
+    segments = [('prefix', 0, starts[0])] if starts and starts[0] > 0 else []
+    for k, s in enumerate(starts):
+        end = starts[k + 1] if k + 1 < len(starts) else len(ids)
+        segments.append((ROLE_TOKENS.get(ids[s + 1], 'other') if s + 1 < len(ids) else 'other', s, end))
+    return segments
+
+
+def turn_keep_mask(ids, observations=None, replies=None):
+    """Which drafter prompt positions stay visible under a turn-aware context policy.
+
+    Always visible: system/other segments, the current user turn and everything after it (the
+    generation prompt). Past user turns (observations) and past assistant turns (replies) keep only
+    their most recent `observations` / `replies` instances; None keeps all, 0 keeps none.
+    """
+    segments = turn_segments(ids)
+    users = [i for i, (role, _, _) in enumerate(segments) if role == 'user']
+    if not users:
+        raise ValueError('Turn-aware draft context needs a user turn')
+    current = users[-1]
+    past = {'user': users[:-1], 'assistant': [i for i, (r, _, _) in enumerate(segments) if r == 'assistant' and i < current]}
+    keep_index = {i for i, (r, _, _) in enumerate(segments) if r not in ('user', 'assistant')}
+    keep_index |= set(range(current, len(segments)))
+    for role, limit in (('user', observations), ('assistant', replies)):
+        if limit is None:
+            keep_index |= set(past[role])
+        elif limit > 0:
+            keep_index |= set(past[role][-limit:])
+    keep = [False] * len(ids)
+    for i in keep_index:
+        _, s, e = segments[i]
+        keep[s:e] = [True] * (e - s)
+    return keep
+
+
+def turn_draft_attention(draft):
+    """Mask drafter prompt positions that the per-request turn policy drops (see turn_keep_mask).
+
+    As with the positional window, cached keys/values are unchanged and only the single-layer
+    drafter's view shrinks; the target model is untouched, so verified outputs stay lossless.
+    """
+    if len(draft.layers) != 1:
+        raise ValueError('Turn-aware draft context assumes a single-layer drafter')
+    original = draft._prepare_decoder_attention_mask
+
+    def masked(attention_mask, input_shape, inputs_embeds, past_key_values_length):
+        mask = original(attention_mask, input_shape, inputs_embeds, past_key_values_length)
+        keep = getattr(draft, 'turn_keep', None)
+        if keep is not None:
+            # Additive bias built once per request: no host-device sync in the drafting loop.
+            bias = getattr(draft, 'turn_bias', None)
+            if bias is None or bias.dtype != mask.dtype or bias.device != mask.device:
+                bias = (~keep).to(mask.dtype) * draft_min_value(mask)
+                draft.turn_bias = bias
+            n = min(bias.numel(), mask.shape[-1])
+            mask = mask.clone()
+            mask[..., :n] = (mask[..., :n] + bias[:n]).clamp_min(draft_min_value(mask))
+        return mask
+
+    draft._prepare_decoder_attention_mask = masked
+    draft.turn_keep = None
+    draft.turn_bias = None
+
+
 def draft_min_value(mask):
     import torch
     return torch.finfo(mask.dtype).min
@@ -112,7 +181,7 @@ class HivisBackend(MsdBackend):
         for key, value in dict(dtype='float32', attention='eager', max_context_tokens=65535,
                 max_pixels=262144, min_pixels=3136, visual_attn_threshold=0.35,
                 visual_probe_interval=1, prefill_chunk_size=512, target_split_layer=8,
-                cross_turn_cache=False, draft_attention_window=None).items():
+                cross_turn_cache=False, draft_attention_window=None, draft_turn_policy=None).items():
             self.config.setdefault(key, value)
         if type(self.config['cross_turn_cache']) is not bool:
             raise ValueError('cross_turn_cache must be boolean')
@@ -121,6 +190,13 @@ class HivisBackend(MsdBackend):
                                    or any(type(window[k]) is not int for k in window)
                                    or window['sink'] < 0 or window['recent'] < 1):
             raise ValueError('draft_attention_window must be null or {sink: int>=0, recent: int>=1}')
+        policy = self.config['draft_turn_policy']
+        if policy is not None:
+            if (not isinstance(policy, dict) or set(policy) != {'observations', 'replies'}
+                    or any(v is not None and (type(v) is not int or v < 0) for v in policy.values())):
+                raise ValueError('draft_turn_policy must be null or {observations: int>=0|null, replies: int>=0|null}')
+            if window is not None or self.config['cross_turn_cache']:
+                raise ValueError('draft_turn_policy excludes draft_attention_window and cross_turn_cache')
         if self.config['dtype'] != 'float32' or self.config['attention'] != 'eager':
             raise ValueError('HiViS experiment requires FP32 eager target attention')
         if not 1 <= self.config['max_context_tokens'] <= 65535:
@@ -178,6 +254,8 @@ class HivisBackend(MsdBackend):
             chunk_draft_prefill(self.draft, self.config['prefill_chunk_size'])
             if self.config['draft_attention_window'] is not None:
                 window_draft_attention(self.draft, **self.config['draft_attention_window'])
+            if self.config['draft_turn_policy'] is not None:
+                turn_draft_attention(self.draft)
             # Initial prompt rows use target embeddings; incremental rows use
             # draft embeddings. Only identical embeddings permit crossing that
             # boundary when a generated suffix becomes next turn's prompt.
@@ -284,6 +362,14 @@ class HivisBackend(MsdBackend):
 
     def _draft_tree(self, state, first):
         # HiViS maintains a pruned draft prefix independently from target KV.
+        if first and self.draft is not None and self.config['draft_turn_policy'] is not None:
+            ids = state['input_ids']
+            draft_ids = self.utils.prune_image_tokens(ids, state['embeds'], state['hidden'],
+                text_position_ids=self.torch.arange(ids.shape[1], device=ids.device)[None], image_token_id=151655)[0]
+            keep = turn_keep_mask(draft_ids[0].tolist(), **self.config['draft_turn_policy'])
+            self.draft.turn_keep = self.torch.tensor(keep, dtype=self.torch.bool, device=self.device)
+            self.draft.turn_bias = None
+            state['draft_turn_visible'] = dict(prompt=len(keep), visible=sum(keep))
         if not first:
             target_length = state['input_ids'].shape[1]
             newly_committed = target_length - state['draft_synced_target_length']

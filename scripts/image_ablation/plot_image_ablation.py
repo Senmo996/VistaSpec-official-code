@@ -12,6 +12,7 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT))
 from scripts.common.alfworld_runs import append_once,directory,digest,now,write
 from scripts.image_ablation.ablation_runs import archive,seal
+from scripts.common.figures import panel_titles_below
 
 SOURCE=ROOT/'outputs/experiments/formal/balrog-image-ablation/20261101-110117-image-ablation-rebalance-remaining-eagle3-c3b5e3'
 METHODS=('eagle3','dflash')
@@ -36,7 +37,7 @@ def prepare():
         acceptance=['Frozen formal source hashes and completion certificate pass.',
                     'Per-task sums reproduce the published aggregate decode ratio.',
                     'All 100 task pairs per method are plotted with equal x/y scales, with no outlier removal.',
-                    'PDF/SVG/PNG figures and machine-readable plot values are saved.'],
+                    'PDF/PNG figures and machine-readable plot values are saved.'],
         limitations=['Frozen replay is not a text-only closed-loop task-success evaluation.',
                     'Removing images changes both input length and generated output distribution.',
                     'Includes the documented physical-GPU reassignment; task bootstrap does not capture systematic timing noise.'])
@@ -84,7 +85,7 @@ def execute(out):
                 assert np.isclose(v['point'],stats['metrics']['text_vs_image'][method][metric],rtol=1e-12)
                 effect_rows.append(dict(method=method,metric=metric,ratio=v['point'],ci95=v['ci95'],gain_percent=(v['point']-1)*100))
         res=directory(out/'results','# Plot data\n\n[plot-data.json](plot-data.json) freezes plotted effects, confidence intervals and task counts. [task-points.csv](task-points.csv) contains all 200 method-task points. [aggregate-effects.csv](aggregate-effects.csv) contains the four ratio estimates and intervals. [caption.txt](caption.txt) documents the cohort and limitations.\n')
-        figdir=directory(out/'figures','# Two-panel figure\n\n[PDF](pilot1-image-ablation-1x2.pdf) and [SVG](pilot1-image-ablation-1x2.svg) are vector exports; [PNG](pilot1-image-ablation-1x2.png) is the preview. The left panel combines speedup and accepted length as dimensionless text/image ratios. The right panel overlays every task pair for both methods.\n')
+        figdir=directory(out/'figures','# Two-panel figure\n\n[PDF](pilot1-image-ablation-1x2.pdf) is the vector export; [PNG](pilot1-image-ablation-1x2.png) is the preview. The left panel combines speedup and accepted length as dimensionless text/image ratios. The right panel overlays every task pair for both methods.\n')
         write(res/'plot-data.json',dict(cohort='all_complete',tasks=100,turns=1048,excluded_turns=sorted(excluded),
             effects=effect_rows,tasks_text_higher=above,bootstrap=stats['bootstrap'],absolute_metrics=stats['metrics']),exclusive=True)
         with (res/'task-points.csv').open('x') as f:
@@ -106,11 +107,10 @@ def execute(out):
         (res/'caption.txt').write_text(caption)
         plt.rcParams.update({'font.family':'DejaVu Sans','font.size':10,'axes.titlesize':11,
             'axes.labelsize':10,'xtick.labelsize':9,'ytick.labelsize':10,'pdf.fonttype':42,'ps.fonttype':42,
-            'axes.spines.top':False,'axes.spines.right':False,'axes.linewidth':.8,'svg.fonttype':'none'})
+            'axes.spines.top':False,'axes.spines.right':False,'axes.linewidth':.8})
         fig,axes=plt.subplots(1,2,figsize=(10.6,4.15),gridspec_kw={'width_ratios':[1,1.05]})
         fig.subplots_adjust(left=.095,right=.98,bottom=.20,top=.89,wspace=.32)
         ax=axes[0]
-        ax.set_title('(a) Aggregate effects of removing images',loc='left',fontweight='semibold',pad=13)
         ax.axvline(1,color='#747474',ls=(0,(4,3)),lw=1,zorder=1)
         offsets={'decode_speedup_ratio':.14,'accepted_length_ratio':-.14}
         markers={'decode_speedup_ratio':'o','accepted_length_ratio':'s'}
@@ -128,7 +128,7 @@ def execute(out):
                  Line2D([],[],color='#333333',marker='s',lw=0,label='Accepted draft length',ms=6)]
         ax.legend(handles=handles,loc='upper left',bbox_to_anchor=(0,1.01),frameon=False,fontsize=8.8,handletextpad=.4,labelspacing=.5)
         ax.text(1,-.43,'No difference',ha='center',fontsize=8,color='#666666')
-        ax=axes[1];ax.set_title('(b) Per-task decode speedup',loc='left',fontweight='semibold',pad=13)
+        ax=axes[1]
         all_values=[p[k] for p in points for k in ('with_image','text_only')]
         lo=max(0,np.floor((min(all_values)-.12)*2)/2);hi=np.ceil((max(all_values)+.12)*2)/2
         ax.plot([lo,hi],[lo,hi],color='#777777',ls=(0,(4,3)),lw=1,zorder=1)
@@ -143,14 +143,16 @@ def execute(out):
         ax.text(.97,.055,f"Text-only higher\nEAGLE-3: {above['eagle3']}/100 tasks\nDFlash: {above['dflash']}/100 tasks",transform=ax.transAxes,
                 ha='right',va='bottom',fontsize=8.6,linespacing=1.4,
                 bbox=dict(boxstyle='round,pad=.35',facecolor='white',edgecolor='#dddddd',alpha=.94))
-        fig.text(.5,.035,'100 tasks · 1,048 paired turns · All stopping types included',ha='center',fontsize=9,color='#555555')
+        titles=panel_titles_below(fig,axes,['(a) Aggregate effects of removing images','(b) Per-task decode speedup'],fontweight='semibold',fontsize=11)
+        renderer=fig.canvas.get_renderer();footer_top=min(fig.transFigure.inverted().transform_bbox(t.get_window_extent(renderer)).y0 for t in titles)
+        fig.text(.5,footer_top-.02,'100 tasks · 1,048 paired turns · All stopping types included',ha='center',va='top',fontsize=9,color='#555555')
         artifacts=[]
-        for ext in ('pdf','svg','png'):
-            path=figdir/('pilot1-image-ablation-1x2.'+ext);fig.savefig(path,dpi=240,facecolor='white');artifacts.append(str(path))
+        for ext in ('pdf', 'png'):
+            path=figdir/('pilot1-image-ablation-1x2.'+ext);fig.savefig(path,dpi=240,facecolor='white',bbox_inches='tight');artifacts.append(str(path))
         plt.close(fig)
         result.update(source_tasks=100,source_turns=1048,source_responses=6288,tasks_text_higher=above,
             aggregate_effects=effect_rows,figure_paths=artifacts,plot_data=str(res/'plot-data.json'),new_model_calls=0)
-        append_once(out/'README.md','[Figures](figures/README.md) provide PDF/SVG/PNG exports. [Plot data and caption](results/README.md) trace every plotted point and interval to the completed formal run. This is analysis only; no new inference.')
+        append_once(out/'README.md','[Figures](figures/README.md) provide PDF/PNG exports. [Plot data and caption](results/README.md) trace every plotted point and interval to the completed formal run. This is analysis only; no new inference.')
         code=0
     except BaseException as exc:
         traceback.print_exc();error=dict(type=type(exc).__name__,message=str(exc))

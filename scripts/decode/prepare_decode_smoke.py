@@ -191,7 +191,7 @@ def main():
         "temporary_directory": str(temporary), "source_sha256": hashes, "upstream_patches": patches,
         "model_manifest": "models/manifest.json", "repository_manifest": "third_party/manifest.json",
         "environment_summary": "outputs/experiments/smoke/environment-setup/20261020-235924-prepare-sd-environments/summary.json",
-        "plan": "docs/research/unified-sd-implementation-plan.md",
+        "plan": "git:93e419b:docs/research/unified-sd-implementation-plan.md",
         "launcher_log": prefix + ".launcher.log", "status_file": prefix + ".status",
         "wait_log": prefix + ".wait.log",
         "tmux_session": f"decode-{tag}", "seed": None,

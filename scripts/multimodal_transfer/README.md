@@ -18,7 +18,7 @@
 
 ## 新增内容
 
-- [analyze_cycle_progress_cache_compare.py](analyze_cycle_progress_cache_compare.py)：`envs/qwen-msd/bin/python -B scripts/multimodal_transfer/analyze_cycle_progress_cache_compare.py prepare` 对共同72条完整64轮BALROG轨迹比较完整历史下的冷/暖KV接受率；核对4608回复及逐周期差异，继承ScienceQA/AI2D静态曲线，导出单图PNG/PDF/SVG。无缓存保留历史；不添加模型调用。
+- [analyze_cycle_progress_cache_compare.py](analyze_cycle_progress_cache_compare.py)：`envs/qwen-msd/bin/python -B scripts/multimodal_transfer/analyze_cycle_progress_cache_compare.py prepare` 对共同72条完整64轮BALROG轨迹比较完整历史下的冷/暖KV接受率；核对4608回复及逐周期差异，继承ScienceQA/AI2D静态曲线，导出单图PNG/PDF。无缓存保留历史；不添加模型调用。
 
 - [analyze_cycle_progress_current.py](analyze_cycle_progress_current.py)：`envs/qwen-msd/bin/python -B scripts/multimodal_transfer/analyze_cycle_progress_current.py prepare` 使用已完成的BALROG失败100、ScienceQA100、AI2D100生成三基准单幅HiViS周期进度图；统一排除回复末周期，保留原始未过滤审计。BALROG按来源/游戏分层整任务bootstrap，静态集按同图题目聚类，5000次抽样；输出三种图格式、CSV、JSON与源码快照，零推理。
 
@@ -82,11 +82,11 @@
 
 - [compare_round_cache.py](compare_round_cache.py)：`envs/qwen-msd/bin/python -B scripts/multimodal_transfer/compare_round_cache.py prepare` 将固定完整历史的冷/暖缓存结果逐响应配对，单列去历史/ScienceQA参考，保留全部任务；零新增推理，独立formal分析保存JSON/CSV与代码快照。计数差异按字段记录。
 
-- [analyze_cached_trends.py](analyze_cached_trends.py)：`envs/qwen-msd/bin/python -B scripts/multimodal_transfer/analyze_cached_trends.py prepare` 分析跨轮缓存下的轮次/上下文趋势；保留全量100任务与固定72长轨迹两种口径，整任务bootstrap、同输出配对、同worker任务重置检查，并导出PNG/PDF/SVG与CSV。全部分析只读，零新增推理。
+- [analyze_cached_trends.py](analyze_cached_trends.py)：`envs/qwen-msd/bin/python -B scripts/multimodal_transfer/analyze_cached_trends.py prepare` 分析跨轮缓存下的轮次/上下文趋势；保留全量100任务与固定72长轨迹两种口径，整任务bootstrap、同输出配对、同worker任务重置检查，并导出PNG/PDF与CSV。全部分析只读，零新增推理。
 
 - [extend_cached_failures.py](extend_cached_failures.py)：`envs/qwen-msd/bin/python -B scripts/multimodal_transfer/extend_cached_failures.py prepare` 保留已有72条64轮失败轨迹，从旧候选池按原排序补28条失败轨迹；独立CPU、数据和两方法GPU检查通过后，四组双卡仅测AR/HiViS，自动归并100题及原72/新28两个来源分层。正式无墙钟时限。复用回放入口的 `--methods ar hivis`，数据入口支持已冻结的 `--selection-file`；详细口径见[缓存专题](../../docs/research/cross-turn-cache.md)。
 
-- [analyze_cycle_progress.py](analyze_cycle_progress.py)：`envs/qwen-msd/bin/python -B scripts/multimodal_transfer/analyze_cycle_progress.py prepare` 只读已完成的BALROG/ScienceQA正式HiViS原始周期，以整条任务累计投机步数归一化，输出十等分接受率、接受长度、整任务bootstrap和两种数据均删除每次回复末周期的敏感性分析。保留全量100题及固定72失败题，导出CSV/JSON和PNG/PDF/SVG，不新增推理。
+- [analyze_cycle_progress.py](analyze_cycle_progress.py)：`envs/qwen-msd/bin/python -B scripts/multimodal_transfer/analyze_cycle_progress.py prepare` 只读已完成的BALROG/ScienceQA正式HiViS原始周期，以整条任务累计投机步数归一化，输出十等分接受率、接受长度、整任务bootstrap和两种数据均删除每次回复末周期的敏感性分析。保留全量100题及固定72失败题，导出CSV/JSON和PNG/PDF，不新增推理。
 
   `prepare-replot --source-run <已有分析目录>` 仅读取已冻结统计，单独导出原b图；原双图保持不变，新图另行归档，保持三组曲线、置信区间与坐标范围。
 
@@ -106,8 +106,8 @@
 
 - [analyze_sokoban_interim.py](analyze_sokoban_interim.py)：冻结进行中正式测量的字节前缀与已保存回复，仅以完整HiViS轨迹分析累计投机进度；按任务bootstrap、等任务权重和非token截断子组复核，归档为debug中期分析，不改变运行中的实验。
 
-- [plot_cycle_progress_four_benchmarks.py](plot_cycle_progress_four_benchmarks.py)：将已完成Sokoban100加入原BALROG/ScienceQA/AI2D累计周期单图；复用已验收统计和置信区间，核对逐任务计数与原曲线不变，导出PNG/PDF/SVG、CSV/JSON，无新增推理。
+- [plot_cycle_progress_four_benchmarks.py](plot_cycle_progress_four_benchmarks.py)：将已完成Sokoban100加入原BALROG/ScienceQA/AI2D累计周期单图；复用已验收统计和置信区间，核对逐任务计数与原曲线不变，导出PNG/PDF、CSV/JSON，无新增推理。
 
-- [plot_cycle_progress_delta.py](plot_cycle_progress_delta.py)：四基准接受率减去各自首个进度桶，按百分点展示变化；`prepare --bins 20`从原始周期细分为每桶5%，默认10桶。复现原10桶统计、核对细桶合并还原后，在同次聚类bootstrap抽样内相减并重算95%区间；记录每桶实际覆盖，不插值或填造缺失接受率。保持样本与末周期排除规则，导出PNG/PDF/SVG、CSV/JSON，无新增推理。
+- [plot_cycle_progress_delta.py](plot_cycle_progress_delta.py)：四基准接受率减去各自首个进度桶，按百分点展示变化；`prepare --bins 20`从原始周期细分为每桶5%，默认10桶。复现原10桶统计、核对细桶合并还原后，在同次聚类bootstrap抽样内相减并重算95%区间；记录每桶实际覆盖，不插值或填造缺失接受率。保持样本与末周期排除规则，导出PNG/PDF、CSV/JSON，无新增推理。
 
 - [plot_cycle_progress_dual_axis.py](plot_cycle_progress_dual_axis.py)：在已验收20桶相对接受率图上增加平均接受草稿长度变化右轴；两个指标均按首5%归零。默认以实/虚线区分指标；`prepare --length-style bars`复用已验收双轴统计，将接受长度改为桶内四根并列柱；加`--hide-rate-ci`仅隐藏接受率置信带，保留柱体误差棒；再加`--compact`删除图内说明、合并单行图例并紧裁剪四周留白。校验零点像素对齐、柱体位于原分桶内、实际置信带数量及精简版统计不变，完整CSV保留全部区间；每次生成独立正式分析归档。

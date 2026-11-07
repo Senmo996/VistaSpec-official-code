@@ -2,7 +2,7 @@
 
 ## 用途
 
-实验一的 ALFWorld 文本环境扩展：环境与数据准备、文本观察/动作封装、开发检查和 100 任务正式运行。协议见[ALFWorld专题](../../docs/research/alfworld-text-experiment.md)。
+实验一的 ALFWorld 文本环境扩展：环境与数据准备、文本观察/动作封装、开发检查和 100 任务正式运行。协议见ALFWorld专题（文档已删除，见 git 提交 93e419b）。
 
 ## 组织方式
 
@@ -21,8 +21,8 @@ ALFWorld 相关的新准备、检查或运行脚本放在本目录。新增文�
 
 以下条目自原 `scripts/README.md` 迁入，命令路径已更新。
 
-- [prepare_alfworld.py](prepare_alfworld.py)创建独立CPU环境；[prepare_alfworld_data.py](prepare_alfworld_data.py)下载官方文本游戏；[alfworld_runs.py](../common/alfworld_runs.py)提供独立归档与tmux启动。流程见[ALFWorld计划](../../docs/research/alfworld-text-experiment.md)。
+- [prepare_alfworld.py](prepare_alfworld.py)创建独立CPU环境；[prepare_alfworld_data.py](prepare_alfworld_data.py)下载官方文本游戏；[alfworld_runs.py](../common/alfworld_runs.py)提供独立归档与tmux启动。流程见ALFWorld计划（文档已删除，见 git 提交 93e419b）。
 
-- [check_alfworld_text.py](check_alfworld_text.py)验证六类官方文本任务；[alfworld_text.py](alfworld_text.py)封装文本观察与动作接口；[run_alfworld_text.py](run_alfworld_text.py)复用现有Gemma worker做三方法一致性与完整开发轨迹检查。参数和验收见[接入计划](../../docs/research/alfworld-text-experiment.md)。
+- [check_alfworld_text.py](check_alfworld_text.py)验证六类官方文本任务；[alfworld_text.py](alfworld_text.py)封装文本观察与动作接口；[run_alfworld_text.py](run_alfworld_text.py)复用现有Gemma worker做三方法一致性与完整开发轨迹检查。参数和验收见接入计划（文档已删除，见 git 提交 93e419b）。
 
-- [run_alfworld_formal.py](run_alfworld_formal.py)：等待BALROG和ALFWorld开发测试成功后自动启动100任务×三方法；四组双卡动态领取5任务块，保持原模型协议及有限OOM恢复。[alfworld_formal.py](alfworld_formal.py)负责固定抽样、完成门槛、轨迹与汇总；[check_alfworld_formal.py](check_alfworld_formal.py)以已有真实AR响应做CPU协议回放检查。实际参数和启动记录见[ALFWorld正式计划](../../docs/research/alfworld-text-experiment.md)。
+- [run_alfworld_formal.py](run_alfworld_formal.py)：等待BALROG和ALFWorld开发测试成功后自动启动100任务×三方法；四组双卡动态领取5任务块，保持原模型协议及有限OOM恢复。[alfworld_formal.py](alfworld_formal.py)负责固定抽样、完成门槛、轨迹与汇总；[check_alfworld_formal.py](check_alfworld_formal.py)以已有真实AR响应做CPU协议回放检查。实际参数和启动记录见ALFWorld正式计划（文档已删除，见 git 提交 93e419b）。

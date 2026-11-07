@@ -35,7 +35,7 @@ def main():
     api = HfApi()
     model_manifest = {
         "status": "preparing", "download_authorized": True,
-        "plan": "docs/research/unified-sd-implementation-plan.md", "models": [],
+        "plan": "git:93e419b:docs/research/unified-sd-implementation-plan.md", "models": [],
     }
     repository_manifest = {
         "status": "preparing", "download_authorized": True, "repositories": [],
