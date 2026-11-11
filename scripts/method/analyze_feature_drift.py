@@ -56,11 +56,54 @@ def load_pairs(limit):
     return [dict(key=k, full=full_req[k], noimg=noimg_req[k], output=full_out[k]) for k in keys[:limit]]
 
 
+class Qwen3Probe:
+    """Drafter input features of the Qwen3-VL EAGLE-3 setup: fc applied to the concatenated target layers."""
+
+    def __init__(self, config):
+        from sdbench.backends.qwen3vl_eagle3 import Qwen3VLEagle3Backend
+        self.backend = Qwen3VLEagle3Backend(config)
+        self.torch = self.backend.torch
+
+    def generate(self, request):
+        """Greedy target output (lossless speculative decoding), for requests without a recorded output."""
+        import time
+        response, _ = self.backend._generate(request, time.perf_counter())
+        self.backend.release_idle_resources()
+        return response['output_token_ids']
+
+    def features(self, request, output):
+        from sdbench.runtime import prepare_messages, resolve_generation
+        b, torch = self.backend, self.torch
+        messages, _ = prepare_messages(request['messages'])
+        text = b.processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+        images = [blk['image'] for m in messages for blk in m['content'] if blk['type'] == 'image']
+        inputs = b.processor(text=[text], images=images or None, padding=False, truncation=False, return_tensors='pt')
+        extra = torch.tensor([output], dtype=inputs['input_ids'].dtype)
+        for key, value in (('input_ids', extra), ('attention_mask', torch.ones_like(extra)),
+                           ('mm_token_type_ids', torch.zeros_like(extra))):
+            inputs[key] = torch.cat((inputs[key], value.to(inputs[key].dtype)), dim=1)
+        inputs = inputs.to(b.device)
+        generation = resolve_generation(dict(request['generation'], max_new_tokens=1), b.generation_config)
+        with torch.inference_mode(), torch.cuda.device(b.device):
+            state = b._prefill_custom(inputs, generation)
+            n = len(output)
+            hidden = b.draft.fc(state['hidden'][:, -n:])
+        b.release_idle_resources()
+        return dict(hidden=hidden)
+
+
 class Probe:
     def __init__(self, config):
         from sdbench.backends.hivis import HivisBackend
         self.backend = HivisBackend(config)
         self.torch = self.backend.torch
+
+    def generate(self, request):
+        """Greedy target output (lossless HiViS decoding), for requests without a recorded output."""
+        import time
+        response, _ = self.backend._generate(request, time.perf_counter())
+        self.backend.release_idle_resources()
+        return response['output_token_ids']
 
     def features(self, request, output):
         """Target last-layer features and ids of the HiViS-pruned sequence prompt + output."""

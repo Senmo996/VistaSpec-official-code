@@ -88,16 +88,16 @@ def compile_preview(out=None):
     command = ['pdflatex', '-no-shell-escape', '-interaction=nonstopmode', '-halt-on-error',
         '-file-line-error', '-recorder', '-output-directory=' + str(tmp), '-jobname=draft-preview', 'draft-preview.tex']
     inputs = [ROOT / name for name in ['paper/draft-preview.tex', 'paper/drafts/preliminaries-2.1-2.2.tex',
-        'paper/drafts/preliminaries-2.3-2.4.tex', 'paper/template/acl.sty',
+        'paper/drafts/preliminaries-2.3-2.4.tex', 'paper/drafts/method-3.tex', 'paper/template/acl.sty',
         'paper/figures/fig1-pilot1-image-ablation.pdf', 'paper/figures/fig2-pilot2-acceptance-progress.pdf',
         'paper/figures/fig3-token-sources.pdf', 'paper/figures/fig4-history-and-window.pdf']]
     inputs.append(Path(__file__).resolve())
-    run.update(run_tag=tag, run_type='debug', launch_id=launch, purpose='Compile Sections 2.1-2.4 with Figures 1-4 in the supplied ACL style.',
+    run.update(run_tag=tag, run_type='debug', launch_id=launch, purpose='Compile Sections 2-3 with Figures 1-4 in the supplied ACL style.',
         state='running', started_at=now(), command=command, cwd=str(ROOT / 'paper'), tmp=str(tmp),
         source_hashes={str(p.relative_to(ROOT)): digest(p) for p in inputs},
         logs={**run.get('logs', {}), 'launcher': str(prefix) + '.launcher.log', 'status': str(prefix) + '.status'},
         budget={'gpu_count': 0, 'new_model_calls': 0, 'maximum_latex_passes': 3},
-        scope='Only Section 2 (Preliminaries); other sections are not yet written.')
+        scope='Sections 2 (Preliminaries) and 3 (method); other sections are not yet written.')
     write(out / 'run.json', run)
     (out / 'README.md').write_text('# ' + tag + '\n\n' + run['purpose'] + '\n\n'
         '[Run](run.json), [summary](summary.json), [compiled PDF and text](results/README.md). Source files remain under paper/; temporary files and logs are linked in run.json.\n')
@@ -141,7 +141,7 @@ def compile_preview(out=None):
             text = (results / 'draft-preview.txt').read_text()
             for expected in ['2.1', '2.2', '2.3', '2.4', 'Figure 1:', 'Figure 2:', 'Figure 3:', 'Figure 4:',
                     'General Drafters Gain Less', 'Multimodal Drafters Also Degrade', 'Visual Content and Growing History',
-                    'From Accelerating Generation']:
+                    'From Accelerating Generation', 'Drafting for Interaction']:
                 if expected not in text:
                     raise ValueError('Expected content absent from PDF: ' + expected)
             if '??' in text or '<YOUR' in text:

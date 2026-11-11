@@ -244,3 +244,30 @@
 | [2605.23163](https://arxiv.org/abs/2605.23163) | Fast-dDrive | VLA/driving（登记，不展开） |
 
 **VLA（登记，本课题排除）**：[2507.22424](https://arxiv.org/abs/2507.22424) Spec-VLA、[2509.05614](https://arxiv.org/abs/2509.05614) SpecPrune-VLA、[2603.01581](https://arxiv.org/abs/2603.01581) KERV、[2603.17573](https://arxiv.org/abs/2603.17573) HeiSD
+
+**方法设计阶段补充（2026-11-09 检索，用于新颖性核查与相关工作）**
+
+| ID | 标题 | 备注 |
+| --- | --- | --- |
+| [2610.41177](https://arxiv.org/abs/2610.41177) | TraceSpec | 文本 Agent（浏览、SWE）SD，按轨迹状态分配草稿训练预算；草稿与目标看同一历史，不涉及图像 |
+| [2611.01617](https://arxiv.org/abs/2611.01617) | Seeing What Matters, Verifying What Pays | VLM 上按负载自适应的 SD，单轮图像 |
+| [2608.22883](https://arxiv.org/abs/2608.22883) | FOVEA | 按状态动态选择视觉证据、对缓存友好的多模态 SD，单轮 |
+| [2607.11131](https://arxiv.org/abs/2607.11131) | TIGER | 文本条件的视觉门控路由加接受对齐，单轮 |
+| [2608.20743](https://arxiv.org/abs/2608.20743) | Is Multimodal SD Ready for Diffusion-Based Parallel Drafting? | 多模态 SD 综述与扩散并行草稿的实证诊断 |
+| [2603.23483](https://arxiv.org/abs/2603.23483) | SpecEyes | 对 Agent 式多模态 LLM 做感知与规划层面的投机，非 token 级 |
+| [2605.20104](https://arxiv.org/abs/2605.20104) | Draft Less, Retrieve More | 草稿与检索混合建树，文本 |
+| [2609.24150](https://arxiv.org/abs/2609.24150) | Acceptance-Aware Draft Model Training | 面向接受率的草稿训练，文本 |
+| [2608.26004](https://arxiv.org/abs/2608.26004) | AsymSpec（已列于上表） | 草稿读完整上下文、验证器读压缩上下文，有损；跨模态扩展为 VL 草稿看图、文本验证器看描述，与本课题方向相反 |
+
+已核查但未单独登记：HiViS 的逐步偏置残差校正的是草稿多步起草的漂移，与本课题“历史图像经目标特征造成的偏移”不同（见[方法设计](../research/agent-sd-method.md)第 3 节新颖性复查）。
+
+
+### 评测平台检索补充（2026-11-10）
+
+为替换只输出动作、缺少推理文本的 GUI-Odyssey，检索了可离线回放、带推理过程的桌面 Agent 轨迹。OSWorld 本身需要虚拟机，本机没有 /dev/kvm 和 docker，无法在线运行；OSWorld 官方另在 Hugging Face 发布了各模型的 OSWorld-Verified 评测轨迹 xlangai/ubuntu_osworld_verified_trajs（15/50/100 步，含截图与推理，非论文，未登记 manifest）。
+
+| ID | 标题 | 与本课题的关系 |
+| --- | --- | --- |
+| [2508.09123](https://arxiv.org/abs/2508.09123) | OpenCUA: Open Foundations for Computer-Use Agents | AgentNet：22.6K 条人工标注桌面轨迹（Ubuntu 5K），每步有观察、思考、动作和反思；可离线回放，平均 18.6 步 |
+| [2511.04307](https://arxiv.org/abs/2511.04307) | GUI-360: A Comprehensive Dataset and Benchmark for Computer-Using Agents | Windows Office 桌面轨迹，含中间推理与成功、失败轨迹，可作备选离线平台 |
+

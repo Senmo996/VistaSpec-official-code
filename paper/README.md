@@ -8,6 +8,8 @@
 
 编译入口为 [draft-preview.tex](draft-preview.tex)，在项目根目录执行 `python3 -B scripts/paper/build_preview.py`。本次[编译归档与检查](../outputs/experiments/debug/paper-build/20261107-130956-paper-draft-preview-6ba408/summary.json)记录 PDF、源文件校验和、日志和退出状态；两轮编译通过，无未解析引用、缺字或排版警告，已逐页检查。
 
+2026-11-08 01:23 加入第 3 节方法草稿 [drafts/method-3.tex](drafts/method-3.tex)，方法暂名 ReTurn，共 5 页，[编译记录](../outputs/experiments/debug/paper-build/20261108-012348-paper-draft-preview-e0fc3d/summary.json)：写作与风格检查通过，待复核括号仅剩两处数学记号。
+
 ## 写作模板
 
 用户于2026-11-06提供的 [ACL 双栏 LaTeX 模板](template/README.md)已归档到 `template/`。正文入口为 [main.tex](template/main.tex)，版式预览为附件自带的 [main.pdf](template/main.pdf)，配套参考文献及样式文件同目录保存。原始[写作模板.zip](template/写作模板.zip)和[导入校验清单](template/import-manifest.json)一并保留。本次仅归档，尚未填充项目正文或重新编译。
@@ -87,6 +89,8 @@ idea 原图见 [../idea.jpg](../idea.jpg)。第 1 步“验证通用方法下，
 - **来源**：[agent-sd-cause-analysis 归档](../outputs/experiments/formal/agent-sd-cause-analysis/20261106-224509-existing-data-analyses-794263/README.md)；全部结论与来源运行见 [docs/research/agent-sd-cause-analysis.md](../docs/research/agent-sd-cause-analysis.md)。
 
 ## 目录
+
+- [presentations/](presentations/README.md)：阶段性汇报 PPT 的蓝白学术模板、导入校验及后续演示文稿。
 
 - [drafts/](drafts/README.md)：章节正文草稿及最新 PDF 预览，目前为完整的第 2 节；根目录的 `draft-preview.tex` 负责汇编章节。
 

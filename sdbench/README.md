@@ -147,4 +147,5 @@ Gemma 原生工具输入在 `gemma_agent.py` 中派生工具图片边界模板�
 - [stage2_balrog.py](stage2_balrog.py)：Qwen/MSD实验的显式说明与最终动作驱动。生成前冻结完整多图历史，严格解析合法动作；分别记录EOS、token/轮次/上下文上限和环境成功。
 
 
+- [osworld_replay.py](osworld_replay.py)：OSWorld-Verified 录制截图的离线回放回合：观察按录制轨迹推进，模型每轮先写观察、进展、推理（至少 200 词）再给一个归一化坐标动作，动作只解析不执行；完整历史与 BALROG、Sokoban 回合格式相同。
 - [sokoban_agent.py](sokoban_agent.py)：VAGEN固定初态、gym-sokoban原始动作/终止、可见Explanation与严格方向解析、完整历史；原始图和统一放大图均保留，隐藏状态仅审计。

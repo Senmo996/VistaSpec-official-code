@@ -79,8 +79,18 @@ HiViS hides visual tokens from the drafter, but the drafter reads target feature
 multimodal context. We therefore remove only the past images from late requests and keep all text and the
 current image. Of 160 replies, 155 stay token-identical. On exactly these replies, the accepted length rises
 by 30.7\%, and all 39 tasks improve. Combined with the 2k window, it reaches 4.21, back to the early-turn
-level. This shows that accumulated visual history degrades drafting on top of context length, a cost
-specific to multimodal agents.
+level.
+
+Removing the past images changes three things at once: the length of the context, the positions of the
+remaining tokens and the visual content. To determine which of them hurts the drafter, we replace each past
+image with a gray image of the same size. This keeps the length and positions and removes only the content.
+On late Sokoban turns, the drafter predicts the next output token correctly 72.4\% of the time with the real
+images and 71.4\% with gray images, while removing the past images raises this to 80.9\%. This indicates
+that the cost comes from the presence of past image tokens rather than from what they show. These tokens
+alter the target features that the drafter reads. A drafter that hides them also keeps their original
+positions, so each past image leaves a gap of hundreds of rotary positions in its input. Neither effect
+arises in a text-only agent. Accumulated visual history therefore degrades drafting on top of context
+length, through the image tokens it adds rather than through its visual content.
 
 \subsection{From Accelerating Generation to Accelerating Interaction}
 \label{sec:converge}

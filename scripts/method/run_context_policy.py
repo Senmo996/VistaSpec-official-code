@@ -59,25 +59,39 @@ def past_replies(request):
             for m in request['messages'] if m['role'] == 'assistant']
 
 
-def freeze_inputs(out, n_tasks):
-    tasks, items = [], []
+def freeze_inputs(out, n_tasks, skip=0, exclude=(), turns_of=None, phase='late'):
+    """First n_tasks eligible tasks of each benchmark, after skipping `skip` eligible tasks and any task id in `exclude`.
+
+    turns_of(n_turns) -> measured turns of a trajectory with n_turns turns (default: the late turns LATE); each
+    item then carries weight = n_turns / len(turns), so weighted sums estimate whole-trajectory totals."""
+    tasks, items, exclude = [], [], set(exclude)
+
+    def chosen(bench, n_turns):
+        turns = LATE[bench] if turns_of is None else turns_of(n_turns)
+        extra = {} if turns_of is None else dict(weight=n_turns / len(turns), trajectory_turns=n_turns)
+        return turns, extra
+
     with (out / 'inputs.jsonl').open('x') as stream:
         manifest = json.loads(Path(json.loads((BALROG_RUN / 'run.json').read_text())['manifest']).read_text())
-        for t in [t for t in manifest['tasks'] if t['turns'] >= 64][:n_tasks]:
+        eligible = [t for t in manifest['tasks'] if t['turns'] >= 64][skip:]
+        for t in [t for t in eligible if t['task_id'] not in exclude][:n_tasks]:
             key = 'balrog/' + t['task_id']
             task = dict(t, key=key, benchmark='balrog', rank=len(tasks))
             tasks.append(task)
             lines = {json.loads(l)['conditions']['full_history']['turn_id']: json.loads(l) for l in Path(t['task_file']).open()}
-            for turn in LATE['balrog']:
+            if turns_of is not None and sorted(lines) != list(range(len(lines))):
+                raise ValueError(f'Non-contiguous turns in {t["task_file"]}')
+            turns, extra = chosen('balrog', len(lines))
+            for turn in turns:
                 stream.write(json.dumps(dict(key=key, turn=turn, item=lines[turn])) + '\n')
-                items.append(dict(key=key, turn=turn, phase='late', benchmark='balrog'))
+                items.append(dict(key=key, turn=turn, phase=phase, benchmark='balrog', **extra))
         source_ar = {}
         for p in sorted((SOKOBAN_MEASURED / 'results').glob('group?-measurements.jsonl')):
             for line in p.open():
                 r = json.loads(line)
                 if r['method'] == 'ar':
                     source_ar[r['request_id']] = dict(token_ids=r['output_token_ids'], stop_reason=r['stop_reason'])
-        count = 0
+        count, skipped = 0, 0
         for d in sorted(d for d in (SOKOBAN_SOURCE / 'episodes').iterdir() if d.is_dir()):
             requests = {}
             for line in (d / 'requests.jsonl').open():
@@ -86,17 +100,28 @@ def freeze_inputs(out, n_tasks):
                 requests[req['turn_id']] = req
             if not set(LATE['sokoban']) <= set(requests):
                 continue
+            if skipped < skip:
+                skipped += 1
+                continue
+            if d.name in exclude:
+                continue
             summary = json.loads((d / 'summary.json').read_text())
             key = 'sokoban/' + d.name
             tasks.append(dict(key=key, benchmark='sokoban', rank=len(tasks), task_id=d.name, game='sokoban',
                               allowed_actions=SOKOBAN_ACTIONS, source_success=bool(summary.get('success')),
                               source_termination=summary.get('termination')))
-            for turn in LATE['sokoban']:
+            if turns_of is not None and sorted(requests) != list(range(len(requests))):
+                raise ValueError(f'Non-contiguous turns in {d}')
+            turns, extra = chosen('sokoban', len(requests))
+            for turn in turns:
                 req = {k: v for k, v in requests[turn].items() if k != 'cache_namespace'}
+                # Only the late turns have a recorded AR output in the source run; other turns are checked against AR only.
+                output = source_ar[requests[turn]['request_id']] if turns_of is None else \
+                    source_ar.get(requests[turn]['request_id'], dict(token_ids=None, stop_reason=None))
                 item = dict(source_request_id=req['request_id'].rsplit('/', 1)[0], conditions={'full_history': req},
-                            source_output=source_ar[requests[turn]['request_id']])
+                            source_output=output)
                 stream.write(json.dumps(dict(key=key, turn=turn, item=item)) + '\n')
-                items.append(dict(key=key, turn=turn, phase='late', benchmark='sokoban'))
+                items.append(dict(key=key, turn=turn, phase=phase, benchmark='sokoban', **extra))
             count += 1
             if count == n_tasks:
                 break

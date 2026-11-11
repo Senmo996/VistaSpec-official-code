@@ -21,12 +21,15 @@ import math
 from .hivis import HivisBackend
 
 
-BENCHMARKS = {'balrog-stage2': 'balrog', 'vagen-sokoban-stage2': 'sokoban'}
+BENCHMARKS = {'balrog-stage2': 'balrog', 'vagen-sokoban-stage2': 'sokoban', 'gui-odyssey': 'gui-odyssey', 'osworld': 'osworld'}
 
 
 def benchmark_key(request):
+    """Calibration key of a request; Crafter episodes share BALROG's request format but get their own key."""
     if request.get('benchmark') not in BENCHMARKS:
         raise ValueError(f"No calibrated feature offset for benchmark {request.get('benchmark')!r}")
+    if request['benchmark'] == 'balrog-stage2' and str(request.get('task_id', '')).startswith('crafter'):
+        return 'crafter'
     return BENCHMARKS[request['benchmark']]
 
 

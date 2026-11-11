@@ -2,12 +2,9 @@
 
 本目录保存研究专题、论文写作与作图规范以及文献调研。项目约束以根目录的 [AGENTS.md](../AGENTS.md) 为准；查阅顺序为 AGENTS.md → 本页 → 当前任务的专题文档 → 关联源码。
 
-## 当前状态（2026-11-07）
+## 当前状态（2026-11-10）
 
-- **论文进度**：idea 第 1、2 步已完成，论文图 1–4、图中数据与验收见 [paper/](../paper/README.md)。第 2 节 Preliminaries 的 2.1–2.4 已写完，[当前 PDF](../paper/drafts/current-draft.pdf) 共 4 页，[编译入口与记录](../paper/README.md#当前正文-pdf)。第 3 步“针对原因设计方法”已于 11-07 开始，进展见[方法设计](research/agent-sd-method.md)。
-- **写作与作图规则**：论文遵循[论文写作硬性规则](writing/paper-writing-rules.md)，统计图遵循[作图规范](writing/figure-guidelines.md)，只导出 PDF 和 PNG。论文图 1–4 已于 11-07 [统一重绘](../outputs/experiments/formal/paper-figures/20261107-143808-paper-figures-unified-style-a4b774/README.md)，数据不变；图 1 已改为上下两个子图的单栏版。
-- **文档清理**：11-07 删除了 9 篇过时文档，包括早期规划、实验一和 BALROG 复现指南，清单见 [research/README.md](research/README.md)，可从 git 提交 `93e419b` 找回；实验产物与脚本未改动。
-- **运行状态**：没有正在运行的实验，GPU 全部空闲。实际本地状态以 [outputs 索引](../outputs/README.md)和对应 run.json / summary.json 为准。
+全部进展、主表、已确认的决定、问题与待办汇总在 [进展与问题总览](research/progress-and-issues.md)。一句话：方法 ReTurn（最近 2 轮草稿上下文 + 视觉历史特征校正器）在 BALROG、Sokoban、Crafter 的整轨迹主表上让 HiViS 与 MSD 都更快且全部无损；第四个基准由 GUI-Odyssey 换成 OSWorld 离线回放，正式运行进行中。实际运行状态以 [outputs 索引](../outputs/README.md)为准。
 
 ## 项目目录导航
 
@@ -31,12 +28,18 @@
 | 文档 | 内容 | 查阅时机 |
 | --- | --- | --- |
 | [research/ 研究专题](research/README.md) | 论文所用各组实验的协议与记录、工程基础设施 | 推进研究、设计或核对实验时 |
+| └ [进展与问题总览](research/progress-and-issues.md) | 当前全貌：结论、主表、决定、进行中的实验、问题与待办 | 快速了解项目状态时先看 |
+| └ [问题解答](research/issue-diagnosis.md) | 总览中各问题是否由代码错误导致、证据与解决方案 | 处理当前问题、决定下一步修改时 |
 | └ [方法设计](research/agent-sd-method.md) | idea 第 3 步：候选组件、筛选结果与当前方案 | 设计或评测方法时 |
 | └ [原因分析](research/agent-sd-cause-analysis.md) | 论文 2.3 / 2.4：图像改变输出构成、累积历史让草稿退化 | 写论文或设计方法时 |
 | └ [BALROG 去图对照](research/balrog-image-ablation.md) | 论文图 1 的实验 | 解释图 1 时 |
 | └ [多模态 SD 迁移](research/multimodal-agent-transfer.md)、[跨轮 KV 缓存](research/cross-turn-cache.md)、[Sokoban 图像 Agent](research/sokoban-agent-experiment.md) | 论文图 2 的实验 | 解释图 2 时 |
 | [surveys/ 文献调研](surveys/README.md) | 外部研究现状与相关工作；当前为[多模态 Agent 投机解码调研](surveys/multimodal-agent-speculative-decoding.md) | 确定课题方向、查找相关工作时 |
 | [writing/ 论文写作](writing/README.md) | [论文写作硬性规则](writing/paper-writing-rules.md)、[作图规范](writing/figure-guidelines.md)、[AI 实验论文架构与写作风格参考](writing/ai-paper-structure-and-style-guide.md) | 起草或修改论文、作图时 |
+
+## 阶段性汇报
+
+[汇报模板与演示文稿](../paper/presentations/README.md)：用户提供的蓝白学术 `.potx` 模板，创建阶段性汇报 PPT 时使用。
 
 ## 常用入口
 

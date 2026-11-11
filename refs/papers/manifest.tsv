@@ -91,3 +91,13 @@ diffusion-draft	2610.24365	flashmap	FlashMap: Flow Map Speculative Decoding
 diffusion-draft	2610.26531	reanchor	ReAnchor: Reusing Rejected Verifier States for Diffusion Drafting
 diffusion-draft	2610.05774	adaspark	AdaSpark: Adaptive DSpark with Online Learning for Tree Verification and N-gram Fill
 writing-reference	2608.03571v2	beyond-simply-environment-scaling	Beyond Simply Environment Scaling: Designing Effective Environment Distributions for Multimodal Agent Learning
+agent-spec	2610.41177	tracespec	TraceSpec: Understanding and Improving Speculative Decoding for LLM Agents
+multimodal-sd	2611.01617	load-adaptive-vlm-sd	Seeing What Matters, Verifying What Pays: Load-Adaptive Speculative Decoding for Vision-Language Models
+multimodal-sd	2608.22883	fovea	FOVEA: Focused On-Demand Visual Evidence Adaptation for Cache-Friendly Multimodal Speculative Decoding
+multimodal-sd	2607.11131	tiger	TIGER: Text-Conditioned Visual Gated Routing with Acceptance Alignment for Multimodal Speculative Decoding
+multimodal-sd	2608.20743	mmsd-diffusion-diagnosis	Is Multimodal Speculative Decoding Ready for Diffusion-Based Parallel Drafting? A Survey and Empirical Diagnosis
+agent-spec	2603.23483	speceyes	SpecEyes: Accelerating Agentic Multimodal LLMs via Speculative Perception and Planning
+text-sd	2605.20104	draft-less-retrieve-more	Draft Less, Retrieve More: Hybrid Tree Construction for Speculative Decoding
+text-sd	2609.24150	acceptance-aware-draft-training	Acceptance-Aware Draft Model Training for Speculative Decoding
+agent-bench	2508.09123	opencua-agentnet	OpenCUA: Open Foundations for Computer-Use Agents
+agent-bench	2511.04307	gui-360	GUI-360: A Comprehensive Dataset and Benchmark for Computer-Using Agents

@@ -1,0 +1,353 @@
+"""Train the visually conditioned rectifier through the frozen HiViS drafter (component C3).
+
+prepare --run-type smoke|formal --data DATA_DIR [--drafter hivis|msd|eagle3-qwen3vl] [--positions compact|orig]
+        [--epochs E] [--rank R] [--gpus 4]
+execute --run-dir DIR
+
+--drafter msd / eagle3-qwen3vl (data of extract_rectifier_data.py --drafter ...; drafter pieces in rectifier_drafters.py):
+the same recipe through the frozen MSD or Qwen3-VL EAGLE-3 drafter, visual variant only (the constant gate is not
+trained again: user decision 2026-11-11), compared with the uncorrected drafter and that model's earlier rectifier
+(68f179 for MSD, 7b2d8c for EAGLE-3). --positions follows the C2 decision for that drafter. The default (hivis) is
+unchanged.
+
+The earlier rectifier regressed the drafter's input features towards those obtained with past images removed, with a
+per-benchmark offset. That target is wrong wherever past images help the drafter (Qwen3-VL), and the benchmark offset
+needs the benchmark name at inference. Here one parameter set per target model is trained on the quantity decoding
+needs: the frozen drafter's prediction of the target's next token, under the method's drafter context (recent 2 turns,
+rows cropped, positions compacted), with the correction applied to generated rows only, as in decoding:
+    s      = standardized log attention mass of the target's last prompt row on the hidden past image keys and on the
+             hidden text keys, per layer (2L numbers, computed once per request before the first draft)
+    g      = sigmoid(W s + b)                       per-rank gate, r numbers
+    delta  = U (g * (V LayerNorm(h))) + sigmoid(w0 . s + b0) c
+    h'     = h - delta
+U starts at zero and c at zero, so training starts from the uncorrected drafter. Variants trained in one run:
+  visual    as above
+  constant  W = 0, w0 = 0 (gate independent of the visual signal): the ablation that tells whether conditioning matters
+Loss: cross entropy of the drafter head on the scored output tokens, mean over tokens of a batch of requests. Selection:
+best validation epoch by the mean over benchmarks of token-weighted top-1. Validation also reports the uncorrected
+drafter and the earlier rectifier 68f179 with compacted positions. Decision rule in run.json, fixed before running.
+"""
+import argparse
+import json
+import math
+from pathlib import Path
+import random
+import sys
+import traceback
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from scripts.common.alfworld_runs import digest, directory, now, write
+from scripts.method.runs import archive, launch, seal
+from scripts.method.analyze_rectifier_headroom import SETUPS, Q25, delta as old_delta, rectifier as old_rectifier
+
+SIGNAL_GROUPS = ('hidden_image', 'hidden_text')
+DECISION = ('Validation (the 15 held-out calibration tasks, recent-2 context with compacted positions), token-weighted top-1 '
+            'per benchmark, macro mean over benchmarks. The visual variant is adopted as component C3 if it beats the '
+            'uncorrected drafter by >= 1.0 point in the macro mean with no benchmark below -0.3 point. Conditioning on the '
+            'visual signal is claimed only if the visual variant also beats the constant variant by >= 0.3 point in the macro '
+            'mean; otherwise the paper reports the constant gate and the attention signal only as analysis.')
+
+
+DECISION_PROBE = ('Validation (held-out tasks of the earlier rectifier of this target model), drafter context of the method '
+                  '(recent 2 turns, positions as given), token-weighted top-1 per benchmark, macro mean over benchmarks. The '
+                  'visual rectifier is adopted as C3 for this drafter if it beats the uncorrected drafter by >= 1.0 point in the '
+                  'macro mean with no benchmark below -0.3 point. Its comparison with the earlier rectifier is reported either way.')
+
+
+def load(data):
+    import torch
+    index = [json.loads(l) for l in (data / 'index.jsonl').open()]
+    items = []
+    for row in index:
+        t = torch.load(data / row['file'], map_location='cpu')
+        s = torch.cat([t['signals'][g] for g in SIGNAL_GROUPS]).double()
+        items.append(dict(row, **{k: v for k, v in t.items() if k != 'signals'}, s=torch.log(s + 1e-4).float()))
+    return items
+
+
+class VisualRectifier:
+    @staticmethod
+    def build(hidden, signals, rank, conditioned):
+        import torch
+
+        class Net(torch.nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.down = torch.nn.Linear(hidden, rank, bias=False)
+                self.up = torch.nn.Linear(rank, hidden, bias=False)
+                torch.nn.init.zeros_(self.up.weight)
+                self.gate = torch.nn.Linear(signals, rank)
+                self.gate0 = torch.nn.Linear(signals, 1)
+                for m in (self.gate, self.gate0):
+                    torch.nn.init.zeros_(m.weight)
+                    torch.nn.init.zeros_(m.bias)
+                    m.weight.requires_grad_(conditioned)
+                self.c = torch.nn.Parameter(torch.zeros(hidden))
+                self.register_buffer('mean', torch.zeros(signals))
+                self.register_buffer('std', torch.ones(signals))
+
+            def forward(self, h, s):
+                z = (s - self.mean) / self.std
+                g = torch.sigmoid(self.gate(z))
+                g0 = torch.sigmoid(self.gate0(z))
+                n = torch.nn.functional.layer_norm(h, (h.shape[-1],))
+                return self.up(g * self.down(n)) + g0 * self.c
+        return Net()
+
+
+def drafter_logits(b, h, e, pos):
+    """Drafter outputs of rows (h_r, e_{r+1}) in one causal pass; h is FP32 (rectified), cast to the drafter dtype."""
+    dtype = b.draft.fc.weight.dtype
+    # the backend wraps draft.forward with cached chunked prefill (inference only); call the drafter's own forward
+    out = type(b.draft).forward(b.draft, h[None].to(dtype), inputs_embeds=e[None].to(dtype), position_ids=pos[None], use_cache=False)
+    return out[0]
+
+
+def hivis_logits(b, device):
+    """(item, h) -> logits of the scored rows and their target ids, HiViS drafter with compacted positions."""
+    import torch
+
+    def logits(it, h):
+        sel = (it['target'] >= 0).to(device)
+        out = drafter_logits(b, h, it['e'].to(device), torch.arange(h.shape[0], device=device))[sel]
+        return b.head(out), it['target'][it['target'] >= 0].to(device)
+    return logits
+
+
+def evaluate(logits, items, device, correct=None):
+    """Token-weighted top-1 per benchmark; correct(item, h) returns the rectified features or None."""
+    import torch
+    from collections import defaultdict
+    hits, counts = defaultdict(int), defaultdict(int)
+    with torch.no_grad(), torch.cuda.device(device):
+        for it in items:
+            h = it['h'].to(device)
+            if correct is not None:
+                h = correct(it, h)
+            out, target = logits(it, h)
+            hits[it['benchmark']] += int((out.argmax(-1) == target).sum())
+            counts[it['benchmark']] += int(target.numel())
+    per = {k: 100 * hits[k] / counts[k] for k in sorted(counts)}
+    return dict(per_benchmark=per, macro=sum(per.values()) / len(per), tokens=dict(counts))
+
+
+def train_variant(logits_fn, train, val, device, rank, epochs, conditioned, seed, lr, batch):
+    import torch
+    torch.manual_seed(seed)
+    rng = random.Random(seed)
+    net = VisualRectifier.build(train[0]['h'].shape[1], train[0]['s'].numel(), rank, conditioned).to(device)
+    s = torch.stack([it['s'] for it in train])
+    net.mean.copy_(s.mean(0).to(device))
+    net.std.copy_(s.std(0).clamp_min(1e-3).to(device))
+    opt = torch.optim.AdamW([p for p in net.parameters() if p.requires_grad], lr=lr, weight_decay=1e-4)
+
+    def correct(it, h):
+        gen = it['gen'].to(device)
+        h = h.clone()
+        h[gen] = h[gen] - net(h[gen], it['s'].to(device)[None])
+        return h
+    history, best = [], None
+    for epoch in range(epochs):
+        order = list(range(len(train)))
+        rng.shuffle(order)
+        total, n = 0.0, 0
+        with torch.cuda.device(device):
+            for start in range(0, len(order), batch):
+                opt.zero_grad()
+                chunk = [train[i] for i in order[start:start + batch]]
+                tokens = sum(int((it['target'] >= 0).sum()) for it in chunk)
+                for it in chunk:
+                    h = correct(it, it['h'].to(device))
+                    logits, target = logits_fn(it, h)
+                    loss = torch.nn.functional.cross_entropy(logits.float(), target, reduction='sum', ignore_index=-100) / tokens
+                    loss.backward()
+                    total += float(loss) * tokens
+                    n += int(target.numel())
+                opt.step()
+        v = evaluate(logits_fn, val, device, correct)
+        history.append(dict(epoch=epoch + 1, train_loss=total / max(n, 1), val=v))
+        print(json.dumps(dict(conditioned=conditioned, **history[-1])), flush=True)
+        if best is None or v['macro'] > best['val']['macro']:
+            best = dict(epoch=epoch + 1, val=v, state={k: t.detach().cpu().clone() for k, t in net.state_dict().items()})
+    return best, history
+
+
+def analyze_probe(out, run):
+    """MSD or Qwen3-VL EAGLE-3: visual variant only, against the uncorrected drafter and the earlier rectifier."""
+    import torch
+    from scripts.method.rectifier_drafters import PROBES
+    probe = PROBES[run['drafter']]()
+    device = probe.backend.device
+    compact = run['positions'] == 'compact'
+    logits = lambda it, h: probe.logits(it, h, device, compact)
+    items = load(Path(run['data']))
+    train = [it for it in items if it['split'] == 'train']
+    val = [it for it in items if it['split'] == 'val']
+    if not train or not val:
+        raise ValueError('Data need both train and val items')
+    results = dict(uncorrected=evaluate(logits, val, device))
+    old = old_rectifier(probe.model, device)
+
+    def old_correct(it, h):
+        if not it['past_images']:
+            return h
+        gen = it['gen'].to(device)
+        h = h.clone()
+        h[gen] = h[gen] - old_delta(old, h[gen], it['benchmark'], it['past_images'])
+        return h
+    old_name = 'rectifier_' + Path(SETUPS[probe.model]['rectifier']).parent.parent.name[-6:]
+    results[old_name] = evaluate(logits, val, device, old_correct)
+    print(json.dumps(results), flush=True)
+    best, history = train_variant(logits, train, val, device, run['rank'], run['epochs'], True, run['seed'], run['lr'], run['batch'])
+    results['visual'] = dict(best_epoch=best['epoch'], **best['val'])
+    base = results['uncorrected']
+    gain = {k: results[k]['macro'] - base['macro'] for k in (old_name, 'visual')}
+    worst = min(results['visual']['per_benchmark'][bb] - base['per_benchmark'][bb] for bb in base['per_benchmark'])
+    decision = dict(adopt_visual=gain['visual'] >= 1.0 and worst >= -0.3, macro_gain_points=gain,
+                    visual_minus_old_points=results['visual']['macro'] - results[old_name]['macro'],
+                    worst_benchmark_change_visual=worst, rule=DECISION_PROBE)
+    torch.save(dict(states=dict(visual=best['state']), rank=run['rank'], signal_groups=list(SIGNAL_GROUPS), drafter=run['drafter'],
+                    hidden=int(train[0]['h'].shape[1]), signals=int(train[0]['s'].numel()), data=run['data'],
+                    train_tasks=sorted({f"{i['benchmark']}/{i['task_id']}" for i in train}),
+                    val_tasks=sorted({f"{i['benchmark']}/{i['task_id']}" for i in val}), positions=run['positions'], scope='generated'),
+               out / 'results' / 'visual-rectifier.pt')
+    write(out / 'results' / 'history.json', dict(visual=history), exclusive=True)
+    summary = dict(validation=results, decision=decision)
+    write(out / 'results' / 'validation.json', summary, exclusive=True)
+    return summary
+
+
+def analyze(out, run):
+    import torch
+    if run.get('drafter', 'hivis') != 'hivis':
+        return analyze_probe(out, run)
+    probe = Q25(True)
+    b, device = probe.backend, probe.backend.device
+    for p in list(b.draft.parameters()) + list(b.head.parameters()):
+        p.requires_grad_(False)
+    b.draft.reset_kv()
+    b.draft.reset()  # no tree mask: plain causal attention over the rows
+    items = load(Path(run['data']))
+    if not any(it['split'] == 'val' for it in items) or not any(it['split'] == 'train' for it in items):
+        raise ValueError('Data need both train and val items')
+    train = [it for it in items if it['split'] == 'train']
+    val = [it for it in items if it['split'] == 'val']
+    logits = hivis_logits(b, device)
+    results = dict(uncorrected=evaluate(logits, val, device))
+    old = old_rectifier('qwen25', device)
+
+    def old_correct(it, h):
+        if not it['past_images']:
+            return h
+        gen = it['gen'].to(device)
+        h = h.clone()
+        h[gen] = h[gen] - old_delta(old, h[gen], it['benchmark'], it['past_images'])
+        return h
+    results['rectifier_68f179'] = evaluate(logits, val, device, old_correct)
+    print(json.dumps(results), flush=True)
+    histories, saved = {}, {}
+    for name, conditioned in (('visual', True), ('constant', False)):
+        best, history = train_variant(logits, train, val, device, run['rank'], run['epochs'], conditioned, run['seed'], run['lr'], run['batch'])
+        results[name] = dict(best_epoch=best['epoch'], **best['val'])
+        histories[name] = history
+        saved[name] = best['state']
+    base = results['uncorrected']
+    gain = {k: results[k]['macro'] - base['macro'] for k in ('rectifier_68f179', 'visual', 'constant')}
+    worst = min(results['visual']['per_benchmark'][bb] - base['per_benchmark'][bb] for bb in base['per_benchmark'])
+    adopt = gain['visual'] >= 1.0 and worst >= -0.3
+    conditioning = adopt and results['visual']['macro'] - results['constant']['macro'] >= 0.3
+    decision = dict(adopt_visual=adopt, claim_conditioning=conditioning, macro_gain_points=gain, worst_benchmark_change_visual=worst,
+                    rule=DECISION)
+    torch.save(dict(states=saved, rank=run['rank'], signal_groups=list(SIGNAL_GROUPS), hidden=int(train[0]['h'].shape[1]),
+                    signals=int(train[0]['s'].numel()), data=run['data'], train_tasks=sorted({f"{i['benchmark']}/{i['task_id']}" for i in train}),
+                    val_tasks=sorted({f"{i['benchmark']}/{i['task_id']}" for i in val}), positions='compact', scope='generated'),
+               out / 'results' / 'visual-rectifier.pt')
+    write(out / 'results' / 'history.json', histories, exclusive=True)
+    summary = dict(validation=results, decision=decision)
+    write(out / 'results' / 'validation.json', summary, exclusive=True)
+    return summary
+
+
+def execute(out):
+    run = json.loads((out / 'run.json').read_text())
+    code, error, summary = 1, None, {}
+    try:
+        for name, sha in run['source_hashes'].items():
+            if digest(ROOT / name) != sha:
+                raise ValueError('Source changed after preparation: ' + name)
+        summary = analyze(out, run)
+        code = 0
+    except BaseException as exc:
+        traceback.print_exc()
+        error = dict(type=type(exc).__name__, message=str(exc))
+    write(out / 'summary.json', dict(run_tag=out.name, run_type=run['run_type'], state='completed' if code == 0 else 'failed',
+          check_passed=code == 0, exit_code=code, finished_at=now(), logs=run['logs'], error=error,
+          decision=summary.get('decision'), raw_results=str(out / 'results')))
+    print(json.dumps(summary.get('decision'), indent=1))
+    return code
+
+
+def prepare(run_type, data, epochs, rank, gpus, seed, lr, batch, drafter='hivis', positions='compact'):
+    model = {'hivis': 'qwen25', 'msd': 'qwen25', 'eagle3-qwen3vl': 'qwen3vl'}[drafter]
+    if drafter == 'hivis' and positions != 'compact':
+        raise ValueError('The HiViS recipe trains with compacted positions')
+    out, run = archive(run_type, 'visual-rectifier-qwen25' if drafter == 'hivis' else f'visual-rectifier-{drafter}', 'train')
+    directory(out / 'results', '# results\n\n[validation.json](validation.json): validation top-1 of every variant and the decision; '
+              '[history.json](history.json): per-epoch loss and validation; [visual-rectifier.pt](visual-rectifier.pt): best states.')
+    paths = [Path(__file__), ROOT / 'scripts/method/analyze_rectifier_headroom.py', ROOT / 'scripts/method/runs.py',
+             ROOT / 'scripts/method/rectifier_drafters.py', ROOT / 'scripts/method/run_method_screen.py',
+             *sorted((ROOT / 'sdbench').rglob('*.py'))]
+    index = data / 'index.jsonl'
+    if drafter != 'hivis':
+        made = json.loads((ROOT / 'outputs/experiments' / run_type / 'agent-sd-method' / data.name / 'run.json').read_text()) \
+            if (ROOT / 'outputs/experiments' / run_type / 'agent-sd-method' / data.name).exists() else None
+        if made is not None and made.get('drafter') != drafter:
+            raise ValueError(f'Data were extracted for {made.get("drafter")}, not {drafter}')
+        old = SETUPS[model]['rectifier']
+        run.update(purpose=f'Train the visually conditioned rectifier through the frozen {drafter} drafter (recent-2 context, '
+                   f'{positions} positions), visual variant only, and compare with the uncorrected drafter and the earlier rectifier.',
+                   question='Does the visually conditioned rectifier, trained with the same recipe as for HiViS, raise drafter top-1 '
+                            'on held-out tasks for this drafter, and how does it compare with the earlier rectifier?',
+                   drafter=drafter, model=model, positions=positions, data=str(data), epochs=epochs, rank=rank, seed=seed, lr=lr,
+                   batch=batch, gpus=gpus, decision_rule=DECISION_PROBE, earlier_rectifier=str(old),
+                   budget=dict(gpu_count=len(gpus), epochs=epochs, variants=1, wall_clock_limit=None, retries=0),
+                   acceptance='Visual variant trained; validation.json and visual-rectifier.pt written.',
+                   source_hashes={str(p.relative_to(ROOT)): digest(p) for p in paths}, input_hashes={str(index): digest(index), str(old): digest(old)})
+        seal(out, run, ['env', f'CUDA_VISIBLE_DEVICES={",".join(gpus)}', 'PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True',
+                        str(ROOT / SETUPS[model]['python']), '-B', '-u', __file__, 'execute', '--run-dir', out])
+        launch(out, run)
+        print(json.dumps(dict(run_dir=str(out), tmux_session=run['tmux_session'], logs=run['logs'])))
+        return 0
+    run.update(purpose='Train the visually conditioned rectifier through the frozen HiViS drafter (recent-2 context, compacted '
+               'positions), with a constant-gate ablation, and compare with the uncorrected drafter and rectifier 68f179.',
+               question='Does a rectifier trained on drafter accuracy and conditioned on the target attention to hidden past '
+                        'images raise drafter top-1 on held-out tasks, and does the conditioning matter?',
+               data=str(data), epochs=epochs, rank=rank, seed=seed, lr=lr, batch=batch, gpus=gpus, decision_rule=DECISION,
+               budget=dict(gpu_count=len(gpus), epochs=epochs, variants=2, wall_clock_limit=None, retries=0),
+               acceptance='Both variants trained; validation.json and visual-rectifier.pt written.',
+               source_hashes={str(p.relative_to(ROOT)): digest(p) for p in paths}, input_hashes={str(index): digest(index)})
+    seal(out, run, ['env', f'CUDA_VISIBLE_DEVICES={",".join(gpus)}', 'PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True',
+                    str(ROOT / SETUPS['qwen25']['python']), '-B', '-u', __file__, 'execute', '--run-dir', out])
+    launch(out, run)
+    print(json.dumps(dict(run_dir=str(out), tmux_session=run['tmux_session'], logs=run['logs'])))
+    return 0
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('action', choices=['prepare', 'execute'])
+    parser.add_argument('--run-type', choices=['smoke', 'formal'], default='smoke')
+    parser.add_argument('--data', type=Path)
+    parser.add_argument('--drafter', choices=['hivis', 'msd', 'eagle3-qwen3vl'], default='hivis')
+    parser.add_argument('--positions', choices=['compact', 'orig'], default='compact')
+    parser.add_argument('--epochs', type=int, default=20)
+    parser.add_argument('--rank', type=int, default=64)
+    parser.add_argument('--seed', type=int, default=0)
+    parser.add_argument('--lr', type=float, default=1e-3)
+    parser.add_argument('--batch', type=int, default=8)
+    parser.add_argument('--gpus', default='4')
+    parser.add_argument('--run-dir', type=Path)
+    args = parser.parse_args()
+    raise SystemExit(prepare(args.run_type, args.data.resolve() if args.data else None, args.epochs, args.rank, args.gpus.split(','),
+                             args.seed, args.lr, args.batch, args.drafter, args.positions) if args.action == 'prepare' else execute(args.run_dir))

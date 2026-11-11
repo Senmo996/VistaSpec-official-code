@@ -25,12 +25,13 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from scripts.common.alfworld_runs import digest, directory, now, write
 from scripts.method.runs import archive, launch, seal
-from scripts.method.analyze_feature_drift import Probe
+from scripts.method.analyze_feature_drift import Probe, Qwen3Probe
 from scripts.method.run_context_policy import BALROG_RUN, SOKOBAN_MEASURED, SOKOBAN_SOURCE
 
 WORKER = ROOT / 'outputs/experiments/formal/agent-sd-cause-analysis/20261106-191248-draft-window-sokoban-268739/workers/hivis.json'
 EVAL_TASKS = 40  # reserved for screening/evaluation in each benchmark
-TURNS = {'balrog': [8, 16, 32, 48, 60], 'sokoban': [4, 8, 16, 24, 30]}
+TURNS = {'balrog': [8, 16, 32, 48, 60], 'sokoban': [4, 8, 16, 24, 30], 'crafter': [8, 16, 32, 48, 60],
+         'osworld': [8, 16, 24, 32, 40, 48]}  # osworld: 50-step replays (scripts/method/build_osworld.py)
 
 
 def strip_past_images(request):
@@ -42,6 +43,32 @@ def strip_past_images(request):
             req['messages'][i]['content'] = [b for b in content if b.get('type') != 'image']
     req['request_id'] += '/past_images_removed'
     return req
+
+
+def source_items(sources, n_tasks, skip):
+    """Calibration requests from other frozen data: rollout manifests (eligible tasks after the first `skip`, which
+    are reserved for screening and evaluation) or GUI-Odyssey calibration.jsonl (disjoint episodes, no output yet)."""
+    items = []
+    for bench, path in sources.items():
+        path = Path(path)
+        if bench == 'gui-odyssey':
+            by_task = {}
+            for line in path.open():
+                r = json.loads(line)
+                by_task.setdefault(r['task_id'], []).append(r)
+            for task_id in list(by_task)[:n_tasks]:
+                for r in by_task[task_id]:
+                    items.append(dict(benchmark=bench, task_id=task_id, turn=r['turn_id'], output=None,
+                                      request={k: v for k, v in r.items() if k != 'reference_action'}))
+            continue
+        manifest = json.loads(path.read_text())
+        eligible = [t for t in sorted(manifest['tasks'], key=lambda t: t['rank']) if t['turns'] > max(TURNS[bench])]
+        for t in eligible[skip:skip + n_tasks]:
+            lines = [json.loads(l) for l in open(t['task_file'])]
+            for turn in TURNS[bench]:
+                items.append(dict(benchmark=bench, task_id=t['task_id'], turn=turn, request=lines[turn]['conditions']['full_history'],
+                                  output=lines[turn]['source_output']['token_ids']))
+    return items
 
 
 def calibration_items(n_tasks):
@@ -81,12 +108,14 @@ def calibration_items(n_tasks):
 
 def analyze(out, run):
     import torch
-    probe = Probe(json.loads(WORKER.read_text()))
-    items = calibration_items(run['tasks'])
+    probe = Qwen3Probe(run['worker_config']) if run.get('model', 'qwen25') == 'qwen3vl' else Probe(json.loads(WORKER.read_text()))
+    items = source_items(run['sources'], run['tasks'], run['skip']) if run.get('sources') else calibration_items(run['tasks'])
     directory(out / 'results' / 'pairs', '# pairs\n\nOne file per calibration request: FP16 target features at output positions with '
               'the full history and with past images removed, plus the output ids. Training data for a rectifier.')
     rows, offsets = [], defaultdict(list)
     for i, item in enumerate(items):
+        if item['output'] is None:
+            item['output'] = probe.generate(item['request'])
         full = probe.features(item['request'], item['output'])
         noimg = probe.features(strip_past_images(item['request']), item['output'])
         n = len(item['output'])
@@ -152,8 +181,11 @@ def execute(out):
     return code
 
 
-def prepare(run_type, tasks, gpu_pair):
-    out, run = archive(run_type, 'feature-offset-calibration', 'profile')
+def prepare(run_type, tasks, gpu_pair, model='qwen25', sources=None, skip=EVAL_TASKS, draft='aq-medai'):
+    if draft != 'aq-medai' and model != 'qwen3vl':
+        raise ValueError('--draft only applies to qwen3vl')
+    topic = 'feature-offset-calibration' + ('-' + model if model != 'qwen25' else '') + ('-' + draft if draft != 'aq-medai' else '')
+    out, run = archive(run_type, topic, 'profile')
     directory(out / 'results', '# results\n\n[calibration.json](calibration.json) summarizes the fitted offsets; '
               '[per-request.jsonl](per-request.jsonl) lists every calibration request; offsets.pt stores vectors; '
               '[pairs/](pairs/README.md) holds token-level feature pairs.')
@@ -164,10 +196,22 @@ def prepare(run_type, tasks, gpu_pair):
                'requests at output positions, fitted as one direction per benchmark with a log(1 + past images) scale.',
                question='Is the offset direction shared within a benchmark, and how does its size grow with past images?',
                worker=str(WORKER), tasks=tasks, turns=TURNS, eval_tasks_reserved=EVAL_TASKS,
+               model=model, sources=sources or None, skip=skip,
                budget=dict(gpu_count=2, model_calls=f'{2 * tasks * 10} teacher-forced prefills', wall_clock_limit=None, retries=0),
                acceptance='All calibration requests processed; per-benchmark direction and scale written.',
                source_hashes={str(p.relative_to(ROOT)): digest(p) for p in paths})
-    seal(out, run, ['env', f'CUDA_VISIBLE_DEVICES={",".join(gpu_pair)}', str(ROOT / 'envs/qwen-msd/bin/python'), '-B', '-u',
+    python = 'envs/qwen-msd/bin/python'
+    if model == 'qwen3vl':
+        from scripts.method.run_method_screen import MNN, PYTHON, QWEN3VL, QWEN3VL_WORKER
+        python = PYTHON[QWEN3VL]
+        # EAGLE-3 features are taken after the drafter's own fc projection, so each drafter needs its own calibration.
+        run.update(worker=None, worker_config=dict(QWEN3VL_WORKER, **(MNN if draft == 'mnn' else {}), backend=QWEN3VL, method='eagle3'),
+                   draft=draft,
+                   purpose=run['purpose'].replace('last-layer feature', 'EAGLE-3 drafter input feature (after the drafter fc)')
+                   + f' Model: Qwen3-VL-8B, drafter {draft}.')
+    if sources:
+        run['input_hashes'] = {str(v): digest(Path(v)) for v in sources.values()}
+    seal(out, run, ['env', f'CUDA_VISIBLE_DEVICES={",".join(gpu_pair)}', str(ROOT / python), '-B', '-u',
                     __file__, 'execute', '--run-dir', out])
     launch(out, run)
     print(json.dumps(dict(run_dir=str(out), tmux_session=run['tmux_session'], logs=run['logs'])))
@@ -180,6 +224,16 @@ if __name__ == '__main__':
     parser.add_argument('--run-type', choices=['smoke', 'debug', 'formal'], default='debug')
     parser.add_argument('--tasks', type=int, default=12)
     parser.add_argument('--gpus', default='0,1')
+    parser.add_argument('--model', choices=['qwen25', 'qwen3vl'], default='qwen25')
+    parser.add_argument('--inputs', action='append', default=[], metavar='BENCH=PATH',
+                        help='calibration data other than the Qwen2.5 BALROG/Sokoban trajectories: rollout manifest.json per '
+                             'benchmark, or gui-odyssey=calibration.jsonl (required for qwen3vl)')
+    parser.add_argument('--skip', type=int, default=EVAL_TASKS, help='eligible tasks reserved for screening/evaluation')
+    parser.add_argument('--draft', choices=['aq-medai', 'mnn'], default='aq-medai',
+                        help='qwen3vl only: EAGLE-3 head whose fc output is calibrated')
     parser.add_argument('--run-dir', type=Path)
     args = parser.parse_args()
-    raise SystemExit(prepare(args.run_type, args.tasks, args.gpus.split(',')) if args.action == 'prepare' else execute(args.run_dir))
+    if args.action == 'prepare':
+        raise SystemExit(prepare(args.run_type, args.tasks, args.gpus.split(','), args.model,
+                                 dict(x.split('=', 1) for x in args.inputs), args.skip, args.draft))
+    raise SystemExit(execute(args.run_dir))

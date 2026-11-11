@@ -25,6 +25,7 @@ class AgentDraftHelpersTest(unittest.TestCase):
     def test_benchmark_mapping(self):
         self.assertEqual(benchmark_key({'benchmark': 'balrog-stage2'}), 'balrog')
         self.assertEqual(benchmark_key({'benchmark': 'vagen-sokoban-stage2'}), 'sokoban')
+        self.assertEqual(benchmark_key({'benchmark': 'osworld'}), 'osworld')
         with self.assertRaises(ValueError):
             benchmark_key({'benchmark': 'scienceqa'})
 

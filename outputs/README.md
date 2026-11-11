@@ -1,6 +1,6 @@
 # 实验产物索引
 
-2026-11-06 按论文需要整理后重新生成：只保留论文用图（见 [../paper/README.md](../paper/README.md)）及其完整来源链路上的运行，另加两次独立验收和原因分析。其余过时结果已删除，逐项清单（路径、大小、用途、删除原因）见 [logs/index/20261106-130223-paper-focused-cleanup/manifest.json](logs/index/20261106-130223-paper-focused-cleanup/manifest.json)；整理前的旧索引可在 git 提交 `4c5274c` 中查看。
+2026-11-06 按论文需要整理后重新生成：只保留论文用图（见 [../paper/README.md](../paper/README.md)）及其完整来源链路上的运行，另加两次独立验收和原因分析。其余过时结果已删除，逐项清单（路径、大小、用途、删除原因）见 [logs/index/20261106-130223-paper-focused-cleanup/manifest.json](logs/index/20261106-130223-paper-focused-cleanup/manifest.json)；整理前的旧索引可在 git 提交 `4c5274c` 中查看。2026-11-11 又按引用关系删除了无引用的过时运行、被取代的 smoke 数据导出、对应日志和全部已结束运行的临时文件，见 [logs/index/20261111-224500-outdated-cleanup/](logs/index/20261111-224500-outdated-cleanup/README.md)。
 
 ## 目录
 
@@ -8,7 +8,7 @@
 - `data/<dataset>/<version>/`：冻结的输入数据，见 [data/README.md](data/README.md)。
 - `cache/`：可重新生成的环境构建缓存，见 [cache/README.md](cache/README.md)。
 - `logs/<purpose>/<run_type>/`：启动日志与状态文件；`logs/index/`：整理记录。
-- `tmp/<run_type>/<RUN_TAG>/`：单次运行的临时文件，运行结束后可清理。
+- `tmp/<run_type>/<RUN_TAG>/`：单次运行的临时文件，运行结束后可清理，见 [tmp/README.md](tmp/README.md)。
 
 ## formal
 
@@ -96,13 +96,10 @@
 - `20261023-001230-balrog-paired-check-553eb9`（passed）：Verify paired FP32 decoding on every pair [run](experiments/smoke/balrog-reproduction/20261023-001230-balrog-paired-check-553eb9/run.json) · [summary](experiments/smoke/balrog-reproduction/20261023-001230-balrog-paired-check-553eb9/summary.json) · [launcher](logs/eval/smoke/20261023-001230-balrog-paired-check-553eb9.20261023-001230-2e9e3649.launcher.log) · [status](logs/eval/smoke/20261023-001230-balrog-paired-check-553eb9.20261023-001230-2e9e3649.status)
 - `20261023-100141-balrog-reproduction-check-c3b4a8`（passed）：Verify all 100 frozen BALROG initial states and finite legal steps on CPU [run](experiments/smoke/balrog-reproduction/20261023-100141-balrog-reproduction-check-c3b4a8/run.json) · [summary](experiments/smoke/balrog-reproduction/20261023-100141-balrog-reproduction-check-c3b4a8/summary.json) · [launcher](logs/eval/smoke/20261023-100141-balrog-reproduction-check-c3b4a8.20261023-100141-361278bf.launcher.log) · [status](logs/eval/smoke/20261023-100141-balrog-reproduction-check-c3b4a8.20261023-100141-361278bf.status)
 - `20261023-100222-balrog-paired-check-ef7bda`（passed）：Verify paired FP32 decoding on every pair [run](experiments/smoke/balrog-reproduction/20261023-100222-balrog-paired-check-ef7bda/run.json) · [summary](experiments/smoke/balrog-reproduction/20261023-100222-balrog-paired-check-ef7bda/summary.json) · [launcher](logs/eval/smoke/20261023-100222-balrog-paired-check-ef7bda.20261023-100222-b5ad553c.launcher.log) · [status](logs/eval/smoke/20261023-100222-balrog-paired-check-ef7bda.20261023-100222-b5ad553c.status)
-- `20261023-101134-paired-auto-recovery-17cf17`（failed）：Supervise original-budget formal continuation with at most three automatic CUDA-OOM restarts [run](experiments/smoke/balrog-reproduction/20261023-101134-paired-auto-recovery-17cf17/run.json) · [summary](experiments/smoke/balrog-reproduction/20261023-101134-paired-auto-recovery-17cf17/summary.json) · [status](logs/eval/smoke/20261023-101134-paired-auto-recovery-17cf17.20261023-101134-8c32ba00.status)
 - `20261023-101136-balrog-recovery-state-check-e8bfc1`（passed）：Restore archived unfinished environments without model calls [run](experiments/smoke/balrog-reproduction/20261023-101136-balrog-recovery-state-check-e8bfc1/run.json) · [summary](experiments/smoke/balrog-reproduction/20261023-101136-balrog-recovery-state-check-e8bfc1/summary.json) · [launcher](logs/eval/smoke/20261023-101136-balrog-recovery-state-check-e8bfc1.20261023-101136-099eeae2.launcher.log) · [status](logs/eval/smoke/20261023-101136-balrog-recovery-state-check-e8bfc1.20261023-101136-099eeae2.status)
 - `20261023-104309-native-generation-adapter-check-1c339f`（passed）：Determine whether repetition also occurs with native Transformers generate and its standard DynamicCache [run](experiments/smoke/balrog-reproduction/20261023-104309-native-generation-adapter-check-1c339f/run.json) · [summary](experiments/smoke/balrog-reproduction/20261023-104309-native-generation-adapter-check-1c339f/summary.json) · [launcher](logs/eval/smoke/20261023-104309-native-generation-adapter-check-1c339f.20261023-104309-0f13195f.launcher.log) · [status](logs/eval/smoke/20261023-104309-native-generation-adapter-check-1c339f.20261023-104309-0f13195f.status)
-- `20261023-104346-reserved-pair-auto-recovery-80f805`（failed）：Continue the original formal campaign with pair zero temporarily reserved for a finite diagnostic [run](experiments/smoke/balrog-reproduction/20261023-104346-reserved-pair-auto-recovery-80f805/run.json) · [summary](experiments/smoke/balrog-reproduction/20261023-104346-reserved-pair-auto-recovery-80f805/summary.json) · [status](logs/eval/smoke/20261023-104346-reserved-pair-auto-recovery-80f805.20261023-104346-084cbd8c.status)
 - `20261023-104350-balrog-recovery-state-check-d56221`（passed）：Restore archived unfinished environments without model calls [run](experiments/smoke/balrog-reproduction/20261023-104350-balrog-recovery-state-check-d56221/run.json) · [summary](experiments/smoke/balrog-reproduction/20261023-104350-balrog-recovery-state-check-d56221/summary.json) · [launcher](logs/eval/smoke/20261023-104350-balrog-recovery-state-check-d56221.20261023-104350-96afd529.launcher.log) · [status](logs/eval/smoke/20261023-104350-balrog-recovery-state-check-d56221.20261023-104350-96afd529.status)
 - `20261023-112129-gemma-official-sampling-check-97b916`（failed）：Test whether the official sampling defaults avoid the observed greedy thought loop on independent development inputs [run](experiments/smoke/balrog-reproduction/20261023-112129-gemma-official-sampling-check-97b916/run.json) · [summary](experiments/smoke/balrog-reproduction/20261023-112129-gemma-official-sampling-check-97b916/summary.json) · [status](logs/eval/smoke/20261023-112129-gemma-official-sampling-check-97b916.20261023-112129-5051209c.status)
-- `20261023-112233-reserved-pair-auto-recovery-bdc2fa`（failed）：Continue the original formal campaign with pair zero temporarily reserved for a finite diagnostic [run](experiments/smoke/balrog-reproduction/20261023-112233-reserved-pair-auto-recovery-bdc2fa/run.json) · [summary](experiments/smoke/balrog-reproduction/20261023-112233-reserved-pair-auto-recovery-bdc2fa/summary.json) · [status](logs/eval/smoke/20261023-112233-reserved-pair-auto-recovery-bdc2fa.20261023-112233-21f46f37.status)
 - `20261023-112236-balrog-recovery-state-check-db4f2e`（passed）：Restore archived unfinished environments without model calls [run](experiments/smoke/balrog-reproduction/20261023-112236-balrog-recovery-state-check-db4f2e/run.json) · [summary](experiments/smoke/balrog-reproduction/20261023-112236-balrog-recovery-state-check-db4f2e/summary.json) · [launcher](logs/eval/smoke/20261023-112236-balrog-recovery-state-check-db4f2e.20261023-112236-adbb510c.launcher.log) · [status](logs/eval/smoke/20261023-112236-balrog-recovery-state-check-db4f2e.20261023-112236-adbb510c.status)
 - `20261023-112516-gemma-official-sampling-check-fb9ddb`（passed）：Test whether the official sampling defaults avoid the observed greedy thought loop on independent development inputs [run](experiments/smoke/balrog-reproduction/20261023-112516-gemma-official-sampling-check-fb9ddb/run.json) · [summary](experiments/smoke/balrog-reproduction/20261023-112516-gemma-official-sampling-check-fb9ddb/summary.json) · [launcher](logs/eval/smoke/20261023-112516-gemma-official-sampling-check-fb9ddb.20261023-112516-d2db55ef.launcher.log) · [status](logs/eval/smoke/20261023-112516-gemma-official-sampling-check-fb9ddb.20261023-112516-d2db55ef.status)
 - `20261023-112618-balrog-recovery-state-check-88d81e`（passed）：Restore archived unfinished environments without model calls [run](experiments/smoke/balrog-reproduction/20261023-112618-balrog-recovery-state-check-88d81e/run.json) · [summary](experiments/smoke/balrog-reproduction/20261023-112618-balrog-recovery-state-check-88d81e/summary.json) · [launcher](logs/eval/smoke/20261023-112618-balrog-recovery-state-check-88d81e.20261023-112618-411e528f.launcher.log) · [status](logs/eval/smoke/20261023-112618-balrog-recovery-state-check-88d81e.20261023-112618-411e528f.status)
@@ -152,13 +149,6 @@
 - `20261103-164250-sokoban-pipeline-qualification-audit-47eed9`（completed）：Read-only qualification of completed4task smoke: separate per-task solving/movement failure from interface correctness; verify all pairs, caches, strict parsing/rejection and real moves/pushes before formal100. [run](experiments/smoke/multimodal-agent-transfer/20261103-164250-sokoban-pipeline-qualification-audit-47eed9/run.json) · [summary](experiments/smoke/multimodal-agent-transfer/20261103-164250-sokoban-pipeline-qualification-audit-47eed9/summary.json) · [launcher](logs/eval/smoke/20261103-164250-sokoban-pipeline-qualification-audit-47eed9.20261103-164250-e8b08f.launcher.log) · [status](logs/eval/smoke/20261103-164250-sokoban-pipeline-qualification-audit-47eed9.20261103-164250-e8b08f.status)
 - `20261104-092654-sokoban-resume-prefix-check-62d58b`（completed）：Continue the existing100taskSokobanmatrix without remeasuring completed replies; retain and report all output differences as explicitly authorized2026-11-04. [run](experiments/smoke/multimodal-agent-transfer/20261104-092654-sokoban-resume-prefix-check-62d58b/run.json) · [summary](experiments/smoke/multimodal-agent-transfer/20261104-092654-sokoban-resume-prefix-check-62d58b/summary.json) · [launcher](logs/eval/smoke/20261104-092654-sokoban-resume-prefix-check-62d58b.20261104-092654-d5acde.launcher.log) · [status](logs/eval/smoke/20261104-092654-sokoban-resume-prefix-check-62d58b.20261104-092654-d5acde.status)
 
-### smoke / reproduction-bootstrap
-
-主题说明：[experiments/smoke/reproduction-bootstrap/README.md](experiments/smoke/reproduction-bootstrap/README.md)
-
-- `20261023-104228-reproduction-paired-cpu-unit-checks-36132b9d`（passed）：Restore pinned reproduction resources: paired-cpu-unit-checks [run](experiments/smoke/reproduction-bootstrap/20261023-104228-reproduction-paired-cpu-unit-checks-36132b9d/run.json) · [summary](experiments/smoke/reproduction-bootstrap/20261023-104228-reproduction-paired-cpu-unit-checks-36132b9d/summary.json)
-- `20261023-112428-reproduction-official-sampling-config-check-de22a5f8`（passed）：Restore pinned reproduction resources: official-sampling-config-check [run](experiments/smoke/reproduction-bootstrap/20261023-112428-reproduction-official-sampling-config-check-de22a5f8/run.json) · [summary](experiments/smoke/reproduction-bootstrap/20261023-112428-reproduction-official-sampling-config-check-de22a5f8/summary.json)
-
 ### smoke / success-conditioned-agent
 
 主题说明：[experiments/smoke/success-conditioned-agent/README.md](experiments/smoke/success-conditioned-agent/README.md)
@@ -196,13 +186,7 @@
 
 主题说明：[experiments/debug/success-conditioned-agent/README.md](experiments/debug/success-conditioned-agent/README.md)
 
-- `20261025-191549-gpu-utilization-cpu-affinity-b36845`（completed）：Measure live utilization and reversibly test GPU-local NUMA CPU placement on one owned worker [run](experiments/debug/success-conditioned-agent/20261025-191549-gpu-utilization-cpu-affinity-b36845/run.json) · [summary](experiments/debug/success-conditioned-agent/20261025-191549-gpu-utilization-cpu-affinity-b36845/summary.json) · [launcher](logs/profile/debug/20261025-191549-gpu-utilization-cpu-affinity-b36845.20261025-191549-0ea08b.launcher.log) · [status](logs/profile/debug/20261025-191549-gpu-utilization-cpu-affinity-b36845.20261025-191549-0ea08b.status)
-- `20261028-095226-completed-success-subset-audit-7eb812`（passed）：Confirm whether the requested interrupted experiment actually needs resuming; reconcile completed selected trajectories, final exit statuses and source artifacts without inference [run](experiments/debug/success-conditioned-agent/20261028-095226-completed-success-subset-audit-7eb812/run.json) · [summary](experiments/debug/success-conditioned-agent/20261028-095226-completed-success-subset-audit-7eb812/summary.json) · [launcher](logs/eval/debug/20261028-095226-completed-success-subset-audit-7eb812.20261028-095226-0759fd.launcher.log) · [status](logs/eval/debug/20261028-095226-completed-success-subset-audit-7eb812.20261028-095226-0759fd.status)
 - `20261030-095501-pilot1-gap-diagnosis-aa6907`（completed）：Diagnose why pilot-1 ALFWorld model speedups are below BALROG using frozen formal records; no inference or cache changes. [run](experiments/debug/success-conditioned-agent/20261030-095501-pilot1-gap-diagnosis-aa6907/run.json) · [summary](experiments/debug/success-conditioned-agent/20261030-095501-pilot1-gap-diagnosis-aa6907/summary.json) · [launcher](logs/profile/debug/20261030-095501-pilot1-gap-diagnosis-aa6907.20261030-095501-16bd10.launcher.log) · [status](logs/profile/debug/20261030-095501-pilot1-gap-diagnosis-aa6907.20261030-095501-16bd10.status)
-
-### smoke: agent-sd-cause-analysis `20261106-141015-draft-window-smoke-bc7207`
-
-Smoke: Draft-only attention window on BALROG full-history requests (Qwen2.5-VL-7B + HiViS): does restricting the drafter to its first 1024 and last 3072/1024 positions restore late-turn acceptance? Target unchanged; outputs must equal AR. [run](experiments/smoke/agent-sd-cause-analysis/20261106-141015-draft-window-smoke-bc7207/run.json), [summary](experiments/smoke/agent-sd-cause-analysis/20261106-141015-draft-window-smoke-bc7207/summary.json), [log](logs/profile/smoke/20261106-141015-draft-window-smoke-bc7207.20261106-141015-ee2dea.launcher.log), [status](logs/profile/smoke/20261106-141015-draft-window-smoke-bc7207.20261106-141015-ee2dea.status).
 
 ### formal: agent-sd-cause-analysis `20261106-141918-draft-window-late-balrog-047410`
 
@@ -212,17 +196,9 @@ Draft-only attention window on BALROG full-history requests (Qwen2.5-VL-7B + HiV
 
 Zero-model-call cause analyses on existing formal results (image ablation, experiment one/two traces). [run](experiments/formal/agent-sd-cause-analysis/20261106-142251-existing-data-analyses-5c3778/run.json), [summary](experiments/formal/agent-sd-cause-analysis/20261106-142251-existing-data-analyses-5c3778/summary.json), [log](logs/profile/formal/20261106-142251-existing-data-analyses-5c3778.20261106-142251-27541a.launcher.log), [status](logs/profile/formal/20261106-142251-existing-data-analyses-5c3778.20261106-142251-27541a.status).
 
-### smoke: agent-sd-cause-analysis `20261106-185602-draft-window-sokoban-smoke-e36fb4`
-
-Smoke: Draft-only attention window on Sokoban full-history requests (Qwen2.5-VL-7B + HiViS, 196 visual tokens per image): does restricting the drafter to its first 1024 and last 3072/1024 positions restore mid-trajectory acceptance? Target unchanged; outputs must equal AR. [run](experiments/smoke/agent-sd-cause-analysis/20261106-185602-draft-window-sokoban-smoke-e36fb4/run.json), [summary](experiments/smoke/agent-sd-cause-analysis/20261106-185602-draft-window-sokoban-smoke-e36fb4/summary.json), [log](logs/profile/smoke/20261106-185602-draft-window-sokoban-smoke-e36fb4.20261106-185602-94b3c0.launcher.log), [status](logs/profile/smoke/20261106-185602-draft-window-sokoban-smoke-e36fb4.20261106-185602-94b3c0.status).
-
 ### formal: agent-sd-cause-analysis `20261106-191248-draft-window-sokoban-268739`
 
 Draft-only attention window on Sokoban full-history requests (Qwen2.5-VL-7B + HiViS, 196 visual tokens per image): does restricting the drafter to its first 1024 and last 3072/1024 positions restore mid-trajectory acceptance? Target unchanged; outputs must equal AR. [run](experiments/formal/agent-sd-cause-analysis/20261106-191248-draft-window-sokoban-268739/run.json), [summary](experiments/formal/agent-sd-cause-analysis/20261106-191248-draft-window-sokoban-268739/summary.json), [log](logs/profile/formal/20261106-191248-draft-window-sokoban-268739.20261106-191248-89e344.launcher.log), [status](logs/profile/formal/20261106-191248-draft-window-sokoban-268739.20261106-191248-89e344.status).
-
-### smoke: agent-sd-cause-analysis `20261106-213409-sokoban-past-images-removed-smoke-2b448e`
-
-Smoke: Sokoban late turns with past images removed from the request (text history and current image kept), AR/HiViS/HiViS+2k draft window: does accumulated visual history drive the drafter decline that the window does not fix? [run](experiments/smoke/agent-sd-cause-analysis/20261106-213409-sokoban-past-images-removed-smoke-2b448e/run.json), [summary](experiments/smoke/agent-sd-cause-analysis/20261106-213409-sokoban-past-images-removed-smoke-2b448e/summary.json), [log](logs/profile/smoke/20261106-213409-sokoban-past-images-removed-smoke-2b448e.20261106-213409-eb6b9b.launcher.log), [status](logs/profile/smoke/20261106-213409-sokoban-past-images-removed-smoke-2b448e.20261106-213409-eb6b9b.status).
 
 ### formal: agent-sd-cause-analysis `20261106-213839-sokoban-past-images-removed-055777`
 
@@ -232,10 +208,6 @@ Sokoban late turns with past images removed from the request (text history and c
 
 Zero-model-call cause analyses on existing formal results (image ablation, experiment one/two traces). [run](experiments/formal/agent-sd-cause-analysis/20261106-224509-existing-data-analyses-794263/run.json), [summary](experiments/formal/agent-sd-cause-analysis/20261106-224509-existing-data-analyses-794263/summary.json), [log](logs/profile/formal/20261106-224509-existing-data-analyses-794263.20261106-224509-0605de.launcher.log), [status](logs/profile/formal/20261106-224509-existing-data-analyses-794263.20261106-224509-0605de.status).
 
-### debug: paper-build `20261107-130155-paper-draft-preview-11e992`
-
-Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-130155-paper-draft-preview-11e992/run.json), [summary](experiments/debug/paper-build/20261107-130155-paper-draft-preview-11e992/summary.json), [PDF](experiments/debug/paper-build/20261107-130155-paper-draft-preview-11e992/results/draft-preview.pdf), [log](logs/other/debug/20261107-130155-paper-draft-preview-11e992.20261107-130615-787b8c.launcher.log), [status](logs/other/debug/20261107-130155-paper-draft-preview-11e992.20261107-130615-787b8c.status).
-
 ### debug: paper-build `20261107-130956-paper-draft-preview-6ba408`
 
 Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-130956-paper-draft-preview-6ba408/run.json), [summary](experiments/debug/paper-build/20261107-130956-paper-draft-preview-6ba408/summary.json), [PDF](experiments/debug/paper-build/20261107-130956-paper-draft-preview-6ba408/results/draft-preview.pdf), [log](logs/other/debug/20261107-130956-paper-draft-preview-6ba408.20261107-130956-efc3bc.launcher.log), [status](logs/other/debug/20261107-130956-paper-draft-preview-6ba408.20261107-130956-efc3bc.status).
@@ -244,133 +216,41 @@ Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107
 
 Superseded by paper-figures `20261107-132319-paper-figures-unified-style-222432`. Redraw paper figures 3 and 4 from archived results under the figure guidelines: panel titles below each panel, PDF and PNG only (no SVG). Zero model calls; plotted values must equal the previous plot-data.json. [run](experiments/formal/agent-sd-cause-analysis/20261107-131127-fig3-fig4-panel-titles-below-908d4d/run.json), [summary](experiments/formal/agent-sd-cause-analysis/20261107-131127-fig3-fig4-panel-titles-below-908d4d/summary.json), [log](logs/other/formal/20261107-131127-fig3-fig4-panel-titles-below-908d4d.20261107-131127-8945af.launcher.log), [status](logs/other/formal/20261107-131127-fig3-fig4-panel-titles-below-908d4d.20261107-131127-8945af.status).
 
-### debug: paper-build `20261107-131709-paper-draft-preview-ebdc17`
-
-Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-131709-paper-draft-preview-ebdc17/run.json), [summary](experiments/debug/paper-build/20261107-131709-paper-draft-preview-ebdc17/summary.json), [PDF](experiments/debug/paper-build/20261107-131709-paper-draft-preview-ebdc17/results/draft-preview.pdf), [log](logs/other/debug/20261107-131709-paper-draft-preview-ebdc17.20261107-131709-3574de.launcher.log), [status](logs/other/debug/20261107-131709-paper-draft-preview-ebdc17.20261107-131709-3574de.status).
-
-### smoke: paper-figures `20261107-132251-paper-figures-unified-style-74323f`
-
-All paper figures redrawn in the shared figure style; no model calls. [run](experiments/smoke/paper-figures/20261107-132251-paper-figures-unified-style-74323f/run.json), [summary](experiments/smoke/paper-figures/20261107-132251-paper-figures-unified-style-74323f/summary.json), [figures](experiments/smoke/paper-figures/20261107-132251-paper-figures-unified-style-74323f/figures/README.md), [log](logs/other/smoke/20261107-132251-paper-figures-unified-style-74323f.20261107-132251-fbdef9.launcher.log), [status](logs/other/smoke/20261107-132251-paper-figures-unified-style-74323f.20261107-132251-fbdef9.status).
-
 ### formal: paper-figures `20261107-132319-paper-figures-unified-style-222432`
 
 All paper figures redrawn in the shared figure style; no model calls. [run](experiments/formal/paper-figures/20261107-132319-paper-figures-unified-style-222432/run.json), [summary](experiments/formal/paper-figures/20261107-132319-paper-figures-unified-style-222432/summary.json), [figures](experiments/formal/paper-figures/20261107-132319-paper-figures-unified-style-222432/figures/README.md), [log](logs/other/formal/20261107-132319-paper-figures-unified-style-222432.20261107-132319-d722e9.launcher.log), [status](logs/other/formal/20261107-132319-paper-figures-unified-style-222432.20261107-132319-d722e9.status).
-
-### debug: paper-build `20261107-132337-paper-draft-preview-59a995`
-
-Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-132337-paper-draft-preview-59a995/run.json), [summary](experiments/debug/paper-build/20261107-132337-paper-draft-preview-59a995/summary.json), [PDF](experiments/debug/paper-build/20261107-132337-paper-draft-preview-59a995/results/draft-preview.pdf), [log](logs/other/debug/20261107-132337-paper-draft-preview-59a995.20261107-132338-9a9525.launcher.log), [status](logs/other/debug/20261107-132337-paper-draft-preview-59a995.20261107-132338-9a9525.status).
-
-### debug: paper-build `20261107-133108-paper-draft-preview-c10dc9`
-
-Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-133108-paper-draft-preview-c10dc9/run.json), [summary](experiments/debug/paper-build/20261107-133108-paper-draft-preview-c10dc9/summary.json), [PDF](experiments/debug/paper-build/20261107-133108-paper-draft-preview-c10dc9/results/draft-preview.pdf), [log](logs/other/debug/20261107-133108-paper-draft-preview-c10dc9.20261107-133108-8f74b4.launcher.log), [status](logs/other/debug/20261107-133108-paper-draft-preview-c10dc9.20261107-133108-8f74b4.status).
 
 ### debug: paper-build `20261107-133424-paper-draft-preview-799fe7`
 
 Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-133424-paper-draft-preview-799fe7/run.json), [summary](experiments/debug/paper-build/20261107-133424-paper-draft-preview-799fe7/summary.json), [PDF](experiments/debug/paper-build/20261107-133424-paper-draft-preview-799fe7/results/draft-preview.pdf), [log](logs/other/debug/20261107-133424-paper-draft-preview-799fe7.20261107-133424-ddc219.launcher.log), [status](logs/other/debug/20261107-133424-paper-draft-preview-799fe7.20261107-133424-ddc219.status).
 
-### formal: paper-figures `20261107-133453-paper-figures-unified-style-9fe9ba`
-
-All paper figures redrawn in the shared figure style; no model calls. [run](experiments/formal/paper-figures/20261107-133453-paper-figures-unified-style-9fe9ba/run.json), [summary](experiments/formal/paper-figures/20261107-133453-paper-figures-unified-style-9fe9ba/summary.json), [figures](experiments/formal/paper-figures/20261107-133453-paper-figures-unified-style-9fe9ba/figures/README.md), [log](logs/other/formal/20261107-133453-paper-figures-unified-style-9fe9ba.20261107-133453-4a7066.launcher.log), [status](logs/other/formal/20261107-133453-paper-figures-unified-style-9fe9ba.20261107-133453-4a7066.status).
-
-### formal: paper-figures `20261107-133514-paper-figures-unified-style-bb33ba`
-
-All paper figures redrawn in the shared figure style; no model calls. [run](experiments/formal/paper-figures/20261107-133514-paper-figures-unified-style-bb33ba/run.json), [summary](experiments/formal/paper-figures/20261107-133514-paper-figures-unified-style-bb33ba/summary.json), [figures](experiments/formal/paper-figures/20261107-133514-paper-figures-unified-style-bb33ba/figures/README.md), [log](logs/other/formal/20261107-133514-paper-figures-unified-style-bb33ba.20261107-133514-1721c6.launcher.log), [status](logs/other/formal/20261107-133514-paper-figures-unified-style-bb33ba.20261107-133514-1721c6.status).
-
-### debug: paper-build `20261107-133525-paper-draft-preview-03ea3d`
-
-Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-133525-paper-draft-preview-03ea3d/run.json), [summary](experiments/debug/paper-build/20261107-133525-paper-draft-preview-03ea3d/summary.json), [PDF](experiments/debug/paper-build/20261107-133525-paper-draft-preview-03ea3d/results/draft-preview.pdf), [log](logs/other/debug/20261107-133525-paper-draft-preview-03ea3d.20261107-133526-b7228a.launcher.log), [status](logs/other/debug/20261107-133525-paper-draft-preview-03ea3d.20261107-133526-b7228a.status).
-
-### smoke: paper-figures `20261107-133817-paper-figures-unified-style-af3578`
-
-All paper figures redrawn in the shared figure style; no model calls. [run](experiments/smoke/paper-figures/20261107-133817-paper-figures-unified-style-af3578/run.json), [summary](experiments/smoke/paper-figures/20261107-133817-paper-figures-unified-style-af3578/summary.json), [figures](experiments/smoke/paper-figures/20261107-133817-paper-figures-unified-style-af3578/figures/README.md), [log](logs/other/smoke/20261107-133817-paper-figures-unified-style-af3578.20261107-133817-b0d03f.launcher.log), [status](logs/other/smoke/20261107-133817-paper-figures-unified-style-af3578.20261107-133817-b0d03f.status).
-
-### smoke: paper-figures `20261107-133827-paper-figures-unified-style-b5855c`
-
-All paper figures redrawn in the shared figure style; no model calls. [run](experiments/smoke/paper-figures/20261107-133827-paper-figures-unified-style-b5855c/run.json), [summary](experiments/smoke/paper-figures/20261107-133827-paper-figures-unified-style-b5855c/summary.json), [figures](experiments/smoke/paper-figures/20261107-133827-paper-figures-unified-style-b5855c/figures/README.md), [log](logs/other/smoke/20261107-133827-paper-figures-unified-style-b5855c.20261107-133827-6fd371.launcher.log), [status](logs/other/smoke/20261107-133827-paper-figures-unified-style-b5855c.20261107-133827-6fd371.status).
-
-### smoke: paper-figures `20261107-133840-paper-figures-unified-style-7dc73f`
-
-All paper figures redrawn in the shared figure style; no model calls. [run](experiments/smoke/paper-figures/20261107-133840-paper-figures-unified-style-7dc73f/run.json), [summary](experiments/smoke/paper-figures/20261107-133840-paper-figures-unified-style-7dc73f/summary.json), [figures](experiments/smoke/paper-figures/20261107-133840-paper-figures-unified-style-7dc73f/figures/README.md), [log](logs/other/smoke/20261107-133840-paper-figures-unified-style-7dc73f.20261107-133840-5393bc.launcher.log), [status](logs/other/smoke/20261107-133840-paper-figures-unified-style-7dc73f.20261107-133840-5393bc.status).
-
-### formal: paper-figures `20261107-133908-paper-figures-unified-style-dd1918`
-
-All paper figures redrawn in the shared figure style; no model calls. [run](experiments/formal/paper-figures/20261107-133908-paper-figures-unified-style-dd1918/run.json), [summary](experiments/formal/paper-figures/20261107-133908-paper-figures-unified-style-dd1918/summary.json), [figures](experiments/formal/paper-figures/20261107-133908-paper-figures-unified-style-dd1918/figures/README.md), [log](logs/other/formal/20261107-133908-paper-figures-unified-style-dd1918.20261107-133908-cdd69d.launcher.log), [status](logs/other/formal/20261107-133908-paper-figures-unified-style-dd1918.20261107-133908-cdd69d.status).
-
-### debug: paper-build `20261107-133915-paper-draft-preview-7c0a96`
-
-Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-133915-paper-draft-preview-7c0a96/run.json), [summary](experiments/debug/paper-build/20261107-133915-paper-draft-preview-7c0a96/summary.json), [PDF](experiments/debug/paper-build/20261107-133915-paper-draft-preview-7c0a96/results/draft-preview.pdf), [log](logs/other/debug/20261107-133915-paper-draft-preview-7c0a96.20261107-133915-1721cf.launcher.log), [status](logs/other/debug/20261107-133915-paper-draft-preview-7c0a96.20261107-133915-1721cf.status).
-
-### smoke: paper-figures `20261107-134320-paper-figures-unified-style-63614d`
-
-All paper figures redrawn in the shared figure style; no model calls. [run](experiments/smoke/paper-figures/20261107-134320-paper-figures-unified-style-63614d/run.json), [summary](experiments/smoke/paper-figures/20261107-134320-paper-figures-unified-style-63614d/summary.json), [figures](experiments/smoke/paper-figures/20261107-134320-paper-figures-unified-style-63614d/figures/README.md), [log](logs/other/smoke/20261107-134320-paper-figures-unified-style-63614d.20261107-134321-9099f6.launcher.log), [status](logs/other/smoke/20261107-134320-paper-figures-unified-style-63614d.20261107-134321-9099f6.status).
-
-### smoke: paper-figures `20261107-134354-paper-figures-unified-style-75d926`
-
-All paper figures redrawn in the shared figure style; no model calls. [run](experiments/smoke/paper-figures/20261107-134354-paper-figures-unified-style-75d926/run.json), [summary](experiments/smoke/paper-figures/20261107-134354-paper-figures-unified-style-75d926/summary.json), [figures](experiments/smoke/paper-figures/20261107-134354-paper-figures-unified-style-75d926/figures/README.md), [log](logs/other/smoke/20261107-134354-paper-figures-unified-style-75d926.20261107-134354-11daa3.launcher.log), [status](logs/other/smoke/20261107-134354-paper-figures-unified-style-75d926.20261107-134354-11daa3.status).
-
 ### formal: paper-figures `20261107-134415-paper-figures-unified-style-98c81a`
 
 All paper figures redrawn in the shared figure style; no model calls. [run](experiments/formal/paper-figures/20261107-134415-paper-figures-unified-style-98c81a/run.json), [summary](experiments/formal/paper-figures/20261107-134415-paper-figures-unified-style-98c81a/summary.json), [figures](experiments/formal/paper-figures/20261107-134415-paper-figures-unified-style-98c81a/figures/README.md), [log](logs/other/formal/20261107-134415-paper-figures-unified-style-98c81a.20261107-134415-6cac95.launcher.log), [status](logs/other/formal/20261107-134415-paper-figures-unified-style-98c81a.20261107-134415-6cac95.status).
-
-### debug: paper-build `20261107-134420-paper-draft-preview-85d0d0`
-
-Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-134420-paper-draft-preview-85d0d0/run.json), [summary](experiments/debug/paper-build/20261107-134420-paper-draft-preview-85d0d0/summary.json), [PDF](experiments/debug/paper-build/20261107-134420-paper-draft-preview-85d0d0/results/draft-preview.pdf), [log](logs/other/debug/20261107-134420-paper-draft-preview-85d0d0.20261107-134420-00bb0c.launcher.log), [status](logs/other/debug/20261107-134420-paper-draft-preview-85d0d0.20261107-134420-00bb0c.status).
-
-### smoke: paper-figures `20261107-134547-paper-figures-unified-style-7b0629`
-
-All paper figures redrawn in the shared figure style; no model calls. [run](experiments/smoke/paper-figures/20261107-134547-paper-figures-unified-style-7b0629/run.json), [summary](experiments/smoke/paper-figures/20261107-134547-paper-figures-unified-style-7b0629/summary.json), [figures](experiments/smoke/paper-figures/20261107-134547-paper-figures-unified-style-7b0629/figures/README.md), [log](logs/other/smoke/20261107-134547-paper-figures-unified-style-7b0629.20261107-134547-0e49c5.launcher.log), [status](logs/other/smoke/20261107-134547-paper-figures-unified-style-7b0629.20261107-134547-0e49c5.status).
-
-### smoke: paper-figures `20261107-134559-paper-figures-unified-style-af0152`
-
-All paper figures redrawn in the shared figure style; no model calls. [run](experiments/smoke/paper-figures/20261107-134559-paper-figures-unified-style-af0152/run.json), [summary](experiments/smoke/paper-figures/20261107-134559-paper-figures-unified-style-af0152/summary.json), [figures](experiments/smoke/paper-figures/20261107-134559-paper-figures-unified-style-af0152/figures/README.md), [log](logs/other/smoke/20261107-134559-paper-figures-unified-style-af0152.20261107-134559-075ed5.launcher.log), [status](logs/other/smoke/20261107-134559-paper-figures-unified-style-af0152.20261107-134559-075ed5.status).
 
 ### formal: paper-figures `20261107-135627-paper-figures-unified-style-bcb155`
 
 All paper figures redrawn in the shared figure style; no model calls. [run](experiments/formal/paper-figures/20261107-135627-paper-figures-unified-style-bcb155/run.json), [summary](experiments/formal/paper-figures/20261107-135627-paper-figures-unified-style-bcb155/summary.json), [figures](experiments/formal/paper-figures/20261107-135627-paper-figures-unified-style-bcb155/figures/README.md), [log](logs/other/formal/20261107-135627-paper-figures-unified-style-bcb155.20261107-135627-90fb87.launcher.log), [status](logs/other/formal/20261107-135627-paper-figures-unified-style-bcb155.20261107-135627-90fb87.status).
 
-### debug: paper-build `20261107-135646-paper-draft-preview-63ec22`
-
-Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-135646-paper-draft-preview-63ec22/run.json), [summary](experiments/debug/paper-build/20261107-135646-paper-draft-preview-63ec22/summary.json), [PDF](experiments/debug/paper-build/20261107-135646-paper-draft-preview-63ec22/results/draft-preview.pdf), [log](logs/other/debug/20261107-135646-paper-draft-preview-63ec22.20261107-135647-2e4ce4.launcher.log), [status](logs/other/debug/20261107-135646-paper-draft-preview-63ec22.20261107-135647-2e4ce4.status).
-
 ### formal: paper-figures `20261107-140110-paper-figures-unified-style-3d5cb2`
 
 All paper figures redrawn in the shared figure style; no model calls. [run](experiments/formal/paper-figures/20261107-140110-paper-figures-unified-style-3d5cb2/run.json), [summary](experiments/formal/paper-figures/20261107-140110-paper-figures-unified-style-3d5cb2/summary.json), [figures](experiments/formal/paper-figures/20261107-140110-paper-figures-unified-style-3d5cb2/figures/README.md), [log](logs/other/formal/20261107-140110-paper-figures-unified-style-3d5cb2.20261107-140110-ac574e.launcher.log), [status](logs/other/formal/20261107-140110-paper-figures-unified-style-3d5cb2.20261107-140110-ac574e.status).
-
-### debug: paper-build `20261107-140128-paper-draft-preview-cd0cc3`
-
-Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-140128-paper-draft-preview-cd0cc3/run.json), [summary](experiments/debug/paper-build/20261107-140128-paper-draft-preview-cd0cc3/summary.json), [PDF](experiments/debug/paper-build/20261107-140128-paper-draft-preview-cd0cc3/results/draft-preview.pdf), [log](logs/other/debug/20261107-140128-paper-draft-preview-cd0cc3.20261107-140128-a863ce.launcher.log), [status](logs/other/debug/20261107-140128-paper-draft-preview-cd0cc3.20261107-140128-a863ce.status).
 
 ### formal: paper-figures `20261107-140256-paper-figures-unified-style-132153`
 
 All paper figures redrawn in the shared figure style; no model calls. [run](experiments/formal/paper-figures/20261107-140256-paper-figures-unified-style-132153/run.json), [summary](experiments/formal/paper-figures/20261107-140256-paper-figures-unified-style-132153/summary.json), [figures](experiments/formal/paper-figures/20261107-140256-paper-figures-unified-style-132153/figures/README.md), [log](logs/other/formal/20261107-140256-paper-figures-unified-style-132153.20261107-140256-6f200b.launcher.log), [status](logs/other/formal/20261107-140256-paper-figures-unified-style-132153.20261107-140256-6f200b.status).
 
-### debug: paper-build `20261107-140302-paper-draft-preview-b0b75b`
-
-Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-140302-paper-draft-preview-b0b75b/run.json), [summary](experiments/debug/paper-build/20261107-140302-paper-draft-preview-b0b75b/summary.json), [PDF](experiments/debug/paper-build/20261107-140302-paper-draft-preview-b0b75b/results/draft-preview.pdf), [log](logs/other/debug/20261107-140302-paper-draft-preview-b0b75b.20261107-140303-1fccb0.launcher.log), [status](logs/other/debug/20261107-140302-paper-draft-preview-b0b75b.20261107-140303-1fccb0.status).
-
 ### formal: paper-figures `20261107-140553-paper-figures-unified-style-02908c`
 
 All paper figures redrawn in the shared figure style; no model calls. [run](experiments/formal/paper-figures/20261107-140553-paper-figures-unified-style-02908c/run.json), [summary](experiments/formal/paper-figures/20261107-140553-paper-figures-unified-style-02908c/summary.json), [figures](experiments/formal/paper-figures/20261107-140553-paper-figures-unified-style-02908c/figures/README.md), [log](logs/other/formal/20261107-140553-paper-figures-unified-style-02908c.20261107-140553-1d8d66.launcher.log), [status](logs/other/formal/20261107-140553-paper-figures-unified-style-02908c.20261107-140553-1d8d66.status).
-
-### formal: paper-figures `20261107-140722-paper-figures-unified-style-e4a42a`
-
-All paper figures redrawn in the shared figure style; no model calls. [run](experiments/formal/paper-figures/20261107-140722-paper-figures-unified-style-e4a42a/run.json), [summary](experiments/formal/paper-figures/20261107-140722-paper-figures-unified-style-e4a42a/summary.json), [figures](experiments/formal/paper-figures/20261107-140722-paper-figures-unified-style-e4a42a/figures/README.md), [log](logs/other/formal/20261107-140722-paper-figures-unified-style-e4a42a.20261107-140722-acdaa5.launcher.log), [status](logs/other/formal/20261107-140722-paper-figures-unified-style-e4a42a.20261107-140722-acdaa5.status).
 
 ### formal: paper-figures `20261107-141130-paper-figures-unified-style-58526b`
 
 All paper figures redrawn in the shared figure style; no model calls. [run](experiments/formal/paper-figures/20261107-141130-paper-figures-unified-style-58526b/run.json), [summary](experiments/formal/paper-figures/20261107-141130-paper-figures-unified-style-58526b/summary.json), [figures](experiments/formal/paper-figures/20261107-141130-paper-figures-unified-style-58526b/figures/README.md), [log](logs/other/formal/20261107-141130-paper-figures-unified-style-58526b.20261107-141130-f69afc.launcher.log), [status](logs/other/formal/20261107-141130-paper-figures-unified-style-58526b.20261107-141130-f69afc.status).
 
-### debug: paper-build `20261107-141246-paper-draft-preview-f33145`
-
-Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-141246-paper-draft-preview-f33145/run.json), [summary](experiments/debug/paper-build/20261107-141246-paper-draft-preview-f33145/summary.json), [PDF](experiments/debug/paper-build/20261107-141246-paper-draft-preview-f33145/results/draft-preview.pdf), [log](logs/other/debug/20261107-141246-paper-draft-preview-f33145.20261107-141246-3cf198.launcher.log), [status](logs/other/debug/20261107-141246-paper-draft-preview-f33145.20261107-141246-3cf198.status).
-
 ### debug: paper-build `20261107-142425-paper-draft-preview-f8ae69`
 
 Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-142425-paper-draft-preview-f8ae69/run.json), [summary](experiments/debug/paper-build/20261107-142425-paper-draft-preview-f8ae69/summary.json), [PDF](experiments/debug/paper-build/20261107-142425-paper-draft-preview-f8ae69/results/draft-preview.pdf), [log](logs/other/debug/20261107-142425-paper-draft-preview-f8ae69.20261107-142426-d09525.launcher.log), [status](logs/other/debug/20261107-142425-paper-draft-preview-f8ae69.20261107-142426-d09525.status).
-
-### debug: paper-build `20261107-143005-paper-draft-preview-6b268a`
-
-Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261107-143005-paper-draft-preview-6b268a/run.json), [summary](experiments/debug/paper-build/20261107-143005-paper-draft-preview-6b268a/summary.json), [PDF](experiments/debug/paper-build/20261107-143005-paper-draft-preview-6b268a/results/draft-preview.pdf), [log](logs/other/debug/20261107-143005-paper-draft-preview-6b268a.20261107-143005-ea0616.launcher.log), [status](logs/other/debug/20261107-143005-paper-draft-preview-6b268a.20261107-143005-ea0616.status).
 
 ### debug: paper-build `20261107-143023-paper-draft-preview-5d7fce`
 
@@ -404,10 +284,6 @@ Screening (CPU, no model calls) on Gemma 4 12B BALROG with-image replays: estima
 
 Screening (1 BALROG + 1 Sokoban tasks, late turns): turn-aware drafter context policies versus position-based windows for HiViS on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/smoke/agent-sd-method/20261107-150550-context-policy-screen-6a8ce8/run.json), [summary](experiments/smoke/agent-sd-method/20261107-150550-context-policy-screen-6a8ce8/summary.json), [log](logs/profile/smoke/20261107-150550-context-policy-screen-6a8ce8.20261107-150550-cb82dd.launcher.log), [status](logs/profile/smoke/20261107-150550-context-policy-screen-6a8ce8.20261107-150550-cb82dd.status).
 
-### smoke: agent-sd-method `20261107-150923-feature-drift-bbb9ca`
-
-Feature drift (Sokoban late turns, 4 output-identical pairs): how much do past images shift the target features the HiViS drafter reads, is the shift a shared offset, and does removing it restore teacher-forced drafter top-1 agreement? No decoding; one GPU pair. [run](experiments/smoke/agent-sd-method/20261107-150923-feature-drift-bbb9ca/run.json), [summary](experiments/smoke/agent-sd-method/20261107-150923-feature-drift-bbb9ca/summary.json), [log](logs/profile/smoke/20261107-150923-feature-drift-bbb9ca.20261107-150923-a340d3.launcher.log), [status](logs/profile/smoke/20261107-150923-feature-drift-bbb9ca.20261107-150923-a340d3.status).
-
 ### debug: agent-sd-method `20261107-151411-feature-drift-d8aa80`
 
 Feature drift (Sokoban late turns, 48 output-identical pairs): how much do past images shift the target features the HiViS drafter reads, is the shift a shared offset, and does removing it restore teacher-forced drafter top-1 agreement? No decoding; one GPU pair. [run](experiments/debug/agent-sd-method/20261107-151411-feature-drift-d8aa80/run.json), [summary](experiments/debug/agent-sd-method/20261107-151411-feature-drift-d8aa80/summary.json), [log](logs/profile/debug/20261107-151411-feature-drift-d8aa80.20261107-151412-a6b3b5.launcher.log), [status](logs/profile/debug/20261107-151411-feature-drift-d8aa80.20261107-151412-a6b3b5.status).
@@ -420,10 +296,486 @@ Screening (12 BALROG + 12 Sokoban tasks, late turns): turn-aware drafter context
 
 Calibrate the visual-history feature offset (12 held-out tasks per benchmark, turns spread over the trajectory): mean last-layer feature difference between full-history and past-images-removed requests at output positions, fitted as one direction per benchmark with a log(1 + past images) scale. [run](experiments/debug/agent-sd-method/20261107-185705-feature-offset-calibration-080c54/run.json), [summary](experiments/debug/agent-sd-method/20261107-185705-feature-offset-calibration-080c54/summary.json), [log](logs/profile/debug/20261107-185705-feature-offset-calibration-080c54.20261107-185705-5ec695.launcher.log), [status](logs/profile/debug/20261107-185705-feature-offset-calibration-080c54.20261107-185705-5ec695.status).
 
-### smoke: agent-sd-method `20261107-185705-sokoban-sampled-histories-11dbf7`
+### debug: agent-sd-method `20261107-194759-method-screen-offset-7b4e2a`
 
-Non-looping Sokoban histories (2 fixed maps, up to 64 turns): the same episode driver and prompt as the Sokoban formal run, but every reply sampled (temperature 0.7, top-p 0.9) so that later greedy measurements are not dominated by verbatim repeats. [run](experiments/smoke/agent-sd-method/20261107-185705-sokoban-sampled-histories-11dbf7/run.json), [summary](experiments/smoke/agent-sd-method/20261107-185705-sokoban-sampled-histories-11dbf7/summary.json), [log](logs/data/smoke/20261107-185705-sokoban-sampled-histories-11dbf7.20261107-185705-47fda1.launcher.log), [status](logs/data/smoke/20261107-185705-sokoban-sampled-histories-11dbf7.20261107-185705-47fda1.status).
+Method screening (offset variants, 24 tasks, late turns): drafter context policy and visual-history feature offset for HiViS on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/debug/agent-sd-method/20261107-194759-method-screen-offset-7b4e2a/run.json), [summary](experiments/debug/agent-sd-method/20261107-194759-method-screen-offset-7b4e2a/summary.json), [log](logs/profile/debug/20261107-194759-method-screen-offset-7b4e2a.20261107-194759-f8702e.launcher.log), [status](logs/profile/debug/20261107-194759-method-screen-offset-7b4e2a.20261107-194759-f8702e.status).
 
-### smoke: agent-sd-method `20261107-190548-visual-lexicon-0a87a8`
+### debug: agent-sd-method `20261107-194822-rectifier-rank64-852333`
 
-Visual-lexicon prior screening (2 BALROG + 2 Sokoban tasks, late turns): does adding lambda * log P_vis, the averaged LM-head distribution of the current image's visual-token features, to the HiViS drafter scores raise teacher-forced top-1 agreement, especially on novel tokens? No decoding. [run](experiments/smoke/agent-sd-method/20261107-190548-visual-lexicon-0a87a8/run.json), [summary](experiments/smoke/agent-sd-method/20261107-190548-visual-lexicon-0a87a8/summary.json), [log](logs/profile/smoke/20261107-190548-visual-lexicon-0a87a8.20261107-190548-2393c1.launcher.log), [status](logs/profile/smoke/20261107-190548-visual-lexicon-0a87a8.20261107-190548-2393c1.status).
+Train a rank-64 visual-history rectifier on calibration feature pairs (full history versus past images removed), split by task; compare explained shift energy with the constant-offset baseline. [run](experiments/debug/agent-sd-method/20261107-194822-rectifier-rank64-852333/run.json), [summary](experiments/debug/agent-sd-method/20261107-194822-rectifier-rank64-852333/summary.json), [log](logs/train/debug/20261107-194822-rectifier-rank64-852333.20261107-194822-16ce3f.launcher.log), [status](logs/train/debug/20261107-194822-rectifier-rank64-852333.20261107-194822-16ce3f.status).
+
+### smoke: agent-sd-method `20261107-211918-method-screen-rectifier-94d312`
+
+Method screening (rectifier variants, 2 tasks, late turns): drafter context policy and visual-history feature offset for HiViS on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/smoke/agent-sd-method/20261107-211918-method-screen-rectifier-94d312/run.json), [summary](experiments/smoke/agent-sd-method/20261107-211918-method-screen-rectifier-94d312/summary.json), [log](logs/profile/smoke/20261107-211918-method-screen-rectifier-94d312.20261107-211918-d0cc0c.launcher.log), [status](logs/profile/smoke/20261107-211918-method-screen-rectifier-94d312.20261107-211918-d0cc0c.status).
+
+### debug: agent-sd-method `20261107-211931-rectifier-rank16-6f0e2c`
+
+Train a rank-16 visual-history rectifier on calibration feature pairs (full history versus past images removed), split by task; compare explained shift energy with the constant-offset baseline. [run](experiments/debug/agent-sd-method/20261107-211931-rectifier-rank16-6f0e2c/run.json), [summary](experiments/debug/agent-sd-method/20261107-211931-rectifier-rank16-6f0e2c/summary.json), [log](logs/train/debug/20261107-211931-rectifier-rank16-6f0e2c.20261107-211931-4187a0.launcher.log), [status](logs/train/debug/20261107-211931-rectifier-rank16-6f0e2c.20261107-211931-4187a0.status).
+
+### debug: agent-sd-method `20261107-211932-rectifier-rank256-090b2b`
+
+Train a rank-256 visual-history rectifier on calibration feature pairs (full history versus past images removed), split by task; compare explained shift energy with the constant-offset baseline. [run](experiments/debug/agent-sd-method/20261107-211932-rectifier-rank256-090b2b/run.json), [summary](experiments/debug/agent-sd-method/20261107-211932-rectifier-rank256-090b2b/summary.json), [log](logs/train/debug/20261107-211932-rectifier-rank256-090b2b.20261107-211932-401cae.launcher.log), [status](logs/train/debug/20261107-211932-rectifier-rank256-090b2b.20261107-211932-401cae.status).
+
+### debug: agent-sd-method `20261107-215143-method-screen-rectifier-730e88`
+
+Method screening (rectifier variants, 24 tasks, late turns): drafter context policy and visual-history feature offset for HiViS on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/debug/agent-sd-method/20261107-215143-method-screen-rectifier-730e88/run.json), [summary](experiments/debug/agent-sd-method/20261107-215143-method-screen-rectifier-730e88/summary.json), [log](logs/profile/debug/20261107-215143-method-screen-rectifier-730e88.20261107-215143-5496f8.launcher.log), [status](logs/profile/debug/20261107-215143-method-screen-rectifier-730e88.20261107-215143-5496f8.status).
+
+### formal: agent-sd-method `20261108-012118-method-screen-final-2616c8`
+
+Method screening (final variants, 48 tasks, late turns): drafter context policy and visual-history feature offset for HiViS on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/formal/agent-sd-method/20261108-012118-method-screen-final-2616c8/run.json), [summary](experiments/formal/agent-sd-method/20261108-012118-method-screen-final-2616c8/summary.json), [log](logs/profile/formal/20261108-012118-method-screen-final-2616c8.20261108-012118-683ede.launcher.log), [status](logs/profile/formal/20261108-012118-method-screen-final-2616c8.20261108-012118-683ede.status).
+
+### debug: paper-build `20261108-012348-paper-draft-preview-e0fc3d`
+
+Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261108-012348-paper-draft-preview-e0fc3d/run.json), [summary](experiments/debug/paper-build/20261108-012348-paper-draft-preview-e0fc3d/summary.json), [PDF](experiments/debug/paper-build/20261108-012348-paper-draft-preview-e0fc3d/results/draft-preview.pdf), [log](logs/other/debug/20261108-012348-paper-draft-preview-e0fc3d.20261108-012348-54804a.launcher.log), [status](logs/other/debug/20261108-012348-paper-draft-preview-e0fc3d.20261108-012348-54804a.status).
+
+### debug: agent-sd-method `20261108-093941-fetch-models-and-gui-data-a3ca3a`
+
+Download Qwen3-VL-8B-Instruct with two community EAGLE-3 drafters and the GUI-Odyssey annotations (pinned revisions, per-file SHA-256) for the extended formal experiments. [run](experiments/debug/agent-sd-method/20261108-093941-fetch-models-and-gui-data-a3ca3a/run.json), [summary](experiments/debug/agent-sd-method/20261108-093941-fetch-models-and-gui-data-a3ca3a/summary.json), [log](logs/data/debug/20261108-093941-fetch-models-and-gui-data-a3ca3a.20261108-093941-565e30.launcher.log), [status](logs/data/debug/20261108-093941-fetch-models-and-gui-data-a3ca3a.20261108-093941-565e30.status).
+
+### debug: agent-sd-method `20261108-094542-blank-image-control-b801ad`
+
+Length-matched control (8 BALROG + 8 Sokoban screening tasks, late turns): split the visual-history feature shift into a content part (past images replaced by same-size gray images, length and positions unchanged) and a length part (gray images versus removed), with drafter top-1 under each condition and the share of each part the rectifier explains. No decoding. [run](experiments/debug/agent-sd-method/20261108-094542-blank-image-control-b801ad/run.json), [summary](experiments/debug/agent-sd-method/20261108-094542-blank-image-control-b801ad/summary.json), [log](logs/profile/debug/20261108-094542-blank-image-control-b801ad.20261108-094542-4f1b09.launcher.log), [status](logs/profile/debug/20261108-094542-blank-image-control-b801ad.20261108-094542-4f1b09.status).
+
+### smoke: agent-sd-method `20261108-095048-method-screen-select-a30061`
+
+Method screening (select variants, 2 tasks, late turns): drafter context policy and visual-history feature offset for HiViS on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/smoke/agent-sd-method/20261108-095048-method-screen-select-a30061/run.json), [summary](experiments/smoke/agent-sd-method/20261108-095048-method-screen-select-a30061/summary.json), [log](logs/profile/smoke/20261108-095048-method-screen-select-a30061.20261108-095048-fbcf8b.launcher.log), [status](logs/profile/smoke/20261108-095048-method-screen-select-a30061.20261108-095048-fbcf8b.status).
+
+### debug: agent-sd-method `20261108-103138-fetch-models-and-gui-data-bd95f2`
+
+Download Qwen3-VL-8B-Instruct (ModelScope), two community EAGLE-3 drafters and the GUI-Odyssey annotations (hf-mirror) over parallel direct connections, each file verified against the pinned Hugging Face revision. [run](experiments/debug/agent-sd-method/20261108-103138-fetch-models-and-gui-data-bd95f2/run.json), [summary](experiments/debug/agent-sd-method/20261108-103138-fetch-models-and-gui-data-bd95f2/summary.json), [log](logs/data/debug/20261108-103138-fetch-models-and-gui-data-bd95f2.20261108-103138-7ebb26.launcher.log), [status](logs/data/debug/20261108-103138-fetch-models-and-gui-data-bd95f2.20261108-103138-7ebb26.status).
+
+### debug: agent-sd-method `20261108-104249-method-screen-select-47e6bc`
+
+Method screening (select variants, 24 tasks, late turns): drafter context policy and visual-history feature offset for HiViS on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/debug/agent-sd-method/20261108-104249-method-screen-select-47e6bc/run.json), [summary](experiments/debug/agent-sd-method/20261108-104249-method-screen-select-47e6bc/summary.json), [log](logs/profile/debug/20261108-104249-method-screen-select-47e6bc.20261108-104249-130963.launcher.log), [status](logs/profile/debug/20261108-104249-method-screen-select-47e6bc.20261108-104249-130963.status). State: failed (AR worker CUDA fault, 92 AR requests lost; drafter variants complete). Re-aggregated drafter comparison: [comparison-drafters.json](experiments/debug/agent-sd-method/20261108-104249-method-screen-select-47e6bc/results/comparison-drafters.json); retrieval gave no gain and is dropped.
+
+### smoke: agent-sd-method `20261108-112632-method-screen-qwen3vl-diag-d10142`
+
+Method screening (qwen3vl-diag variants, 2 tasks, late turns): drafter variants for Qwen3-VL-8B with EAGLE-3; target unchanged, outputs must equal AR. [run](experiments/smoke/agent-sd-method/20261108-112632-method-screen-qwen3vl-diag-d10142/run.json), [summary](experiments/smoke/agent-sd-method/20261108-112632-method-screen-qwen3vl-diag-d10142/summary.json), [log](logs/profile/smoke/20261108-112632-method-screen-qwen3vl-diag-d10142.20261108-112632-9d59d8.launcher.log), [status](logs/profile/smoke/20261108-112632-method-screen-qwen3vl-diag-d10142.20261108-112632-9d59d8.status).
+
+### smoke: agent-sd-method `20261108-114742-method-screen-qwen3vl-diag-c5da41`
+
+Method screening (qwen3vl-diag variants, 2 tasks, late turns): drafter variants for Qwen3-VL-8B with EAGLE-3; target unchanged, outputs must equal AR. [run](experiments/smoke/agent-sd-method/20261108-114742-method-screen-qwen3vl-diag-c5da41/run.json), [summary](experiments/smoke/agent-sd-method/20261108-114742-method-screen-qwen3vl-diag-c5da41/summary.json), [log](logs/profile/smoke/20261108-114742-method-screen-qwen3vl-diag-c5da41.20261108-114742-b7eaaa.launcher.log), [status](logs/profile/smoke/20261108-114742-method-screen-qwen3vl-diag-c5da41.20261108-114742-b7eaaa.status).
+
+### formal: agent-sd-method `20261108-123901-build-gui-odyssey-90e3f0`
+
+Build frozen long-horizon GUI-Odyssey requests: 60 evaluation and 12 disjoint calibration episodes with at least 30 steps, stratified by category; download only their screenshots. [run](experiments/formal/agent-sd-method/20261108-123901-build-gui-odyssey-90e3f0/run.json), [summary](experiments/formal/agent-sd-method/20261108-123901-build-gui-odyssey-90e3f0/summary.json), [log](logs/data/formal/20261108-123901-build-gui-odyssey-90e3f0.20261108-123901-af7f94.launcher.log), [status](logs/data/formal/20261108-123901-build-gui-odyssey-90e3f0.20261108-123901-af7f94.status).
+
+### formal: agent-sd-method `20261108-125608-rollout-qwen3vl-balrog-b8dd1f`
+
+Closed-loop qwen3vl trajectories on 60 balrog tasks (64 turns at most, BF16 AR, one GPU per lane); frozen afterwards as on-policy replay requests for the method experiments. [run](experiments/formal/agent-sd-method/20261108-125608-rollout-qwen3vl-balrog-b8dd1f/run.json), [summary](experiments/formal/agent-sd-method/20261108-125608-rollout-qwen3vl-balrog-b8dd1f/summary.json), [log](logs/data/formal/20261108-125608-rollout-qwen3vl-balrog-b8dd1f.20261108-125608-8d4f81.launcher.log), [status](logs/data/formal/20261108-125608-rollout-qwen3vl-balrog-b8dd1f.20261108-125608-8d4f81.status).
+
+### formal: agent-sd-method `20261108-125609-rollout-qwen3vl-sokoban-da0fca`
+
+Completed 2026-11-09 06:29: 60 of 60 episodes reach 64 turns; frozen to [sokoban-qwen3vl](data/sokoban-qwen3vl/20261108-125609-rollout-qwen3vl-sokoban-da0fca/manifest.json). Closed-loop qwen3vl trajectories on 60 sokoban tasks (64 turns at most, BF16 AR, one GPU per lane); frozen afterwards as on-policy replay requests for the method experiments. [run](experiments/formal/agent-sd-method/20261108-125609-rollout-qwen3vl-sokoban-da0fca/run.json), [summary](experiments/formal/agent-sd-method/20261108-125609-rollout-qwen3vl-sokoban-da0fca/summary.json), [log](logs/data/formal/20261108-125609-rollout-qwen3vl-sokoban-da0fca.20261108-125609-1b183d.launcher.log), [status](logs/data/formal/20261108-125609-rollout-qwen3vl-sokoban-da0fca.20261108-125609-1b183d.status).
+
+### smoke: agent-sd-method `20261108-142930-method-screen-msd-d48aac`
+
+Method screening (msd variants, 2 tasks, late turns): drafter variants for MSD on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/smoke/agent-sd-method/20261108-142930-method-screen-msd-d48aac/run.json), [summary](experiments/smoke/agent-sd-method/20261108-142930-method-screen-msd-d48aac/summary.json), [log](logs/profile/smoke/20261108-142930-method-screen-msd-d48aac.20261108-142930-e1db33.launcher.log), [status](logs/profile/smoke/20261108-142930-method-screen-msd-d48aac.20261108-142930-e1db33.status).
+
+### smoke: agent-sd-method `20261108-145818-rollout-qwen25-crafter-7cc87e`
+
+Closed-loop qwen25 trajectories on 1 crafter tasks (64 turns at most, FP32 AR with cross-turn KV cache, two GPUs per lane, as for its earlier trajectories); frozen afterwards as on-policy replay requests for the method experiments. [run](experiments/smoke/agent-sd-method/20261108-145818-rollout-qwen25-crafter-7cc87e/run.json), [summary](experiments/smoke/agent-sd-method/20261108-145818-rollout-qwen25-crafter-7cc87e/summary.json), [log](logs/data/smoke/20261108-145818-rollout-qwen25-crafter-7cc87e.20261108-145818-fc95eb.launcher.log), [status](logs/data/smoke/20261108-145818-rollout-qwen25-crafter-7cc87e.20261108-145818-fc95eb.status).
+
+### formal: agent-sd-method `20261108-150752-rollout-qwen25-crafter-d0b9e7`
+
+Closed-loop qwen25 trajectories on 60 crafter tasks (64 turns at most, FP32 AR with cross-turn KV cache, two GPUs per lane, as for its earlier trajectories); frozen afterwards as on-policy replay requests for the method experiments. Completed: 57 of 60 episodes reach 64 turns, 3 end early on environment failure; frozen to [crafter-qwen25](data/crafter-qwen25/20261108-150752-rollout-qwen25-crafter-d0b9e7/manifest.json). [run](experiments/formal/agent-sd-method/20261108-150752-rollout-qwen25-crafter-d0b9e7/run.json), [summary](experiments/formal/agent-sd-method/20261108-150752-rollout-qwen25-crafter-d0b9e7/summary.json), [log](logs/data/formal/20261108-150752-rollout-qwen25-crafter-d0b9e7.20261108-150752-32504d.launcher.log), [status](logs/data/formal/20261108-150752-rollout-qwen25-crafter-d0b9e7.20261108-150752-32504d.status).
+
+### formal: agent-sd-method `20261108-214924-rollout-qwen3vl-crafter-d1327c`
+
+Closed-loop qwen3vl trajectories on 52 crafter tasks (64 turns at most, BF16 AR, one GPU per lane); frozen afterwards as on-policy replay requests for the method experiments. [run](experiments/formal/agent-sd-method/20261108-214924-rollout-qwen3vl-crafter-d1327c/run.json), [summary](experiments/formal/agent-sd-method/20261108-214924-rollout-qwen3vl-crafter-d1327c/summary.json), [log](logs/data/formal/20261108-214924-rollout-qwen3vl-crafter-d1327c.20261108-214924-602031.launcher.log), [status](logs/data/formal/20261108-214924-rollout-qwen3vl-crafter-d1327c.20261108-214924-602031.status).
+
+### smoke: agent-sd-method `20261108-233844-feature-offset-calibration-6e59c3`
+
+Calibrate the visual-history feature offset (1 held-out tasks per benchmark, turns spread over the trajectory): mean last-layer feature difference between full-history and past-images-removed requests at output positions, fitted as one direction per benchmark with a log(1 + past images) scale. [run](experiments/smoke/agent-sd-method/20261108-233844-feature-offset-calibration-6e59c3/run.json), [summary](experiments/smoke/agent-sd-method/20261108-233844-feature-offset-calibration-6e59c3/summary.json), [log](logs/profile/smoke/20261108-233844-feature-offset-calibration-6e59c3.20261108-233844-edf0c2.launcher.log), [status](logs/profile/smoke/20261108-233844-feature-offset-calibration-6e59c3.20261108-233844-edf0c2.status).
+
+### formal: agent-sd-method `20261108-234702-feature-offset-calibration-e09f50`
+
+Calibrate the visual-history feature offset (12 held-out tasks per benchmark, turns spread over the trajectory): mean last-layer feature difference between full-history and past-images-removed requests at output positions, fitted as one direction per benchmark with a log(1 + past images) scale. [run](experiments/formal/agent-sd-method/20261108-234702-feature-offset-calibration-e09f50/run.json), [summary](experiments/formal/agent-sd-method/20261108-234702-feature-offset-calibration-e09f50/summary.json), [log](logs/profile/formal/20261108-234702-feature-offset-calibration-e09f50.20261108-234702-d65931.launcher.log), [status](logs/profile/formal/20261108-234702-feature-offset-calibration-e09f50.20261108-234702-d65931.status).
+
+### formal: agent-sd-method `20261109-011735-feature-offset-calibration-efa445`
+
+Calibrate the visual-history feature offset (12 held-out tasks per benchmark, turns spread over the trajectory): mean last-layer feature difference between full-history and past-images-removed requests at output positions, fitted as one direction per benchmark with a log(1 + past images) scale. [run](experiments/formal/agent-sd-method/20261109-011735-feature-offset-calibration-efa445/run.json), [summary](experiments/formal/agent-sd-method/20261109-011735-feature-offset-calibration-efa445/summary.json), [log](logs/profile/formal/20261109-011735-feature-offset-calibration-efa445.20261109-011735-0832e5.launcher.log), [status](logs/profile/formal/20261109-011735-feature-offset-calibration-efa445.20261109-011735-0832e5.status).
+
+### smoke: agent-sd-method `20261109-011809-rectifier-rank64-2b752e`
+
+Failed (NaN bias: one-task benchmarks fell entirely into validation); fixed and rerun as cb6d6f. Train a rank-64 visual-history rectifier on calibration feature pairs (full history versus past images removed), split by task; compare explained shift energy with the constant-offset baseline. [run](experiments/smoke/agent-sd-method/20261109-011809-rectifier-rank64-2b752e/run.json), [summary](experiments/smoke/agent-sd-method/20261109-011809-rectifier-rank64-2b752e/summary.json), [log](logs/train/smoke/20261109-011809-rectifier-rank64-2b752e.20261109-011809-f6f51c.launcher.log), [status](logs/train/smoke/20261109-011809-rectifier-rank64-2b752e.20261109-011809-f6f51c.status).
+
+### smoke: agent-sd-method `20261109-011940-rectifier-rank64-cb6d6f`
+
+Train a rank-64 visual-history rectifier on calibration feature pairs (full history versus past images removed), split by task; compare explained shift energy with the constant-offset baseline. [run](experiments/smoke/agent-sd-method/20261109-011940-rectifier-rank64-cb6d6f/run.json), [summary](experiments/smoke/agent-sd-method/20261109-011940-rectifier-rank64-cb6d6f/summary.json), [log](logs/train/smoke/20261109-011940-rectifier-rank64-cb6d6f.20261109-011940-539eaf.launcher.log), [status](logs/train/smoke/20261109-011940-rectifier-rank64-cb6d6f.20261109-011940-539eaf.status).
+
+### formal: agent-sd-method `20261109-020600-rectifier-rank64-4a8041`
+
+Train a rank-64 visual-history rectifier on calibration feature pairs (full history versus past images removed), split by task; compare explained shift energy with the constant-offset baseline. [run](experiments/formal/agent-sd-method/20261109-020600-rectifier-rank64-4a8041/run.json), [summary](experiments/formal/agent-sd-method/20261109-020600-rectifier-rank64-4a8041/summary.json), [log](logs/train/formal/20261109-020600-rectifier-rank64-4a8041.20261109-020600-1a03c9.launcher.log), [status](logs/train/formal/20261109-020600-rectifier-rank64-4a8041.20261109-020600-1a03c9.status).
+
+### smoke: agent-sd-method `20261109-020600-method-screen-final-023d0b`
+
+Failed in prepare before launch: the merged rectifier stores its calibration list as a string, which the runner read as one path; fixed in run_method_screen.py and rerun as 20261109-020639-method-screen-final-533b37. No logs. [run](experiments/smoke/agent-sd-method/20261109-020600-method-screen-final-023d0b/run.json), [summary](experiments/smoke/agent-sd-method/20261109-020600-method-screen-final-023d0b/summary.json).
+
+### smoke: agent-sd-method `20261109-020639-method-screen-final-533b37`
+
+Method screening (final variants, 2 tasks, late turns): drafter variants for HiViS on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/smoke/agent-sd-method/20261109-020639-method-screen-final-533b37/run.json), [summary](experiments/smoke/agent-sd-method/20261109-020639-method-screen-final-533b37/summary.json), [log](logs/profile/smoke/20261109-020639-method-screen-final-533b37.20261109-020639-687626.launcher.log), [status](logs/profile/smoke/20261109-020639-method-screen-final-533b37.20261109-020639-687626.status).
+
+### smoke: agent-sd-method `20261109-030317-method-screen-msd-e8cf80`
+
+Failed on Crafter (requests exceed MSD max_context_tokens=32768); GUI-Odyssey passed; limit raised to 65535 for the agent MSD backend and rerun as 0533b9. Method screening (msd variants, 2 tasks, late turns): drafter variants for MSD on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/smoke/agent-sd-method/20261109-030317-method-screen-msd-e8cf80/run.json), [summary](experiments/smoke/agent-sd-method/20261109-030317-method-screen-msd-e8cf80/summary.json), [log](logs/profile/smoke/20261109-030317-method-screen-msd-e8cf80.20261109-030318-2431e5.launcher.log), [status](logs/profile/smoke/20261109-030317-method-screen-msd-e8cf80.20261109-030318-2431e5.status).
+
+### smoke: agent-sd-method `20261109-032235-method-screen-msd-0533b9`
+
+Method screening (msd variants, 2 tasks, late turns): drafter variants for MSD on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/smoke/agent-sd-method/20261109-032235-method-screen-msd-0533b9/run.json), [summary](experiments/smoke/agent-sd-method/20261109-032235-method-screen-msd-0533b9/summary.json), [log](logs/profile/smoke/20261109-032235-method-screen-msd-0533b9.20261109-032235-a1616f.launcher.log), [status](logs/profile/smoke/20261109-032235-method-screen-msd-0533b9.20261109-032235-a1616f.status).
+
+### formal: agent-sd-method `20261109-040321-method-screen-final-008813`
+
+**Interrupted by hand** after AR, HiViS, 2k window and most current-turn rows (749/1344, all lossless): the main table moved to whole-trajectory averages and late ablations stay on BALROG/Sokoban. Method screening (final variants, 48 tasks, late turns): drafter variants for HiViS on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/formal/agent-sd-method/20261109-040321-method-screen-final-008813/run.json), [summary](experiments/formal/agent-sd-method/20261109-040321-method-screen-final-008813/summary.json), [log](logs/profile/formal/20261109-040321-method-screen-final-008813.20261109-040321-390e0d.launcher.log), [status](logs/profile/formal/20261109-040321-method-screen-final-008813.20261109-040321-390e0d.status).
+
+### smoke: agent-sd-method `20261109-100407-feature-offset-calibration-qwen3vl-6556e2`
+
+Calibrate the visual-history feature offset (1 held-out tasks per benchmark, turns spread over the trajectory): mean EAGLE-3 drafter input feature difference between full-history and past-images-removed requests at output positions, fitted as one direction per benchmark with a log(1 + past images) scale. Model: Qwen3-VL-8B. [run](experiments/smoke/agent-sd-method/20261109-100407-feature-offset-calibration-qwen3vl-6556e2/run.json), [summary](experiments/smoke/agent-sd-method/20261109-100407-feature-offset-calibration-qwen3vl-6556e2/summary.json), [log](logs/profile/smoke/20261109-100407-feature-offset-calibration-qwen3vl-6556e2.20261109-100407-940e77.launcher.log), [status](logs/profile/smoke/20261109-100407-feature-offset-calibration-qwen3vl-6556e2.20261109-100407-940e77.status).
+
+### formal: agent-sd-method `20261109-101817-feature-offset-calibration-qwen3vl-7c137d`
+
+Calibrate the visual-history feature offset (12 held-out tasks per benchmark, turns spread over the trajectory): mean EAGLE-3 drafter input feature difference between full-history and past-images-removed requests at output positions, fitted as one direction per benchmark with a log(1 + past images) scale. Model: Qwen3-VL-8B. [run](experiments/formal/agent-sd-method/20261109-101817-feature-offset-calibration-qwen3vl-7c137d/run.json), [summary](experiments/formal/agent-sd-method/20261109-101817-feature-offset-calibration-qwen3vl-7c137d/summary.json), [log](logs/profile/formal/20261109-101817-feature-offset-calibration-qwen3vl-7c137d.20261109-101817-a22da5.launcher.log), [status](logs/profile/formal/20261109-101817-feature-offset-calibration-qwen3vl-7c137d.20261109-101817-a22da5.status).
+
+### smoke: agent-sd-method `20261109-101824-rectifier-rank64-6f4678`
+
+Failed (empty validation split with one task per benchmark); fixed and rerun as 8c3228. Train a rank-64 visual-history rectifier on calibration feature pairs (full history versus past images removed), split by task; compare explained shift energy with the constant-offset baseline. [run](experiments/smoke/agent-sd-method/20261109-101824-rectifier-rank64-6f4678/run.json), [summary](experiments/smoke/agent-sd-method/20261109-101824-rectifier-rank64-6f4678/summary.json), [log](logs/train/smoke/20261109-101824-rectifier-rank64-6f4678.20261109-101824-7c29a6.launcher.log), [status](logs/train/smoke/20261109-101824-rectifier-rank64-6f4678.20261109-101824-7c29a6.status).
+
+### smoke: agent-sd-method `20261109-101851-rectifier-rank64-8c3228`
+
+Train a rank-64 visual-history rectifier on calibration feature pairs (full history versus past images removed), split by task; compare explained shift energy with the constant-offset baseline. [run](experiments/smoke/agent-sd-method/20261109-101851-rectifier-rank64-8c3228/run.json), [summary](experiments/smoke/agent-sd-method/20261109-101851-rectifier-rank64-8c3228/summary.json), [log](logs/train/smoke/20261109-101851-rectifier-rank64-8c3228.20261109-101851-9eec4d.launcher.log), [status](logs/train/smoke/20261109-101851-rectifier-rank64-8c3228.20261109-101851-9eec4d.status).
+
+### formal: agent-sd-method `20261109-122549-rectifier-rank64-0f2e8b`
+
+Train a rank-64 visual-history rectifier on calibration feature pairs (full history versus past images removed), split by task; compare explained shift energy with the constant-offset baseline. [run](experiments/formal/agent-sd-method/20261109-122549-rectifier-rank64-0f2e8b/run.json), [summary](experiments/formal/agent-sd-method/20261109-122549-rectifier-rank64-0f2e8b/summary.json), [log](logs/train/formal/20261109-122549-rectifier-rank64-0f2e8b.20261109-122549-929775.launcher.log), [status](logs/train/formal/20261109-122549-rectifier-rank64-0f2e8b.20261109-122549-929775.status).
+
+### smoke: agent-sd-method `20261109-122738-method-screen-qwen3vl-method-ef2182`
+
+Interrupted by hand: Sokoban requests failed with KeyError game (manifest without game field); fixed and rerun as 697238. Method screening (qwen3vl-method variants, 4 tasks, late turns): drafter variants for Qwen3-VL-8B with EAGLE-3; target unchanged, outputs must equal AR. [run](experiments/smoke/agent-sd-method/20261109-122738-method-screen-qwen3vl-method-ef2182/run.json), [summary](experiments/smoke/agent-sd-method/20261109-122738-method-screen-qwen3vl-method-ef2182/summary.json), [log](logs/profile/smoke/20261109-122738-method-screen-qwen3vl-method-ef2182.20261109-122738-59f5d7.launcher.log), [status](logs/profile/smoke/20261109-122738-method-screen-qwen3vl-method-ef2182.20261109-122738-59f5d7.status).
+
+### debug: agent-sd-method `20261109-122750-rectifier-rank64-steps12000-971271`
+
+Train a rank-64 visual-history rectifier on calibration feature pairs (full history versus past images removed), split by task; compare explained shift energy with the constant-offset baseline. [run](experiments/debug/agent-sd-method/20261109-122750-rectifier-rank64-steps12000-971271/run.json), [summary](experiments/debug/agent-sd-method/20261109-122750-rectifier-rank64-steps12000-971271/summary.json), [log](logs/train/debug/20261109-122750-rectifier-rank64-steps12000-971271.20261109-122750-e56e12.launcher.log), [status](logs/train/debug/20261109-122750-rectifier-rank64-steps12000-971271.20261109-122750-e56e12.status).
+
+### debug: agent-sd-method `20261109-122751-rectifier-rank256-5c03e6`
+
+Train a rank-256 visual-history rectifier on calibration feature pairs (full history versus past images removed), split by task; compare explained shift energy with the constant-offset baseline. [run](experiments/debug/agent-sd-method/20261109-122751-rectifier-rank256-5c03e6/run.json), [summary](experiments/debug/agent-sd-method/20261109-122751-rectifier-rank256-5c03e6/summary.json), [log](logs/train/debug/20261109-122751-rectifier-rank256-5c03e6.20261109-122751-3f18d5.launcher.log), [status](logs/train/debug/20261109-122751-rectifier-rank256-5c03e6.20261109-122751-3f18d5.status).
+
+### debug: agent-sd-method `20261109-122752-rectifier-rank256-steps12000-b6f427`
+
+Train a rank-256 visual-history rectifier on calibration feature pairs (full history versus past images removed), split by task; compare explained shift energy with the constant-offset baseline. [run](experiments/debug/agent-sd-method/20261109-122752-rectifier-rank256-steps12000-b6f427/run.json), [summary](experiments/debug/agent-sd-method/20261109-122752-rectifier-rank256-steps12000-b6f427/summary.json), [log](logs/train/debug/20261109-122752-rectifier-rank256-steps12000-b6f427.20261109-122752-fed923.launcher.log), [status](logs/train/debug/20261109-122752-rectifier-rank256-steps12000-b6f427.20261109-122752-fed923.status).
+
+### debug: agent-sd-method `20261109-122754-rectifier-rank1024-steps12000-4740c9`
+
+Train a rank-1024 visual-history rectifier on calibration feature pairs (full history versus past images removed), split by task; compare explained shift energy with the constant-offset baseline. [run](experiments/debug/agent-sd-method/20261109-122754-rectifier-rank1024-steps12000-4740c9/run.json), [summary](experiments/debug/agent-sd-method/20261109-122754-rectifier-rank1024-steps12000-4740c9/summary.json), [log](logs/train/debug/20261109-122754-rectifier-rank1024-steps12000-4740c9.20261109-122754-4cc214.launcher.log), [status](logs/train/debug/20261109-122754-rectifier-rank1024-steps12000-4740c9.20261109-122754-4cc214.status).
+
+### smoke: agent-sd-method `20261109-124756-method-screen-qwen3vl-method-697238`
+
+Method screening (qwen3vl-method variants, 4 tasks, late turns): drafter variants for Qwen3-VL-8B with EAGLE-3; target unchanged, outputs must equal AR. [run](experiments/smoke/agent-sd-method/20261109-124756-method-screen-qwen3vl-method-697238/run.json), [summary](experiments/smoke/agent-sd-method/20261109-124756-method-screen-qwen3vl-method-697238/summary.json), [log](logs/profile/smoke/20261109-124756-method-screen-qwen3vl-method-697238.20261109-124756-a12414.launcher.log), [status](logs/profile/smoke/20261109-124756-method-screen-qwen3vl-method-697238.20261109-124756-a12414.status).
+
+### debug: agent-sd-method `20261109-134720-method-screen-qwen3vl-context-634f13`
+
+Method screening (qwen3vl-context variants, 16 tasks, late turns): drafter variants for Qwen3-VL-8B with EAGLE-3; target unchanged, outputs must equal AR. [run](experiments/debug/agent-sd-method/20261109-134720-method-screen-qwen3vl-context-634f13/run.json), [summary](experiments/debug/agent-sd-method/20261109-134720-method-screen-qwen3vl-context-634f13/summary.json), [log](logs/profile/debug/20261109-134720-method-screen-qwen3vl-context-634f13.20261109-134720-6e25eb.launcher.log), [status](logs/profile/debug/20261109-134720-method-screen-qwen3vl-context-634f13.20261109-134720-6e25eb.status).
+
+### debug: agent-sd-method `20261109-142454-method-screen-qwen3vl-drafters-9d585d`
+
+Method screening (qwen3vl-drafters variants, 12 tasks, early turns): drafter variants for Qwen3-VL-8B with EAGLE-3; target unchanged, outputs must equal AR. [run](experiments/debug/agent-sd-method/20261109-142454-method-screen-qwen3vl-drafters-9d585d/run.json), [summary](experiments/debug/agent-sd-method/20261109-142454-method-screen-qwen3vl-drafters-9d585d/summary.json), [log](logs/profile/debug/20261109-142454-method-screen-qwen3vl-drafters-9d585d.20261109-142454-791529.launcher.log), [status](logs/profile/debug/20261109-142454-method-screen-qwen3vl-drafters-9d585d.20261109-142454-791529.status).
+
+### debug: agent-sd-method `20261109-144139-method-screen-qwen3vl-drafters-9e55b3`
+
+Method screening (qwen3vl-drafters variants, 12 tasks, late turns): drafter variants for Qwen3-VL-8B with EAGLE-3; target unchanged, outputs must equal AR. [run](experiments/debug/agent-sd-method/20261109-144139-method-screen-qwen3vl-drafters-9e55b3/run.json), [summary](experiments/debug/agent-sd-method/20261109-144139-method-screen-qwen3vl-drafters-9e55b3/summary.json), [log](logs/profile/debug/20261109-144139-method-screen-qwen3vl-drafters-9e55b3.20261109-144139-33fff0.launcher.log), [status](logs/profile/debug/20261109-144139-method-screen-qwen3vl-drafters-9e55b3.20261109-144139-33fff0.status).
+
+### debug: agent-sd-method `20261109-151500-pld-offline-8cdf04`
+
+Exact CPU simulation of prompt-lookup decoding (PLD) on requests with a recorded AR output: accepted length, and timing bounds from the AR and HiViS rows of the same run. [run](experiments/debug/agent-sd-method/20261109-151500-pld-offline-8cdf04/run.json), [summary](experiments/debug/agent-sd-method/20261109-151500-pld-offline-8cdf04/summary.json), [log](logs/profile/debug/20261109-151500-pld-offline-8cdf04.20261109-151500-6b221d.launcher.log), [status](logs/profile/debug/20261109-151500-pld-offline-8cdf04.20261109-151500-6b221d.status).
+
+### debug: agent-sd-method `20261109-151511-pld-offline-3eeb48`
+
+Exact CPU simulation of prompt-lookup decoding (PLD) on requests with a recorded AR output: accepted length, and timing bounds from the AR and HiViS rows of the same run. [run](experiments/debug/agent-sd-method/20261109-151511-pld-offline-3eeb48/run.json), [summary](experiments/debug/agent-sd-method/20261109-151511-pld-offline-3eeb48/summary.json), [log](logs/profile/debug/20261109-151511-pld-offline-3eeb48.20261109-151511-ab5a56.launcher.log), [status](logs/profile/debug/20261109-151511-pld-offline-3eeb48.20261109-151511-ab5a56.status).
+
+### smoke: agent-sd-method `20261109-154513-method-screen-main-c60ca9`
+
+Method screening (main variants, 4 tasks, trajectory turns): drafter variants for HiViS and MSD on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/smoke/agent-sd-method/20261109-154513-method-screen-main-c60ca9/run.json), [summary](experiments/smoke/agent-sd-method/20261109-154513-method-screen-main-c60ca9/summary.json), [log](logs/profile/smoke/20261109-154513-method-screen-main-c60ca9.20261109-154513-fef679.launcher.log), [status](logs/profile/smoke/20261109-154513-method-screen-main-c60ca9.20261109-154513-fef679.status).
+
+### formal: agent-sd-method `20261109-161124-method-screen-main-13008f`
+
+Method screening (main variants, 48 tasks, trajectory turns): drafter variants for HiViS and MSD on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/formal/agent-sd-method/20261109-161124-method-screen-main-13008f/run.json), [summary](experiments/formal/agent-sd-method/20261109-161124-method-screen-main-13008f/summary.json), [log](logs/profile/formal/20261109-161124-method-screen-main-13008f.20261109-161124-000fc4.launcher.log), [status](logs/profile/formal/20261109-161124-method-screen-main-13008f.20261109-161124-000fc4.status).
+
+### smoke: agent-sd-method `20261109-163300-method-screen-q25-drafters-ecab2f`
+
+Method screening (q25-drafters variants, 2 tasks, late turns): drafter variants for EAGLE-3 next to HiViS on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/smoke/agent-sd-method/20261109-163300-method-screen-q25-drafters-ecab2f/run.json), [summary](experiments/smoke/agent-sd-method/20261109-163300-method-screen-q25-drafters-ecab2f/summary.json), [log](logs/profile/smoke/20261109-163300-method-screen-q25-drafters-ecab2f.20261109-163300-8354b2.launcher.log), [status](logs/profile/smoke/20261109-163300-method-screen-q25-drafters-ecab2f.20261109-163300-8354b2.status).
+
+### debug: agent-sd-method `20261109-165412-method-screen-q25-drafters-c38e0b`
+
+Method screening (q25-drafters variants, 16 tasks, late turns): drafter variants for EAGLE-3 next to HiViS on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/debug/agent-sd-method/20261109-165412-method-screen-q25-drafters-c38e0b/run.json), [summary](experiments/debug/agent-sd-method/20261109-165412-method-screen-q25-drafters-c38e0b/summary.json), [log](logs/profile/debug/20261109-165412-method-screen-q25-drafters-c38e0b.20261109-165412-f3bfe5.launcher.log), [status](logs/profile/debug/20261109-165412-method-screen-q25-drafters-c38e0b.20261109-165412-f3bfe5.status).
+
+### debug: agent-sd-method `20261109-172653-method-screen-qwen3vl-mnn-method-947c05`
+
+Method screening (qwen3vl-mnn-method variants, 12 tasks, late turns): drafter variants for Qwen3-VL-8B with EAGLE-3; target unchanged, outputs must equal AR. [run](experiments/debug/agent-sd-method/20261109-172653-method-screen-qwen3vl-mnn-method-947c05/run.json), [summary](experiments/debug/agent-sd-method/20261109-172653-method-screen-qwen3vl-mnn-method-947c05/summary.json), [log](logs/profile/debug/20261109-172653-method-screen-qwen3vl-mnn-method-947c05.20261109-172653-8ff56d.launcher.log), [status](logs/profile/debug/20261109-172653-method-screen-qwen3vl-mnn-method-947c05.20261109-172653-8ff56d.status).
+
+### smoke: agent-sd-method `20261109-192912-method-screen-q25-drafters-b349f2`
+
+Method screening (q25-drafters variants, 1 tasks, early turns): drafter variants for EAGLE-3 next to HiViS on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/smoke/agent-sd-method/20261109-192912-method-screen-q25-drafters-b349f2/run.json), [summary](experiments/smoke/agent-sd-method/20261109-192912-method-screen-q25-drafters-b349f2/summary.json), [log](logs/profile/smoke/20261109-192912-method-screen-q25-drafters-b349f2.20261109-192912-0c7082.launcher.log), [status](logs/profile/smoke/20261109-192912-method-screen-q25-drafters-b349f2.20261109-192912-0c7082.status).
+
+### formal: agent-sd-method `20261109-193345-method-screen-main-fee0a7`
+
+Method screening (main variants, 48 tasks, trajectory turns): drafter variants for HiViS and MSD on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/formal/agent-sd-method/20261109-193345-method-screen-main-fee0a7/run.json), [summary](experiments/formal/agent-sd-method/20261109-193345-method-screen-main-fee0a7/summary.json), [log](logs/profile/formal/20261109-193345-method-screen-main-fee0a7.20261109-193345-d3927e.launcher.log), [status](logs/profile/formal/20261109-193345-method-screen-main-fee0a7.20261109-193345-d3927e.status).
+
+### debug: agent-sd-method `20261109-193744-eagle3-reference-check-0023a6`
+
+Does MMSpec's own EAGLE-3 pipeline reach a normal accepted length with the Cloudriver Qwen2.5-VL checkpoint on MMSpec-style single-image prompts? Separates a checkpoint problem from a fault in our agent backend. [run](experiments/debug/agent-sd-method/20261109-193744-eagle3-reference-check-0023a6/run.json), [summary](experiments/debug/agent-sd-method/20261109-193744-eagle3-reference-check-0023a6/summary.json), [log](logs/profile/debug/20261109-193744-eagle3-reference-check-0023a6.20261109-193744-516b80.launcher.log), [status](logs/profile/debug/20261109-193744-eagle3-reference-check-0023a6.20261109-193744-516b80.status).
+
+### debug: agent-sd-method `20261109-193946-eagle3-reference-check-f9b3a9`
+
+Does MMSpec's own EAGLE-3 pipeline reach a normal accepted length with the Cloudriver Qwen2.5-VL checkpoint on MMSpec-style single-image prompts? Separates a checkpoint problem from a fault in our agent backend. [run](experiments/debug/agent-sd-method/20261109-193946-eagle3-reference-check-f9b3a9/run.json), [summary](experiments/debug/agent-sd-method/20261109-193946-eagle3-reference-check-f9b3a9/summary.json), [log](logs/profile/debug/20261109-193946-eagle3-reference-check-f9b3a9.20261109-193946-d7ddc9.launcher.log), [status](logs/profile/debug/20261109-193946-eagle3-reference-check-f9b3a9.20261109-193946-d7ddc9.status).
+
+### debug: agent-sd-method `20261110-125436-method-screen-final-c36b9c`
+
+**已中断（2026-11-10 13:52，239/672 行）**：用户决定以 OSWorld-Verified 回放替换 GUI-Odyssey，本诊断不再影响决策，GPU 让给 OSWorld 烟测；部分结果保留，状态文件中的 exit_code=0 是 launcher 在会话被终止后写入的，以 summary.json 为准。Method screening (final variants, 12 tasks, trajectory turns): drafter variants for HiViS on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/debug/agent-sd-method/20261110-125436-method-screen-final-c36b9c/run.json), [summary](experiments/debug/agent-sd-method/20261110-125436-method-screen-final-c36b9c/summary.json), [log](logs/profile/debug/20261110-125436-method-screen-final-c36b9c.20261110-125436-204271.launcher.log), [status](logs/profile/debug/20261110-125436-method-screen-final-c36b9c.20261110-125436-204271.status).
+
+### smoke: agent-sd-method `20261110-133453-build-osworld-e9034e`
+
+Select 4 evaluation and 0 calibration OSWorld-Verified trajectories (at least 45 recorded steps, first 50 used) and fetch their screenshots for offline replay. [run](experiments/smoke/agent-sd-method/20261110-133453-build-osworld-e9034e/run.json), [summary](experiments/smoke/agent-sd-method/20261110-133453-build-osworld-e9034e/summary.json), [log](logs/data/smoke/20261110-133453-build-osworld-e9034e.20261110-133453-8e3f2f.launcher.log), [status](logs/data/smoke/20261110-133453-build-osworld-e9034e.20261110-133453-8e3f2f.status).
+
+### smoke: agent-sd-method `20261110-135255-rollout-qwen25-osworld-a03594`
+
+Replayed (recorded OSWorld-Verified screenshots, own replies) qwen25 trajectories on 4 osworld tasks (64 turns at most, FP32 AR with cross-turn KV cache, two GPUs per lane, as for its earlier trajectories); frozen afterwards as on-policy replay requests for the method experiments. [run](experiments/smoke/agent-sd-method/20261110-135255-rollout-qwen25-osworld-a03594/run.json), [summary](experiments/smoke/agent-sd-method/20261110-135255-rollout-qwen25-osworld-a03594/summary.json), [log](logs/data/smoke/20261110-135255-rollout-qwen25-osworld-a03594.20261110-135255-c91f60.launcher.log), [status](logs/data/smoke/20261110-135255-rollout-qwen25-osworld-a03594.20261110-135255-c91f60.status).
+
+### formal: agent-sd-method `20261110-142325-trajectory-summary-24e76a`
+
+Whole-trajectory main table and per-turn curve across runs: 20261109-161124-method-screen-main-13008f, 20261109-193345-method-screen-main-fee0a7 [run](experiments/formal/agent-sd-method/20261110-142325-trajectory-summary-24e76a/run.json), [summary](experiments/formal/agent-sd-method/20261110-142325-trajectory-summary-24e76a/summary.json), [log](logs/eval/formal/20261110-142325-trajectory-summary-24e76a.20261110-142325-02e26e.launcher.log), [status](logs/eval/formal/20261110-142325-trajectory-summary-24e76a.20261110-142325-02e26e.status).
+
+### formal: agent-sd-method `20261110-142439-build-osworld-dfb607`
+
+Select 36 evaluation and 12 calibration OSWorld-Verified trajectories (at least 45 recorded steps, first 50 used) and fetch their screenshots for offline replay. [run](experiments/formal/agent-sd-method/20261110-142439-build-osworld-dfb607/run.json), [summary](experiments/formal/agent-sd-method/20261110-142439-build-osworld-dfb607/summary.json), [log](logs/data/formal/20261110-142439-build-osworld-dfb607.20261110-142439-4fbb1b.launcher.log), [status](logs/data/formal/20261110-142439-build-osworld-dfb607.20261110-142439-4fbb1b.status).
+
+### formal: agent-sd-method `20261110-153128-rollout-qwen25-osworld-cd4c2e`
+
+Replayed (recorded OSWorld-Verified screenshots, own replies) qwen25 trajectories on 36 osworld tasks (64 turns at most, FP32 AR with cross-turn KV cache, two GPUs per lane, as for its earlier trajectories); frozen afterwards as on-policy replay requests for the method experiments. [run](experiments/formal/agent-sd-method/20261110-153128-rollout-qwen25-osworld-cd4c2e/run.json), [summary](experiments/formal/agent-sd-method/20261110-153128-rollout-qwen25-osworld-cd4c2e/summary.json), [log](logs/data/formal/20261110-153128-rollout-qwen25-osworld-cd4c2e.20261110-153128-679124.launcher.log), [status](logs/data/formal/20261110-153128-rollout-qwen25-osworld-cd4c2e.20261110-153128-679124.status).
+
+### smoke: agent-sd-method `20261110-154049-method-screen-main-ce99f3`
+
+**ReTurn 两个变体共 64 行失败**：正式校正器 4a8041 没有 osworld 的分基准参数（后端 `benchmark_key` 不认识 osworld）；AR、HiViS、MSD 的 96 行完整且无损，HiViS 加速随轮次从 2.13× 降到 1.24×，满足“后期明显退化”的判定。适配校正器后由新的烟测补测。Method screening (main variants, 4 tasks, trajectory turns): drafter variants for HiViS and MSD on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/smoke/agent-sd-method/20261110-154049-method-screen-main-ce99f3/run.json), [summary](experiments/smoke/agent-sd-method/20261110-154049-method-screen-main-ce99f3/summary.json), [log](logs/profile/smoke/20261110-154049-method-screen-main-ce99f3.20261110-154049-55b05b.launcher.log), [status](logs/profile/smoke/20261110-154049-method-screen-main-ce99f3.20261110-154049-55b05b.status).
+
+### debug: agent-sd-method `20261110-175244-feature-offset-calibration-f9db38`
+
+Calibrate the visual-history feature offset (4 held-out tasks per benchmark, turns spread over the trajectory): mean last-layer feature difference between full-history and past-images-removed requests at output positions, fitted as one direction per benchmark with a log(1 + past images) scale. [run](experiments/debug/agent-sd-method/20261110-175244-feature-offset-calibration-f9db38/run.json), [summary](experiments/debug/agent-sd-method/20261110-175244-feature-offset-calibration-f9db38/summary.json), [log](logs/profile/debug/20261110-175244-feature-offset-calibration-f9db38.20261110-175244-0e42af.launcher.log), [status](logs/profile/debug/20261110-175244-feature-offset-calibration-f9db38.20261110-175244-0e42af.status).
+
+### debug: agent-sd-method `20261110-181544-rectifier-adapt-92c3a5`
+
+Adapt the formal rectifier to new benchmarks: shared low-rank map fixed, per-benchmark log-image scale and bias fitted by least squares on calibration pairs; base benchmarks unchanged. [run](experiments/debug/agent-sd-method/20261110-181544-rectifier-adapt-92c3a5/run.json), [summary](experiments/debug/agent-sd-method/20261110-181544-rectifier-adapt-92c3a5/summary.json), [log](logs/train/debug/20261110-181544-rectifier-adapt-92c3a5.20261110-181544-f68ac0.launcher.log), [status](logs/train/debug/20261110-181544-rectifier-adapt-92c3a5.20261110-181544-f68ac0.status).
+
+### smoke: agent-sd-method `20261110-181654-method-screen-rectifier-02f3ea`
+
+Method screening (rectifier variants, 4 tasks, trajectory turns): drafter variants for HiViS on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/smoke/agent-sd-method/20261110-181654-method-screen-rectifier-02f3ea/run.json), [summary](experiments/smoke/agent-sd-method/20261110-181654-method-screen-rectifier-02f3ea/summary.json), [log](logs/profile/smoke/20261110-181654-method-screen-rectifier-02f3ea.20261110-181654-304826.launcher.log), [status](logs/profile/smoke/20261110-181654-method-screen-rectifier-02f3ea.20261110-181654-304826.status).
+
+### smoke: agent-sd-method `20261111-015953-feature-offset-calibration-qwen3vl-mnn-ce7df7`
+
+Calibrate the visual-history feature offset (1 held-out tasks per benchmark, turns spread over the trajectory): mean EAGLE-3 drafter input feature (after the drafter fc) difference between full-history and past-images-removed requests at output positions, fitted as one direction per benchmark with a log(1 + past images) scale. Model: Qwen3-VL-8B, drafter mnn. [run](experiments/smoke/agent-sd-method/20261111-015953-feature-offset-calibration-qwen3vl-mnn-ce7df7/run.json), [summary](experiments/smoke/agent-sd-method/20261111-015953-feature-offset-calibration-qwen3vl-mnn-ce7df7/summary.json), [log](logs/profile/smoke/20261111-015953-feature-offset-calibration-qwen3vl-mnn-ce7df7.20261111-015953-f7a6fa.launcher.log), [status](logs/profile/smoke/20261111-015953-feature-offset-calibration-qwen3vl-mnn-ce7df7.20261111-015953-f7a6fa.status).
+
+### formal: agent-sd-method `20261111-020008-feature-offset-calibration-8cad5b`
+
+Calibrate the visual-history feature offset (12 held-out tasks per benchmark, turns spread over the trajectory): mean last-layer feature difference between full-history and past-images-removed requests at output positions, fitted as one direction per benchmark with a log(1 + past images) scale. [run](experiments/formal/agent-sd-method/20261111-020008-feature-offset-calibration-8cad5b/run.json), [summary](experiments/formal/agent-sd-method/20261111-020008-feature-offset-calibration-8cad5b/summary.json), [log](logs/profile/formal/20261111-020008-feature-offset-calibration-8cad5b.20261111-020008-fc8120.launcher.log), [status](logs/profile/formal/20261111-020008-feature-offset-calibration-8cad5b.20261111-020008-fc8120.status).
+
+### formal: agent-sd-method `20261111-020955-feature-offset-calibration-qwen3vl-mnn-f9cb39`
+
+Calibrate the visual-history feature offset (12 held-out tasks per benchmark, turns spread over the trajectory): mean EAGLE-3 drafter input feature (after the drafter fc) difference between full-history and past-images-removed requests at output positions, fitted as one direction per benchmark with a log(1 + past images) scale. Model: Qwen3-VL-8B, drafter mnn. [run](experiments/formal/agent-sd-method/20261111-020955-feature-offset-calibration-qwen3vl-mnn-f9cb39/run.json), [summary](experiments/formal/agent-sd-method/20261111-020955-feature-offset-calibration-qwen3vl-mnn-f9cb39/summary.json), [log](logs/profile/formal/20261111-020955-feature-offset-calibration-qwen3vl-mnn-f9cb39.20261111-020955-e46a7a.launcher.log), [status](logs/profile/formal/20261111-020955-feature-offset-calibration-qwen3vl-mnn-f9cb39.20261111-020955-e46a7a.status).
+
+### formal: agent-sd-method `20261111-030608-rectifier-adapt-68f179`
+
+Adapt the formal rectifier to new benchmarks: shared low-rank map fixed, per-benchmark log-image scale and bias fitted by least squares on calibration pairs; base benchmarks unchanged. [run](experiments/formal/agent-sd-method/20261111-030608-rectifier-adapt-68f179/run.json), [summary](experiments/formal/agent-sd-method/20261111-030608-rectifier-adapt-68f179/summary.json), [log](logs/train/formal/20261111-030608-rectifier-adapt-68f179.20261111-030608-15b62e.launcher.log), [status](logs/train/formal/20261111-030608-rectifier-adapt-68f179.20261111-030608-15b62e.status).
+
+### formal: agent-sd-method `20261111-035357-rectifier-rank64-7b2d8c`
+
+Train a rank-64 visual-history rectifier on calibration feature pairs (full history versus past images removed), split by task; compare explained shift energy with the constant-offset baseline. [run](experiments/formal/agent-sd-method/20261111-035357-rectifier-rank64-7b2d8c/run.json), [summary](experiments/formal/agent-sd-method/20261111-035357-rectifier-rank64-7b2d8c/summary.json), [log](logs/train/formal/20261111-035357-rectifier-rank64-7b2d8c.20261111-035357-8d8ec8.launcher.log), [status](logs/train/formal/20261111-035357-rectifier-rank64-7b2d8c.20261111-035357-8d8ec8.status).
+
+### debug: agent-sd-method `20261111-035558-method-screen-qwen3vl-mnn-method-f55f56`
+
+Method screening (qwen3vl-mnn-method variants, 12 tasks, late turns): drafter variants for Qwen3-VL-8B with EAGLE-3; target unchanged, outputs must equal AR. [run](experiments/debug/agent-sd-method/20261111-035558-method-screen-qwen3vl-mnn-method-f55f56/run.json), [summary](experiments/debug/agent-sd-method/20261111-035558-method-screen-qwen3vl-mnn-method-f55f56/summary.json), [log](logs/profile/debug/20261111-035558-method-screen-qwen3vl-mnn-method-f55f56.20261111-035558-b9b50b.launcher.log), [status](logs/profile/debug/20261111-035558-method-screen-qwen3vl-mnn-method-f55f56.20261111-035558-b9b50b.status).
+
+### formal: agent-sd-method `20261111-070013-method-screen-main-e563fa`
+
+Method screening (main variants, 23 tasks, trajectory turns): drafter variants for HiViS and MSD on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/formal/agent-sd-method/20261111-070013-method-screen-main-e563fa/run.json), [summary](experiments/formal/agent-sd-method/20261111-070013-method-screen-main-e563fa/summary.json), [log](logs/profile/formal/20261111-070013-method-screen-main-e563fa.20261111-070013-ef1183.launcher.log), [status](logs/profile/formal/20261111-070013-method-screen-main-e563fa.20261111-070013-ef1183.status).
+
+**2026-11-11 10:01 人工中止**：方法变体的草稿上下文是掩码而非裁剪（[问题解答](../docs/research/issue-diagnosis.md) 2.5 节），停止本运行。410/920 行完成，0 失败；状态文件的 exit_code=0 是挂断后写入的，不代表完成。ar、hivis、msd 行有效并被 35cc10 复用，recent2_rectifier 行作废、保留不删，见 summary.json 的 interruption 字段。
+
+### debug: agent-sd-method `20261111-092334-issue-diagnosis-33bef7`
+
+CPU diagnosis of the open issues in docs/research/progress-and-issues.md: drafting and verification cost by context length with projected speedups for a cropped drafter context, cropped-versus-masked equivalence, rectifier retraining on saved calibration pairs (OSWorld), and draft vocabulary coverage of the Qwen3-VL EAGLE-3 heads. [run](experiments/debug/agent-sd-method/20261111-092334-issue-diagnosis-33bef7/run.json), [summary](experiments/debug/agent-sd-method/20261111-092334-issue-diagnosis-33bef7/summary.json), [log](logs/profile/debug/20261111-092334-issue-diagnosis-33bef7.20261111-092334-5fe994.launcher.log), [status](logs/profile/debug/20261111-092334-issue-diagnosis-33bef7.20261111-092334-5fe994.status).
+
+结果（2026-11-11 09:27 完成，退出码 0，四项核对均已写出）：裁剪与掩码的草稿树相同，但这项核对的裁剪写法有错位缺陷，树相同是巧合，已在问题解答 2.5 节更正；结论与方案见 [问题解答](../docs/research/issue-diagnosis.md)，原始结果在 [results/](experiments/debug/agent-sd-method/20261111-092334-issue-diagnosis-33bef7/results/README.md)。
+
+### formal: agent-sd-method `20261111-100252-method-screen-main-baselines-35cc10`
+
+Method screening (main-baselines variants, 23 tasks, trajectory turns): drafter variants for HiViS and MSD on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/formal/agent-sd-method/20261111-100252-method-screen-main-baselines-35cc10/run.json), [summary](experiments/formal/agent-sd-method/20261111-100252-method-screen-main-baselines-35cc10/summary.json), [log](logs/profile/formal/20261111-100252-method-screen-main-baselines-35cc10.20261111-100252-cd1efd.launcher.log), [status](logs/profile/formal/20261111-100252-method-screen-main-baselines-35cc10.20261111-100252-cd1efd.status).
+
+用途：主表的三个基线（AR、原版 HiViS、原版 MSD）单独测完，供裁剪版主表复用；复用 e563fa 的 315 行（同请求、同 worker 配置、同执行代码、同 GPU 对），补测 237 行。
+
+结果（2026-11-11 12:34 完成，退出码 0，552/552，0 失败，HiViS 与 MSD 各 184 条与 AR 逐字一致）：OSWorld 整轨迹加权，HiViS 接受长度 2.74、解码加速 1.43×，MSD 2.01、1.13×；平均输入约 1.6 万 token。
+
+### smoke: agent-sd-method `20261111-101847-rectifier-headroom-qwen25-983da6`
+
+Rectifier headroom on qwen25: drafter teacher-forced top-1 with full history, with the rectifier, and with past images replaced by gray images, under the full and the recent-2-turn drafter context. No decoding. [run](experiments/smoke/agent-sd-method/20261111-101847-rectifier-headroom-qwen25-983da6/run.json), [summary](experiments/smoke/agent-sd-method/20261111-101847-rectifier-headroom-qwen25-983da6/summary.json), [log](logs/profile/smoke/20261111-101847-rectifier-headroom-qwen25-983da6.20261111-101847-06d8ce.launcher.log), [status](logs/profile/smoke/20261111-101847-rectifier-headroom-qwen25-983da6.20261111-101847-06d8ce.status).
+
+结果：失败（退出码 1），13/21 项后单卡 46 GB 显存不足，原因是上一次预填充的目标 KV 缓存未释放就开始下一次。已改为每次取特征后释放缓存、单卡时预填充分块 256，重跑为 36659f。
+
+### smoke: agent-sd-method `20261111-103300-rectifier-headroom-qwen25-36659f`
+
+Rectifier headroom on qwen25: drafter teacher-forced top-1 with full history, with the rectifier, and with past images replaced by gray images, under the full and the recent-2-turn drafter context. No decoding. [run](experiments/smoke/agent-sd-method/20261111-103300-rectifier-headroom-qwen25-36659f/run.json), [summary](experiments/smoke/agent-sd-method/20261111-103300-rectifier-headroom-qwen25-36659f/summary.json), [log](logs/profile/smoke/20261111-103300-rectifier-headroom-qwen25-36659f.20261111-103300-787f43.launcher.log), [status](logs/profile/smoke/20261111-103300-rectifier-headroom-qwen25-36659f.20261111-103300-787f43.status).
+
+结果：通过（退出码 0，21 项，每基准 1 个留出任务）。流程与输出正常；发现校正器提升可超过灰图条件，灰图差距不是其上限，debug 运行 fbdaf6（已于 11-11 清理删除）加入条件 B（去掉历史图像，即校正器的训练目标）。
+
+### debug: agent-sd-method `20261111-114546-rectifier-headroom-qwen25-521828`
+
+Rectifier headroom on qwen25: drafter teacher-forced top-1 with full history, with the rectifier, and with past images replaced by gray images, under the full and the recent-2-turn drafter context. No decoding. [run](experiments/debug/agent-sd-method/20261111-114546-rectifier-headroom-qwen25-521828/run.json), [summary](experiments/debug/agent-sd-method/20261111-114546-rectifier-headroom-qwen25-521828/summary.json), [log](logs/profile/debug/20261111-114546-rectifier-headroom-qwen25-521828.20261111-114546-701ce6.launcher.log), [status](logs/profile/debug/20261111-114546-rectifier-headroom-qwen25-521828.20261111-114546-701ce6.status).
+
+结果（2026-11-11 13:05 完成，退出码 0，63 项）：最近 2 轮上下文下校正器提升 OSWorld +0.8、BALROG +1.4、Sokoban +1.0、Crafter +1.6 个 top-1 点，按预定规则 OSWorld 关闭、游戏保留；灰图与真实图像差距均不到 1 点。详见[问题解答 3.5 节](../docs/research/issue-diagnosis.md)。
+
+### smoke: agent-sd-method `20261111-121740-method-screen-crop-check-6d0836`
+
+Method screening (crop-check variants, 2 tasks, trajectory turns): drafter variants for HiViS and MSD on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/smoke/agent-sd-method/20261111-121740-method-screen-crop-check-6d0836/run.json), [summary](experiments/smoke/agent-sd-method/20261111-121740-method-screen-crop-check-6d0836/summary.json), [log](logs/profile/smoke/20261111-121740-method-screen-crop-check-6d0836.20261111-121740-fd5b89.launcher.log), [status](logs/profile/smoke/20261111-121740-method-screen-crop-check-6d0836.20261111-121740-fd5b89.status).
+
+### debug: agent-sd-method `20261111-122641-method-screen-crop-check-6da7bb`
+
+Method screening (crop-check variants, 6 tasks, late turns): drafter variants for HiViS and MSD on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/debug/agent-sd-method/20261111-122641-method-screen-crop-check-6da7bb/run.json), [summary](experiments/debug/agent-sd-method/20261111-122641-method-screen-crop-check-6da7bb/summary.json), [log](logs/profile/debug/20261111-122641-method-screen-crop-check-6da7bb.20261111-122641-de6456.launcher.log), [status](logs/profile/debug/20261111-122641-method-screen-crop-check-6da7bb.20261111-122641-de6456.status).
+
+结果（2026-11-11 14:20 完成，退出码 0，120 行，0 失败）：通过。四个变体各 24 条与 AR 逐 token 一致；裁剪与掩码接受长度完全相同，每周期草稿耗时由 103–318 ms 降到 46–53 ms，HiViS 解码加速 BALROG 1.92× → 2.35×、Crafter 1.50× → 2.18×。详见[问题解答 2.5 节](../docs/research/issue-diagnosis.md)。
+
+### smoke: agent-sd-method `20261111-123542-rectifier-headroom-qwen3vl-35559a`
+
+Rectifier headroom on qwen3vl: drafter teacher-forced top-1 with full history, with the rectifier, and with past images replaced by gray images, under the full and the recent-2-turn drafter context. No decoding. [run](experiments/smoke/agent-sd-method/20261111-123542-rectifier-headroom-qwen3vl-35559a/run.json), [summary](experiments/smoke/agent-sd-method/20261111-123542-rectifier-headroom-qwen3vl-35559a/summary.json), [log](logs/profile/smoke/20261111-123542-rectifier-headroom-qwen3vl-35559a.20261111-123542-5b98d7.launcher.log), [status](logs/profile/smoke/20261111-123542-rectifier-headroom-qwen3vl-35559a.20261111-123542-5b98d7.status).
+
+### debug: agent-sd-method `20261111-125047-rectifier-headroom-qwen3vl-2a179e`
+
+Rectifier headroom on qwen3vl: drafter teacher-forced top-1 with full history, with the rectifier, and with past images replaced by gray images, under the full and the recent-2-turn drafter context. No decoding. [run](experiments/debug/agent-sd-method/20261111-125047-rectifier-headroom-qwen3vl-2a179e/run.json), [summary](experiments/debug/agent-sd-method/20261111-125047-rectifier-headroom-qwen3vl-2a179e/summary.json), [log](logs/profile/debug/20261111-125047-rectifier-headroom-qwen3vl-2a179e.20261111-125047-3f3cf4.launcher.log), [status](logs/profile/debug/20261111-125047-rectifier-headroom-qwen3vl-2a179e.20261111-125047-3f3cf4.status).
+
+结果（2026-11-11 13:32 完成，退出码 0，45 项）：最近 2 轮下校正器使 top-1 下降 BALROG 1.6、Sokoban 0.9、Crafter 2.0 点；去掉或替换历史图像也都降低 top-1，按预定规则三个基准均关闭校正器。详见[问题解答 3.6 节](../docs/research/issue-diagnosis.md)。
+
+### smoke: agent-sd-method `20261111-133248-method-screen-qwen3vl-crop-check-1664ff`
+
+Method screening (qwen3vl-crop-check variants, 3 tasks, late turns): drafter variants for Qwen3-VL-8B with EAGLE-3; target unchanged, outputs must equal AR. [run](experiments/smoke/agent-sd-method/20261111-133248-method-screen-qwen3vl-crop-check-1664ff/run.json), [summary](experiments/smoke/agent-sd-method/20261111-133248-method-screen-qwen3vl-crop-check-1664ff/summary.json), [log](logs/profile/smoke/20261111-133248-method-screen-qwen3vl-crop-check-1664ff.20261111-133248-85841a.launcher.log), [status](logs/profile/smoke/20261111-133248-method-screen-qwen3vl-crop-check-1664ff.20261111-133248-85841a.status).
+
+### debug: agent-sd-method `20261111-140150-method-screen-qwen3vl-crop-check-291796`
+
+Method screening (qwen3vl-crop-check variants, 6 tasks, late turns): drafter variants for Qwen3-VL-8B with EAGLE-3; target unchanged, outputs must equal AR. [run](experiments/debug/agent-sd-method/20261111-140150-method-screen-qwen3vl-crop-check-291796/run.json), [summary](experiments/debug/agent-sd-method/20261111-140150-method-screen-qwen3vl-crop-check-291796/summary.json), [log](logs/profile/debug/20261111-140150-method-screen-qwen3vl-crop-check-291796.20261111-140150-bb3e9b.launcher.log), [status](logs/profile/debug/20261111-140150-method-screen-qwen3vl-crop-check-291796.20261111-140150-bb3e9b.status).
+
+结果（2026-11-11 14:56 完成，退出码 0，72 行，0 失败）：通过。两个变体各 24 条无损，接受长度相同，草稿耗时 84–141 ms 降到 23–26 ms，Crafter 0.66× → 0.89×。详见[问题解答 2.5 节](../docs/research/issue-diagnosis.md)。
+
+### debug: agent-sd-method `20261111-163112-visual-gate-qwen25-873ea6`
+
+Visual signals for a per-request rectifier gate: attention mass of the target on the past images the cropped drafter does not see, and model-free visual statistics, against the measured rectifier gain. [run](experiments/debug/agent-sd-method/20261111-163112-visual-gate-qwen25-873ea6/run.json), [summary](experiments/debug/agent-sd-method/20261111-163112-visual-gate-qwen25-873ea6/summary.json), [log](logs/profile/debug/20261111-163112-visual-gate-qwen25-873ea6.20261111-163112-668acc.launcher.log), [status](logs/profile/debug/20261111-163112-visual-gate-qwen25-873ea6.20261111-163112-668acc.status).
+
+结果（2026-11-11 17:03 完成，退出码 0，63 项）：按预定规则不采用逐请求视觉开关。主信号（目标对被裁历史图像的注意力质量）与去图提升在 4 个基准上正相关 0.29–0.75，但留一基准定阈值时 BALROG 损失 1.25 点；逐项完美开关比常开也只多 0.1–0.7 点。详见[问题解答 3.7 节](../docs/research/issue-diagnosis.md)。
+
+### formal: agent-sd-method `20261111-170707-method-screen-main-crop-context-950eb4`
+
+状态：21:38 按用户要求暂停（新测 565/1198 行：recent2_crop 384、msd 135、ar 23、hivis 23），行保留可复用。
+
+Method screening (main-crop-context variants, 48 tasks, trajectory turns): drafter variants for HiViS and MSD on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/formal/agent-sd-method/20261111-170707-method-screen-main-crop-context-950eb4/run.json), [summary](experiments/formal/agent-sd-method/20261111-170707-method-screen-main-crop-context-950eb4/summary.json), [log](logs/profile/formal/20261111-170707-method-screen-main-crop-context-950eb4.20261111-170707-b0f612.launcher.log), [status](logs/profile/formal/20261111-170707-method-screen-main-crop-context-950eb4.20261111-170707-b0f612.status).
+
+运行中（GPU 2–3）：BALROG + Sokoban 的裁剪版“最近 2 轮”HiViS 与 MSD 行，1920 行中复用 fee0a7 的 722 行，新跑 1198 行；原版 MSD 因 `agent_draft.py` 改动需重测。--rectifier 只用于排除标定任务以选出相同任务。
+
+### formal: agent-sd-method `20261111-170721-method-screen-main-crop-context-baff33`
+
+状态：2026-11-11 20:41 手动中止（已新测 279/624 行：recent2_crop 192、msd 39、ar 24、hivis 24），为 ReTurn 后端 smoke 腾出 GPU 对 0；这些行由 Crafter 的 `main-return` 正式运行复用。状态文件里的 exit_code=0 只表示会话结束，以 summary.json 的 aborted 为准。
+
+Method screening (main-crop-context variants, 24 tasks, trajectory turns): drafter variants for HiViS and MSD on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/formal/agent-sd-method/20261111-170721-method-screen-main-crop-context-baff33/run.json), [summary](experiments/formal/agent-sd-method/20261111-170721-method-screen-main-crop-context-baff33/summary.json), [log](logs/profile/formal/20261111-170721-method-screen-main-crop-context-baff33.20261111-170721-8bbdef.launcher.log), [status](logs/profile/formal/20261111-170721-method-screen-main-crop-context-baff33.20261111-170721-8bbdef.status).
+
+运行中（GPU 0–1）：Crafter 的裁剪版“最近 2 轮”行，960 行中复用 13008f 的 336 行，新跑 624 行。两者结束后由 衔接脚本 在 GPU 0–3 启动 OSWorld 的同一变体集。
+
+### debug: agent-sd-method `20261111-171347-position-compaction-qwen25-4d82aa`
+
+结果（通过，采用 `all` 连续编号）：最近 2 轮下 top-1，原位置 → 连续编号 → 连续编号 + 旧校正器：OSWorld 90.6 → 92.4 → 92.9，BALROG 95.3 → 96.4 → 98.8，Sokoban 89.5 → 90.9 → 92.7，Crafter 88.6 → 91.5 → 93.3。完整上下文只合拢图像空洞就收回去图提升的大部分。原位置结果逐项复现 headroom 运行。见[问题解答 3.8 节](../docs/research/issue-diagnosis.md)。
+
+Visual position compaction: HiViS drafter top-1 with its rows renumbered to close the position gaps left by pruned past images and dropped turns, against original positions, with and without the rectifier. [run](experiments/debug/agent-sd-method/20261111-171347-position-compaction-qwen25-4d82aa/run.json), [summary](experiments/debug/agent-sd-method/20261111-171347-position-compaction-qwen25-4d82aa/summary.json), [log](logs/profile/debug/20261111-171347-position-compaction-qwen25-4d82aa.20261111-171347-e01892.launcher.log), [status](logs/profile/debug/20261111-171347-position-compaction-qwen25-4d82aa.20261111-171347-e01892.status).
+
+### smoke: agent-sd-method `20261111-175150-rectifier-data-qwen25-bc24bb`
+
+结果（失败，exit 1）：3 项数据已正确写出（每层四组注意力之和为 1），失败在最后写 extraction.json 时用相对路径调用 `relative_to`；已修复，由 73c5c2 重测。
+
+Training data for the visually conditioned rectifier: drafter rows of the recent-2 context with target features and the target attention on hidden past images, for every Qwen2.5 calibration request. [run](experiments/smoke/agent-sd-method/20261111-175150-rectifier-data-qwen25-bc24bb/run.json), [summary](experiments/smoke/agent-sd-method/20261111-175150-rectifier-data-qwen25-bc24bb/summary.json), [log](logs/data/smoke/20261111-175150-rectifier-data-qwen25-bc24bb.20261111-175150-479b8f.launcher.log), [status](logs/data/smoke/20261111-175150-rectifier-data-qwen25-bc24bb.20261111-175150-479b8f.status).
+
+### smoke: agent-sd-method `20261111-175624-rectifier-data-qwen25-73c5c2`
+
+结果（通过）：train、val 各 2 项（`--limit` 改为每个划分各取 N 项），extraction.json 正常写出。
+
+Training data for the visually conditioned rectifier: drafter rows of the recent-2 context with target features and the target attention on hidden past images, for every Qwen2.5 calibration request. [run](experiments/smoke/agent-sd-method/20261111-175624-rectifier-data-qwen25-73c5c2/run.json), [summary](experiments/smoke/agent-sd-method/20261111-175624-rectifier-data-qwen25-73c5c2/summary.json), [log](logs/data/smoke/20261111-175624-rectifier-data-qwen25-73c5c2.20261111-175624-ef1613.launcher.log), [status](logs/data/smoke/20261111-175624-rectifier-data-qwen25-73c5c2.20261111-175624-ef1613.status).
+
+### smoke: agent-sd-method `20261111-175726-visual-rectifier-qwen25-b8c908`
+
+结果（失败，exit 1）：后端给草稿 forward 包了只支持带缓存推理的分块预填充，训练时会拒绝调用；已改为调用草稿类自己的 forward，由 2761c2 重测。
+
+Train the visually conditioned rectifier through the frozen HiViS drafter (recent-2 context, compacted positions), with a constant-gate ablation, and compare with the uncorrected drafter and rectifier 68f179. [run](experiments/smoke/agent-sd-method/20261111-175726-visual-rectifier-qwen25-b8c908/run.json), [summary](experiments/smoke/agent-sd-method/20261111-175726-visual-rectifier-qwen25-b8c908/summary.json), [log](logs/train/smoke/20261111-175726-visual-rectifier-qwen25-b8c908.20261111-175726-56a121.launcher.log), [status](logs/train/smoke/20261111-175726-visual-rectifier-qwen25-b8c908.20261111-175726-56a121.status).
+
+### smoke: agent-sd-method `20261111-175816-visual-rectifier-qwen25-2761c2`
+
+结果（通过，只检查代码路径）：用 73c5c2 的 4 项数据训练 2 轮；视觉门控和常数门控两个变体都完成训练，验证、保存与判定流程正常。数据太少，数值不作结论。
+
+Train the visually conditioned rectifier through the frozen HiViS drafter (recent-2 context, compacted positions), with a constant-gate ablation, and compare with the uncorrected drafter and rectifier 68f179. [run](experiments/smoke/agent-sd-method/20261111-175816-visual-rectifier-qwen25-2761c2/run.json), [summary](experiments/smoke/agent-sd-method/20261111-175816-visual-rectifier-qwen25-2761c2/summary.json), [log](logs/train/smoke/20261111-175816-visual-rectifier-qwen25-2761c2.20261111-175816-47138e.launcher.log), [status](logs/train/smoke/20261111-175816-visual-rectifier-qwen25-2761c2.20261111-175816-47138e.status).
+
+### formal: agent-sd-method `20261111-175902-rectifier-data-qwen25-7708d9`
+
+结果（完成）：train 189 项（20631 个计分 token），val 63 项（6684 个），四个基准分别为 45/45/45/54 与 15/15/15/18；数据 9.6 GB，见 [extraction.json](experiments/formal/agent-sd-method/20261111-175902-rectifier-data-qwen25-7708d9/results/extraction.json)。
+
+Training data for the visually conditioned rectifier: drafter rows of the recent-2 context with target features and the target attention on hidden past images, for every Qwen2.5 calibration request. [run](experiments/formal/agent-sd-method/20261111-175902-rectifier-data-qwen25-7708d9/run.json), [summary](experiments/formal/agent-sd-method/20261111-175902-rectifier-data-qwen25-7708d9/summary.json), [log](logs/data/formal/20261111-175902-rectifier-data-qwen25-7708d9.20261111-175903-38f3c4.launcher.log), [status](logs/data/formal/20261111-175902-rectifier-data-qwen25-7708d9.20261111-175903-38f3c4.status).
+
+### formal: agent-sd-method `20261111-201513-visual-rectifier-qwen25-415752`
+
+结果（完成，采用 C3；不声称视觉条件起作用）：验证集 top-1 宏平均，不校正 92.81，旧校正器 68f179 94.42，视觉门控 98.65（第 3 轮），常数门控 98.72（第 9 轮）；最差基准 +3.6 点。正式方法用常数门控。见[问题解答 3.9 节](../docs/research/issue-diagnosis.md)。
+
+Train the visually conditioned rectifier through the frozen HiViS drafter (recent-2 context, compacted positions), with a constant-gate ablation, and compare with the uncorrected drafter and rectifier 68f179. [run](experiments/formal/agent-sd-method/20261111-201513-visual-rectifier-qwen25-415752/run.json), [summary](experiments/formal/agent-sd-method/20261111-201513-visual-rectifier-qwen25-415752/summary.json), [log](logs/train/formal/20261111-201513-visual-rectifier-qwen25-415752.20261111-201513-6a69ff.launcher.log), [status](logs/train/formal/20261111-201513-visual-rectifier-qwen25-415752.20261111-201513-6a69ff.status).
+
+### smoke: agent-sd-method `20261111-204300-method-screen-return-check-7cd941`
+
+结果（通过）：56/56 个响应，6 个方法变体共 48 次对比全部与 AR 逐 token 一致。在线注意力信号合理。MSD 加压缩后接受长度下降（BALROG 2.47 → 1.86，Sokoban 3.00 → 1.55），正式运行中 MSD 只用裁剪。单任务结果不作为方法结论。**更正（21:50）**：MSD 压缩的下降来自后端 bug（后续周期的树行位置未减去裁掉的行数），已修复并加测试；该 MSD 结论作废，由 debug `024a2a` 重测。
+
+Method screening (return-check variants, 2 tasks, late turns): drafter variants for HiViS and MSD on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/smoke/agent-sd-method/20261111-204300-method-screen-return-check-7cd941/run.json), [summary](experiments/smoke/agent-sd-method/20261111-204300-method-screen-return-check-7cd941/summary.json), [log](logs/profile/smoke/20261111-204300-method-screen-return-check-7cd941.20261111-204300-0bcfad.launcher.log), [status](logs/profile/smoke/20261111-204300-method-screen-return-check-7cd941.20261111-204300-0bcfad.status).
+
+### formal: agent-sd-method `20261111-212527-method-screen-main-return-8eb581`
+
+状态：21:37 手动中止（新测 15 行 return_compact）：用户改定方法用视觉门控，随后按用户要求暂停全部实验；行保留可复用。
+
+Method screening (main-return variants, 24 tasks, trajectory turns): drafter variants for HiViS and MSD on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/formal/agent-sd-method/20261111-212527-method-screen-main-return-8eb581/run.json), [summary](experiments/formal/agent-sd-method/20261111-212527-method-screen-main-return-8eb581/summary.json), [log](logs/profile/formal/20261111-212527-method-screen-main-return-8eb581.20261111-212527-9ac173.launcher.log), [status](logs/profile/formal/20261111-212527-method-screen-main-return-8eb581.20261111-212527-9ac173.status).
+
+### debug: agent-sd-method `20261111-215641-position-compaction-qwen3vl-d27f14`
+
+结果（完成，通过）：recent2 下 drafter top-1，compact 对 orig：BALROG 96.62→96.89（+0.27），Sokoban 88.13→89.99（+1.85），Crafter 89.04→95.79（+6.75）；orig 逐条复现 headroom 2a179e。按规则进入解码检查 `7eb1e9`。
+
+Position compaction (ReTurn C2) on the Qwen3-VL taobao-mnn EAGLE-3 head: teacher-forced drafter top-1 under the recent-2-turn crop with original, compacted and flat positions. No decoding. [run](experiments/debug/agent-sd-method/20261111-215641-position-compaction-qwen3vl-d27f14/run.json), [summary](experiments/debug/agent-sd-method/20261111-215641-position-compaction-qwen3vl-d27f14/summary.json), [log](logs/profile/debug/20261111-215641-position-compaction-qwen3vl-d27f14.20261111-215641-f55e1c.launcher.log), [status](logs/profile/debug/20261111-215641-position-compaction-qwen3vl-d27f14.20261111-215641-f55e1c.status).
+
+### debug: agent-sd-method `20261111-215642-method-screen-msd-compact-check-024a2a`
+
+状态：运行中。修复树行位置后重测 MSD 的 C2（msd_return 对 msd_recent2_crop，筛选任务），判定规则见 run.json。
+
+Method screening (msd-compact-check variants, 9 tasks, trajectory turns): drafter variants for MSD on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/debug/agent-sd-method/20261111-215642-method-screen-msd-compact-check-024a2a/run.json), [summary](experiments/debug/agent-sd-method/20261111-215642-method-screen-msd-compact-check-024a2a/summary.json), [log](logs/profile/debug/20261111-215642-method-screen-msd-compact-check-024a2a.20261111-215642-3a96d5.launcher.log), [status](logs/profile/debug/20261111-215642-method-screen-msd-compact-check-024a2a.20261111-215642-3a96d5.status).
+
+### debug: agent-sd-method `20261111-221155-method-screen-qwen3vl-compact-check-7eb1e9`
+
+状态：运行中。Qwen3-VL taobao-mnn 头的 C2 解码检查（eagle3_mnn_return 对 eagle3_mnn_recent2_crop，筛选任务），判定规则见 run.json。
+
+Method screening (qwen3vl-compact-check variants, 9 tasks, trajectory turns): drafter variants for Qwen3-VL-8B with EAGLE-3; target unchanged, outputs must equal AR. [run](experiments/debug/agent-sd-method/20261111-221155-method-screen-qwen3vl-compact-check-7eb1e9/run.json), [summary](experiments/debug/agent-sd-method/20261111-221155-method-screen-qwen3vl-compact-check-7eb1e9/summary.json), [log](logs/profile/debug/20261111-221155-method-screen-qwen3vl-compact-check-7eb1e9.20261111-221155-679f4f.launcher.log), [status](logs/profile/debug/20261111-221155-method-screen-qwen3vl-compact-check-7eb1e9.20261111-221155-679f4f.status).
+
+### smoke: agent-sd-method `20261111-221955-rectifier-data-msd-bfbacd`
+
+结果（失败，exit 1，14 秒）：MSD 后端默认把目标模型切到两张 GPU，而本次只给了 GPU 4，加载时报 “Paired Qwen requires exactly two explicitly visible GPUs”。已按 HiViS 抽取的做法给 `rectifier_drafters.MsdProbe` 加单卡模式（不切层、预填充分块 256），重跑为 5bee59。
+
+Training data for the visually conditioned rectifier (msd drafter): drafter rows of the recent-2 context with target features and the target attention on hidden past images, for every qwen25 calibration request. [run](experiments/smoke/agent-sd-method/20261111-221955-rectifier-data-msd-bfbacd/run.json), [summary](experiments/smoke/agent-sd-method/20261111-221955-rectifier-data-msd-bfbacd/summary.json), [log](logs/data/smoke/20261111-221955-rectifier-data-msd-bfbacd.20261111-221955-aeecf0.launcher.log), [status](logs/data/smoke/20261111-221955-rectifier-data-msd-bfbacd.20261111-221955-aeecf0.status).
+
+### smoke: agent-sd-method `20261111-222057-rectifier-data-msd-5bee59`
+
+结果（通过）：4 项（BALROG 2 个任务各 2 轮，train 2、val 2）全部抽出，每项保留约 850 行、计分 35 个生成 token；原位置与压缩位置都已保存，注意力信号量级与 HiViS 一致（被裁图像约 0.003，被裁文字约 0.2）。数据在 `outputs/data/rectifier-train/msd-recent2/20261111-222057-rectifier-data-msd-5bee59`。
+
+Training data for the visually conditioned rectifier (msd drafter): drafter rows of the recent-2 context with target features and the target attention on hidden past images, for every qwen25 calibration request. [run](experiments/smoke/agent-sd-method/20261111-222057-rectifier-data-msd-5bee59/run.json), [summary](experiments/smoke/agent-sd-method/20261111-222057-rectifier-data-msd-5bee59/summary.json), [log](logs/data/smoke/20261111-222057-rectifier-data-msd-5bee59.20261111-222057-4d5073.launcher.log), [status](logs/data/smoke/20261111-222057-rectifier-data-msd-5bee59.20261111-222057-4d5073.status).
+
+### smoke: agent-sd-method `20261111-222237-visual-rectifier-msd-40c0d6`
+
+结果（通过）：在 5bee59 的 4 项上训练 2 轮，代码路径正常（冻结 MSD 草稿反传、旧校正器 68f179 对照、保存 visual 状态）。验证只有 70 个 token（不校正 95.7、旧校正器 98.6、视觉门控 100），只检查流程，不作结论。
+
+Train the visually conditioned rectifier through the frozen msd drafter (recent-2 context, compact positions), visual variant only, and compare with the uncorrected drafter and the earlier rectifier. [run](experiments/smoke/agent-sd-method/20261111-222237-visual-rectifier-msd-40c0d6/run.json), [summary](experiments/smoke/agent-sd-method/20261111-222237-visual-rectifier-msd-40c0d6/summary.json), [log](logs/train/smoke/20261111-222237-visual-rectifier-msd-40c0d6.20261111-222237-d48062.launcher.log), [status](logs/train/smoke/20261111-222237-visual-rectifier-msd-40c0d6.20261111-222237-d48062.status).
+
+### formal: agent-sd-method `20261111-222342-rectifier-data-msd-2f9a47`
+
+Training data for the visually conditioned rectifier (msd drafter): drafter rows of the recent-2 context with target features and the target attention on hidden past images, for every qwen25 calibration request. [run](experiments/formal/agent-sd-method/20261111-222342-rectifier-data-msd-2f9a47/run.json), [summary](experiments/formal/agent-sd-method/20261111-222342-rectifier-data-msd-2f9a47/summary.json), [log](logs/data/formal/20261111-222342-rectifier-data-msd-2f9a47.20261111-222342-a9910a.launcher.log), [status](logs/data/formal/20261111-222342-rectifier-data-msd-2f9a47.20261111-222342-a9910a.status).
+
+### debug: paper-build `20261111-223107-paper-draft-preview-02dcd9`
+
+Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261111-223107-paper-draft-preview-02dcd9/run.json), [summary](experiments/debug/paper-build/20261111-223107-paper-draft-preview-02dcd9/summary.json), [PDF](experiments/debug/paper-build/20261111-223107-paper-draft-preview-02dcd9/results/draft-preview.pdf), [log](logs/other/debug/20261111-223107-paper-draft-preview-02dcd9.20261111-223107-c4d2ba.launcher.log), [status](logs/other/debug/20261111-223107-paper-draft-preview-02dcd9.20261111-223107-c4d2ba.status).

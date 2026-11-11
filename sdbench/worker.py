@@ -25,6 +25,42 @@ def build_backend(config):
     if name == "qwen-hivis-long":
         from .backends.hivis import HivisBackend
         return HivisBackend(config)
+    if name == "qwen-agent-draft":
+        from .backends.agent_draft import AgentDraftBackend
+        return AgentDraftBackend(config)
+    if name == "qwen-agent-rectifier":
+        from .backends.agent_rectifier import AgentRectifierBackend
+        return AgentRectifierBackend(config)
+    if name == "qwen-agent-select":
+        from .backends.agent_select import AgentSelectBackend
+        return AgentSelectBackend(config)
+    if name == "qwen-agent-rectifier-crop":
+        from .backends.agent_crop import AgentRectifierCropBackend
+        return AgentRectifierCropBackend(config)
+    if name == "qwen-agent-msd-crop":
+        from .backends.agent_crop import AgentMsdCropBackend
+        return AgentMsdCropBackend(config)
+    if name == "qwen-agent-return":
+        from .backends.agent_return import AgentReturnBackend
+        return AgentReturnBackend(config)
+    if name == "qwen-agent-msd-return":
+        from .backends.agent_return import AgentMsdReturnBackend
+        return AgentMsdReturnBackend(config)
+    if name == "qwen-agent-msd":
+        from .backends.agent_msd import AgentMsdBackend
+        return AgentMsdBackend(config)
+    if name == "qwen-agent-eagle3":
+        from .backends.agent_baselines import AgentEagle3Backend
+        return AgentEagle3Backend(config)
+    if name == "qwen-agent-pld":
+        from .backends.agent_baselines import AgentPldBackend
+        return AgentPldBackend(config)
+    if name == "qwen3vl-eagle3":
+        from .backends.qwen3vl_eagle3 import Qwen3VLEagle3Backend
+        return Qwen3VLEagle3Backend(config)
+    if name == "qwen3vl-eagle3-return":
+        from .backends.qwen3vl_return import Qwen3VLReturnBackend
+        return Qwen3VLReturnBackend(config)
     if name in {"qwen-msd", "qwen-msd-native"}:
         from .backends.msd import MsdBackend
         return MsdBackend(config)
