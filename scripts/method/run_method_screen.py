@@ -31,13 +31,11 @@ from sdbench.client import StreamWorkerClient, WorkerError, WorkerResponseError
 
 SCREEN_TASKS = 12  # tasks per benchmark used for screening and tuning
 MAX_RESTARTS = 2  # worker restarts per variant and lane after a CUDA fault
-HIVIS, AGENT, RECTIFY, SELECT = 'qwen-hivis-long', 'qwen-agent-draft', 'qwen-agent-rectifier', 'qwen-agent-select'
+HIVIS, AGENT, RECTIFY = 'qwen-hivis-long', 'qwen-agent-draft', 'qwen-agent-rectifier'
 QWEN3VL, AGENT_MSD = 'qwen3vl-eagle3', 'qwen-agent-msd'
 QWEN3VL_RETURN = 'qwen3vl-eagle3-return'  # EAGLE-3 on Qwen3-VL with crop + position compaction (qwen3vl_return.py)
 RECTIFY_CROP, MSD_CROP = 'qwen-agent-rectifier-crop', 'qwen-agent-msd-crop'  # turn-aware context by cropping (agent_crop.py)
 RETURN, MSD_RETURN = 'qwen-agent-return', 'qwen-agent-msd-return'  # crop + position compaction (+ visual rectifier), agent_return.py
-AGENT_EAGLE3, AGENT_PLD = 'qwen-agent-eagle3', 'qwen-agent-pld'  # sdbench/backends/agent_baselines.py
-EAGLE3_Q25_DRAFT = dict(draft_path=str(ROOT / 'models/EAGLE3-Qwen2.5-VL-7B-Cloudriver'), draft_revision='b65f7a353e3c9e524bb5a0803ac087256a21b9bf')
 # MSD on Qwen2.5-VL: same target code and settings as the HiViS workers, the MSD drafter and its declared
 # 32768-position limit (late BALROG/Sokoban requests stay below 21k tokens).
 MSD_DRAFT = dict(draft_path=str(ROOT / 'models/MSD-Qwen2.5-VL-7B-Instruct'), draft_revision='20715f9fee2a1b309b1a0a949ca71b530631fbc2',
@@ -58,10 +56,7 @@ _Q25 = ['sdbench/backends/qwen.py', 'sdbench/backends/msd.py', 'sdbench/backends
 EXEC_FILES = {
     HIVIS: _Q25, AGENT: _Q25 + ['sdbench/backends/agent_draft.py'],
     RECTIFY: _Q25 + ['sdbench/backends/agent_draft.py', 'sdbench/backends/agent_rectifier.py'],
-    SELECT: _Q25 + ['sdbench/backends/agent_draft.py', 'sdbench/backends/agent_rectifier.py', 'sdbench/backends/agent_select.py'],
     AGENT_MSD: _Q25 + ['sdbench/backends/agent_draft.py', 'sdbench/backends/agent_msd.py'],
-    AGENT_EAGLE3: _Q25 + ['sdbench/backends/agent_draft.py', 'sdbench/backends/agent_msd.py', 'sdbench/backends/agent_baselines.py'],
-    AGENT_PLD: _Q25 + ['sdbench/backends/agent_draft.py', 'sdbench/backends/agent_msd.py', 'sdbench/backends/agent_baselines.py'],
     RECTIFY_CROP: _Q25 + ['sdbench/backends/agent_draft.py', 'sdbench/backends/agent_rectifier.py', 'sdbench/backends/agent_msd.py',
                          'sdbench/backends/agent_crop.py'],
     MSD_CROP: _Q25 + ['sdbench/backends/agent_draft.py', 'sdbench/backends/agent_rectifier.py', 'sdbench/backends/agent_msd.py',
@@ -278,11 +273,6 @@ def variant_sets(offsets, rectifier=None, visual_rectifier=None):
             'eagle3': ('eagle3', QWEN3VL, {}),
             'eagle3_mnn': ('eagle3', QWEN3VL, MNN),
         },
-        'q25-drafters': {  # debug: whether EAGLE-3 is worth keeping next to HiViS and MSD (PLD dropped 2026-11-09, see docs)
-            'ar': ('ar', HIVIS, {}),
-            'hivis': ('hivis', HIVIS, {}),
-            'eagle3': ('eagle3', AGENT_EAGLE3, {}),
-        },
         'msd-main': {  # formal: MSD and the full method only (component ablations are run on HiViS)
             'ar': ('ar', HIVIS, {}),
             'msd': ('msd', AGENT_MSD, {}),
@@ -339,15 +329,6 @@ def variant_sets(offsets, rectifier=None, visual_rectifier=None):
             'msd_recent2': ('msd', AGENT_MSD, recent2),
             'msd_rectifier': ('msd', AGENT_MSD, {'draft_feature_rectifier': {'path': str(rectifier), 'scope': 'generated'}}),
             'msd_recent2_rectifier': ('msd', AGENT_MSD, dict(recent2, draft_feature_rectifier={'path': str(rectifier), 'scope': 'generated'})),
-        },
-        'select': {
-            'ar': ('ar', HIVIS, {}),
-            'hivis': ('hivis', HIVIS, {}),
-            'recent2_rectifier': ('hivis', RECTIFY, dict(recent2, draft_feature_rectifier={'path': str(rectifier), 'scope': 'generated'})),
-            'visual1_rectifier': ('hivis', SELECT, {'draft_turn_select': {'recent': 2, 'retrieve': 'visual', 'count': 1},
-                                                   'draft_feature_rectifier': {'path': str(rectifier), 'scope': 'generated'}}),
-            'text1_rectifier': ('hivis', SELECT, {'draft_turn_select': {'recent': 2, 'retrieve': 'text', 'count': 1},
-                                                 'draft_feature_rectifier': {'path': str(rectifier), 'scope': 'generated'}}),
         },
         'final': {
             'ar': ('ar', HIVIS, {}),
@@ -599,7 +580,7 @@ def prepare(run_type, variant_set, n_tasks, offsets, max_pairs, rectifier=None, 
     variants = variant_sets(offsets, rectifier, visual_rectifier)[variant_set]
     if variant_set in ('return-check', 'main-return') and visual_rectifier is None:
         raise ValueError('--visual-rectifier is required for the ReTurn variant sets')
-    if variant_set in ('rectifier', 'final', 'select', 'msd', 'msd-main', 'main', 'main-crop', 'main-return', 'qwen3vl-method', 'qwen3vl-mnn-method', 'qwen3vl-mnn-main') and rectifier is None:
+    if variant_set in ('rectifier', 'final', 'msd', 'msd-main', 'main', 'main-crop', 'main-return', 'qwen3vl-method', 'qwen3vl-mnn-method', 'qwen3vl-mnn-main') and rectifier is None:
         raise ValueError('--rectifier is required for the rectifier variant set')
     out, run = archive(run_type, f'method-screen-{variant_set}', 'profile')
     directory(out / 'workers', '# workers\n\nOne worker config per variant: experiment-two AR/HiViS settings plus the variant options.')
@@ -658,8 +639,8 @@ def prepare(run_type, variant_set, n_tasks, offsets, max_pairs, rectifier=None, 
     for variant, (method, backend, extra) in variants.items():
         if backend in (QWEN3VL, QWEN3VL_RETURN):
             config = dict(QWEN3VL_WORKER, backend=backend, method=method)
-        elif backend in (AGENT_MSD, MSD_CROP, MSD_RETURN, AGENT_EAGLE3, AGENT_PLD):
-            draft = {AGENT_MSD: MSD_DRAFT, MSD_CROP: MSD_DRAFT, MSD_RETURN: MSD_DRAFT, AGENT_EAGLE3: EAGLE3_Q25_DRAFT, AGENT_PLD: dict(draft_path=None, draft_revision=None)}[backend]
+        elif backend in (AGENT_MSD, MSD_CROP, MSD_RETURN):
+            draft = MSD_DRAFT
             config = dict({k: v for k, v in base['workers']['hivis'].items() if k != 'visual_probe_interval'},
                           **draft, backend=backend, method=method)
         else:
@@ -679,7 +660,6 @@ def prepare(run_type, variant_set, n_tasks, offsets, max_pairs, rectifier=None, 
                                untracked=untracked, note='Exact source of every used file is pinned by source_hashes.')
     target = 'Qwen3-VL-8B with EAGLE-3' if variant_set.startswith('qwen3vl') else \
         ('MSD on Qwen2.5-VL-7B' if variant_set in ('msd', 'msd-main') else
-         'EAGLE-3 next to HiViS on Qwen2.5-VL-7B' if variant_set == 'q25-drafters' else
          'MSD on Qwen2.5-VL-7B' if variant_set == 'msd-compact-check' else
          'HiViS and MSD on Qwen2.5-VL-7B' if variant_set in ('main', 'main-baselines', 'main-crop', 'main-crop-context', 'crop-check', 'return-check', 'main-return') else 'HiViS on Qwen2.5-VL-7B')
     run['phase'] = phase
@@ -731,7 +711,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['prepare', 'execute'])
     parser.add_argument('--run-type', choices=['smoke', 'debug', 'formal'], default='debug')
-    parser.add_argument('--variants', choices=['offset', 'rectifier', 'final', 'select', 'msd', 'qwen3vl', 'qwen3vl-method', 'qwen3vl-diag', 'qwen3vl-context', 'qwen3vl-drafters', 'q25-drafters', 'msd-main', 'main', 'main-baselines', 'main-crop', 'main-crop-context', 'crop-check', 'qwen3vl-crop-check', 'qwen3vl-mnn-method', 'qwen3vl-mnn-main', 'return-check', 'main-return', 'msd-compact-check', 'qwen3vl-compact-check'], default='offset')
+    parser.add_argument('--variants', choices=['offset', 'rectifier', 'final', 'msd', 'qwen3vl', 'qwen3vl-method', 'qwen3vl-diag', 'qwen3vl-context', 'qwen3vl-drafters', 'msd-main', 'main', 'main-baselines', 'main-crop', 'main-crop-context', 'crop-check', 'qwen3vl-crop-check', 'qwen3vl-mnn-method', 'qwen3vl-mnn-main', 'return-check', 'main-return', 'msd-compact-check', 'qwen3vl-compact-check'], default='offset')
     parser.add_argument('--tasks', type=int, default=12)
     parser.add_argument('--offsets', type=Path)
     parser.add_argument('--rectifier', type=Path)

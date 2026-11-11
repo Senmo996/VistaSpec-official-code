@@ -22,7 +22,6 @@
 | [test_agent_crop.py](test_agent_crop.py) | 轮次感知草稿上下文的裁剪实现与掩码实现逐周期等价：HiViS、MSD 比较草稿树和每次草稿调用的输出（`envs/qwen-msd`），Qwen3-VL EAGLE-3 比较草稿树（`envs/gemma` 运行 `Eagle3CropTest`）；随机权重小模型，提示含带图像的历史轮次 |
 | [test_agent_return.py](test_agent_return.py) | ReTurn 后端：不丢行时位置压缩与裁剪的树完全相同；有历史图像和被裁轮次时，草稿首轮、后续提交行和树节点的位置都连续；MSD 压缩版可运行，且不丢行时与裁剪版相同；推理端视觉条件校正器与训练模块逐元素一致，且只作用于生成行（`envs/qwen-msd`） |
 | [test_agent_msd.py](test_agent_msd.py) | MSD 长上下文草稿分块 prefill 的切块边界不落在图像 span 内、首尾相接覆盖整段 |
-| [test_agent_baselines.py](test_agent_baselines.py) | PLD 查找规则（最近匹配、截断、跳过图像 token）；EAGLE-3 草稿分块首轮及加轮次掩码后与整段计算一致 |
 | [test_qwen3vl_eagle3.py](test_qwen3vl_eagle3.py) | Qwen3-VL 逐层前向（含 DeepStack、分块 prefill、树掩码）与 Hugging Face 原生前向逐位一致；EAGLE-3 草稿的 mRoPE、分块写入、树结构与缓存不被树节点污染、贪心接受规则；轮次感知列偏置屏蔽的行不影响输出，`generated` 范围的校正器不改提示行，Crafter 与 GUI-Odyssey 有各自的校准键。需 `PYTHONPATH=. envs/gemma/bin/python -m unittest tests.test_qwen3vl_eagle3` |
 | [test_agent.py](test_agent.py) | 真实观测回送、JSON错误、deadline、非有限值、原始证据及32768输出边界/提前结束 |
 | [test_fixed_request_replay.py](test_fixed_request_replay.py) | 固定完整请求保留、来源摘要及输入数量/生成预算拒绝；默认三种模型组的精度/GPU/显存门槛、显式诊断覆盖和无关参数拒绝 |

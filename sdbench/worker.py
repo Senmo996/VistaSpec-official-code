@@ -31,9 +31,6 @@ def build_backend(config):
     if name == "qwen-agent-rectifier":
         from .backends.agent_rectifier import AgentRectifierBackend
         return AgentRectifierBackend(config)
-    if name == "qwen-agent-select":
-        from .backends.agent_select import AgentSelectBackend
-        return AgentSelectBackend(config)
     if name == "qwen-agent-rectifier-crop":
         from .backends.agent_crop import AgentRectifierCropBackend
         return AgentRectifierCropBackend(config)
@@ -49,12 +46,6 @@ def build_backend(config):
     if name == "qwen-agent-msd":
         from .backends.agent_msd import AgentMsdBackend
         return AgentMsdBackend(config)
-    if name == "qwen-agent-eagle3":
-        from .backends.agent_baselines import AgentEagle3Backend
-        return AgentEagle3Backend(config)
-    if name == "qwen-agent-pld":
-        from .backends.agent_baselines import AgentPldBackend
-        return AgentPldBackend(config)
     if name == "qwen3vl-eagle3":
         from .backends.qwen3vl_eagle3 import Qwen3VLEagle3Backend
         return Qwen3VLEagle3Backend(config)
