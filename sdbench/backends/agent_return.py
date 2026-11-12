@@ -9,19 +9,19 @@ Built on the cropped backends (agent_crop.py, unchanged so their measurements st
   then sets its offset to 0, so committed rows and tree rows continue contiguously. MSD: positions follow
   the drafter cache slots, which are already contiguous after the crop, so the original-position map of
   agent_crop.py is simply not installed.
-- C3 visually conditioned rectifier (`draft_visual_rectifier`, HiViS only). During the target prefill, forward
-  hooks read the attention mass of the last prompt row on the keys the cropped drafter cannot see, split into
-  image and text keys, per target layer (2L numbers; one query row, cost negligible next to the prefill). The
-  rectifier (scripts/method/train_visual_rectifier.py) maps it to a gate once per request:
+- C3 visually conditioned rectifier (`draft_visual_rectifier`, HiViS and MSD). During the target prefill,
+  forward hooks read the attention mass of the last prompt row on the keys the cropped drafter cannot see, split
+  into image and text keys, per target layer (2L numbers; one query row, cost negligible next to the prefill).
+  The rectifier (scripts/method/train_visual_rectifier.py) maps it to a gate once per request:
       z = standardize(log(mass + 1e-4)),  g = sigmoid(W z + b),  g0 = sigmoid(w0 . z + b0)
       h' = h - [U (g * (V LayerNorm(h))) + g0 c]        on generated rows (cycles after the first)
-  One parameter set per target model; no benchmark key; the gate decides per request how much to correct.
+  h is what the drafter reads from the target: its last-layer features, for HiViS and MSD alike. One parameter
+  set per drafter; no benchmark key; the gate decides per request how much to correct. The constant-gate
+  variant (W = 0) is not part of the method (user decision 2026-11-11) and is not accepted.
 The target, its context and verification are untouched, so outputs stay identical to autoregressive decoding.
 
-draft_visual_rectifier = {"path": visual-rectifier.pt, "variant": "visual" | "constant"}
-The constant variant (W = 0, the ablation) installs no hooks: its gate is fixed by the trained biases. Formal run 415752
-adopted the rectifier but found no gain from the visual conditioning (validation macro top-1: visual 98.65, constant 98.72,
-uncorrected 92.81), so by its pre-registered rule the method uses the constant variant.
+draft_visual_rectifier = {"path": visual-rectifier.pt, "variant": "visual"}; the file must have been trained for this
+drafter and its positions (MSD: compacted, the only positions of qwen-agent-msd-return).
 """
 import math
 
@@ -80,38 +80,26 @@ class HiddenAttentionMass:
         return {g: [self.mass[g][i] for i in range(len(self.layers))] for g in self.groups}
 
 
-class AgentReturnBackend(AgentRectifierCropBackend):
-    """HiViS drafter: crop (C1) + optional position compaction (C2) + optional visual rectifier (C3)."""
+class VisualRectifierMixin:
+    """C3 for a cropped drafter whose rows carry target features through draft.topK_genrate (HiViS, MSD)."""
 
-    def __init__(self, config):
-        compact, spec = bool(config.get('draft_position_compaction', False)), config.get('draft_visual_rectifier')
-        if config.get('draft_feature_rectifier') is not None or config.get('draft_rectifier_benchmarks') is not None:
-            raise ValueError('ReTurn uses draft_visual_rectifier, not the benchmark-keyed rectifier')
-        base = {k: v for k, v in config.items() if k not in ('draft_position_compaction', 'draft_visual_rectifier')}
-        super().__init__(dict(base, backend='qwen-agent-rectifier-crop'))
-        self.config.update(backend=config['backend'], draft_position_compaction=compact, draft_visual_rectifier=spec)
+    def _setup_visual_rectifier(self, spec, drafter, positions):
         self._vcr, self._gate, self._signals, self._mass = None, None, None, None
-        if spec is not None:
-            if self.draft is None or set(spec) != {'path', 'variant'} or spec['variant'] not in ('visual', 'constant'):
-                raise ValueError('Invalid draft_visual_rectifier')
-            torch = self.torch
-            saved = torch.load(spec['path'], map_location='cpu')
-            if list(saved['signal_groups']) != list(SIGNAL_GROUPS) or saved['positions'] != ('compact' if compact else 'orig'):
-                raise ValueError('Visual rectifier was trained for other signals or drafter positions')
-            self._vcr = {k: v.to(self.device, torch.float32) for k, v in saved['states'][spec['variant']].items()}
-            if spec['variant'] == 'visual':
-                self._mass = HiddenAttentionMass(self)
-            else:  # W = 0: the gate is a constant of the trained biases, no attention hooks needed
-                r = self._vcr
-                if r['gate.weight'].abs().max() != 0 or r['gate0.weight'].abs().max() != 0:
-                    raise ValueError('Constant-gate rectifier has non-zero gate weights')
-                self._constant_gate = (torch.sigmoid(r['gate.bias'])[None], torch.sigmoid(r['gate0.bias'])[None])
-            self._wrap_visual_rectifier()
+        if spec is None:
+            return
+        if self.draft is None or set(spec) != {'path', 'variant'} or spec['variant'] != 'visual':
+            raise ValueError('Invalid draft_visual_rectifier: expected {"path": ..., "variant": "visual"}')
+        torch = self.torch
+        saved = torch.load(spec['path'], map_location='cpu')
+        if list(saved['signal_groups']) != list(SIGNAL_GROUPS) or saved['positions'] != positions \
+                or saved.get('drafter', 'hivis') != drafter:  # the HiViS file (415752) predates the drafter field
+            raise ValueError(f'Visual rectifier was trained for other signals, drafter or positions (need {drafter}, {positions})')
+        self._vcr = {k: v.to(self.device, torch.float32) for k, v in saved['states']['visual'].items()}
+        self._mass = HiddenAttentionMass(self)
+        self._wrap_visual_rectifier()
 
     def _prefill_custom(self, inputs, generation):
         if self._mass is None:
-            if self._vcr is not None:
-                self._gate = self._constant_gate
             return super()._prefill_custom(inputs, generation)
         torch, ids = self.torch, inputs['input_ids']
         keep = torch.tensor(turn_keep_mask(ids[0].tolist(), **self.config['draft_turn_policy']), device=ids.device)
@@ -131,9 +119,9 @@ class AgentReturnBackend(AgentRectifierCropBackend):
 
     def _visual_delta(self, hidden):
         torch, r, (g, g0) = self.torch, self._vcr, self._gate
-        h = hidden.float()
+        h = hidden.to(r['c'].device).float()
         n = torch.nn.functional.layer_norm(h, (h.shape[-1],))
-        return (((n @ r['down.weight'].T) * g) @ r['up.weight'].T + g0 * r['c']).to(hidden.dtype)
+        return (((n @ r['down.weight'].T) * g) @ r['up.weight'].T + g0 * r['c']).to(hidden.device, hidden.dtype)
 
     def _wrap_visual_rectifier(self):
         draft, original = self.draft, self.draft.topK_genrate
@@ -144,6 +132,28 @@ class AgentReturnBackend(AgentRectifierCropBackend):
             return original(hidden_states, input_ids, *args, **kwargs)
 
         draft.topK_genrate = rectified
+
+    def _generate(self, request, start):
+        self._gate, self._signals = None, None
+        response, cycles = super()._generate(request, start)
+        if getattr(self, '_vcr', None) is not None and self._gate is not None:
+            g, g0 = self._gate
+            response['metadata']['execution']['draft_visual_rectifier'] = dict(
+                self.config['draft_visual_rectifier'], hidden_attention=self._signals, gate_mean=float(g.mean()), gate0=float(g0))
+        return response, cycles
+
+
+class AgentReturnBackend(VisualRectifierMixin, AgentRectifierCropBackend):
+    """HiViS drafter: crop (C1) + optional position compaction (C2) + optional visual rectifier (C3)."""
+
+    def __init__(self, config):
+        compact, spec = bool(config.get('draft_position_compaction', False)), config.get('draft_visual_rectifier')
+        if config.get('draft_feature_rectifier') is not None or config.get('draft_rectifier_benchmarks') is not None:
+            raise ValueError('ReTurn uses draft_visual_rectifier, not the benchmark-keyed rectifier')
+        base = {k: v for k, v in config.items() if k not in ('draft_position_compaction', 'draft_visual_rectifier')}
+        AgentRectifierCropBackend.__init__(self, dict(base, backend='qwen-agent-rectifier-crop'))
+        self.config.update(backend=config['backend'], draft_position_compaction=compact, draft_visual_rectifier=spec)
+        self._setup_visual_rectifier(spec, 'hivis', 'compact' if compact else 'orig')
 
     def _draft_tree(self, state, first):
         if not first or not self.config['draft_position_compaction']:
@@ -162,28 +172,25 @@ class AgentReturnBackend(AgentRectifierCropBackend):
             draft.topK_genrate = original
 
     def _generate(self, request, start):
-        self._gate, self._signals = None, None
         response, cycles = super()._generate(request, start)
-        execution = response['metadata']['execution']
-        execution['draft_position_compaction'] = self.config['draft_position_compaction']
-        if self._vcr is not None:
-            g, g0 = self._gate
-            execution['draft_visual_rectifier'] = dict(self.config['draft_visual_rectifier'], hidden_attention=self._signals,
-                                                       gate_mean=float(g.mean()), gate0=float(g0))
+        response['metadata']['execution']['draft_position_compaction'] = self.config['draft_position_compaction']
         return response, cycles
 
 
-class AgentMsdReturnBackend(AgentMsdCropBackend):
-    """MSD drafter: crop (C1) + position compaction (C2): drafter positions are the contiguous cache slots."""
+class AgentMsdReturnBackend(VisualRectifierMixin, AgentMsdCropBackend):
+    """MSD drafter: crop (C1) + position compaction (C2): drafter positions are the contiguous cache slots;
+    optional visual rectifier (C3) on the target features of generated rows."""
 
     def __init__(self, config):
         if not config.get('draft_position_compaction'):
             raise ValueError('qwen-agent-msd-return is the compacted crop; use qwen-agent-msd-crop for original positions')
-        if config.get('draft_visual_rectifier') is not None or config.get('draft_feature_rectifier') is not None:
-            raise ValueError('No rectifier is trained for the MSD drafter')
-        base = {k: v for k, v in config.items() if k != 'draft_position_compaction'}
-        super().__init__(dict(base, backend='qwen-agent-msd-crop'))
-        self.config.update(backend=config['backend'], draft_position_compaction=True)
+        if config.get('draft_feature_rectifier') is not None or config.get('draft_rectifier_benchmarks') is not None:
+            raise ValueError('ReTurn uses draft_visual_rectifier, not the benchmark-keyed rectifier')
+        spec = config.get('draft_visual_rectifier')
+        base = {k: v for k, v in config.items() if k not in ('draft_position_compaction', 'draft_visual_rectifier')}
+        AgentMsdCropBackend.__init__(self, dict(base, backend='qwen-agent-msd-crop'))
+        self.config.update(backend=config['backend'], draft_position_compaction=True, draft_visual_rectifier=spec)
+        self._setup_visual_rectifier(spec, 'msd', 'compact')
 
     def _map_positions(self):
         """Committed rows: upstream numbers them by cache slot, already contiguous after the crop (no map). Tree rows:

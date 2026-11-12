@@ -23,6 +23,8 @@ rows cropped, positions compacted), with the correction applied to generated row
 U starts at zero and c at zero, so training starts from the uncorrected drafter. Variants trained in one run:
   visual    as above
   constant  W = 0, w0 = 0 (gate independent of the visual signal): the ablation that tells whether conditioning matters
+--depth K > 1 (HiViS): the loss covers draft depths 1..K along the teacher-forced chain (hivis_chain_logits), since the
+depth-1 rectifier lowered deeper agreement in decoding; compared with the uncorrected drafter and --earlier-c3.
 Loss: cross entropy of the drafter head on the scored output tokens, mean over tokens of a batch of requests. Selection:
 best validation epoch by the mean over benchmarks of token-weighted top-1. Validation also reports the uncorrected
 drafter and the earlier rectifier 68f179 with compacted positions. Decision rule in run.json, fixed before running.
@@ -53,6 +55,15 @@ DECISION_PROBE = ('Validation (held-out tasks of the earlier rectifier of this t
                   '(recent 2 turns, positions as given), token-weighted top-1 per benchmark, macro mean over benchmarks. The '
                   'visual rectifier is adopted as C3 for this drafter if it beats the uncorrected drafter by >= 1.0 point in the '
                   'macro mean with no benchmark below -0.3 point. Its comparison with the earlier rectifier is reported either way.')
+
+
+DECISION_CHAIN = ('Validation split of the rectifier data, token-weighted per benchmark, macro mean, corrected history as in '
+                  'decoding. Offline: the multi-depth rectifier is kept if its greedy-chain length (depths 1..D, chain_eval) beats both '
+                  'the uncorrected drafter and the depth-1 rectifier of the same drafter, with conditional top-1 at every depth 2..D no '
+                  'lower than the uncorrected drafter by more than 0.3 point. Then decoding check in the main tables: the full method '
+                  'is adopted if its accepted length beats C1+C2 in the same table (HiViS, MSD) or the full method with the depth-1 '
+                  'rectifier of the same drafter (Qwen3-VL, whose main table has no C1+C2 row) '
+                  'with lossless output. (HiViS run 070f36 applied the same offline rule through diagnose_rectifier_depth.py.)')
 
 
 def load(data):
@@ -113,6 +124,83 @@ def hivis_logits(b, device):
         out = drafter_logits(b, h, it['e'].to(device), torch.arange(h.shape[0], device=device))[sel]
         return b.head(out), it['target'][it['target'] >= 0].to(device)
     return logits
+
+
+def hivis_chain(b, device, depth):
+    """(item, h) -> [(logits, target, valid)] of draft depths 1..depth along the teacher-forced chain, HiViS drafter.
+
+    Depth 1 is hivis_logits. Depth k >= 2 from scored row r reads the drafter output of depth k - 1 (not a target
+    feature, so the rectifier does not touch it, as in decoding), the embedding of token r + k, sits at compacted
+    position r + k - 1 and attends to rows <= r, its own chain and itself, as one branch of the draft tree."""
+    import torch
+    from scripts.method.rectifier_drafters import chain_allowed, chain_rows
+
+    def chain(it, h):
+        n = h.shape[0]
+        dtype = b.draft.fc.weight.dtype
+        e, target = it['e'].to(device), it['target'].to(device)
+        b.draft.tree_mask = None
+        out, kv = type(b.draft).forward(b.draft, h[None].to(dtype), inputs_embeds=e[None].to(dtype),
+                                        position_ids=torch.arange(n, device=device)[None], use_cache=True)
+        r = (target >= 0).nonzero().ravel()
+        feat = out[0][r]
+        res = [(b.head(feat), target[r], torch.ones_like(r, dtype=torch.bool))]
+        for k in range(2, depth + 1 if r.numel() > 1 else 1):  # the drafter builds a causal mask only for more than one new row
+            idx, ok = chain_rows(torch, target, r, k, n)
+            b.draft.tree_mask = chain_allowed(torch, n, r, k, device)[None, None].float()
+            try:
+                o, kv = type(b.draft).forward(b.draft, feat[None], inputs_embeds=e[idx][None].to(dtype),
+                                              position_ids=idx[None], past_key_values=kv, use_cache=True)
+            finally:
+                b.draft.tree_mask = None
+            feat = o[0]
+            res.append((b.head(feat), target[idx], ok))
+        return res
+    return chain
+
+
+def flat(chain):
+    """Chain -> (logits, targets) of the valid rows of every depth, for the loss and teacher-forced top-1."""
+    import torch
+
+    def logits(it, h):
+        res = chain(it, h)
+        return torch.cat([l[v] for l, _, v in res]), torch.cat([t[v] for _, t, v in res])
+    return logits
+
+
+def hivis_chain_logits(b, device, depth):
+    return flat(hivis_chain(b, device, depth))
+
+
+def chain_eval(chain, items, device, correct=None):
+    """Per benchmark: conditional top-1 at each depth (anchors whose chain hit at every earlier depth, as decoding's
+    per-depth acceptance) and mean greedy-chain length per scored row; macro means over benchmarks."""
+    import torch
+    from collections import defaultdict
+    c = defaultdict(lambda: defaultdict(int))
+    with torch.no_grad(), torch.cuda.device(device):
+        for it in items:
+            h = it['h'].to(device)
+            if correct is not None:
+                h = correct(it, h)
+            res = chain(it, h)
+            cc = c[it['benchmark']]
+            alive = torch.ones_like(res[0][2])
+            length = torch.zeros(alive.shape, dtype=torch.long, device=alive.device)
+            for k, (l, t, v) in enumerate(res, 1):
+                hit = (l.argmax(-1) == t) & v
+                cc[f'rows{k}'] += int((v & alive).sum())
+                cc[f'hits{k}'] += int((hit & alive).sum())
+                alive = alive & hit
+                length += alive.long()
+            cc['anchors'] += int(alive.numel())
+            cc['length'] += int(length.sum())
+    depths = max(int(k[4:]) for cc in c.values() for k in cc if k.startswith('rows'))
+    per = {bb: dict({f'depth{k}': 100 * cc[f'hits{k}'] / max(cc[f'rows{k}'], 1) for k in range(1, depths + 1)},
+                    chain_length=cc['length'] / max(cc['anchors'], 1)) for bb, cc in sorted(c.items())}
+    macro = {m: sum(per[bb][m] for bb in per) / len(per) for m in next(iter(per.values()))}
+    return dict(per_benchmark=per, macro=macro, counts={bb: dict(cc) for bb, cc in c.items()})
 
 
 def evaluate(logits, items, device, correct=None):
@@ -218,8 +306,81 @@ def analyze_probe(out, run):
     return summary
 
 
+def analyze_chain(out, run):
+    """Multi-depth objective (HiViS, MSD or Qwen3-VL EAGLE-3): visual variant only, against the uncorrected drafter and
+    the depth-1 rectifier of the same drafter; per-depth conditional top-1 and greedy-chain length decide (DECISION_CHAIN)."""
+    import torch
+    drafter = run.get('drafter', 'hivis')
+    if drafter == 'hivis':
+        probe = Q25(True)
+        b, device = probe.backend, probe.backend.device
+        for p in list(b.draft.parameters()) + list(b.head.parameters()):
+            p.requires_grad_(False)
+        b.draft.reset_kv()
+        b.draft.reset()
+        one, chain = hivis_logits(b, device), hivis_chain(b, device, run['depth'])
+    else:
+        from scripts.method.rectifier_drafters import TRAIN_PROBES
+        probe = TRAIN_PROBES[drafter]()
+        device = probe.backend.device
+        compact = run['positions'] == 'compact'
+        one = lambda it, h: probe.logits(it, h, device, compact)
+        chain = lambda it, h: probe.chain(it, h, device, compact, run['depth'])
+    chained = flat(chain)
+    items = load(Path(run['data']))
+    train = [it for it in items if it['split'] == 'train']
+    val = [it for it in items if it['split'] == 'val']
+    if not train or not val:
+        raise ValueError('Data need both train and val items')
+    earlier = torch.load(run['earlier_c3'], map_location='cpu')
+    if earlier.get('drafter', 'hivis') != drafter or earlier['positions'] != run['positions']:
+        raise ValueError('The earlier rectifier belongs to another drafter or position scheme')
+
+    def corrector(saved_state, rank):
+        net = VisualRectifier.build(earlier['hidden'], earlier['signals'], rank, True)
+        net.load_state_dict(saved_state)
+        net = net.to(device).eval()
+
+        def correct(it, h):
+            gen = it['gen'].to(device)
+            h = h.clone()
+            h[gen] = h[gen] - net(h[gen], it['s'].to(device)[None])
+            return h
+        return correct
+    old_correct = corrector(earlier['states']['visual'], earlier['rank'])
+    results = dict(uncorrected=evaluate(one, val, device), uncorrected_chain=evaluate(chained, val, device),
+                   uncorrected_depths=chain_eval(chain, val, device),
+                   earlier_c3=evaluate(one, val, device, old_correct), earlier_c3_chain=evaluate(chained, val, device, old_correct),
+                   earlier_c3_depths=chain_eval(chain, val, device, old_correct))
+    print(json.dumps({k: v['macro'] for k, v in results.items()}), flush=True)
+    best, history = train_variant(chained, train, val, device, run['rank'], run['epochs'], True, run['seed'], run['lr'], run['batch'])
+    correct = corrector(best['state'], run['rank'])
+    results['visual'] = dict(best_epoch=best['epoch'], **evaluate(one, val, device, correct))
+    results['visual_chain'] = dict(best_epoch=best['epoch'], **best['val'])
+    results['visual_depths'] = dict(best_epoch=best['epoch'], **chain_eval(chain, val, device, correct))
+    torch.save(dict(states=dict(visual=best['state']), rank=run['rank'], signal_groups=list(SIGNAL_GROUPS), hidden=earlier['hidden'],
+                    signals=earlier['signals'], data=run['data'], depth=run['depth'], objective='chain', drafter=drafter,
+                    train_tasks=sorted({f"{i['benchmark']}/{i['task_id']}" for i in train}),
+                    val_tasks=sorted({f"{i['benchmark']}/{i['task_id']}" for i in val}), positions=run['positions'], scope='generated'),
+               out / 'results' / 'visual-rectifier.pt')
+    write(out / 'results' / 'history.json', dict(visual=history), exclusive=True)
+    new, base, old = (results[k + '_depths']['macro'] for k in ('visual', 'uncorrected', 'earlier_c3'))
+    depths = [k for k in new if k.startswith('depth') and k != 'depth1']
+    worst = min(new[k] - base[k] for k in depths)
+    decision = dict(adopt_offline=new['chain_length'] > base['chain_length'] and new['chain_length'] > old['chain_length'] and worst >= -0.3,
+                    chain_length=dict(uncorrected=base['chain_length'], earlier_c3=old['chain_length'], visual=new['chain_length']),
+                    worst_depth_change_vs_uncorrected=worst,
+                    chain_top1_gain_vs_uncorrected=results['visual_chain']['macro'] - results['uncorrected_chain']['macro'],
+                    depth1_gain_vs_uncorrected=results['visual']['macro'] - results['uncorrected']['macro'], rule=run['decision_rule'])
+    summary = dict(validation=results, decision=decision)
+    write(out / 'results' / 'validation.json', summary, exclusive=True)
+    return summary
+
+
 def analyze(out, run):
     import torch
+    if run.get('depth', 1) > 1:
+        return analyze_chain(out, run)
     if run.get('drafter', 'hivis') != 'hivis':
         return analyze_probe(out, run)
     probe = Q25(True)
@@ -288,17 +449,40 @@ def execute(out):
     return code
 
 
-def prepare(run_type, data, epochs, rank, gpus, seed, lr, batch, drafter='hivis', positions='compact'):
+def prepare(run_type, data, epochs, rank, gpus, seed, lr, batch, drafter='hivis', positions='compact', depth=1, earlier_c3=None):
     model = {'hivis': 'qwen25', 'msd': 'qwen25', 'eagle3-qwen3vl': 'qwen3vl'}[drafter]
     if drafter == 'hivis' and positions != 'compact':
         raise ValueError('The HiViS recipe trains with compacted positions')
-    out, run = archive(run_type, 'visual-rectifier-qwen25' if drafter == 'hivis' else f'visual-rectifier-{drafter}', 'train')
+    if drafter == 'eagle3-qwen3vl' and len(gpus) != 2 and depth == 1:  # the multi-depth path loads the drafter only (one GPU)
+        raise ValueError('The Qwen3-VL probe loads the target split over a GPU pair: pass two GPUs')
+    if depth > 1 and earlier_c3 is None:
+        raise ValueError('--depth > 1 needs --earlier-c3 (the depth-1 rectifier of the same drafter)')
+    label = 'visual-rectifier-qwen25' if drafter == 'hivis' else f'visual-rectifier-{drafter}'
+    out, run = archive(run_type, label + (f'-chain{depth}' if depth > 1 else ''), 'train')
     directory(out / 'results', '# results\n\n[validation.json](validation.json): validation top-1 of every variant and the decision; '
               '[history.json](history.json): per-epoch loss and validation; [visual-rectifier.pt](visual-rectifier.pt): best states.')
     paths = [Path(__file__), ROOT / 'scripts/method/analyze_rectifier_headroom.py', ROOT / 'scripts/method/runs.py',
              ROOT / 'scripts/method/rectifier_drafters.py', ROOT / 'scripts/method/run_method_screen.py',
              *sorted((ROOT / 'sdbench').rglob('*.py'))]
     index = data / 'index.jsonl'
+    if depth > 1:
+        name = {'hivis': 'HiViS', 'msd': 'MSD', 'eagle3-qwen3vl': 'Qwen3-VL EAGLE-3'}[drafter]
+        run.update(purpose=f'Retrain the {name} visual rectifier (C3) with a multi-depth objective: cross entropy at draft depths 1..{depth} '
+                   'along the teacher-forced chain, deeper rows reading the uncorrected drafter output as in decoding, '
+                   'because the depth-1 HiViS rectifier 415752 lowered depth >= 3 agreement (debug 941b8e) and Crafter accepted '
+                   'length (e28c5d); multi-depth HiViS 070f36 fixed it offline. User 2026-11-12: adapt every drafter the same way.',
+                   question='Does training the rectifier through the draft chain keep the depth-1 gain without lowering deeper depths?',
+                   drafter=drafter, model=model, positions=positions, data=str(data), epochs=epochs, rank=rank, seed=seed, lr=lr,
+                   batch=batch, gpus=gpus, depth=depth, earlier_c3=str(earlier_c3), diagnostic='20261112-083934-rectifier-depth6-hivis-941b8e',
+                   decision_rule=DECISION_CHAIN, budget=dict(gpu_count=len(gpus), epochs=epochs, variants=1, wall_clock_limit=None, retries=0),
+                   acceptance='Visual variant trained; validation.json and visual-rectifier.pt written.',
+                   source_hashes={str(p.relative_to(ROOT)): digest(p) for p in paths},
+                   input_hashes={str(index): digest(index), str(earlier_c3): digest(earlier_c3)})
+        seal(out, run, ['env', f'CUDA_VISIBLE_DEVICES={",".join(gpus)}', 'PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True',
+                        str(ROOT / SETUPS[model]['python']), '-B', '-u', __file__, 'execute', '--run-dir', out])
+        launch(out, run)
+        print(json.dumps(dict(run_dir=str(out), tmux_session=run['tmux_session'], logs=run['logs'])))
+        return 0
     if drafter != 'hivis':
         made = json.loads((ROOT / 'outputs/experiments' / run_type / 'agent-sd-method' / data.name / 'run.json').read_text()) \
             if (ROOT / 'outputs/experiments' / run_type / 'agent-sd-method' / data.name).exists() else None
@@ -347,7 +531,10 @@ if __name__ == '__main__':
     parser.add_argument('--lr', type=float, default=1e-3)
     parser.add_argument('--batch', type=int, default=8)
     parser.add_argument('--gpus', default='4')
+    parser.add_argument('--depth', type=int, default=1, help='draft depths in the loss (> 1: multi-depth objective, HiViS only)')
+    parser.add_argument('--earlier-c3', type=Path, help='visual-rectifier.pt of the depth-1 rectifier to compare with (--depth > 1)')
     parser.add_argument('--run-dir', type=Path)
     args = parser.parse_args()
     raise SystemExit(prepare(args.run_type, args.data.resolve() if args.data else None, args.epochs, args.rank, args.gpus.split(','),
-                             args.seed, args.lr, args.batch, args.drafter, args.positions) if args.action == 'prepare' else execute(args.run_dir))
+                             args.seed, args.lr, args.batch, args.drafter, args.positions,
+                             args.depth, args.earlier_c3.resolve() if args.earlier_c3 else None) if args.action == 'prepare' else execute(args.run_dir))

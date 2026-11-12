@@ -744,13 +744,13 @@ Position compaction (ReTurn C2) on the Qwen3-VL taobao-mnn EAGLE-3 head: teacher
 
 ### debug: agent-sd-method `20261111-215642-method-screen-msd-compact-check-024a2a`
 
-状态：运行中。修复树行位置后重测 MSD 的 C2（msd_return 对 msd_recent2_crop，筛选任务），判定规则见 run.json。
+结果（通过，exit 0）：108/108 个响应，msd_recent2_crop 与 msd_return 各 36 次对比全部与 AR 一致。整轨迹加权接受长度，msd_return 对 msd_recent2_crop：BALROG 3.23 → 4.31（+33.4%），Crafter 2.89 → 3.66（+26.5%），Sokoban 2.71 → 3.02（+11.6%），9 个任务全部提升。按 run.json 中事先写定的规则，MSD 保留 C2，且三个基准都算有帮助。debug 筛选结果，不进正式汇总。
 
 Method screening (msd-compact-check variants, 9 tasks, trajectory turns): drafter variants for MSD on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/debug/agent-sd-method/20261111-215642-method-screen-msd-compact-check-024a2a/run.json), [summary](experiments/debug/agent-sd-method/20261111-215642-method-screen-msd-compact-check-024a2a/summary.json), [log](logs/profile/debug/20261111-215642-method-screen-msd-compact-check-024a2a.20261111-215642-3a96d5.launcher.log), [status](logs/profile/debug/20261111-215642-method-screen-msd-compact-check-024a2a.20261111-215642-3a96d5.status).
 
 ### debug: agent-sd-method `20261111-221155-method-screen-qwen3vl-compact-check-7eb1e9`
 
-状态：运行中。Qwen3-VL taobao-mnn 头的 C2 解码检查（eagle3_mnn_return 对 eagle3_mnn_recent2_crop，筛选任务），判定规则见 run.json。
+结果（通过，exit 0）：108/108 个响应，两个变体各 36 次对比全部与 AR 一致。整轨迹加权接受长度，eagle3_mnn_return 对 eagle3_mnn_recent2_crop：BALROG 5.28 → 5.28（0.0%，12 个请求中 11 个逐周期相同），Crafter 4.38 → 4.93（+12.6%），Sokoban 4.39 → 5.09（+15.9%）。按事先写定的规则，Qwen3-VL 保留 C2，在 Crafter、Sokoban 上算有帮助。debug 筛选结果，不进正式汇总。
 
 Method screening (qwen3vl-compact-check variants, 9 tasks, trajectory turns): drafter variants for Qwen3-VL-8B with EAGLE-3; target unchanged, outputs must equal AR. [run](experiments/debug/agent-sd-method/20261111-221155-method-screen-qwen3vl-compact-check-7eb1e9/run.json), [summary](experiments/debug/agent-sd-method/20261111-221155-method-screen-qwen3vl-compact-check-7eb1e9/summary.json), [log](logs/profile/debug/20261111-221155-method-screen-qwen3vl-compact-check-7eb1e9.20261111-221155-679f4f.launcher.log), [status](logs/profile/debug/20261111-221155-method-screen-qwen3vl-compact-check-7eb1e9.20261111-221155-679f4f.status).
 
@@ -774,8 +774,126 @@ Train the visually conditioned rectifier through the frozen msd drafter (recent-
 
 ### formal: agent-sd-method `20261111-222342-rectifier-data-msd-2f9a47`
 
+结果（通过，exit 0）：MSD 的视觉门控校正器正式训练数据，252 项全部抽出，train 189 项、20631 个计分行，val 63 项、6684 个计分行（BALROG、Sokoban、Crafter 各 45/15，OSWorld 54/18）。由正式训练 d02b6b 使用。
+
 Training data for the visually conditioned rectifier (msd drafter): drafter rows of the recent-2 context with target features and the target attention on hidden past images, for every qwen25 calibration request. [run](experiments/formal/agent-sd-method/20261111-222342-rectifier-data-msd-2f9a47/run.json), [summary](experiments/formal/agent-sd-method/20261111-222342-rectifier-data-msd-2f9a47/summary.json), [log](logs/data/formal/20261111-222342-rectifier-data-msd-2f9a47.20261111-222342-a9910a.launcher.log), [status](logs/data/formal/20261111-222342-rectifier-data-msd-2f9a47.20261111-222342-a9910a.status).
 
 ### debug: paper-build `20261111-223107-paper-draft-preview-02dcd9`
 
 Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261111-223107-paper-draft-preview-02dcd9/run.json), [summary](experiments/debug/paper-build/20261111-223107-paper-draft-preview-02dcd9/summary.json), [PDF](experiments/debug/paper-build/20261111-223107-paper-draft-preview-02dcd9/results/draft-preview.pdf), [log](logs/other/debug/20261111-223107-paper-draft-preview-02dcd9.20261111-223107-c4d2ba.launcher.log), [status](logs/other/debug/20261111-223107-paper-draft-preview-02dcd9.20261111-223107-c4d2ba.status).
+
+### smoke: agent-sd-method `20261111-231100-rectifier-data-eagle3-qwen3vl-50b756`
+
+结果（通过，exit 0）：4 项全部抽出（`--limit 2` 只取到 BALROG，train 2、val 2），计分行 142 和 124，原位置与压缩位置都已保存。只检查流程，数据不用于正式训练。
+
+Training data for the visually conditioned rectifier (eagle3-qwen3vl drafter): drafter rows of the recent-2 context with target features and the target attention on hidden past images, for every qwen3vl calibration request. [run](experiments/smoke/agent-sd-method/20261111-231100-rectifier-data-eagle3-qwen3vl-50b756/run.json), [summary](experiments/smoke/agent-sd-method/20261111-231100-rectifier-data-eagle3-qwen3vl-50b756/summary.json), [log](logs/data/smoke/20261111-231100-rectifier-data-eagle3-qwen3vl-50b756.20261111-231100-2aed38.launcher.log), [status](logs/data/smoke/20261111-231100-rectifier-data-eagle3-qwen3vl-50b756.20261111-231100-2aed38.status).
+
+### formal: agent-sd-method `20261111-231249-rectifier-data-eagle3-qwen3vl-1f0b58`
+
+结果（通过，exit 0）：Qwen3-VL taobao-mnn 头的视觉门控校正器正式训练数据，180 项全部抽出，train 135 项、12673 个计分行，val 45 项、4002 个计分行，三个基准各占三分之一。由正式训练 b0a805 使用。
+
+Training data for the visually conditioned rectifier (eagle3-qwen3vl drafter): drafter rows of the recent-2 context with target features and the target attention on hidden past images, for every qwen3vl calibration request. [run](experiments/formal/agent-sd-method/20261111-231249-rectifier-data-eagle3-qwen3vl-1f0b58/run.json), [summary](experiments/formal/agent-sd-method/20261111-231249-rectifier-data-eagle3-qwen3vl-1f0b58/summary.json), [log](logs/data/formal/20261111-231249-rectifier-data-eagle3-qwen3vl-1f0b58.20261111-231249-a34207.launcher.log), [status](logs/data/formal/20261111-231249-rectifier-data-eagle3-qwen3vl-1f0b58.20261111-231249-a34207.status).
+
+### smoke: agent-sd-method `20261111-231249-visual-rectifier-eagle3-qwen3vl-633d0c`
+
+结果（失败，exit 1）：只给了 GPU 0，而 Qwen3-VL 探针要把目标模型切到两张卡，加载时报 “Two-GPU split needs an interior layer and exactly two visible GPUs”，未开始训练。已在 train_visual_rectifier.py 的 prepare 中加检查，Qwen3-VL 必须给两张 GPU；改用 GPU 0–1 重跑为 fbb803。
+
+Train the visually conditioned rectifier through the frozen eagle3-qwen3vl drafter (recent-2 context, compact positions), visual variant only, and compare with the uncorrected drafter and the earlier rectifier. [run](experiments/smoke/agent-sd-method/20261111-231249-visual-rectifier-eagle3-qwen3vl-633d0c/run.json), [summary](experiments/smoke/agent-sd-method/20261111-231249-visual-rectifier-eagle3-qwen3vl-633d0c/summary.json), [log](logs/train/smoke/20261111-231249-visual-rectifier-eagle3-qwen3vl-633d0c.20261111-231249-01a4e9.launcher.log), [status](logs/train/smoke/20261111-231249-visual-rectifier-eagle3-qwen3vl-633d0c.20261111-231249-01a4e9.status).
+
+### smoke: agent-sd-method `20261111-231353-visual-rectifier-eagle3-qwen3vl-fbb803`
+
+结果（通过，exit 0）：633d0c 的重跑，用 50b756 的 smoke 数据检查 Qwen3-VL 视觉门控校正器的训练流程，压缩位置；训练、选择与保存均正常。验证只有 2 个 BALROG 请求，数值不作参考。
+
+Train the visually conditioned rectifier through the frozen eagle3-qwen3vl drafter (recent-2 context, compact positions), visual variant only, and compare with the uncorrected drafter and the earlier rectifier. [run](experiments/smoke/agent-sd-method/20261111-231353-visual-rectifier-eagle3-qwen3vl-fbb803/run.json), [summary](experiments/smoke/agent-sd-method/20261111-231353-visual-rectifier-eagle3-qwen3vl-fbb803/summary.json), [log](logs/train/smoke/20261111-231353-visual-rectifier-eagle3-qwen3vl-fbb803.20261111-231353-d619b0.launcher.log), [status](logs/train/smoke/20261111-231353-visual-rectifier-eagle3-qwen3vl-fbb803.20261111-231353-d619b0.status).
+
+### smoke: agent-sd-method `20261111-232009-method-screen-msd-return-check-6b719a`
+
+结果（通过，exit 0）：18/18 个响应，0 失败，两个 MSD 变体各 6 次对比全部与 AR 一致。推理端在 MSD 上正常取到注意力信号：6 个评测请求的隐藏图像质量约 0.01、隐藏文本质量 0.22–0.38，与抽取数据一致，门控均值随请求在 0.53–0.58 间变化；2 个预热请求没有隐藏行，信号为 0。校正器是只用 2 个请求训练的 smoke 文件 40c0d6，接受长度不作参考。
+
+Method screening (msd-return-check variants, 3 tasks, trajectory turns): drafter variants for MSD on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/smoke/agent-sd-method/20261111-232009-method-screen-msd-return-check-6b719a/run.json), [summary](experiments/smoke/agent-sd-method/20261111-232009-method-screen-msd-return-check-6b719a/summary.json), [log](logs/profile/smoke/20261111-232009-method-screen-msd-return-check-6b719a.20261111-232009-8dcca4.launcher.log), [status](logs/profile/smoke/20261111-232009-method-screen-msd-return-check-6b719a.20261111-232009-8dcca4.status).
+
+### smoke: agent-sd-method `20261111-233443-method-screen-qwen3vl-main-return-e0a871`
+
+结果（通过，exit 0）：Qwen3-VL 完整方法（C1+C2+C3）推理端的代码路径与无损检查，AR、原版 mnn、`eagle3_mnn_return`，每个基准 1 个任务、每条轨迹 2 个抽样轮。18/18 个响应，0 失败，两个变体各 6 次对比全部与 AR 一致。6 个评测请求的隐藏图像质量 0.004–0.021、隐藏文本质量 0.22–0.38，2 个预热请求没有隐藏行，信号为 0。校正器是 smoke 文件 fbb803，接受长度不作参考。
+
+Method screening (qwen3vl-main-return variants, 3 tasks, trajectory turns): drafter variants for Qwen3-VL-8B with EAGLE-3; target unchanged, outputs must equal AR. [run](experiments/smoke/agent-sd-method/20261111-233443-method-screen-qwen3vl-main-return-e0a871/run.json), [summary](experiments/smoke/agent-sd-method/20261111-233443-method-screen-qwen3vl-main-return-e0a871/summary.json), [log](logs/profile/smoke/20261111-233443-method-screen-qwen3vl-main-return-e0a871.20261111-233443-25eb95.launcher.log), [status](logs/profile/smoke/20261111-233443-method-screen-qwen3vl-main-return-e0a871.20261111-233443-25eb95.status).
+
+### formal: agent-sd-method `20261112-001623-visual-rectifier-eagle3-qwen3vl-b0a805`
+
+结果（完成，exit 0，未采纳）：用 1f0b58 训练 Qwen3-VL 的视觉门控校正器。验证集 top-1 宏平均：不校正 94.2，旧校正器 7b2d8c 93.9，视觉门控 94.6（BALROG 96.9→96.9，Crafter 95.8→96.2，Sokoban 90.0→90.8），比不校正高 0.40 点，低于预先写定的 1.0 点采纳线，C3 不用于 Qwen3-VL。
+
+Train the visually conditioned rectifier through the frozen eagle3-qwen3vl drafter (recent-2 context, compact positions), visual variant only, and compare with the uncorrected drafter and the earlier rectifier. [run](experiments/formal/agent-sd-method/20261112-001623-visual-rectifier-eagle3-qwen3vl-b0a805/run.json), [summary](experiments/formal/agent-sd-method/20261112-001623-visual-rectifier-eagle3-qwen3vl-b0a805/summary.json), [log](logs/train/formal/20261112-001623-visual-rectifier-eagle3-qwen3vl-b0a805.20261112-001623-70e21a.launcher.log), [status](logs/train/formal/20261112-001623-visual-rectifier-eagle3-qwen3vl-b0a805.20261112-001623-70e21a.status).
+
+### formal: agent-sd-method `20261112-002716-method-screen-qwen3vl-main-return-e0cf2a`
+
+结果（中止）：08:25 手动停止，已测 AR 576 行、原版 mnn 391 行，完整方法行未开始，0 失败。用户 11-12 决定 Qwen3-VL 采用 C3（b0a805 有提升即可），本运行的完整方法行只有 C1+C2，因此停止并由 bee47d 复用已测行重启。状态文件中的 exit_code=0 是杀掉 tmux 会话时 launcher 写入的。
+
+Method screening (qwen3vl-main-return variants, 72 tasks, trajectory turns): drafter variants for Qwen3-VL-8B with EAGLE-3; target unchanged, outputs must equal AR. [run](experiments/formal/agent-sd-method/20261112-002716-method-screen-qwen3vl-main-return-e0cf2a/run.json), [summary](experiments/formal/agent-sd-method/20261112-002716-method-screen-qwen3vl-main-return-e0cf2a/summary.json), [log](logs/profile/formal/20261112-002716-method-screen-qwen3vl-main-return-e0cf2a.20261112-002716-dcf9e9.launcher.log), [status](logs/profile/formal/20261112-002716-method-screen-qwen3vl-main-return-e0cf2a.20261112-002716-dcf9e9.status).
+
+### formal: agent-sd-method `20261112-003409-visual-rectifier-msd-d02b6b`
+
+结果（完成，exit 0，采纳）：用 2f9a47 训练 MSD 的视觉门控校正器。验证集 top-1 宏平均：不校正 92.4，旧校正器 68f179 91.6，视觉门控 98.8，高 6.4 点（BALROG 96.6→100.0，Crafter 90.6→98.4，OSWorld 91.2→97.1，Sokoban 91.1→99.7），满足采纳规则，作为 MSD 的 C3。
+
+Train the visually conditioned rectifier through the frozen msd drafter (recent-2 context, compact positions), visual variant only, and compare with the uncorrected drafter and the earlier rectifier. [run](experiments/formal/agent-sd-method/20261112-003409-visual-rectifier-msd-d02b6b/run.json), [summary](experiments/formal/agent-sd-method/20261112-003409-visual-rectifier-msd-d02b6b/summary.json), [log](logs/train/formal/20261112-003409-visual-rectifier-msd-d02b6b.20261112-003409-4e438c.launcher.log), [status](logs/train/formal/20261112-003409-visual-rectifier-msd-d02b6b.20261112-003409-4e438c.status).
+
+### formal: agent-sd-method `20261112-004821-method-screen-main-return-e28c5d`
+
+结果（通过，exit 0）：1344/1344 条，复用 615 条，0 失败，六个投机变体各 192 次对比全部与 AR 一致。整轨迹加权接受长度 / 解码加速：HiViS 2.98 / 1.23×；C1 4.08 / 2.08×；C1+C2 4.64 / 2.32×；完整方法 4.36 / 2.20×；MSD 1.74 / 0.87×；MSD 完整方法 3.92 / 2.00×，均为 24 个任务全部快于原版。**C3 在 HiViS 上降低了解码**：相对 C1+C2，接受长度 −6%，24 个任务中 18 个变差，第 12 轮之后每个抽样轮都更低，每周期草稿耗时不变（52.0 对 52.4 ms），离线 top-1 提升（92.8 → 98.6）没有转化为解码收益，待排查。
+
+Method screening (main-return variants, 24 tasks, trajectory turns): drafter variants for HiViS and MSD on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/formal/agent-sd-method/20261112-004821-method-screen-main-return-e28c5d/run.json), [summary](experiments/formal/agent-sd-method/20261112-004821-method-screen-main-return-e28c5d/summary.json), [log](logs/profile/formal/20261112-004821-method-screen-main-return-e28c5d.20261112-004821-652068.launcher.log), [status](logs/profile/formal/20261112-004821-method-screen-main-return-e28c5d.20261112-004821-652068.status).
+
+### debug: paper-build `20261112-012538-paper-draft-preview-416e51`
+
+第 3 节按 ReTurn 最终方案重写后的首次编译，通过；随后修正记号重名，以 59a9de 为准。
+
+Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261112-012538-paper-draft-preview-416e51/run.json), [summary](experiments/debug/paper-build/20261112-012538-paper-draft-preview-416e51/summary.json), [PDF](experiments/debug/paper-build/20261112-012538-paper-draft-preview-416e51/results/draft-preview.pdf), [log](logs/other/debug/20261112-012538-paper-draft-preview-416e51.20261112-012538-1cf58c.launcher.log), [status](logs/other/debug/20261112-012538-paper-draft-preview-416e51.20261112-012538-1cf58c.status).
+
+### debug: paper-build `20261112-012609-paper-draft-preview-59a9de`
+
+当前草稿 PDF：第 3 节 ReTurn 方法（C1–C3）与附录 A 更新后的编译，8 页，写作规则检查通过。
+
+Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261112-012609-paper-draft-preview-59a9de/run.json), [summary](experiments/debug/paper-build/20261112-012609-paper-draft-preview-59a9de/summary.json), [PDF](experiments/debug/paper-build/20261112-012609-paper-draft-preview-59a9de/results/draft-preview.pdf), [log](logs/other/debug/20261112-012609-paper-draft-preview-59a9de.20261112-012610-67cd24.launcher.log), [status](logs/other/debug/20261112-012609-paper-draft-preview-59a9de.20261112-012610-67cd24.status).
+
+### formal: agent-sd-method `20261112-082628-method-screen-qwen3vl-main-return-bee47d`
+
+状态：运行中（GPU 2–3）。Qwen3-VL 正式主表，完整方法为 C1+C2+C3（校正器 b0a805，用户 11-12 决定采用）；复用 e0cf2a 的 AR 576 行与原版 mnn 391 行，新测 761 行。完整方法配置与 smoke e0a871 相同。
+
+Method screening (qwen3vl-main-return variants, 72 tasks, trajectory turns): drafter variants for Qwen3-VL-8B with EAGLE-3; target unchanged, outputs must equal AR. [run](experiments/formal/agent-sd-method/20261112-082628-method-screen-qwen3vl-main-return-bee47d/run.json), [summary](experiments/formal/agent-sd-method/20261112-082628-method-screen-qwen3vl-main-return-bee47d/summary.json), [log](logs/profile/formal/20261112-082628-method-screen-qwen3vl-main-return-bee47d.20261112-082628-2ca284.launcher.log), [status](logs/profile/formal/20261112-082628-method-screen-qwen3vl-main-return-bee47d.20261112-082628-2ca284.status).
+
+### formal: agent-sd-method `20261112-082918-method-screen-main-return-6d2cea`
+
+状态：运行中（GPU 0–1）。Qwen2.5 正式主表的 OSWorld 部分，变体同 e28c5d；23 个任务，1288 条，复用 35cc10、e563fa 在 GPU 0–1 上的 288 条，新测 1000 条（原在 GPU 2–3 上测的 11 个任务的基线行按复用规则重测）。由衔接任务 20261112-083000 在 e28c5d 结束后启动。
+
+Method screening (main-return variants, 23 tasks, trajectory turns): drafter variants for HiViS and MSD on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/formal/agent-sd-method/20261112-082918-method-screen-main-return-6d2cea/run.json), [summary](experiments/formal/agent-sd-method/20261112-082918-method-screen-main-return-6d2cea/summary.json), [log](logs/profile/formal/20261112-082918-method-screen-main-return-6d2cea.20261112-082918-cffda6.launcher.log), [status](logs/profile/formal/20261112-082918-method-screen-main-return-6d2cea.20261112-082918-cffda6.status). Aborted 14:22 by user decision to switch the HiViS full method to multi-depth C3 070f36 (status file says exit 0 because it was written on kill); its 414 measured rows are reused by 8b2085.
+
+### debug: agent-sd-method `20261112-083605-rectifier-depth2-hivis-6eb41b`
+
+Diagnose why C3 lowers HiViS accepted length on Crafter (e28c5d): offline depth-1 and depth-2 drafter top-1 on validation items without correction, with corrected history only (as decoding), and with the drafter output corrected too. [run](experiments/debug/agent-sd-method/20261112-083605-rectifier-depth2-hivis-6eb41b/run.json), [summary](experiments/debug/agent-sd-method/20261112-083605-rectifier-depth2-hivis-6eb41b/summary.json), [log](logs/profile/debug/20261112-083605-rectifier-depth2-hivis-6eb41b.20261112-083605-6d8f2f.launcher.log), [status](logs/profile/debug/20261112-083605-rectifier-depth2-hivis-6eb41b.20261112-083605-6d8f2f.status). Result (exit 0, sanity passed): depth 2 only; C3 raises depth-1 top-1 92.8 -> 98.7 and depth-2 (rows correct at depth 1 under all settings) 86.6 -> 88.2 macro, so depth 2 does not explain the decoding drop. The script was then extended to a depth-D chain (941b8e), so its current hash differs from this run's run.json.
+
+### debug: agent-sd-method `20261112-083934-rectifier-depth6-hivis-941b8e`
+
+Diagnose why C3 lowers HiViS accepted length on Crafter (e28c5d): offline conditional drafter top-1 per draft depth 1..6 along a greedy chain on validation items without correction, with corrected history only (as decoding), and with the drafter output corrected too. [run](experiments/debug/agent-sd-method/20261112-083934-rectifier-depth6-hivis-941b8e/run.json), [summary](experiments/debug/agent-sd-method/20261112-083934-rectifier-depth6-hivis-941b8e/summary.json), [log](logs/profile/debug/20261112-083934-rectifier-depth6-hivis-941b8e.20261112-083934-505983.launcher.log), [status](logs/profile/debug/20261112-083934-rectifier-depth6-hivis-941b8e.20261112-083934-505983.status). Result (exit 0, sanity passed): with C3 (corrected history, as decoding) conditional top-1 macro at depths 1..6 is 98.7/88.4/84.1/81.9/81.4/80.6 vs 92.8/86.7/85.2/84.0/82.2/81.5 uncorrected, so depths >= 3 drop (depth 4 -2.0; Crafter depth 4 83.9 -> 79.1, depth 5 82.3 -> 77.5), matching the decoding depth-3 drop in e28c5d (0.93 -> 0.82). Correcting the drafter outputs too is worse (depths 3-6 76.0-82.9). Greedy-chain length still rises 3.76 -> 4.02. Mismatch supported; candidate fix: multi-depth training objective.
+
+### smoke: agent-sd-method `20261112-132327-visual-rectifier-qwen25-chain6-787e86`
+
+Retrain the HiViS visual rectifier (C3) with a multi-depth objective: cross entropy at draft depths 1..6 along the teacher-forced chain, deeper rows reading the uncorrected drafter output as in decoding, because the depth-1 rectifier 415752 lowers depth >= 3 agreement (debug 941b8e) and Crafter accepted length (e28c5d). [run](experiments/smoke/agent-sd-method/20261112-132327-visual-rectifier-qwen25-chain6-787e86/run.json), [summary](experiments/smoke/agent-sd-method/20261112-132327-visual-rectifier-qwen25-chain6-787e86/summary.json), [log](logs/train/smoke/20261112-132327-visual-rectifier-qwen25-chain6-787e86.20261112-132327-c1281d.launcher.log), [status](logs/train/smoke/20261112-132327-visual-rectifier-qwen25-chain6-787e86.20261112-132327-c1281d.status). Result: passed (exit 0), 1 epoch of the multi-depth objective runs end to end; teacher-forced top-1 over depths 1..6 macro 84.3 uncorrected, 93.5 after one epoch.
+
+### formal: agent-sd-method `20261112-132538-visual-rectifier-qwen25-chain6-070f36`
+
+Retrain the HiViS visual rectifier (C3) with a multi-depth objective: cross entropy at draft depths 1..6 along the teacher-forced chain, deeper rows reading the uncorrected drafter output as in decoding, because the depth-1 rectifier 415752 lowers depth >= 3 agreement (debug 941b8e) and Crafter accepted length (e28c5d). [run](experiments/formal/agent-sd-method/20261112-132538-visual-rectifier-qwen25-chain6-070f36/run.json), [summary](experiments/formal/agent-sd-method/20261112-132538-visual-rectifier-qwen25-chain6-070f36/summary.json), [log](logs/train/formal/20261112-132538-visual-rectifier-qwen25-chain6-070f36.20261112-132538-998847.launcher.log), [status](logs/train/formal/20261112-132538-visual-rectifier-qwen25-chain6-070f36.20261112-132538-998847.status). Result (exit 0, best epoch 20): validation macro depth-1 top-1 92.8 uncorrected, 98.7 with depth-1 C3 415752, 98.1 with this rectifier; teacher-forced top-1 over depths 1..6 84.3 / 85.1 / 96.0. Decision rule passed offline (debug 6efe8e); used for the HiViS full method from the BALROG/Sokoban main table on.
+
+### debug: agent-sd-method `20261112-134700-rectifier-depth6-hivis-6efe8e`
+
+Diagnose why C3 lowers HiViS accepted length on Crafter (e28c5d): offline conditional drafter top-1 per draft depth 1..6 along a greedy chain on validation items without correction, with corrected history only (as decoding), and with the drafter output corrected too. [run](experiments/debug/agent-sd-method/20261112-134700-rectifier-depth6-hivis-6efe8e/run.json), [summary](experiments/debug/agent-sd-method/20261112-134700-rectifier-depth6-hivis-6efe8e/summary.json), [log](logs/profile/debug/20261112-134700-rectifier-depth6-hivis-6efe8e.20261112-134700-3b6fa8.launcher.log), [status](logs/profile/debug/20261112-134700-rectifier-depth6-hivis-6efe8e.20261112-134700-3b6fa8.status). Result (exit 0, sanity passed): multi-depth C3 070f36, conditional top-1 macro at depths 1..6 98.1/97.6/96.4/95.9/94.9/94.5 vs 92.8/86.7/85.2/84.0/82.2/81.5 uncorrected; greedy-chain length 3.76 -> 5.17 (depth-1 C3 415752: 4.02); Crafter 3.46 -> 5.06. Every depth rises, offline part of the 070f36 rule met.
+
+### formal: agent-sd-method `20261112-142510-method-screen-main-return-8b2085`
+
+Method screening (main-return variants, 23 tasks, trajectory turns): drafter variants for HiViS and MSD on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/formal/agent-sd-method/20261112-142510-method-screen-main-return-8b2085/run.json), [summary](experiments/formal/agent-sd-method/20261112-142510-method-screen-main-return-8b2085/summary.json), [log](logs/profile/formal/20261112-142510-method-screen-main-return-8b2085.20261112-142510-5ec365.launcher.log), [status](logs/profile/formal/20261112-142510-method-screen-main-return-8b2085.20261112-142510-5ec365.status).
+
+### smoke: agent-sd-method `20261112-143049-visual-rectifier-msd-chain6-cb11b8`
+
+Retrain the MSD visual rectifier (C3) with a multi-depth objective: cross entropy at draft depths 1..6 along the teacher-forced chain, deeper rows reading the uncorrected drafter output as in decoding, because the depth-1 HiViS rectifier 415752 lowered depth >= 3 agreement (debug 941b8e) and Crafter accepted length (e28c5d); multi-depth HiViS 070f36 fixed it offline. User 2026-11-12: adapt every drafter the same way. [run](experiments/smoke/agent-sd-method/20261112-143049-visual-rectifier-msd-chain6-cb11b8/run.json), [summary](experiments/smoke/agent-sd-method/20261112-143049-visual-rectifier-msd-chain6-cb11b8/summary.json), [log](logs/train/smoke/20261112-143049-visual-rectifier-msd-chain6-cb11b8.20261112-143049-1c28c6.launcher.log), [status](logs/train/smoke/20261112-143049-visual-rectifier-msd-chain6-cb11b8.20261112-143049-1c28c6.status). Result: passed (exit 0); MSD chain probe reproduces d02b6b depth-1 validation (92.4 uncorrected, 98.8 depth-1 C3); greedy-chain length 2.80 uncorrected, 3.32 depth-1 C3, 4.08 after one epoch of the multi-depth objective.
+
+### formal: agent-sd-method `20261112-143419-visual-rectifier-msd-chain6-ffaf50`
+
+Retrain the MSD visual rectifier (C3) with a multi-depth objective: cross entropy at draft depths 1..6 along the teacher-forced chain, deeper rows reading the uncorrected drafter output as in decoding, because the depth-1 HiViS rectifier 415752 lowered depth >= 3 agreement (debug 941b8e) and Crafter accepted length (e28c5d); multi-depth HiViS 070f36 fixed it offline. User 2026-11-12: adapt every drafter the same way. [run](experiments/formal/agent-sd-method/20261112-143419-visual-rectifier-msd-chain6-ffaf50/run.json), [summary](experiments/formal/agent-sd-method/20261112-143419-visual-rectifier-msd-chain6-ffaf50/summary.json), [log](logs/train/formal/20261112-143419-visual-rectifier-msd-chain6-ffaf50.20261112-143419-62b42b.launcher.log), [status](logs/train/formal/20261112-143419-visual-rectifier-msd-chain6-ffaf50.20261112-143419-62b42b.status).

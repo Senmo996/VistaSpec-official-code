@@ -6,7 +6,10 @@ PYTHONPATH=. envs/qwen-msd/bin/python -m unittest tests.test_agent_return
   cycles and the tree rows;
 - MSD: compacted crop runs and equals the crop when nothing is dropped;
 - the inference-side visual rectifier equals the training module (scripts/method/train_visual_rectifier.py) and is applied
-  to generated rows only.
+  to generated rows only;
+- MSD + visual rectifier: the file must match drafter, positions and the visual variant; the prefill arms the attention
+  signals on the last prompt row with the crop's hidden rows; trees equal those of the uncorrected MSD backend fed the
+  corrected features in later cycles, and the first proposal is untouched.
 """
 from copy import deepcopy
 import importlib.util
@@ -193,6 +196,130 @@ class VisualRectifierTest(unittest.TestCase):
         b.draft.stable_kv = object()
         b.draft.topK_genrate(h, None)
         self.assertLess(float((b.draft.last - (h - expected)).abs().max()), 1e-5)
+
+
+def msd_draft(torch, n, H=24):
+    sys.path.insert(0, str(ROOT / 'third_party/MMSpec'))
+    from method.msd.cnets import Model as Draft
+    from method.msd.configs import Qwen2VLConfig
+    from method.msd import utils
+    utils.temp_cache.use_msd = True
+    config = Qwen2VLConfig(vocab_size=151660, hidden_size=H, intermediate_size=48, num_hidden_layers=1, num_attention_heads=3,
+                           num_key_value_heads=1, max_position_embeddings=4 * n, rope_scaling={'type': 'mrope', 'mrope_section': [1, 1, 2]},
+                           bos_token_id=151643, eos_token_id=151645, use_sliding_window=False)
+    draft = Draft(config, total_tokens=12, depth=3, top_k=4).double().eval()
+    draft.init_tree()
+    return draft
+
+
+@unittest.skipUnless(HAS_TORCH, 'needs torch')
+class MsdVisualRectifierTest(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        import torch
+        from scripts.method.train_visual_rectifier import VisualRectifier
+        torch.manual_seed(5)
+        self.H, self.L = 24, 4
+        self.net = VisualRectifier.build(self.H, 2 * self.L, 3, True)
+        with torch.no_grad():
+            for q in self.net.parameters():
+                q.copy_(torch.randn_like(q) * 0.3)
+        self.dir = tempfile.TemporaryDirectory()
+        self.path = Path(self.dir.name)
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def saved(self, **change):
+        import torch
+        meta = dict(states=dict(visual=self.net.state_dict()), signal_groups=['hidden_image', 'hidden_text'], positions='compact',
+                    drafter='msd', train_tasks=[], val_tasks=[])
+        meta.update(change)
+        f = self.path / f'v{len(list(self.path.iterdir()))}.pt'
+        torch.save(meta, f)
+        return str(f)
+
+    def backend(self, draft):
+        import torch
+        from sdbench.backends.agent_return import AgentMsdReturnBackend
+        from sdbench.backends.agent_msd import chunk_msd_prefill
+        from sdbench.backends.hivis import turn_draft_attention
+        b = AgentMsdReturnBackend.__new__(AgentMsdReturnBackend)
+        b.torch, b.device, b.head = torch, torch.device('cpu'), self.head
+        b.config = dict(draft_turn_policy=POLICY)
+        b.draft = draft
+        b._crop = None
+        b._map_positions()
+        chunk_msd_prefill(b.draft, 16)
+        turn_draft_attention(b.draft)
+        return b
+
+    def test_file_checks(self):
+        import torch
+        from unittest import mock
+        from sdbench.backends.agent_return import AgentMsdReturnBackend
+        self.head = torch.nn.Linear(self.H, 4000, bias=False).double()
+        b = AgentMsdReturnBackend.__new__(AgentMsdReturnBackend)
+        b.torch, b.device = torch, torch.device('cpu')
+
+        class Draft:
+            stable_kv = None
+
+            def topK_genrate(self, *a, **k):
+                return 'tree'
+        with mock.patch('sdbench.backends.agent_return.HiddenAttentionMass'):
+            for bad in (dict(path=self.saved(drafter='hivis'), variant='visual'), dict(path=self.saved(positions='orig'), variant='visual'),
+                        dict(path=self.saved(), variant='constant'), dict(path=self.saved())):
+                b.draft = Draft()
+                with self.assertRaises(ValueError):
+                    b._setup_visual_rectifier(bad, 'msd', 'compact')
+            b.draft = Draft()
+            b._setup_visual_rectifier(dict(path=self.saved(), variant='visual'), 'msd', 'compact')
+            self.assertIsNotNone(b._vcr)
+            self.assertIsNone(b._gate)
+
+    def test_prefill_signals_and_generated_rows_only(self):
+        import torch
+        from unittest import mock
+        from sdbench.backends.agent_crop import AgentMsdCropBackend
+        from sdbench.backends.agent_return import IMAGE_PAD, SIGNAL_GROUPS
+        from sdbench.backends.hivis import turn_keep_mask
+        self.head = torch.nn.Linear(self.H, 4000, bias=False).double()
+        ids = prompt(5)
+        n = len(ids)
+        draft = msd_draft(torch, n, self.H)
+        plain, rect = self.backend(deepcopy(draft)), self.backend(deepcopy(draft))
+        with mock.patch('sdbench.backends.agent_return.HiddenAttentionMass'):
+            rect._setup_visual_rectifier(dict(path=self.saved(), variant='visual'), 'msd', 'compact')
+        armed = {}
+        signals = {g: (torch.rand(self.L) * 0.2).tolist() for g in SIGNAL_GROUPS}
+        rect._mass = mock.Mock(arm=lambda row, groups: armed.update(row=row, groups=groups), collect=lambda: signals)
+        with mock.patch.object(AgentMsdCropBackend, '_prefill_custom', return_value='state'):
+            self.assertEqual(rect._prefill_custom(dict(input_ids=torch.tensor([ids])), None), 'state')
+        keep = torch.tensor(turn_keep_mask(ids, **POLICY))
+        image = torch.tensor(ids) == IMAGE_PAD
+        self.assertEqual(armed['row'], n - 1)
+        self.assertTrue(torch.equal(armed['groups']['hidden_image'], image & ~keep))
+        self.assertTrue(torch.equal(armed['groups']['hidden_text'], ~image & ~keep))
+        self.assertGreater(int((image & ~keep).sum()), 0, 'the test prompt must hide past images')
+        s = torch.tensor([v for g in SIGNAL_GROUPS for v in signals[g]], dtype=torch.float64)
+        hidden, embeds = torch.randn(1, n, self.H, dtype=torch.float64), torch.randn(1, n, self.H, dtype=torch.float64)
+        cycles = later_cycles(torch, self.H)
+        corrected = []
+        with torch.no_grad():
+            for new_ids, new_hidden, new_root in cycles:
+                delta = self.net(new_hidden.float(), torch.log(s + 1e-4).float()[None])  # the correction itself
+                corrected.append((new_ids, new_hidden - delta.double(), new_root))
+        with torch.inference_mode():
+            a, _ = run_cycles(plain, ids, hidden, embeds, torch.tensor([[7]]), corrected)
+            c, _ = run_cycles(rect, ids, hidden, embeds, torch.tensor([[7]]), cycles)
+            u, _ = run_cycles(self.backend(deepcopy(draft)), ids, hidden, embeds, torch.tensor([[7]]), cycles)
+        for i in range(4):
+            self.assertTrue(torch.equal(a[0][i], c[0][i]), 'first proposal (prompt rows) must stay uncorrected')
+        for x, y in zip(a[1:], c[1:]):
+            for i in range(4):
+                self.assertTrue(torch.allclose(x[i].double(), y[i].double(), atol=1e-6) if x[i].is_floating_point() else torch.equal(x[i], y[i]))
+        self.assertTrue(any(not torch.equal(x[0], y[0]) for x, y in zip(u[1:], c[1:])), 'the correction must change some later tree')
 
 
 if __name__ == '__main__':

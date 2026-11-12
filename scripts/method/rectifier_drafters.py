@@ -86,6 +86,26 @@ def _rows(torch, ids_list, start, device):
     return keep, rows, target, scored
 
 
+def chain_allowed(torch, n, r, k, device):
+    """[M, n + (k - 1) M] bool: the depth-k row of anchor r[i] sees rows <= r[i], its own rows of depths 2..k-1 and
+    itself (the depth-j rows of all anchors are stored as block j - 2 after the n base rows)."""
+    M = r.numel()
+    allowed = torch.zeros(M, n + (k - 1) * M, dtype=torch.bool, device=device)
+    allowed[:, :n] = torch.arange(n, device=device)[None] <= r[:, None]
+    eye = torch.arange(M, device=device)
+    for j in range(k - 1):
+        allowed[eye, n + j * M + eye] = True
+    return allowed
+
+
+def chain_rows(torch, target, r, k, n):
+    """Indices (clamped) and validity of the depth-k rows of anchors r: token r + k as input, target_{r+k-1}."""
+    idx = r + k - 1
+    ok = idx < n
+    idx = idx.clamp_max(n - 1)
+    return idx, ok & (target[idx] >= 0)
+
+
 class MsdProbe:
     """MSD drafter on Qwen2.5-VL (pinned MSD weights, agent long-context backend, same worker config as the screen)."""
     model, positions = 'qwen25', 'row'
@@ -146,6 +166,34 @@ class MsdProbe:
                               position_ids=pos[None], use_cache=False, image_tokens_num=image)
         sel = (item['target'] >= 0).to(device)
         return self.backend.head(out[0, sel]).float(), item['target'][item['target'] >= 0].to(device)
+
+    def chain(self, item, h, device, compact, depth):
+        """[(logits, target, valid)] for draft depths 1..depth of every scored row r, as one branch of MSD's tree:
+        depth k reads the drafter output of depth k - 1 (uncorrected), token r + k, slot position of row r + k - 1."""
+        torch, d = self.torch, self.backend.draft
+        dtype = d.fc.weight.dtype
+        tok, e = item['tok'].to(device), item['e'].to(device)
+        pos = (item['pos_compact'] if compact else item['pos']).to(device)
+        target = item['target'].to(device)
+        n = h.shape[0]
+        image = [int((tok == IMAGE_PAD).sum())] if bool((tok == VISION_START).any()) else []
+        d.reset()
+        out, kv = type(d).forward(d, h[None].to(dtype), input_ids=tok[None], inputs_embeds=e[None].to(dtype),
+                                  position_ids=pos[None], use_cache=True, image_tokens_num=image)
+        r = (target >= 0).nonzero().ravel()
+        feat = out[0][r]
+        res = [(self.backend.head(feat).float(), target[r], torch.ones_like(r, dtype=torch.bool))]
+        for k in range(2, depth + 1 if r.numel() > 1 else 1):  # the tree mask needs more than one new row
+            idx, ok = chain_rows(torch, target, r, k, n)
+            d.tree_mask = chain_allowed(torch, n, r, k, device)[None, None].float()
+            try:
+                o, kv = type(d).forward(d, feat[None], input_ids=tok[idx][None], inputs_embeds=e[idx][None].to(dtype),
+                                        position_ids=pos[idx][None], past_key_values=kv, use_cache=True, image_tokens_num=[])
+            finally:
+                d.reset()
+            feat = o[0]
+            res.append((self.backend.head(feat).float(), target[idx], ok))
+        return res
 
 
 class Qwen3Probe:
@@ -212,12 +260,82 @@ class Qwen3Probe:
             d.release()
         sel = (item['target'] >= 0).to(device)
         target = item['target'][item['target'] >= 0].to(device)
-        mapped = torch.where(target < self.t2d.numel(), self.t2d[target.clamp(max=self.t2d.numel() - 1)], -1)
-        return d.lm_head(d.norm(out[sel])).float(), torch.where(mapped >= 0, mapped, -100)
+        return d.lm_head(d.norm(out[sel])).float(), self.to_draft(target)
+
+    def to_draft(self, target):
+        """Target token ids -> draft vocabulary ids; -100 outside it (ignored by the loss, a miss in top-1)."""
+        torch = self.torch
+        mapped = torch.where(target < self.t2d.numel(), self.t2d[target.clamp(min=0, max=self.t2d.numel() - 1)], -1)
+        return torch.where(mapped >= 0, mapped, -100)
+
+    def chain(self, item, h, device, compact, depth):
+        """[(logits, target, valid)] for draft depths 1..depth of every scored row r, as one branch of the EAGLE-3 tree
+        (Eagle3Draft.propose): depth k reads the layer output of depth k - 1 (not the fc output the rectifier corrects),
+        token r + k, the generated-row position of slot r + k - 1."""
+        torch, d = self.torch, self.backend.draft
+        dtype = d.fc.weight.dtype
+        tok = item['tok'].to(device)
+        pos = (item['pos_compact'] if compact else item['pos']).to(device)
+        target = item['target'].to(device)
+        n = h.shape[0]
+        r = (target >= 0).nonzero().ravel()
+        M = r.numel()
+        minimum = torch.finfo(torch.float32).min
+        d.begin(n + (depth - 1) * M + 8, pos, 0)
+        try:
+            out = d.layer(d.embed(tok).to(dtype), h.to(dtype), pos, 0, d.causal(n, 0))
+            feat = out[r]
+            res = [(d.lm_head(d.norm(feat)).float(), self.to_draft(target[r]), torch.ones_like(r, dtype=torch.bool))]
+            for k in range(2, depth + 1):
+                d.cache = d.cache.clone()  # later writes must not touch the cache views saved for backward
+                idx, ok = chain_rows(torch, target, r, k, n)
+                allowed = chain_allowed(torch, n, r, k, device)
+                bias = torch.where(allowed, 0.0, minimum)
+                o = d.layer(d.embed(tok[idx]).to(dtype), feat, pos[:, idx], n + (k - 2) * M, bias)
+                feat = o
+                res.append((d.lm_head(d.norm(o)).float(), self.to_draft(target[idx]), ok))
+        finally:
+            d.release()
+        return res
 
     def to_target(self, draft_ids):
         d = self.backend.draft
         return draft_ids + d.d2t[draft_ids]
 
 
+class Qwen3DraftProbe(Qwen3Probe):
+    """Training-only Qwen3-VL probe on one GPU: the EAGLE-3 drafter and the target's token embedding (FP32, as the full
+    backend loads them), without the target layers. logits/chain are those of Qwen3Probe; extract needs Qwen3Probe."""
+
+    def __init__(self):
+        import torch
+        from types import SimpleNamespace
+        from safetensors import safe_open
+        from safetensors.torch import load_file
+        from sdbench.backends.eagle3_draft import Eagle3Draft
+        from scripts.method.run_method_screen import MNN, QWEN3VL_WORKER
+        device = torch.device('cuda:0')
+        target = Path(QWEN3VL_WORKER['target_path'])
+        name = 'model.language_model.embed_tokens.weight'
+        shard = json.loads((target / 'model.safetensors.index.json').read_text())['weight_map'][name]
+        with safe_open(str(target / shard), framework='pt') as f:
+            weight = f.get_tensor(name)
+        embed = torch.nn.Embedding.from_pretrained(weight.to(torch.float32), freeze=True).to(device)
+        path = Path(MNN['draft_path']).resolve()
+        draft = Eagle3Draft(json.loads((path / 'config.json').read_text()), embed)
+        draft.load_state_dict(load_file(str(path / 'model.safetensors'), device='cpu'), strict=True)
+        draft.to(device=device, dtype=torch.float32)
+        draft.d2t, draft.t2d = draft.d2t.long(), draft.t2d.bool()
+        for p in draft.parameters():
+            p.requires_grad_(False)
+        self.backend, self.torch = SimpleNamespace(draft=draft, device=device, torch=torch), torch
+        target_ids = torch.arange(draft.d2t.numel(), device=device) + draft.d2t
+        self.t2d = torch.full((int(target_ids.max()) + 2,), -1, dtype=torch.long, device=device)
+        self.t2d[target_ids] = torch.arange(draft.d2t.numel(), device=device)
+
+    def extract(self, request, output):
+        raise NotImplementedError('Feature extraction needs the target: use Qwen3Probe')
+
+
 PROBES = {'msd': MsdProbe, 'eagle3-qwen3vl': Qwen3Probe}
+TRAIN_PROBES = dict(PROBES, **{'eagle3-qwen3vl': Qwen3DraftProbe})  # training reads stored features only

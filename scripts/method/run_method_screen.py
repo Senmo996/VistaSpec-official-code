@@ -181,19 +181,19 @@ DECISIONS = {'msd-compact-check': _C2_RULE.format(new='msd_return', old='msd_rec
              'qwen3vl-compact-check': _C2_RULE.format(new='eagle3_mnn_return', old='eagle3_mnn_recent2_crop')}
 
 
-def variant_sets(offsets, rectifier=None, visual_rectifier=None):
+def variant_sets(offsets, rectifier=None, visual_rectifier=None, msd_visual_rectifier=None):
     recent2 = {'draft_turn_policy': {'observations': 2, 'replies': 2}}
     compact = dict(recent2, draft_position_compaction=True)
 
     def vcr(variant):
         return dict(compact, draft_visual_rectifier={'path': str(visual_rectifier), 'variant': variant})
+    msd_full = dict(compact, draft_visual_rectifier={'path': str(msd_visual_rectifier), 'variant': 'visual'})
     return {
         'return-check': {  # smoke/debug: ReTurn components on HiViS and MSD (lossless and code paths)
             'ar': ('ar', HIVIS, {}),
             'recent2_crop': ('hivis', RECTIFY_CROP, recent2),
             'return_compact': ('hivis', RETURN, compact),
             'return': ('hivis', RETURN, vcr('visual')),
-            'return_constant': ('hivis', RETURN, vcr('constant')),
             'msd_recent2_crop': ('msd', MSD_CROP, recent2),
             'msd_return': ('msd', MSD_RETURN, compact),
         },
@@ -215,9 +215,14 @@ def variant_sets(offsets, rectifier=None, visual_rectifier=None):
             # C3 = visually conditioned rectifier (user decision 2026-11-11: the method uses the attention-conditioned gate)
             'return': ('hivis', RETURN, vcr('visual')),
             'msd': ('msd', AGENT_MSD, {}),
-            # MSD keeps image rows (no image gaps); compaction only closed the dropped-turn gap and lowered acceptance in
-            # smoke 7cd941 (BALROG 2.47 -> 1.86, Sokoban 3.00 -> 1.55), so MSD runs with the crop alone
-            'msd_recent2_crop': ('msd', MSD_CROP, recent2),
+            # MSD is not the main configuration: original and the full method only (C2 kept after debug 024a2a; the
+            # 7cd941 drop came from a since-fixed tree-position bug)
+            'msd_return': ('msd', MSD_RETURN, msd_full),
+        },
+        'msd-return-check': {  # smoke/debug: MSD with C1+C2 and with the full method (visual rectifier code path)
+            'ar': ('ar', HIVIS, {}),
+            'msd_return_compact': ('msd', MSD_RETURN, compact),
+            'msd_return': ('msd', MSD_RETURN, msd_full),
         },
         'offset': {
             'ar': ('ar', HIVIS, {}),
@@ -259,6 +264,14 @@ def variant_sets(offsets, rectifier=None, visual_rectifier=None):
             'eagle3_mnn': ('eagle3', QWEN3VL, MNN),
             'eagle3_mnn_recent2_rectifier': ('eagle3', QWEN3VL, dict(MNN, **recent2, draft_turn_crop=True,
                                                                      draft_feature_rectifier={'path': str(rectifier), 'scope': 'generated'})),
+        },
+        'qwen3vl-main-return': {  # main table for Qwen3-VL with ReTurn: original mnn head and the full method (C1+C2+C3).
+            # --visual-rectifier is the file trained for this drafter (b0a805: +0.40 macro top-1, no benchmark lower; adopted
+            # by user decision 2026-11-12, any gain without a drop counts)
+            'ar': ('ar', QWEN3VL, {}),
+            'eagle3_mnn': ('eagle3', QWEN3VL, MNN),
+            'eagle3_mnn_return': ('eagle3', QWEN3VL_RETURN, dict(MNN, **recent2, draft_turn_crop=True, draft_position_compaction=True,
+                                                                  draft_visual_rectifier={'path': str(visual_rectifier), 'variant': 'visual'})),
         },
         'qwen3vl-context': {  # debug: which drafter context policy suits EAGLE-3 on Qwen3-VL (screening tasks only)
             'ar': ('ar', QWEN3VL, {}),
@@ -569,7 +582,7 @@ def execute(out):
 
 
 def prepare(run_type, variant_set, n_tasks, offsets, max_pairs, rectifier=None, pair_indices=None, sources=None, phase='late', reuse=(),
-            samples=TRAJECTORY_SAMPLES, q25_games=False, visual_rectifier=None):
+            samples=TRAJECTORY_SAMPLES, q25_games=False, visual_rectifier=None, msd_visual_rectifier=None):
     base = json.loads((BALROG_RUN / 'run.json').read_text())
     usage = subprocess.check_output(['nvidia-smi', '--query-gpu=uuid,memory.used', '--format=csv,noheader,nounits'], text=True)
     busy = {u for u, m in (l.split(', ') for l in usage.strip().splitlines()) if int(m) > 500}
@@ -577,9 +590,11 @@ def prepare(run_type, variant_set, n_tasks, offsets, max_pairs, rectifier=None, 
     pairs = [p for p in candidates if not set(p) & busy][:max_pairs]  # user limit: at most 4 GPUs in total
     if not pairs:
         raise RuntimeError('No free GPU pair')
-    variants = variant_sets(offsets, rectifier, visual_rectifier)[variant_set]
-    if variant_set in ('return-check', 'main-return') and visual_rectifier is None:
+    variants = variant_sets(offsets, rectifier, visual_rectifier, msd_visual_rectifier)[variant_set]
+    if variant_set in ('return-check', 'main-return', 'qwen3vl-main-return') and visual_rectifier is None:
         raise ValueError('--visual-rectifier is required for the ReTurn variant sets')
+    if variant_set in ('main-return', 'msd-return-check') and msd_visual_rectifier is None:
+        raise ValueError('--msd-visual-rectifier is required for the MSD ReTurn variants')
     if variant_set in ('rectifier', 'final', 'msd', 'msd-main', 'main', 'main-crop', 'main-return', 'qwen3vl-method', 'qwen3vl-mnn-method', 'qwen3vl-mnn-main') and rectifier is None:
         raise ValueError('--rectifier is required for the rectifier variant set')
     out, run = archive(run_type, f'method-screen-{variant_set}', 'profile')
@@ -628,10 +643,13 @@ def prepare(run_type, variant_set, n_tasks, offsets, max_pairs, rectifier=None, 
             raise ValueError(f'Evaluation tasks overlap the offset calibration tasks: {overlap}')
         # smoke/debug only check code paths and screening behaviour; an overlap is recorded, never reported as a result
         run['calibration_overlap_tasks'] = overlap
-    if visual_rectifier:  # its training and selection tasks must not be evaluation tasks of a formal run
+    vcr_files = [f for f in (visual_rectifier, msd_visual_rectifier) if f]
+    if vcr_files:  # their training and selection tasks must not be evaluation tasks of a formal run
         import torch
-        saved = torch.load(visual_rectifier, map_location='cpu')
-        used = {t.split('/', 1)[1] for t in list(saved['train_tasks']) + list(saved['val_tasks'])}
+        used = set()
+        for f in vcr_files:
+            saved = torch.load(f, map_location='cpu')
+            used |= {t.split('/', 1)[1] for t in list(saved['train_tasks']) + list(saved['val_tasks'])}
         overlap = sorted({t['task_id'] for t in tasks} & used)
         if overlap and run_type == 'formal':
             raise ValueError(f'Evaluation tasks overlap the visual rectifier training/selection tasks: {overlap}')
@@ -660,7 +678,7 @@ def prepare(run_type, variant_set, n_tasks, offsets, max_pairs, rectifier=None, 
                                untracked=untracked, note='Exact source of every used file is pinned by source_hashes.')
     target = 'Qwen3-VL-8B with EAGLE-3' if variant_set.startswith('qwen3vl') else \
         ('MSD on Qwen2.5-VL-7B' if variant_set in ('msd', 'msd-main') else
-         'MSD on Qwen2.5-VL-7B' if variant_set == 'msd-compact-check' else
+         'MSD on Qwen2.5-VL-7B' if variant_set in ('msd-compact-check', 'msd-return-check') else
          'HiViS and MSD on Qwen2.5-VL-7B' if variant_set in ('main', 'main-baselines', 'main-crop', 'main-crop-context', 'crop-check', 'return-check', 'main-return') else 'HiViS on Qwen2.5-VL-7B')
     run['phase'] = phase
     if variant_set in DECISIONS:
@@ -675,6 +693,7 @@ def prepare(run_type, variant_set, n_tasks, offsets, max_pairs, rectifier=None, 
                question='Which drafter-side components raise acceptance on long multimodal-agent histories, and do they combine?',
                offsets=str(offsets) if offsets else None, calibration_offsets=[str(f) for f in offset_files],
                rectifier=str(rectifier) if rectifier else None, visual_rectifier=str(visual_rectifier) if visual_rectifier else None,
+               msd_visual_rectifier=str(msd_visual_rectifier) if msd_visual_rectifier else None,
                input_sources=dict({k: str(v) for k, v in (sources or {}).items()},
                                   **({'balrog, sokoban': 'Qwen2.5-VL BALROG and Sokoban trajectories'} if q25_games else {}))
                              or 'Qwen2.5-VL BALROG and Sokoban trajectories',
@@ -692,7 +711,7 @@ def prepare(run_type, variant_set, n_tasks, offsets, max_pairs, rectifier=None, 
                input_hashes={str(out / 'inputs.jsonl'): digest(out / 'inputs.jsonl'),
                              **{str(f): digest(f) for f in offset_files},
                              **({str(rectifier): digest(rectifier)} if rectifier else {}),
-                             **({str(visual_rectifier): digest(visual_rectifier)} if visual_rectifier else {}),
+                             **{str(f): digest(f) for f in vcr_files},
                              **{str(v): digest(Path(v)) for v in (sources or {}).values()}})
     if reuse:
         if any(json.loads((Path(s) / 'run.json').read_text())['run_type'] != run_type for s in reuse):
@@ -711,11 +730,12 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['prepare', 'execute'])
     parser.add_argument('--run-type', choices=['smoke', 'debug', 'formal'], default='debug')
-    parser.add_argument('--variants', choices=['offset', 'rectifier', 'final', 'msd', 'qwen3vl', 'qwen3vl-method', 'qwen3vl-diag', 'qwen3vl-context', 'qwen3vl-drafters', 'msd-main', 'main', 'main-baselines', 'main-crop', 'main-crop-context', 'crop-check', 'qwen3vl-crop-check', 'qwen3vl-mnn-method', 'qwen3vl-mnn-main', 'return-check', 'main-return', 'msd-compact-check', 'qwen3vl-compact-check'], default='offset')
+    parser.add_argument('--variants', choices=['offset', 'rectifier', 'final', 'msd', 'qwen3vl', 'qwen3vl-method', 'qwen3vl-diag', 'qwen3vl-context', 'qwen3vl-drafters', 'msd-main', 'main', 'main-baselines', 'main-crop', 'main-crop-context', 'crop-check', 'qwen3vl-crop-check', 'qwen3vl-mnn-method', 'qwen3vl-mnn-main', 'return-check', 'main-return', 'msd-compact-check', 'qwen3vl-compact-check', 'msd-return-check', 'qwen3vl-main-return'], default='offset')
     parser.add_argument('--tasks', type=int, default=12)
     parser.add_argument('--offsets', type=Path)
     parser.add_argument('--rectifier', type=Path)
     parser.add_argument('--visual-rectifier', type=Path, help='visual-rectifier.pt of train_visual_rectifier.py (ReTurn variant sets)')
+    parser.add_argument('--msd-visual-rectifier', type=Path, help='visual-rectifier.pt trained for the MSD drafter (MSD ReTurn variants)')
     parser.add_argument('--pair-indices', help='comma-separated indices into the base GPU pairs (0: GPUs 0-1, 1: 2-3, ...), to avoid racing other launches')
     parser.add_argument('--max-pairs', type=int, default=2, help='GPU pairs to use; the user allows at most 4 GPUs in total')
     parser.add_argument('--inputs', action='append', default=[], metavar='BENCH=PATH',
@@ -734,5 +754,5 @@ if __name__ == '__main__':
         raise SystemExit(prepare(args.run_type, args.variants, args.tasks, args.offsets, args.max_pairs, args.rectifier,
                                  None if args.pair_indices is None else [int(x) for x in args.pair_indices.split(',')],
                                  dict(x.split('=', 1) for x in args.inputs), args.phase, args.reuse, args.samples, args.q25_games,
-                                 args.visual_rectifier))
+                                 args.visual_rectifier, args.msd_visual_rectifier))
     raise SystemExit(execute(args.run_dir))
