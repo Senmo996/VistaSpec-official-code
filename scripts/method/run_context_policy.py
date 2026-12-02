@@ -63,8 +63,10 @@ def freeze_inputs(out, n_tasks, skip=0, exclude=(), turns_of=None, phase='late')
     """First n_tasks eligible tasks of each benchmark, after skipping `skip` eligible tasks and any task id in `exclude`.
 
     turns_of(n_turns) -> measured turns of a trajectory with n_turns turns (default: the late turns LATE); each
-    item then carries weight = n_turns / len(turns), so weighted sums estimate whole-trajectory totals."""
+    item then carries weight = n_turns / len(turns), so weighted sums estimate whole-trajectory totals.
+    n_tasks: one count for both benchmarks, or a dict {benchmark: count}."""
     tasks, items, exclude = [], [], set(exclude)
+    limit = n_tasks if isinstance(n_tasks, dict) else dict(balrog=n_tasks, sokoban=n_tasks)
 
     def chosen(bench, n_turns):
         turns = LATE[bench] if turns_of is None else turns_of(n_turns)
@@ -74,7 +76,7 @@ def freeze_inputs(out, n_tasks, skip=0, exclude=(), turns_of=None, phase='late')
     with (out / 'inputs.jsonl').open('x') as stream:
         manifest = json.loads(Path(json.loads((BALROG_RUN / 'run.json').read_text())['manifest']).read_text())
         eligible = [t for t in manifest['tasks'] if t['turns'] >= 64][skip:]
-        for t in [t for t in eligible if t['task_id'] not in exclude][:n_tasks]:
+        for t in [t for t in eligible if t['task_id'] not in exclude][:limit['balrog']]:
             key = 'balrog/' + t['task_id']
             task = dict(t, key=key, benchmark='balrog', rank=len(tasks))
             tasks.append(task)
@@ -103,6 +105,8 @@ def freeze_inputs(out, n_tasks, skip=0, exclude=(), turns_of=None, phase='late')
             if skipped < skip:
                 skipped += 1
                 continue
+            if count == limit['sokoban']:
+                break
             if d.name in exclude:
                 continue
             summary = json.loads((d / 'summary.json').read_text())
@@ -123,8 +127,6 @@ def freeze_inputs(out, n_tasks, skip=0, exclude=(), turns_of=None, phase='late')
                 stream.write(json.dumps(dict(key=key, turn=turn, item=item)) + '\n')
                 items.append(dict(key=key, turn=turn, phase=phase, benchmark='sokoban', **extra))
             count += 1
-            if count == n_tasks:
-                break
     write(out / 'tasks.json', tasks, exclusive=True)
     return tasks, items
 

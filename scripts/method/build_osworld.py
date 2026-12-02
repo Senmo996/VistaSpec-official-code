@@ -1,6 +1,6 @@
 """Select long OSWorld-Verified trajectories and fetch their screenshots for offline replay (no model calls).
 
-prepare [--run-type smoke|formal] [--eval N] [--calibration M]   archive a run and start it in tmux (CPU, network)
+prepare [--run-type smoke|formal] [--eval N] [--calibration M] [--extra-eval K] [--cdn-proxy]   archive a run and start it in tmux (CPU, network)
 execute --run-dir DIR
 
 OSWorld itself needs a virtual machine (KVM or Docker), which this machine lacks. The OSWorld team publishes the
@@ -11,7 +11,9 @@ agent (scripts/method/rollout_agent.py --benchmark osworld) writes its own repli
 
 Selection: tasks of ZIP whose traj.jsonl has at least MIN_STEPS lines, ordered round-robin over the OSWorld domains
 with a fixed seed, so small domains are represented; evaluation takes the first N of that order and calibration the
-next M (disjoint). The order does not depend on N or M, so a smaller build is a prefix of a larger one. Only the
+next M (disjoint); --extra-eval K appends the K tasks after the calibration ones to the evaluation list (ranks N..N+K-1), so
+an earlier build's evaluation and calibration tasks stay unchanged. The order does not depend on N, M or K, so a smaller build
+is a prefix of a larger one. Only the
 needed zip members are read, by HTTP range requests on the pinned revision through hf-mirror.com without the proxy
 (its CDN gives about 200 KB/s per connection direct, against 25 KB/s through the proxy; members are fetched in parallel); each is checked against the CRC-32 in the zip directory. Task
 instructions come from evaluation_examples/examples/<domain>/<id>.json of the OSWorld repository at a pinned commit.
@@ -46,7 +48,11 @@ THREADS = 48
 DATA = ROOT / 'outputs/data/osworld'
 
 
-DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # no proxy: the mirror's CDN is faster direct
+DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # no proxy: resolves the mirror's signed link
+# Opener for the file bytes behind the signed link. Until 2026-11-10 the mirror's CDN was faster direct; on 2026-11-12 the
+# link pointed to cas-bridge.xethub.hf.co, 0.06 MB/s direct (most ranges timed out) against 0.69 MB/s through the proxy
+# (16 parallel 1 MB ranges), so --cdn-proxy routes the bytes through the environment's proxy.
+CDN = {'opener': DIRECT}
 MIRROR = 'https://hf-mirror.com'
 URL_LIFETIME = 2400  # seconds; the signed CDN link is valid for 3600
 
@@ -95,10 +101,10 @@ class RemoteZip(io.RawIOBase):
     def get(self, start, end, chunk=1 << 20):
         """Bytes start..end; long ranges in parallel 1 MB chunks (single connections vary from 10 to 300 KB/s)."""
         if end - start < 2 * chunk:
-            return fetch(self.link, start, end, opener=DIRECT)
+            return fetch(self.link, start, end, opener=CDN['opener'])
         bounds = [(a, min(a + chunk, end + 1) - 1) for a in range(start, end + 1, chunk)]
         with ThreadPoolExecutor(16) as pool:
-            return b''.join(pool.map(lambda b: fetch(self.link, *b, opener=DIRECT), bounds))
+            return b''.join(pool.map(lambda b: fetch(self.link, *b, opener=CDN['opener']), bounds))
 
     def seekable(self):
         return True
@@ -194,7 +200,7 @@ def build(out, run):
     examples = raw / 'osworld-examples' / OSWORLD_COMMIT
     order, kept, missing_instruction = order_tasks(tasks), [], []
     for t in order:
-        if len(kept) == run['eval'] + run['calibration']:
+        if len(kept) == run['eval'] + run['calibration'] + run.get('extra_eval', 0):
             break
         dest = examples / t['domain'] / (t['task_id'] + '.json')
         if not dest.exists():
@@ -210,9 +216,10 @@ def build(out, run):
             dest.write_bytes(data)
         t['instruction'] = json.loads(dest.read_text())['instruction']
         kept.append(t)
-    if len(kept) < run['eval'] + run['calibration']:
+    n_cal_end = run['eval'] + run['calibration']
+    if len(kept) < n_cal_end + run.get('extra_eval', 0):
         raise ValueError(f'Only {len(kept)} eligible tasks with instructions')
-    evaluation, calibration = kept[:run['eval']], kept[run['eval']:]
+    evaluation, calibration = kept[:run['eval']] + kept[n_cal_end:], kept[run['eval']:n_cal_end]
     chosen = evaluation + calibration
     for t in chosen:
         result = f'{t["domain"]}/{t["task_id"]}/result.txt'
@@ -250,6 +257,8 @@ def execute(out):
         for name, sha in run['source_hashes'].items():
             if digest(ROOT / name) != sha:
                 raise ValueError('Source changed after preparation: ' + name)
+        if run.get('cdn_proxy'):
+            CDN['opener'] = urllib.request.build_opener()  # proxy from the environment
         result = build(out, run)
         code = 0
     except BaseException as exc:
@@ -261,7 +270,7 @@ def execute(out):
     return code
 
 
-def prepare(run_type, n_eval, n_cal):
+def prepare(run_type, n_eval, n_cal, n_extra=0, cdn_proxy=False):
     directory(DATA, '# osworld\n\nOffline replay data from the OSWorld-Verified recorded trajectories (OSWorld itself needs a VM, '
               'which this machine lacks). `raw/` caches the unmodified source files, `derived/<version>/selection.json` '
               'holds each build\'s task selection. Built by scripts/method/build_osworld.py; rollouts over these '
@@ -269,11 +278,13 @@ def prepare(run_type, n_eval, n_cal):
     directory(DATA / 'derived', '# derived\n\nOne directory per build (selection.json); smoke builds are prefixes of the same order.')
     out, run = archive(run_type, 'build-osworld', 'data')
     directory(out / 'results', '# results\n\nlive.json tracks the download; the selection lives in outputs/data/osworld/derived/.')
-    run.update(purpose=f'Select {n_eval} evaluation and {n_cal} calibration OSWorld-Verified trajectories (at least {MIN_STEPS} recorded steps, '
+    extra = f' plus {n_extra} further evaluation tasks after the calibration ones' if n_extra else ''
+    run.update(purpose=f'Select {n_eval} evaluation and {n_cal} calibration OSWorld-Verified trajectories{extra} (at least {MIN_STEPS} recorded steps, '
                f'first {MAX_STEPS} used) and fetch their screenshots for offline replay.',
-               eval=n_eval, calibration=n_cal, version=f'{run_type}-{Path(ZIP).stem}-min{MIN_STEPS}-seed{SEED}-e{n_eval}c{n_cal}',
+               eval=n_eval, calibration=n_cal, extra_eval=n_extra, cdn_proxy=cdn_proxy,
+               version=f'{run_type}-{Path(ZIP).stem}-min{MIN_STEPS}-seed{SEED}-e{n_eval}c{n_cal}' + (f'x{n_extra}' if n_extra else ''),
                source=dict(repo=REPO, revision=REVISION, zip=ZIP, osworld=OSWORLD, osworld_commit=OSWORLD_COMMIT),
-               budget=dict(gpu_count=0, threads=THREADS, download_mb=f'about {1.4 * MAX_STEPS * (n_eval + n_cal):.0f}', wall_clock_limit=None),
+               budget=dict(gpu_count=0, threads=THREADS, download_mb=f'about {1.4 * MAX_STEPS * (n_eval + n_cal + n_extra):.0f}', wall_clock_limit=None),
                source_hashes={str(Path(__file__).relative_to(ROOT)): digest(Path(__file__))})
     seal(out, run, [str(ROOT / 'envs/qwen-msd/bin/python'), '-B', '-u', __file__, 'execute', '--run-dir', out])
     launch(out, run)
@@ -287,6 +298,8 @@ if __name__ == '__main__':
     parser.add_argument('--run-type', choices=['smoke', 'debug', 'formal'], default='formal')
     parser.add_argument('--eval', type=int, default=36)
     parser.add_argument('--calibration', type=int, default=12)
+    parser.add_argument('--extra-eval', type=int, default=0, help='evaluation tasks appended after the calibration ones')
+    parser.add_argument('--cdn-proxy', action='store_true', help='fetch the file bytes through the proxy (link still resolved direct)')
     parser.add_argument('--run-dir', type=Path)
     args = parser.parse_args()
-    raise SystemExit(prepare(args.run_type, args.eval, args.calibration) if args.action == 'prepare' else execute(args.run_dir))
+    raise SystemExit(prepare(args.run_type, args.eval, args.calibration, args.extra_eval, args.cdn_proxy) if args.action == 'prepare' else execute(args.run_dir))

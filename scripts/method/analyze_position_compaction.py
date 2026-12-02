@@ -179,7 +179,7 @@ def prepare(run_type, tasks, gpus, headroom):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['prepare', 'execute'])
-    parser.add_argument('--run-type', choices=['smoke', 'debug'], default='debug')
+    parser.add_argument('--run-type', choices=['smoke', 'debug', 'formal'], default='debug')
     parser.add_argument('--tasks', type=int, default=3)
     parser.add_argument('--gpus', default='4')
     parser.add_argument('--headroom', type=Path, default=HEADROOM)

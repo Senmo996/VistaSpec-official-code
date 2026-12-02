@@ -1,6 +1,6 @@
 """Closed-loop agent trajectories of a new target model, frozen as replay requests for the method experiments.
 
-prepare --benchmark balrog|crafter|sokoban|osworld --tasks N [--gpus 0,1] [--run-type smoke|formal] [--model qwen25]
+prepare --benchmark balrog|crafter|sokoban|osworld --tasks N [--start K] [--gpus 0,1] [--run-type smoke|formal] [--model qwen25]
         [--source outputs/data/osworld/derived/<version>/selection.json]   (osworld only)
 execute --run-dir DIR          (called by the launcher; one lane per GPU, one AR worker per lane)
 freeze  --run-dir DIR          write outputs/data/<benchmark>-<model>/<run tag>/ (manifest.json, tasks/*.jsonl)
@@ -13,6 +13,14 @@ Rollouts only fix the histories and are not timed: Qwen3-VL runs in BF16 on one 
 (needed for Crafter) repeats the FP32 cross-turn-cached AR setting of its earlier trajectories on GPU pairs.
 Speed and acceptance are measured later on the frozen requests in FP32, where every output is checked
 against AR. Episodes are 64 turns at most; finished episodes are kept and an interrupted run can resume.
+Task queues are fixed per benchmark (samples_for); --start K plays queue positions K..K+N-1 only, so a new run can add
+tasks after those of an earlier run. BALROG: the 100-task BabyAI/Baba cohort, then fresh tasks when more are needed (user
+2026-11-12: main tables grow to 50 tasks per benchmark, covering more BALROG games than BabyAI): BabyAI, Baba Is AI and MiniHack
+in turn (BALROG_FRESH_FAMILIES), seeds from BALROG_FRESH_SEED. The turn-62 request (a measured late turn) must fit the worker
+check, prompt + 8192 reserved output tokens <= 65535, i.e. prompts of at most 57343 tokens, for both models (Qwen2.5-VL spends 315
+tokens per MiniHack image, Qwen3-VL 248). NetHack (about 270K) and MiniHack Quest (72K) never fit. Boxoban, MazeWalk and Corridor-R3
+do not fit for Qwen2.5-VL (58-65K, offline estimate within 0.1% of smoke 7ac1ce), so MiniHack is CorridorBattle-Dark only (55.5K).
+freeze of an extended run writes a new data version <run tag>.<launch id>; earlier versions stay unchanged.
 osworld (sdbench.osworld_replay): no simulator; observations are the recorded OSWorld-Verified screenshots of the
 selection's evaluation tasks in order (scripts/method/build_osworld.py, at most 50 steps), and the model writes its
 own reasoning replies over them (its actions are parsed but not executed).
@@ -36,8 +44,14 @@ from scripts.method.run_context_policy import BALROG_RUN, SOKOBAN_SOURCE, SOKOBA
 from scripts.method.run_method_screen import PYTHON, QWEN3VL, QWEN3VL_WORKER
 
 MAX_TURNS, MAX_NEW_TOKENS, CRAFTER_SEED = 64, 8192, 20261108
+BALROG_FRESH_SEED = 20261112
+BALROG_FRESH_FAMILIES = (  # games of configs/balrog-easy-games.json; families in turn, games in turn within a family
+    ('babyai-putnext', 'babyai-pickupseq', 'babyai-goto', 'babyai-pickup', 'babyai-open'),
+    ('baba-goto-win-distr-obj', 'baba-make-win-distr-obj-rule', 'baba-two-room-goto-win', 'baba-two-room-make-win',
+     'baba-two-room-break-stop-goto-win', 'baba-two-room-maybe-break-stop-goto-win', 'baba-goto', 'baba-make-win'),
+    ('minihack-corridorbattle-dark',))  # the only MiniHack game whose turn-62 prompt fits both models (user 2026-11-12)
 MAX_RESTARTS = 3  # worker restarts per lane after a CUDA fault
-CONTROLLER = {'balrog': 'envs/balrog-games/bin/python', 'crafter': 'envs/balrog-games/bin/python', 'sokoban': 'envs/sokoban/bin/python',
+CONTROLLER = {'balrog': 'envs/balrog-nle/bin/python',  # balrog-games plus NLE/MiniHack; identical BabyAI/Baba episodes 'crafter': 'envs/balrog-games/bin/python', 'sokoban': 'envs/sokoban/bin/python',
               'osworld': 'envs/qwen-msd/bin/python'}
 # model -> (worker config, worker interpreter, GPUs per lane). Qwen2.5-VL repeats the setting that produced its
 # existing BALROG/Sokoban trajectories (FP32 AR with the cross-turn KV cache, decoder split over two GPUs).
@@ -55,7 +69,16 @@ def samples_for(benchmark, n, source=None):
     if benchmark == 'balrog':
         manifest = json.loads(Path(json.loads((BALROG_RUN / 'run.json').read_text())['manifest']).read_text())
         keep = ('rank', 'task_id', 'game', 'seed', 'initial_signature')
-        return [{k: t[k] for k in keep} for t in manifest['tasks'][:n]]
+        cohort = [{k: t[k] for k in keep} for t in manifest['tasks'][:n]]
+        import random
+        rng = random.Random(BALROG_FRESH_SEED)
+        fresh = []
+        for i in range(len(manifest['tasks']), n):  # beyond the cohort: fresh seeds, the families in turn
+            j = i - len(manifest['tasks'])
+            family = BALROG_FRESH_FAMILIES[j % len(BALROG_FRESH_FAMILIES)]
+            game, seed = family[j // len(BALROG_FRESH_FAMILIES) % len(family)], rng.randrange(2**31)
+            fresh.append(dict(rank=i, task_id=f'balrog-fresh-{game}-s{seed}', game=game, seed=seed))
+        return cohort + fresh
     if benchmark == 'crafter':
         return [dict(rank=i, task_id=f'crafter-s{CRAFTER_SEED + i}', game='crafter', seed=CRAFTER_SEED + i) for i in range(n)]
     samples = json.loads((SOKOBAN_SOURCE / 'run.json').read_text())['samples']
@@ -185,7 +208,10 @@ def freeze(out):
     base = directory(ROOT / 'outputs/data' / f'{run["benchmark"]}-{run["model"]}',
                      f'# {run["benchmark"]}-{run["model"]}\n\nFrozen closed-loop trajectories of {run["model"]} on {run["benchmark"]}, '
                      'one version per rollout run (built by scripts/method/rollout_agent.py freeze).')
-    version = directory(base / out.name, f'# {out.name}\n\nFrozen replay requests from rollout run {out.name}: '
+    name = out.name if not (base / out.name).exists() else f'{out.name}.{run["launch_id"]}'  # an extended run: new version
+    if (base / name).exists():
+        raise FileExistsError(f'Data version {name} exists; freeze each launch once')
+    version = directory(base / name, f'# {name}\n\nFrozen replay requests from rollout run {out.name}: '
                         '[manifest.json](manifest.json) lists the tasks, tasks/ holds one JSONL per task with one line per model turn '
                         '(the full-history request and the rollout output). Images stay in the run\'s episodes/ directories.')
     tasks_dir = directory(version / 'tasks', '# tasks\n\nOne JSONL per task; line k is model turn k.')
@@ -218,10 +244,10 @@ def freeze(out):
     return 0
 
 
-def prepare(run_type, benchmark, n_tasks, gpus, model='qwen3vl', source=None):
+def prepare(run_type, benchmark, n_tasks, gpus, model='qwen3vl', source=None, start=0):
     config, python, per_lane = MODELS[model]
-    if len(gpus) > 4 or len(gpus) % per_lane:
-        raise ValueError(f'At most 4 GPUs in total (user limit), {per_lane} per lane for {model}')
+    if len(gpus) > 5 or len(gpus) % per_lane:
+        raise ValueError(f'At most 5 GPUs in total (user limit), {per_lane} per lane for {model}')
     listing = subprocess.check_output(['nvidia-smi', '--query-gpu=index,uuid,memory.used', '--format=csv,noheader,nounits'], text=True)
     table = {int(i): (u, int(m)) for i, u, m in (l.split(', ') for l in listing.strip().splitlines())}
     if any(table[g][1] > 500 for g in gpus):
@@ -234,13 +260,13 @@ def prepare(run_type, benchmark, n_tasks, gpus, model='qwen3vl', source=None):
     write(out / 'warmup.json', warm, exclusive=True)
     if (benchmark == 'osworld') != (source is not None):
         raise ValueError('--source (a build_osworld.py selection.json) is required for osworld and only for it')
-    samples = samples_for(benchmark, n_tasks, source)
+    samples = samples_for(benchmark, start + n_tasks, source)[start:]
     setting = 'BF16 AR, one GPU per lane' if model == 'qwen3vl' else 'FP32 AR with cross-turn KV cache, two GPUs per lane, as for its earlier trajectories'
     kind = 'Replayed (recorded OSWorld-Verified screenshots, own replies)' if benchmark == 'osworld' else 'Closed-loop'
     run.update(purpose=f'{kind} {model} trajectories on {len(samples)} {benchmark} tasks (64 turns at most, {setting}); '
                'frozen afterwards as on-policy replay requests for the method experiments.',
                question=f'What does {model} do on these tasks, so that replayed histories contain its own replies?',
-               model=model, benchmark=benchmark, source=str(source) if source else None, samples=samples, gpu_indices=gpus, worker_python=python,
+               model=model, benchmark=benchmark, source=str(source) if source else None, queue_start=start, samples=samples, gpu_indices=gpus, worker_python=python,
                lanes=[[table[g][0] for g in gpus[i:i + per_lane]] for i in range(0, len(gpus), per_lane)],
                controller_python=CONTROLLER[benchmark], seed=CRAFTER_SEED if benchmark == 'crafter' else None,
                budget=dict(gpu_count=len(gpus), max_turns=MAX_TURNS, max_new_tokens=MAX_NEW_TOKENS, request_timeout=3600,
@@ -265,7 +291,8 @@ def extend(out, n_tasks, gpus=None):
     run = json.loads((out / 'run.json').read_text())
     if subprocess.run(['tmux', 'has-session', '-t', run['tmux_session']], capture_output=True).returncode == 0:
         raise RuntimeError('The run is still active: ' + run['tmux_session'])
-    samples = samples_for(run['benchmark'], n_tasks, run.get('source'))
+    start = run.get('queue_start', 0)
+    samples = samples_for(run['benchmark'], start + n_tasks, run.get('source'))[start:]
     if len(samples) < len(run['samples']) or samples[:len(run['samples'])] != run['samples'] or \
             (len(samples) == len(run['samples']) and gpus is None):
         raise ValueError('extend must append tasks to the same queue or change the GPUs')
@@ -274,8 +301,8 @@ def extend(out, n_tasks, gpus=None):
     lanes = run['lanes']
     if gpus is not None:
         per_lane = MODELS[run['model']][2]
-        if len(gpus) > 4 or len(gpus) % per_lane:
-            raise ValueError(f'At most 4 GPUs in total (user limit), {per_lane} per lane')
+        if len(gpus) > 5 or len(gpus) % per_lane:
+            raise ValueError(f'At most 5 GPUs in total (user limit), {per_lane} per lane')
         lanes = [[table[g][0] for g in gpus[i:i + per_lane]] for i in range(0, len(gpus), per_lane)]
     used = {u: m for u, m in table.values()}
     if any(used[u] > 500 for lane_gpus in lanes for u in lane_gpus):
@@ -313,13 +340,14 @@ if __name__ == '__main__':
     parser.add_argument('--benchmark', choices=['balrog', 'crafter', 'sokoban', 'osworld'])
     parser.add_argument('--source', type=Path, help='osworld only: selection.json written by build_osworld.py')
     parser.add_argument('--tasks', type=int, default=48)
+    parser.add_argument('--start', type=int, default=0, help='prepare: first queue position to play (earlier ones belong to another run)')
     parser.add_argument('--model', choices=sorted(MODELS), default='qwen3vl')
-    parser.add_argument('--gpus', default='0', help='comma-separated GPU indices, one lane each (at most 4 GPUs in total)')
+    parser.add_argument('--gpus', default='0', help='comma-separated GPU indices, one lane each (at most 5 GPUs in total)')
     parser.add_argument('--change-gpus', action='store_true', help='extend: continue on --gpus instead of the run\'s GPUs')
     parser.add_argument('--run-dir', type=Path)
     args = parser.parse_args()
     if args.action == 'prepare':
-        raise SystemExit(prepare(args.run_type, args.benchmark, args.tasks, [int(g) for g in args.gpus.split(',')], args.model, args.source))
+        raise SystemExit(prepare(args.run_type, args.benchmark, args.tasks, [int(g) for g in args.gpus.split(',')], args.model, args.source, args.start))
     if args.action == 'extend':
         raise SystemExit(extend(args.run_dir, args.tasks, [int(g) for g in args.gpus.split(',')] if args.change_gpus else None))
     raise SystemExit(execute(args.run_dir) if args.action == 'execute' else freeze(args.run_dir))

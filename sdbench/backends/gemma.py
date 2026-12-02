@@ -1,7 +1,7 @@
 """Gemma 4 Unified target with DeepSpec EAGLE-3 or DFlash draft models."""
 from __future__ import annotations
 
-from copy import deepcopy
+from copy import copy, deepcopy
 from contextlib import nullcontext
 import gc
 import hashlib
@@ -170,37 +170,109 @@ class GemmaBackend:
             self.target = target
         else:
             self.target = target.to(self.device).eval()
-        self.proposer = None
-        if config["method"] != "ar":
-            root = Path(__file__).resolve().parents[2]
-            source = Path(config.get("source_path", root / "third_party/DeepSpec")).resolve()
-            sys.path.insert(0, str(source))
-            from deepspec.eval.base_evaluator import assert_no_final_target_layer
-            if config["method"] == "eagle3":
-                from deepspec.eval.eagle3.evaluator import Gemma4Eagle3Evaluator
-                cls = Gemma4Eagle3Evaluator
+        self._loaded_drafts = {}  # draft weights by path; shared with siblings (shallow copies)
+        self.proposer = self._load_proposer(config, dtype) if config["method"] != "ar" else None
+
+    def _load_proposer(self, config, dtype):
+        """Upstream DeepSpec EAGLE-3 or DFlash proposer on this backend's target and device."""
+        torch = self.torch
+        root = Path(__file__).resolve().parents[2]
+        source = Path(config.get("source_path", root / "third_party/DeepSpec")).resolve()
+        sys.path.insert(0, str(source))
+        from deepspec.eval.base_evaluator import assert_no_final_target_layer
+        if config["method"] == "eagle3":
+            from deepspec.eval.eagle3.evaluator import Gemma4Eagle3Evaluator
+            cls = Gemma4Eagle3Evaluator
+        else:
+            from deepspec.eval.dspark.evaluator import Gemma4DSparkEvaluator
+            cls = Gemma4DSparkEvaluator
+        if config.get("draft_turn_crop"):
+            # ReTurn C1 + C2 (gemma_return.py); always with position compaction, the only rule ReTurn uses.
+            policy = config.get("draft_turn_policy")
+            if not config.get("draft_position_compaction") or not isinstance(policy, dict) \
+                    or set(policy) != {"observations", "replies"}:
+                raise ValueError("draft_turn_crop needs draft_position_compaction and draft_turn_policy")
+            from .gemma_return import make_c3_dflash, make_c3_eagle3, make_return_dflash, make_return_eagle3
+            if config.get("draft_rectifier"):  # C3 (gemma_return.py): rectified generated-row features
+                cls = (make_c3_eagle3 if config["method"] == "eagle3" else make_c3_dflash)(cls)
             else:
-                from deepspec.eval.dspark.evaluator import Gemma4DSparkEvaluator
-                cls = Gemma4DSparkEvaluator
-            with torch.device("cpu"):
-                draft, loading_info = cls.draft_model_cls.from_pretrained(
-                    config["draft_path"], dtype=dtype,
-                    attn_implementation="sdpa", local_files_only=True, output_loading_info=True)
-            require_complete_weights(loading_info, "Gemma draft")
-            draft = draft.to(self.device).eval()
-            assert_no_final_target_layer(self.target, draft.target_layer_ids)
-            if config["method"] == "eagle3" and draft.config.draft_num_hidden_layers != 1:
-                raise ValueError("upstream EAGLE cache update requires exactly one draft layer")
-            if config["method"] == "dflash":
-                if getattr(draft.config, "markov_rank", 0) != 0 or draft.confidence_head is not None:
-                    raise ValueError("DFlash requires the rank-zero checkpoint without confidence head")
-            # Only bypass distributed evaluation/bootstrap. Proposal and cache update
-            # remain the exact upstream implementations, with their actual weights.
-            proposer = cls.__new__(cls)
-            proposer.args = SimpleNamespace(temperature=0.0, confidence_threshold=0.0)
-            proposer.target_model, proposer.draft_model = self.target, draft
-            proposer.is_block = config["method"] == "dflash"
-            self.proposer = proposer
+                cls = (make_return_eagle3 if config["method"] == "eagle3" else make_return_dflash)(cls)
+        elif (config.get("draft_position_compaction") or config.get("draft_turn_policy")
+              or config.get("draft_rectifier")):
+            raise ValueError("draft_position_compaction / draft_turn_policy / draft_rectifier only apply with "
+                             "draft_turn_crop")
+        # Siblings using the same draft (e.g. original and ReTurn) share one copy of its weights; per-request
+        # draft state lives in the proposer's context, not in the model.
+        key = (config["draft_path"], config.get("draft_revision"), bool(config.get("share_draft_vocab")))
+        loaded = getattr(self, "_loaded_drafts", None)
+        if loaded is not None and key in loaded:
+            draft = loaded[key]
+        else:
+            draft = self._load_draft(cls, config, dtype)
+            if loaded is not None:
+                loaded[key] = draft
+        assert_no_final_target_layer(self.target, draft.target_layer_ids)
+        proposer = self._finish_proposer(cls, config, draft)
+        if config.get("draft_rectifier"):
+            from .gemma_return import GemmaHiddenAttentionMass, load_rectifier
+            net, saved = load_rectifier(torch, config["draft_rectifier"], self.device)
+            if saved["method"] != config["method"]:
+                raise ValueError(f"rectifier was trained for {saved['method']}, not {config['method']}")
+            if loaded is None:
+                raise ValueError("draft_rectifier needs the shared draft registry")
+            if "signal_mass" not in loaded:  # one sdpa wrapper per process, shared by siblings (no-op unless armed)
+                loaded["signal_mass"] = GemmaHiddenAttentionMass(torch).install()
+            proposer.rectifier, proposer.signal_layers = net, list(saved["signal_layers"])
+            proposer.mass = loaded["signal_mass"]
+        return proposer
+
+    def _load_draft(self, cls, config, dtype):
+        torch = self.torch
+        with torch.device("cpu"):
+            draft, loading_info = cls.draft_model_cls.from_pretrained(
+                config["draft_path"], dtype=dtype,
+                attn_implementation="sdpa", local_files_only=True, output_loading_info=True)
+        require_complete_weights(loading_info, "Gemma draft")
+        if config.get("share_draft_vocab"):
+            # The released drafts store byte-identical copies of the target's tied
+            # embedding as embed_tokens and lm_head; reuse the target tensor (saves 4 GB per draft).
+            shared = self.target.get_input_embeddings().weight
+            reference = shared.detach().cpu()
+            for module in (draft.embed_tokens, draft.lm_head):
+                if not torch.equal(module.weight, reference):
+                    raise ValueError("draft vocab weights differ from the target embedding; cannot share")
+                module.weight = shared
+            del reference
+        return draft.to(self.device).eval()
+
+    def _finish_proposer(self, cls, config, draft):
+        if config["method"] == "eagle3" and draft.config.draft_num_hidden_layers != 1:
+            raise ValueError("upstream EAGLE cache update requires exactly one draft layer")
+        if config["method"] == "dflash":
+            if getattr(draft.config, "markov_rank", 0) != 0 or draft.confidence_head is not None:
+                raise ValueError("DFlash requires the rank-zero checkpoint without confidence head")
+        # Only bypass distributed evaluation/bootstrap. Proposal and cache update
+        # remain the exact upstream implementations, with their actual weights.
+        proposer = cls.__new__(cls)
+        proposer.args = SimpleNamespace(temperature=0.0, confidence_threshold=0.0)
+        proposer.target_model, proposer.draft_model = self.target, draft
+        proposer.is_block = config["method"] == "dflash"
+        return proposer
+
+    def sibling(self, config):
+        """Another method on the same loaded target (same weights, processor and device): AR, EAGLE-3 or DFlash.
+        Method/draft options may differ; the target placement is shared, including a two-GPU target."""
+        changed = {k for k in set(config) | set(self.config) if config.get(k) != self.config.get(k)}
+        if not changed <= {"method", "draft_path", "draft_revision", "draft_turn_crop", "draft_turn_policy",
+                           "draft_position_compaction", "draft_rectifier"}:
+            raise ValueError(f"sibling may only change the method and draft: {sorted(changed)}")
+        if config["method"] not in {"ar", "eagle3", "dflash"}:
+            raise ValueError("sibling supports ar/eagle3/dflash")
+        other = copy(self)
+        other.config = deepcopy(config)
+        other.proposer = (None if config["method"] == "ar"
+                          else self._load_proposer(config, getattr(self.torch, self.dtype_name)))
+        return other
 
     def release_idle_resources(self):
         """Return unused allocator memory after a request has fully unwound."""
@@ -344,6 +416,11 @@ class GemmaBackend:
                     tool_image_boundary_policy="inside_tool_response_v1")
         if getattr(self, 'placement', None):
             comparison['target_placement'] = self.placement.metadata
+        if self.proposer is not None and self.config.get("draft_turn_crop"):
+            from .gemma_return import gemma_turn_keep
+            keep = gemma_turn_keep(input_ids[0], **self.config["draft_turn_policy"])
+            comparison["draft_context"] = dict(self.proposer.set_keep(keep, torch, self.device, ids=input_ids[0]),
+                                               policy=self.config["draft_turn_policy"], position_compaction=True)
         # Resolve processor/transfer work before timing model execution.
         torch.cuda.synchronize()
         preprocess_seconds = time.perf_counter() - total_started

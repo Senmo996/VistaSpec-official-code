@@ -60,10 +60,12 @@ DECISION_PROBE = ('Validation (held-out tasks of the earlier rectifier of this t
 DECISION_CHAIN = ('Validation split of the rectifier data, token-weighted per benchmark, macro mean, corrected history as in '
                   'decoding. Offline: the multi-depth rectifier is kept if its greedy-chain length (depths 1..D, chain_eval) beats both '
                   'the uncorrected drafter and the depth-1 rectifier of the same drafter, with conditional top-1 at every depth 2..D no '
-                  'lower than the uncorrected drafter by more than 0.3 point. Then decoding check in the main tables: the full method '
-                  'is adopted if its accepted length beats C1+C2 in the same table (HiViS, MSD) or the full method with the depth-1 '
-                  'rectifier of the same drafter (Qwen3-VL, whose main table has no C1+C2 row) '
-                  'with lossless output. (HiViS run 070f36 applied the same offline rule through diagnose_rectifier_depth.py.)')
+                  'lower than the uncorrected drafter by more than 0.3 point. Then decoding check in the main tables, lossless output '
+                  'required: HiViS full method adopted if its accepted length beats C1+C2 (return_compact) in the same table; MSD '
+                  'and Qwen3-VL main tables have no C1+C2 row, so their full method is adopted if it beats the full method with '
+                  'the depth-1 rectifier of the same drafter on the same tasks (MSD: msd_return with d02b6b; Qwen3-VL: '
+                  'eagle3_mnn_return of bee47d with b0a805). (HiViS run 070f36 applied the same offline rule through '
+                  'diagnose_rectifier_depth.py.)')
 
 
 def load(data):

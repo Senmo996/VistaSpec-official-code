@@ -858,7 +858,7 @@ Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261112
 
 状态：运行中（GPU 2–3）。Qwen3-VL 正式主表，完整方法为 C1+C2+C3（校正器 b0a805，用户 11-12 决定采用）；复用 e0cf2a 的 AR 576 行与原版 mnn 391 行，新测 761 行。完整方法配置与 smoke e0a871 相同。
 
-Method screening (qwen3vl-main-return variants, 72 tasks, trajectory turns): drafter variants for Qwen3-VL-8B with EAGLE-3; target unchanged, outputs must equal AR. [run](experiments/formal/agent-sd-method/20261112-082628-method-screen-qwen3vl-main-return-bee47d/run.json), [summary](experiments/formal/agent-sd-method/20261112-082628-method-screen-qwen3vl-main-return-bee47d/summary.json), [log](logs/profile/formal/20261112-082628-method-screen-qwen3vl-main-return-bee47d.20261112-082628-2ca284.launcher.log), [status](logs/profile/formal/20261112-082628-method-screen-qwen3vl-main-return-bee47d.20261112-082628-2ca284.status).
+Method screening (qwen3vl-main-return variants, 72 tasks, trajectory turns): drafter variants for Qwen3-VL-8B with EAGLE-3; target unchanged, outputs must equal AR. [run](experiments/formal/agent-sd-method/20261112-082628-method-screen-qwen3vl-main-return-bee47d/run.json), [summary](experiments/formal/agent-sd-method/20261112-082628-method-screen-qwen3vl-main-return-bee47d/summary.json), [log](logs/profile/formal/20261112-082628-method-screen-qwen3vl-main-return-bee47d.20261112-082628-2ca284.launcher.log), [status](logs/profile/formal/20261112-082628-method-screen-qwen3vl-main-return-bee47d.20261112-082628-2ca284.status). Result: completed 14:53 (exit 0), 1728/1728 responses (967 reused), 576/576 lossless per variant; full method (old C3 b0a805) vs original EAGLE-3: accepted length / decode speedup BALROG 4.58→4.96 / 1.78→2.26×, Crafter 2.64→4.56 / 0.87→1.75×, Sokoban 3.39→5.05 / 1.00→1.83×, 24/24 tasks improved on each. Full-method rows to be re-measured with the multi-depth Qwen3-VL C3.
 
 ### formal: agent-sd-method `20261112-082918-method-screen-main-return-6d2cea`
 
@@ -880,7 +880,7 @@ Retrain the HiViS visual rectifier (C3) with a multi-depth objective: cross entr
 
 ### formal: agent-sd-method `20261112-132538-visual-rectifier-qwen25-chain6-070f36`
 
-Retrain the HiViS visual rectifier (C3) with a multi-depth objective: cross entropy at draft depths 1..6 along the teacher-forced chain, deeper rows reading the uncorrected drafter output as in decoding, because the depth-1 rectifier 415752 lowers depth >= 3 agreement (debug 941b8e) and Crafter accepted length (e28c5d). [run](experiments/formal/agent-sd-method/20261112-132538-visual-rectifier-qwen25-chain6-070f36/run.json), [summary](experiments/formal/agent-sd-method/20261112-132538-visual-rectifier-qwen25-chain6-070f36/summary.json), [log](logs/train/formal/20261112-132538-visual-rectifier-qwen25-chain6-070f36.20261112-132538-998847.launcher.log), [status](logs/train/formal/20261112-132538-visual-rectifier-qwen25-chain6-070f36.20261112-132538-998847.status). Result (exit 0, best epoch 20): validation macro depth-1 top-1 92.8 uncorrected, 98.7 with depth-1 C3 415752, 98.1 with this rectifier; teacher-forced top-1 over depths 1..6 84.3 / 85.1 / 96.0. Decision rule passed offline (debug 6efe8e); used for the HiViS full method from the BALROG/Sokoban main table on.
+Retrain the HiViS visual rectifier (C3) with a multi-depth objective: cross entropy at draft depths 1..6 along the teacher-forced chain, deeper rows reading the uncorrected drafter output as in decoding, because the depth-1 rectifier 415752 lowers depth >= 3 agreement (debug 941b8e) and Crafter accepted length (e28c5d). [run](experiments/formal/agent-sd-method/20261112-132538-visual-rectifier-qwen25-chain6-070f36/run.json), [summary](experiments/formal/agent-sd-method/20261112-132538-visual-rectifier-qwen25-chain6-070f36/summary.json), [log](logs/train/formal/20261112-132538-visual-rectifier-qwen25-chain6-070f36.20261112-132538-998847.launcher.log), [status](logs/train/formal/20261112-132538-visual-rectifier-qwen25-chain6-070f36.20261112-132538-998847.status). Result (exit 0, best epoch 20): validation macro depth-1 top-1 92.8 uncorrected, 98.7 with depth-1 C3 415752, 98.1 with this rectifier; teacher-forced top-1 over depths 1..6 84.3 / 85.1 / 96.0. Decision rule passed offline (debug 6efe8e); used for the HiViS full method from the BALROG/Sokoban main table on. Decision-rule amendment (11-12, user-approved, before any decoding result): the decoding check of the multi-depth C3 compares HiViS with C1+C2 (return_compact) in the same table, but MSD and Qwen3-VL with the full method using the depth-1 rectifier on the same tasks and GPU pair (MSD: msd_return of e28c5d on Crafter with d02b6b; Qwen3-VL: eagle3_mnn_return of bee47d with b0a805), since their main tables have no C1+C2 row. run.json keeps the original text; the corrected rule is DECISION_CHAIN in train_visual_rectifier.py.
 
 ### debug: agent-sd-method `20261112-134700-rectifier-depth6-hivis-6efe8e`
 
@@ -888,7 +888,7 @@ Diagnose why C3 lowers HiViS accepted length on Crafter (e28c5d): offline condit
 
 ### formal: agent-sd-method `20261112-142510-method-screen-main-return-8b2085`
 
-Method screening (main-return variants, 23 tasks, trajectory turns): drafter variants for HiViS and MSD on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/formal/agent-sd-method/20261112-142510-method-screen-main-return-8b2085/run.json), [summary](experiments/formal/agent-sd-method/20261112-142510-method-screen-main-return-8b2085/summary.json), [log](logs/profile/formal/20261112-142510-method-screen-main-return-8b2085.20261112-142510-5ec365.launcher.log), [status](logs/profile/formal/20261112-142510-method-screen-main-return-8b2085.20261112-142510-5ec365.status).
+Method screening (main-return variants, 23 tasks, trajectory turns): drafter variants for HiViS and MSD on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/formal/agent-sd-method/20261112-142510-method-screen-main-return-8b2085/run.json), [summary](experiments/formal/agent-sd-method/20261112-142510-method-screen-main-return-8b2085/summary.json), [log](logs/profile/formal/20261112-142510-method-screen-main-return-8b2085.20261112-142510-5ec365.launcher.log), [status](logs/profile/formal/20261112-142510-method-screen-main-return-8b2085.20261112-142510-5ec365.status). Aborted 15:06:47 before msd_return (still on the depth-1 MSD C3 d02b6b) once ffaf50 passed; 55 return_compact rows measured, reused by c4c483. The status file reads exit_code=0 because it was written on kill.
 
 ### smoke: agent-sd-method `20261112-143049-visual-rectifier-msd-chain6-cb11b8`
 
@@ -896,4 +896,1580 @@ Retrain the MSD visual rectifier (C3) with a multi-depth objective: cross entrop
 
 ### formal: agent-sd-method `20261112-143419-visual-rectifier-msd-chain6-ffaf50`
 
-Retrain the MSD visual rectifier (C3) with a multi-depth objective: cross entropy at draft depths 1..6 along the teacher-forced chain, deeper rows reading the uncorrected drafter output as in decoding, because the depth-1 HiViS rectifier 415752 lowered depth >= 3 agreement (debug 941b8e) and Crafter accepted length (e28c5d); multi-depth HiViS 070f36 fixed it offline. User 2026-11-12: adapt every drafter the same way. [run](experiments/formal/agent-sd-method/20261112-143419-visual-rectifier-msd-chain6-ffaf50/run.json), [summary](experiments/formal/agent-sd-method/20261112-143419-visual-rectifier-msd-chain6-ffaf50/summary.json), [log](logs/train/formal/20261112-143419-visual-rectifier-msd-chain6-ffaf50.20261112-143419-62b42b.launcher.log), [status](logs/train/formal/20261112-143419-visual-rectifier-msd-chain6-ffaf50.20261112-143419-62b42b.status).
+Retrain the MSD visual rectifier (C3) with a multi-depth objective: cross entropy at draft depths 1..6 along the teacher-forced chain, deeper rows reading the uncorrected drafter output as in decoding, because the depth-1 HiViS rectifier 415752 lowered depth >= 3 agreement (debug 941b8e) and Crafter accepted length (e28c5d); multi-depth HiViS 070f36 fixed it offline. User 2026-11-12: adapt every drafter the same way. [run](experiments/formal/agent-sd-method/20261112-143419-visual-rectifier-msd-chain6-ffaf50/run.json), [summary](experiments/formal/agent-sd-method/20261112-143419-visual-rectifier-msd-chain6-ffaf50/summary.json), [log](logs/train/formal/20261112-143419-visual-rectifier-msd-chain6-ffaf50.20261112-143419-62b42b.launcher.log), [status](logs/train/formal/20261112-143419-visual-rectifier-msd-chain6-ffaf50.20261112-143419-62b42b.status). Result: exit 0, adopt_offline true; validation macro greedy-chain length 4.96 vs 2.80 uncorrected and 3.32 with the depth-1 rectifier d02b6b; conditional top-1 depth 1..6 98.1/95.7/94.8/93.9/93.9/91.0 (uncorrected 92.4/78.3/69.4/66.4/64.1/63.8). Used by c0bd36 (msd_return). Decision-rule amendment (11-12, user-approved, before any decoding result): the decoding check of the multi-depth C3 compares HiViS with C1+C2 (return_compact) in the same table, but MSD and Qwen3-VL with the full method using the depth-1 rectifier on the same tasks and GPU pair (MSD: msd_return of e28c5d on Crafter with d02b6b; Qwen3-VL: eagle3_mnn_return of bee47d with b0a805), since their main tables have no C1+C2 row. run.json keeps the original text; the corrected rule is DECISION_CHAIN in train_visual_rectifier.py.
+### formal: agent-sd-method `20261112-150359-method-screen-main-return-c0bd36`
+
+Method screening (main-return variants, 48 tasks, trajectory turns): drafter variants for HiViS and MSD on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/formal/agent-sd-method/20261112-150359-method-screen-main-return-c0bd36/run.json), [summary](experiments/formal/agent-sd-method/20261112-150359-method-screen-main-return-c0bd36/summary.json), [log](logs/profile/formal/20261112-150359-method-screen-main-return-c0bd36.20261112-150359-2cbbed.launcher.log), [status](logs/profile/formal/20261112-150359-method-screen-main-return-c0bd36.20261112-150359-2cbbed.status).
+
+### smoke: agent-sd-method `20261112-150459-visual-rectifier-eagle3-qwen3vl-chain6-bf6517`
+
+Retrain the Qwen3-VL EAGLE-3 visual rectifier (C3) with a multi-depth objective: cross entropy at draft depths 1..6 along the teacher-forced chain, deeper rows reading the uncorrected drafter output as in decoding, because the depth-1 HiViS rectifier 415752 lowered depth >= 3 agreement (debug 941b8e) and Crafter accepted length (e28c5d); multi-depth HiViS 070f36 fixed it offline. User 2026-11-12: adapt every drafter the same way. [run](experiments/smoke/agent-sd-method/20261112-150459-visual-rectifier-eagle3-qwen3vl-chain6-bf6517/run.json), [summary](experiments/smoke/agent-sd-method/20261112-150459-visual-rectifier-eagle3-qwen3vl-chain6-bf6517/summary.json), [log](logs/train/smoke/20261112-150459-visual-rectifier-eagle3-qwen3vl-chain6-bf6517.20261112-150459-575fb5.launcher.log), [status](logs/train/smoke/20261112-150459-visual-rectifier-eagle3-qwen3vl-chain6-bf6517.20261112-150459-575fb5.status). Result: passed (exit 0, 1 epoch). Depth-1 reproduces b0a805 (uncorrected 94.2, depth-1 C3 94.6). Greedy-chain length: 4.80 uncorrected, 4.86 depth-1 C3, 4.86 multi-depth; Qwen3-VL shows no deep-depth drop. Formal run af74a4.
+
+### formal: agent-sd-method `20261112-150718-method-screen-main-return-c4c483`
+
+Method screening (main-return variants, 23 tasks, trajectory turns): drafter variants for HiViS and MSD on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/formal/agent-sd-method/20261112-150718-method-screen-main-return-c4c483/run.json), [summary](experiments/formal/agent-sd-method/20261112-150718-method-screen-main-return-c4c483/summary.json), [log](logs/profile/formal/20261112-150718-method-screen-main-return-c4c483.20261112-150718-13cff0.launcher.log), [status](logs/profile/formal/20261112-150718-method-screen-main-return-c4c483.20261112-150718-13cff0.status). OSWorld main table on GPUs 0-1 replacing 8b2085: HiViS full method with the multi-depth C3 070f36, msd_return with the multi-depth MSD C3 ffaf50; reuses 8b2085, 6d2cea, 35cc10, e563fa (530 of 1288 responses to run).
+
+### formal: agent-sd-method `20261112-150745-visual-rectifier-eagle3-qwen3vl-chain6-af74a4`
+
+Retrain the Qwen3-VL EAGLE-3 visual rectifier (C3) with a multi-depth objective: cross entropy at draft depths 1..6 along the teacher-forced chain, deeper rows reading the uncorrected drafter output as in decoding, because the depth-1 HiViS rectifier 415752 lowered depth >= 3 agreement (debug 941b8e) and Crafter accepted length (e28c5d); multi-depth HiViS 070f36 fixed it offline. User 2026-11-12: adapt every drafter the same way. [run](experiments/formal/agent-sd-method/20261112-150745-visual-rectifier-eagle3-qwen3vl-chain6-af74a4/run.json), [summary](experiments/formal/agent-sd-method/20261112-150745-visual-rectifier-eagle3-qwen3vl-chain6-af74a4/summary.json), [log](logs/train/formal/20261112-150745-visual-rectifier-eagle3-qwen3vl-chain6-af74a4.20261112-150745-9ec160.launcher.log), [status](logs/train/formal/20261112-150745-visual-rectifier-eagle3-qwen3vl-chain6-af74a4.20261112-150745-9ec160.status). Formal after smoke bf6517, GPU 4, 20 epochs, same settings as ffaf50. Result: exit 0, adopt_offline true, best epoch 16; validation macro greedy-chain length 4.88 vs 4.80 uncorrected and 4.86 with the depth-1 rectifier b0a805; conditional top-1 depth 1..6 94.3/94.4/95.2/95.7/96.2/96.1 (uncorrected 94.2/93.7/94.6/95.2/95.5/95.4). Used by the Qwen3-VL re-measure chain.
+
+### smoke: agent-sd-method `20261112-164609-rollout-qwen3vl-balrog-7ac1ce`
+
+Closed-loop qwen3vl trajectories on 3 balrog tasks (64 turns at most, BF16 AR, one GPU per lane); frozen afterwards as on-policy replay requests for the method experiments. [run](experiments/smoke/agent-sd-method/20261112-164609-rollout-qwen3vl-balrog-7ac1ce/run.json), [summary](experiments/smoke/agent-sd-method/20261112-164609-rollout-qwen3vl-balrog-7ac1ce/summary.json), [log](logs/data/smoke/20261112-164609-rollout-qwen3vl-balrog-7ac1ce.20261112-164609-333482.launcher.log), [status](logs/data/smoke/20261112-164609-rollout-qwen3vl-balrog-7ac1ce.20261112-164609-333482.status). Result: passed, exit 0. This is the first run in envs/balrog-nle, on queue positions 100–102, one game from each new family. BabyAI putnext played 64 turns and stopped at the turn limit. Baba goto-win-distr-obj succeeded in 3 turns, so it is ineligible. MiniHack Boxoban-Medium stopped at context_limit at turn 61: the prompt was 57625 tokens, and the worker also reserves 8192 output tokens, so prompts are capped at 57343. Offline estimates, which match the real prompt of turn 60 within 35 tokens (56723 against 56688), give the following for turn 62. Boxoban (both sizes) does not fit for either model. Corridor-R3 and MazeWalk do not fit for Qwen2.5 (315 image tokens against 248 for Qwen3). Only CorridorBattle-Dark fits for both, at 55.5K for Qwen2.5. The MiniHack queue therefore awaits a user decision.
+
+### smoke: agent-sd-method `20261112-165116-build-osworld-6f9b4e`
+
+Select 36 evaluation and 12 calibration OSWorld-Verified trajectories plus 1 further evaluation tasks after the calibration ones (at least 45 recorded steps, first 50 used) and fetch their screenshots for offline replay. [run](experiments/smoke/agent-sd-method/20261112-165116-build-osworld-6f9b4e/run.json), [summary](experiments/smoke/agent-sd-method/20261112-165116-build-osworld-6f9b4e/summary.json), [log](logs/data/smoke/20261112-165116-build-osworld-6f9b4e.20261112-165116-62b25a.launcher.log), [status](logs/data/smoke/20261112-165116-build-osworld-6f9b4e.20261112-165116-62b25a.status). Result: passed. Exercises the new `--extra-eval` and `--cdn-proxy` options. The first 36 evaluation and 12 calibration tasks match e36c12 exactly, and the one added task is new. Its 46 screenshots came through the proxy in about 80 s, because the signed link now points to xethub, which is 0.06 MB/s direct and 0.69 MB/s through the proxy (user 11-12: test speed before downloading).
+
+### formal: agent-sd-method `20261112-165303-build-osworld-b831e6`
+
+Select 36 evaluation and 12 calibration OSWorld-Verified trajectories plus 48 further evaluation tasks after the calibration ones (at least 45 recorded steps, first 50 used) and fetch their screenshots for offline replay. [run](experiments/formal/agent-sd-method/20261112-165303-build-osworld-b831e6/run.json), [summary](experiments/formal/agent-sd-method/20261112-165303-build-osworld-b831e6/summary.json), [log](logs/data/formal/20261112-165303-build-osworld-b831e6.20261112-165303-7b0416.launcher.log), [status](logs/data/formal/20261112-165303-build-osworld-b831e6.20261112-165303-7b0416.status). Result: completed, exit 0. Built [selection e36c12x48](data/osworld/derived/formal-uitars15-7b-50step-min45-seed20261110-e36c12x48/selection.json) in 9.5 min: 84 evaluation tasks and 12 calibration tasks. The first 36 evaluation tasks and all 12 calibration tasks match e36c12, and there are no duplicates. The 48 added tasks are 18 multi_apps, 18 libreoffice_calc, 6 libreoffice_impress, 4 libreoffice_writer and 2 chrome. 2336 screenshots were fetched through the proxy (--cdn-proxy). Used for the Qwen2.5 OSWorld rollout from queue position 36 (main tables to 50 tasks, user 11-12).
+
+### debug: agent-sd-cause-analysis `20261112-195248-method-links-650a8a`
+
+Pilot evidence behind each ReTurn component from existing debug results (CPU, zero model calls): gap-closing, attention-gain. [run](experiments/debug/agent-sd-cause-analysis/20261112-195248-method-links-650a8a/run.json), [summary](experiments/debug/agent-sd-cause-analysis/20261112-195248-method-links-650a8a/summary.json), [log](logs/profile/debug/20261112-195248-method-links-650a8a.20261112-195248-b8d001.launcher.log), [status](logs/profile/debug/20261112-195248-method-links-650a8a.20261112-195248-b8d001.status).
+
+### formal: agent-sd-cause-analysis `20261112-195249-method-links-69f978`
+
+Pilot evidence behind each ReTurn component from existing formal results (CPU, zero model calls): turn-sources, cycle-cost-and-positions, attention-shift. [run](experiments/formal/agent-sd-cause-analysis/20261112-195249-method-links-69f978/run.json), [summary](experiments/formal/agent-sd-cause-analysis/20261112-195249-method-links-69f978/summary.json), [log](logs/profile/formal/20261112-195249-method-links-69f978.20261112-195249-1ef882.launcher.log), [status](logs/profile/formal/20261112-195249-method-links-69f978.20261112-195249-1ef882.status).
+
+method-links 两次运行的结果（2026-11-12 19:53 完成，退出码均为 0）：formal `20261112-195249-method-links-69f978` 写出 turn-sources、cycle-cost-and-positions、attention-shift，原始结果在 [results/](experiments/formal/agent-sd-cause-analysis/20261112-195249-method-links-69f978/results/README.md)；debug `20261112-195248-method-links-650a8a` 写出 gap-closing、attention-gain，原始结果在 [results/](experiments/debug/agent-sd-cause-analysis/20261112-195248-method-links-650a8a/results/README.md)。结论见 [原因分析 2.3.5–2.3.8](../docs/research/agent-sd-cause-analysis.md)。
+
+### smoke: agent-sd-cause-analysis `20261112-201704-hidden-history-features-74cf5b`
+
+Hidden-history features (Qwen2.5-VL-7B + HiViS, rectifier validation items): the drafter reads the system prompt, the two most recent turns and the current turn; compare target features computed over the full history with features computed over only those turns, same rows, tokens and positions. Teacher-forced, no decoding. [run](experiments/smoke/agent-sd-cause-analysis/20261112-201704-hidden-history-features-74cf5b/run.json), [summary](experiments/smoke/agent-sd-cause-analysis/20261112-201704-hidden-history-features-74cf5b/summary.json), [log](logs/profile/smoke/20261112-201704-hidden-history-features-74cf5b.20261112-201704-1bed1e.launcher.log), [status](logs/profile/smoke/20261112-201704-hidden-history-features-74cf5b.20261112-201704-1bed1e.status).
+
+### formal: agent-sd-cause-analysis `20261112-201959-hidden-history-features-66983c`
+
+Hidden-history features (Qwen2.5-VL-7B + HiViS, rectifier validation items): the drafter reads the system prompt, the two most recent turns and the current turn; compare target features computed over the full history with features computed over only those turns, same rows, tokens and positions. Teacher-forced, no decoding. [run](experiments/formal/agent-sd-cause-analysis/20261112-201959-hidden-history-features-66983c/run.json), [summary](experiments/formal/agent-sd-cause-analysis/20261112-201959-hidden-history-features-66983c/summary.json), [log](logs/profile/formal/20261112-201959-hidden-history-features-66983c.20261112-201959-fd545f.launcher.log), [status](logs/profile/formal/20261112-201959-hidden-history-features-66983c.20261112-201959-fd545f.status).
+
+### formal: agent-sd-cause-analysis `20261112-202104-method-links-ec6721`
+
+Pilot evidence behind each ReTurn component from existing formal results (CPU, zero model calls): turn-sources, copy-miss, cycle-cost-and-positions, attention-shift. [run](experiments/formal/agent-sd-cause-analysis/20261112-202104-method-links-ec6721/run.json), [summary](experiments/formal/agent-sd-cause-analysis/20261112-202104-method-links-ec6721/summary.json), [log](logs/profile/formal/20261112-202104-method-links-ec6721.20261112-202104-9af550.launcher.log), [status](logs/profile/formal/20261112-202104-method-links-ec6721.20261112-202104-9af550.status).
+
+2026-11-12 晚的更新：formal `20261112-202104-method-links-ec6721` 完成（退出码 0，新增 copy-miss），取代 `69f978`，原始结果在 [results/](experiments/formal/agent-sd-cause-analysis/20261112-202104-method-links-ec6721/results/README.md)。hidden-history-features 的 smoke `20261112-201704-hidden-history-features-74cf5b` 通过（4 项，行对齐检查无误）；formal `20261112-201959-hidden-history-features-66983c` 在 42/63 项时按用户要求人工中止，状态为 interrupted，部分记录保留、不作结论。说明见 [原因分析 2.3.7](../docs/research/agent-sd-cause-analysis.md)。
+
+### formal: agent-sd-cause-analysis `20261112-210052-hidden-history-features-f39b18`
+
+Hidden-history features (Qwen2.5-VL-7B + HiViS, rectifier validation items): the drafter reads the system prompt, the two most recent turns and the current turn; compare target features computed over the full history with features computed over only those turns, same rows, tokens and positions. Teacher-forced, no decoding. [run](experiments/formal/agent-sd-cause-analysis/20261112-210052-hidden-history-features-f39b18/run.json), [summary](experiments/formal/agent-sd-cause-analysis/20261112-210052-hidden-history-features-f39b18/summary.json), [log](logs/profile/formal/20261112-210052-hidden-history-features-f39b18.20261112-210052-254023.launcher.log), [status](logs/profile/formal/20261112-210052-hidden-history-features-f39b18.20261112-210052-254023.status).
+
+### formal: agent-sd-method `20261112-221346-method-screen-main-return-676b01`
+
+Method screening (main-return variants, 24 tasks, trajectory turns): drafter variants for HiViS and MSD on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/formal/agent-sd-method/20261112-221346-method-screen-main-return-676b01/run.json), [summary](experiments/formal/agent-sd-method/20261112-221346-method-screen-main-return-676b01/summary.json), [log](logs/profile/formal/20261112-221346-method-screen-main-return-676b01.20261112-221346-9d682e.launcher.log), [status](logs/profile/formal/20261112-221346-method-screen-main-return-676b01.20261112-221346-9d682e.status).
+
+### smoke: agent-sd-cause-analysis `20261113-000348-root-cause-probes-6c86ed`
+
+Root-cause probes E1, E2, E3 and E5 (paper 2.3.5-2.3.6; Qwen2.5-VL-7B + HiViS, teacher-forced, CPU FP32): drafter attention by turn group and at clean-copy positions, accuracy as older turns are added back, the feature part of the past-image effect and when the shift flips the drafter. No decoding. [run](experiments/smoke/agent-sd-cause-analysis/20261113-000348-root-cause-probes-6c86ed/run.json), [summary](experiments/smoke/agent-sd-cause-analysis/20261113-000348-root-cause-probes-6c86ed/summary.json), [log](logs/profile/smoke/20261113-000348-root-cause-probes-6c86ed.20261113-000348-1e31b3.launcher.log), [status](logs/profile/smoke/20261113-000348-root-cause-probes-6c86ed.20261113-000348-1e31b3.status).
+
+### formal: agent-sd-cause-analysis `20261113-003825-root-cause-probes-628008`
+
+Root-cause probes E1, E2, E3 and E5 (paper 2.3.5-2.3.6; Qwen2.5-VL-7B + HiViS, teacher-forced, CPU FP32): drafter attention by turn group and at clean-copy positions, accuracy as older turns are added back, the feature part of the past-image effect and when the shift flips the drafter. No decoding. [run](experiments/formal/agent-sd-cause-analysis/20261113-003825-root-cause-probes-628008/run.json), [summary](experiments/formal/agent-sd-cause-analysis/20261113-003825-root-cause-probes-628008/summary.json), [log](logs/profile/formal/20261113-003825-root-cause-probes-628008.20261113-003825-a4b3da.launcher.log), [status](logs/profile/formal/20261113-003825-root-cause-probes-628008.20261113-003825-a4b3da.status). Result: exit 0, check passed; E1 pass (BALROG, Sokoban), E2 fail (both), E3 fail (Sokoban only), E5 pass (Crafter, Sokoban); E4 not run. See docs/research/agent-sd-cause-analysis.md 2.3.8; figures 5-6 in paper-figures a78ad6.
+
+### formal: agent-sd-method `20261113-021111-method-screen-qwen3vl-main-return-7132d5`
+
+Method screening (qwen3vl-main-return variants, 72 tasks, trajectory turns): drafter variants for Qwen3-VL-8B with EAGLE-3; target unchanged, outputs must equal AR. [run](experiments/formal/agent-sd-method/20261113-021111-method-screen-qwen3vl-main-return-7132d5/run.json), [summary](experiments/formal/agent-sd-method/20261113-021111-method-screen-qwen3vl-main-return-7132d5/summary.json), [log](logs/profile/formal/20261113-021111-method-screen-qwen3vl-main-return-7132d5.20261113-021111-f91b57.launcher.log), [status](logs/profile/formal/20261113-021111-method-screen-qwen3vl-main-return-7132d5.20261113-021111-f91b57.status).
+
+### formal: agent-sd-method `20261113-111541-rollout-qwen3vl-balrog-e8d99c`
+
+Closed-loop qwen3vl trajectories on 48 balrog tasks (64 turns at most, BF16 AR, one GPU per lane); frozen afterwards as on-policy replay requests for the method experiments. [run](experiments/formal/agent-sd-method/20261113-111541-rollout-qwen3vl-balrog-e8d99c/run.json), [summary](experiments/formal/agent-sd-method/20261113-111541-rollout-qwen3vl-balrog-e8d99c/summary.json), [log](logs/data/formal/20261113-111541-rollout-qwen3vl-balrog-e8d99c.20261113-111541-23897f.launcher.log), [status](logs/data/formal/20261113-111541-rollout-qwen3vl-balrog-e8d99c.20261113-111541-23897f.status).
+
+### formal: agent-sd-method `20261113-112136-rollout-qwen25-balrog-4a331a`
+
+Closed-loop qwen25 trajectories on 48 balrog tasks (64 turns at most, FP32 AR with cross-turn KV cache, two GPUs per lane, as for its earlier trajectories); frozen afterwards as on-policy replay requests for the method experiments. [run](experiments/formal/agent-sd-method/20261113-112136-rollout-qwen25-balrog-4a331a/run.json), [summary](experiments/formal/agent-sd-method/20261113-112136-rollout-qwen25-balrog-4a331a/summary.json), [log](logs/data/formal/20261113-112136-rollout-qwen25-balrog-4a331a.20261113-112136-50c650.launcher.log), [status](logs/data/formal/20261113-112136-rollout-qwen25-balrog-4a331a.20261113-112136-50c650.status).
+
+### formal: agent-sd-method `20261113-112136-rollout-qwen25-osworld-c1ffd7`
+
+Replayed (recorded OSWorld-Verified screenshots, own replies) qwen25 trajectories on 30 osworld tasks (64 turns at most, FP32 AR with cross-turn KV cache, two GPUs per lane, as for its earlier trajectories); frozen afterwards as on-policy replay requests for the method experiments. [run](experiments/formal/agent-sd-method/20261113-112136-rollout-qwen25-osworld-c1ffd7/run.json), [summary](experiments/formal/agent-sd-method/20261113-112136-rollout-qwen25-osworld-c1ffd7/summary.json), [log](logs/data/formal/20261113-112136-rollout-qwen25-osworld-c1ffd7.20261113-112136-976171.launcher.log), [status](logs/data/formal/20261113-112136-rollout-qwen25-osworld-c1ffd7.20261113-112136-976171.status).
+
+### debug: agent-sd-method `20261113-125943-qwen35-feasibility-f51c0b`
+
+Qwen3.5-9B feasibility stage A: MTP and DFlash accepted length and losslessness on 24 borrowed Qwen3-VL agent requests (early vs late turns); docs/research/qwen35-feasibility.md. [run](experiments/debug/agent-sd-method/20261113-125943-qwen35-feasibility-f51c0b/run.json), [summary](experiments/debug/agent-sd-method/20261113-125943-qwen35-feasibility-f51c0b/summary.json), [log](logs/eval/debug/20261113-125943-qwen35-feasibility-f51c0b.20261113-125943-5f32ef.launcher.log), [status](logs/eval/debug/20261113-125943-qwen35-feasibility-f51c0b.20261113-125943-5f32ef.status). Result: exit 0, 23/24 complete (one DFlash OOM, fixed in 54a341); 3 BF16 mismatches settled by 54a341.
+
+### debug: agent-sd-method `20261113-131029-qwen35-feasibility-recheck-54a341`
+
+Qwen3.5 stage A recheck of 20261113-125943-qwen35-feasibility-f51c0b: FP32 target on BF16 mismatches, BF16 rerun of failed requests; docs/research/qwen35-feasibility.md. [run](experiments/debug/agent-sd-method/20261113-131029-qwen35-feasibility-recheck-54a341/run.json), [summary](experiments/debug/agent-sd-method/20261113-131029-qwen35-feasibility-recheck-54a341/summary.json), [log](logs/eval/debug/20261113-131029-qwen35-feasibility-recheck-54a341.20261113-131029-fbbc8a.launcher.log), [status](logs/eval/debug/20261113-131029-qwen35-feasibility-recheck-54a341.20261113-131029-fbbc8a.status). Result: exit 0, check passed; all FP32 rechecks equal AR; combined verdict lossless yes, usable yes, degradation no.
+
+### debug: agent-sd-method `20261113-134932-qwen35-feasibility-novel-127b87`
+
+Qwen3.5-9B feasibility stage A2: the same check on 85 Crafter/OSWorld requests whose late reply is new text, not a copy of an earlier reply; docs/research/qwen35-feasibility.md. [run](experiments/debug/agent-sd-method/20261113-134932-qwen35-feasibility-novel-127b87/run.json), [summary](experiments/debug/agent-sd-method/20261113-134932-qwen35-feasibility-novel-127b87/summary.json), [log](logs/eval/debug/20261113-134932-qwen35-feasibility-novel-127b87.20261113-134932-da13d1.launcher.log), [status](logs/eval/debug/20261113-134932-qwen35-feasibility-novel-127b87.20261113-134932-da13d1.status). Result: exit 0, 85/85 complete; analysis set (target reply also new text) 13 early, 29 late; 20 requests with BF16 mismatches, see fd66d0; summary verdict degradation=true comes from the Crafter/OSWorld mix (within each benchmark DFlash drops 1.6% and 3.9%), see docs/research/qwen35-feasibility.md §7.
+
+### debug: agent-sd-method `20261113-143353-qwen35-feasibility-recheck-fd66d0`
+
+Qwen3.5 stage A recheck of 20261113-134932-qwen35-feasibility-novel-127b87: FP32 target on BF16 mismatches, BF16 rerun of failed requests; docs/research/qwen35-feasibility.md. [run](experiments/debug/agent-sd-method/20261113-143353-qwen35-feasibility-recheck-fd66d0/run.json), [summary](experiments/debug/agent-sd-method/20261113-143353-qwen35-feasibility-recheck-fd66d0/summary.json), [log](logs/eval/debug/20261113-143353-qwen35-feasibility-recheck-fd66d0.20261113-143353-7a3090.launcher.log), [status](logs/eval/debug/20261113-143353-qwen35-feasibility-recheck-fd66d0.20261113-143353-7a3090.status). Result: exit 0; 7 of 20 requests rechecked in FP32, all equal AR; 13 late requests (25-30K tokens) ran out of memory in FP32 on the 46 GB GPU, so losslessness stays unresolved for them.
+
+### debug: paper-figures `20261113-203747-paper-figures-unified-style-28a0f7`
+
+All paper figures redrawn in the shared figure style; no model calls. [run](experiments/debug/paper-figures/20261113-203747-paper-figures-unified-style-28a0f7/run.json), [summary](experiments/debug/paper-figures/20261113-203747-paper-figures-unified-style-28a0f7/summary.json), [figures](experiments/debug/paper-figures/20261113-203747-paper-figures-unified-style-28a0f7/figures/README.md), [log](logs/other/debug/20261113-203747-paper-figures-unified-style-28a0f7.20261113-203747-8a4cfa.launcher.log), [status](logs/other/debug/20261113-203747-paper-figures-unified-style-28a0f7.20261113-203747-8a4cfa.status).
+
+### formal: paper-figures `20261113-203905-paper-figures-unified-style-a78ad6`
+
+All paper figures redrawn in the shared figure style; no model calls. [run](experiments/formal/paper-figures/20261113-203905-paper-figures-unified-style-a78ad6/run.json), [summary](experiments/formal/paper-figures/20261113-203905-paper-figures-unified-style-a78ad6/summary.json), [figures](experiments/formal/paper-figures/20261113-203905-paper-figures-unified-style-a78ad6/figures/README.md), [log](logs/other/formal/20261113-203905-paper-figures-unified-style-a78ad6.20261113-203905-e2b505.launcher.log), [status](logs/other/formal/20261113-203905-paper-figures-unified-style-a78ad6.20261113-203905-e2b505.status).
+
+### debug: paper-build `20261113-204115-paper-draft-preview-e9d2f6`
+
+Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261113-204115-paper-draft-preview-e9d2f6/run.json), [summary](experiments/debug/paper-build/20261113-204115-paper-draft-preview-e9d2f6/summary.json), [PDF](experiments/debug/paper-build/20261113-204115-paper-draft-preview-e9d2f6/results/draft-preview.pdf), [log](logs/other/debug/20261113-204115-paper-draft-preview-e9d2f6.20261113-204115-8e0b0c.launcher.log), [status](logs/other/debug/20261113-204115-paper-draft-preview-e9d2f6.20261113-204115-8e0b0c.status).
+
+### formal: agent-sd-method `20261114-015912-method-screen-qwen3vl-main-return-611733`
+
+Method screening (qwen3vl-main-return variants, 100 tasks, trajectory turns): drafter variants for Qwen3-VL-8B with EAGLE-3; target unchanged, outputs must equal AR. [run](experiments/formal/agent-sd-method/20261114-015912-method-screen-qwen3vl-main-return-611733/run.json), [summary](experiments/formal/agent-sd-method/20261114-015912-method-screen-qwen3vl-main-return-611733/summary.json), [log](logs/profile/formal/20261114-015912-method-screen-qwen3vl-main-return-611733.20261114-015912-d71e46.launcher.log), [status](logs/profile/formal/20261114-015912-method-screen-qwen3vl-main-return-611733.20261114-015912-d71e46.status).
+
+### formal: agent-sd-method `20261114-022733-method-screen-main-return-table-43fd10`
+
+Method screening (main-return-table variants, 50 tasks, trajectory turns): drafter variants for HiViS and MSD on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/formal/agent-sd-method/20261114-022733-method-screen-main-return-table-43fd10/run.json), [summary](experiments/formal/agent-sd-method/20261114-022733-method-screen-main-return-table-43fd10/summary.json), [log](logs/profile/formal/20261114-022733-method-screen-main-return-table-43fd10.20261114-022733-ca5361.launcher.log), [status](logs/profile/formal/20261114-022733-method-screen-main-return-table-43fd10.20261114-022733-ca5361.status).
+
+### smoke: agent-sd-method `20261114-132840-gemma-sd-check-3c5c35`
+
+Gemma 4 12B + EAGLE-3 / DFlash vs AR on 2 borrowed agent requests (BALROG, Sokoban, Crafter, OSWorld; early vs late turns): is speculative decoding effective? docs/research/gemma-agent-sd-check.md. [run](experiments/smoke/agent-sd-method/20261114-132840-gemma-sd-check-3c5c35/run.json), [summary](experiments/smoke/agent-sd-method/20261114-132840-gemma-sd-check-3c5c35/summary.json), [log](logs/eval/smoke/20261114-132840-gemma-sd-check-3c5c35.20261114-132840-59720e.launcher.log), [status](logs/eval/smoke/20261114-132840-gemma-sd-check-3c5c35.20261114-132840-59720e.status).
+
+Result: failed (check_passed false). The 43.6K-token Sokoban late request ran out of memory in SDPA prefill for all three methods; fixed by sharing the drafts' embedding/lm_head with the target (`share_draft_vocab`, byte-identical) and retrying OOMs wrapped in BackendFailure.
+
+### smoke: agent-sd-method `20261114-134258-gemma-sd-check-50b661`
+
+Gemma 4 12B + EAGLE-3 / DFlash vs AR on 2 borrowed agent requests (BALROG, Sokoban, Crafter, OSWorld; early vs late turns): is speculative decoding effective? docs/research/gemma-agent-sd-check.md. [run](experiments/smoke/agent-sd-method/20261114-134258-gemma-sd-check-50b661/run.json), [summary](experiments/smoke/agent-sd-method/20261114-134258-gemma-sd-check-50b661/summary.json), [log](logs/eval/smoke/20261114-134258-gemma-sd-check-50b661.20261114-134258-d35b42.launcher.log), [status](logs/eval/smoke/20261114-134258-gemma-sd-check-50b661.20261114-134258-d35b42.status).
+
+Result: passed. 6/6 records on first attempt, outputs equal AR; the longest request (47.5K tokens) fits; its prefill takes 158 s.
+
+### debug: agent-sd-method `20261114-135246-gemma-sd-check-f3e7a4`
+
+Gemma 4 12B + EAGLE-3 / DFlash vs AR on 32 borrowed agent requests (BALROG, Sokoban, Crafter, OSWorld; early vs late turns): is speculative decoding effective? docs/research/gemma-agent-sd-check.md. [run](experiments/debug/agent-sd-method/20261114-135246-gemma-sd-check-f3e7a4/run.json), [summary](experiments/debug/agent-sd-method/20261114-135246-gemma-sd-check-f3e7a4/summary.json), [log](logs/eval/debug/20261114-135246-gemma-sd-check-f3e7a4.20261114-135246-c77987.launcher.log), [status](logs/eval/debug/20261114-135246-gemma-sd-check-f3e7a4.20261114-135246-c77987.status).
+
+Result: 96/96 records, exit 0. All 8 benchmark×drafter verdicts effective: pooled decode speedup EAGLE-3 1.62–1.82×, DFlash 2.16–3.73×; e2e 1.03–1.32× (slow masked prefill). Equal to AR: 19/32 (EAGLE-3), 21/32 (DFlash), reported as BF16. Per-token and equal-only check: [robustness](experiments/debug/agent-sd-method/20261114-135246-gemma-sd-check-f3e7a4/results/robustness-per-token.json).
+
+### smoke: agent-sd-method `20261114-155412-gemma-return-check-e0d643`
+
+Gemma 4 12B: does ReTurn C1+C2 (recent 2 turns, compacted positions) improve EAGLE-3 / DFlash on 2 borrowed agent requests? docs/research/gemma-agent-sd-check.md section 8. [run](experiments/smoke/agent-sd-method/20261114-155412-gemma-return-check-e0d643/run.json), [summary](experiments/smoke/agent-sd-method/20261114-155412-gemma-return-check-e0d643/summary.json), [log](logs/eval/smoke/20261114-155412-gemma-return-check-e0d643.20261114-155412-ae44a6.launcher.log), [status](logs/eval/smoke/20261114-155412-gemma-return-check-e0d643.20261114-155412-ae44a6.status).
+
+Result: failed (check_passed false). The 47.5K-token Sokoban request ran out of memory for all five methods: original and ReTurn siblings each loaded their own draft layers (+3.3 GB). Fixed by sharing one loaded draft per path across siblings.
+
+### smoke: agent-sd-method `20261114-155735-gemma-return-check-8f3aab`
+
+Gemma 4 12B: does ReTurn C1+C2 (recent 2 turns, compacted positions) improve EAGLE-3 / DFlash on 2 borrowed agent requests? docs/research/gemma-agent-sd-check.md section 8. [run](experiments/smoke/agent-sd-method/20261114-155735-gemma-return-check-8f3aab/run.json), [summary](experiments/smoke/agent-sd-method/20261114-155735-gemma-return-check-8f3aab/summary.json), [log](logs/eval/smoke/20261114-155735-gemma-return-check-8f3aab.20261114-155735-200458.launcher.log), [status](logs/eval/smoke/20261114-155735-gemma-return-check-8f3aab.20261114-155735-200458.status).
+
+Result: passed. 10/10 records, ReTurn outputs equal the original drafters'; on the 47.5K-token request ReTurn per-token decode ratio EAGLE-3 2.26, DFlash 1.44.
+
+### debug: agent-sd-method `20261114-161239-gemma-return-check-53a578`
+
+Gemma 4 12B: does ReTurn C1+C2 (recent 2 turns, compacted positions) improve EAGLE-3 / DFlash on 32 borrowed agent requests? docs/research/gemma-agent-sd-check.md section 8. [run](experiments/debug/agent-sd-method/20261114-161239-gemma-return-check-53a578/run.json), [summary](experiments/debug/agent-sd-method/20261114-161239-gemma-return-check-53a578/summary.json), [log](logs/eval/debug/20261114-161239-gemma-return-check-53a578.20261114-161239-f97752.launcher.log), [status](logs/eval/debug/20261114-161239-gemma-return-check-53a578.20261114-161239-f97752.status).
+
+Result: finished, 160/160 records, no errors. ReTurn C1+C2 improved on all 8 benchmark x drafter pairs (per-token decode ratio vs the original drafter: EAGLE-3 1.15-1.89, DFlash 1.14-1.21; all requests EAGLE-3 1.29, DFlash 1.15). Decode speedup over AR, all requests: EAGLE-3 1.74 -> 2.43, DFlash 2.64 -> 3.01. Accepted length slightly lower (EAGLE-3 2.66 -> 2.57, DFlash 2.47 -> 2.42); the gain comes from the shorter drafter context, mostly in late turns.
+
+### smoke: agent-sd-method `20261114-185204-gemma-rectifier-data-325ad5`
+
+Training data of the Gemma 4 C3 rectifier (EAGLE-3 and DFlash): Gemma greedy replies and drafter features on 2 borrowed requests disjoint from the check. docs/research/gemma-agent-sd-check.md section 9. [run](experiments/smoke/agent-sd-method/20261114-185204-gemma-rectifier-data-325ad5/run.json), [summary](experiments/smoke/agent-sd-method/20261114-185204-gemma-rectifier-data-325ad5/summary.json), [log](logs/data/smoke/20261114-185204-gemma-rectifier-data-325ad5.20261114-185204-b99762.launcher.log), [status](logs/data/smoke/20261114-185204-gemma-rectifier-data-325ad5.20261114-185204-b99762.status).
+
+Result: passed. 2/2 requests extracted (BALROG turn 8 train, Sokoban s20010 turn 58 val, 42.5K tokens), no NaN, gate signals from the 8 full-attention layers.
+
+### smoke: agent-sd-method `20261114-185527-gemma-rectifier-eagle3-66d45a`
+
+Train the C3 visual-gated rectifier of the Gemma 4 eagle3 drafter (frozen drafter, multi-depth loss) and apply the offline rule. docs/research/gemma-agent-sd-check.md section 9. [run](experiments/smoke/agent-sd-method/20261114-185527-gemma-rectifier-eagle3-66d45a/run.json), [summary](experiments/smoke/agent-sd-method/20261114-185527-gemma-rectifier-eagle3-66d45a/summary.json), [log](logs/train/smoke/20261114-185527-gemma-rectifier-eagle3-66d45a.20261114-185527-d1aa58.launcher.log), [status](logs/train/smoke/20261114-185527-gemma-rectifier-eagle3-66d45a.20261114-185527-d1aa58.status).
+
+Result: failed. With one training item the signal std was NaN and so was the loss; fixed and rerun as 6e5114.
+
+### smoke: agent-sd-method `20261114-185619-gemma-rectifier-eagle3-6e5114`
+
+Train the C3 visual-gated rectifier of the Gemma 4 eagle3 drafter (frozen drafter, multi-depth loss) and apply the offline rule. docs/research/gemma-agent-sd-check.md section 9. [run](experiments/smoke/agent-sd-method/20261114-185619-gemma-rectifier-eagle3-6e5114/run.json), [summary](experiments/smoke/agent-sd-method/20261114-185619-gemma-rectifier-eagle3-6e5114/summary.json), [log](logs/train/smoke/20261114-185619-gemma-rectifier-eagle3-6e5114.20261114-185619-eb419b.launcher.log), [status](logs/train/smoke/20261114-185619-gemma-rectifier-eagle3-6e5114.20261114-185619-eb419b.status).
+
+Result: passed. 2 epochs, loss 0.173 -> 0.164; flow check only.
+
+### smoke: agent-sd-method `20261114-185642-gemma-rectifier-dflash-be6444`
+
+Train the C3 visual-gated rectifier of the Gemma 4 dflash drafter (frozen drafter, multi-depth loss) and apply the offline rule. docs/research/gemma-agent-sd-check.md section 9. [run](experiments/smoke/agent-sd-method/20261114-185642-gemma-rectifier-dflash-be6444/run.json), [summary](experiments/smoke/agent-sd-method/20261114-185642-gemma-rectifier-dflash-be6444/summary.json), [log](logs/train/smoke/20261114-185642-gemma-rectifier-dflash-be6444.20261114-185642-3f2e74.launcher.log), [status](logs/train/smoke/20261114-185642-gemma-rectifier-dflash-be6444.20261114-185642-3f2e74.status).
+
+Result: passed. 2 epochs, loss 0.60 -> 0.52; flow check only.
+
+### smoke: agent-sd-method `20261114-185713-gemma-c3-check-96cc26`
+
+Gemma 4 12B: does the C3 visual-gated rectifier improve ReTurn C1+C2 for dflash, eagle3 on 2 borrowed agent requests? docs/research/gemma-agent-sd-check.md section 9. [run](experiments/smoke/agent-sd-method/20261114-185713-gemma-c3-check-96cc26/run.json), [summary](experiments/smoke/agent-sd-method/20261114-185713-gemma-c3-check-96cc26/summary.json), [log](logs/eval/smoke/20261114-185713-gemma-c3-check-96cc26.20261114-185713-242884.launcher.log), [status](logs/eval/smoke/20261114-185713-gemma-c3-check-96cc26.20261114-185713-242884.status).
+
+Result: passed. 10/10 records with the smoke rectifiers of 6e5114 and be6444, C3 outputs equal C1+C2; checks the C3 decoding path only (rectifiers trained on one request).
+
+### debug: agent-sd-method `20261114-191253-gemma-rectifier-data-258823`
+
+Training data of the Gemma 4 C3 rectifier (EAGLE-3 and DFlash): Gemma greedy replies and drafter features on 240 borrowed requests disjoint from the check. docs/research/gemma-agent-sd-check.md section 9. [run](experiments/debug/agent-sd-method/20261114-191253-gemma-rectifier-data-258823/run.json), [summary](experiments/debug/agent-sd-method/20261114-191253-gemma-rectifier-data-258823/summary.json), [log](logs/data/debug/20261114-191253-gemma-rectifier-data-258823.20261114-191253-4bfc2a.launcher.log), [status](logs/data/debug/20261114-191253-gemma-rectifier-data-258823.20261114-191253-4bfc2a.status).
+
+Result: finished, 240/240 requests extracted (48 train + 12 val per benchmark), no errors.
+
+### formal: agent-sd-method `20261114-191512-method-screen-qwen3vl-main-return-c44dfb`
+
+Method screening (qwen3vl-main-return variants, 50 tasks, trajectory turns): drafter variants for Qwen3-VL-8B with EAGLE-3; target unchanged, outputs must equal AR. [run](experiments/formal/agent-sd-method/20261114-191512-method-screen-qwen3vl-main-return-c44dfb/run.json), [summary](experiments/formal/agent-sd-method/20261114-191512-method-screen-qwen3vl-main-return-c44dfb/summary.json), [log](logs/profile/formal/20261114-191512-method-screen-qwen3vl-main-return-c44dfb.20261114-191512-c7fd09.launcher.log), [status](logs/profile/formal/20261114-191512-method-screen-qwen3vl-main-return-c44dfb.20261114-191512-c7fd09.status).
+
+### debug: agent-sd-method `20261114-223419-gemma-rectifier-eagle3-f09079`
+
+Train the C3 visual-gated rectifier of the Gemma 4 eagle3 drafter (frozen drafter, multi-depth loss) and apply the offline rule. docs/research/gemma-agent-sd-check.md section 9. [run](experiments/debug/agent-sd-method/20261114-223419-gemma-rectifier-eagle3-f09079/run.json), [summary](experiments/debug/agent-sd-method/20261114-223419-gemma-rectifier-eagle3-f09079/summary.json), [log](logs/train/debug/20261114-223419-gemma-rectifier-eagle3-f09079.20261114-223419-614bae.launcher.log), [status](logs/train/debug/20261114-223419-gemma-rectifier-eagle3-f09079.20261114-223419-614bae.status).
+
+Result: keep (best epoch 5). Teacher-forced val accepted length, uncorrected to C3: macro 4.05 to 4.65; BALROG 2.46 to 3.64, Sokoban 5.69 to 6.26, Crafter 5.52 to 5.82, OSWorld 2.51 to 2.88.
+
+### debug: agent-sd-method `20261114-230721-gemma-rectifier-dflash-b5352c`
+
+Train the C3 visual-gated rectifier of the Gemma 4 dflash drafter (frozen drafter, multi-depth loss) and apply the offline rule. docs/research/gemma-agent-sd-check.md section 9. [run](experiments/debug/agent-sd-method/20261114-230721-gemma-rectifier-dflash-b5352c/run.json), [summary](experiments/debug/agent-sd-method/20261114-230721-gemma-rectifier-dflash-b5352c/summary.json), [log](logs/train/debug/20261114-230721-gemma-rectifier-dflash-b5352c.20261114-230721-5619c1.launcher.log), [status](logs/train/debug/20261114-230721-gemma-rectifier-dflash-b5352c.20261114-230721-5619c1.status).
+
+Result: keep (best epoch 8). Teacher-forced val accepted length, uncorrected to C3: macro 3.79 to 4.41; BALROG 2.77 to 3.51, Sokoban 4.95 to 5.83, Crafter 5.16 to 5.69, OSWorld 2.27 to 2.60.
+
+### formal: agent-sd-method `20261114-234940-method-screen-main-return-table-c3095d`
+
+Method screening (main-return-table variants, 50 tasks, trajectory turns): drafter variants for HiViS and MSD on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/formal/agent-sd-method/20261114-234940-method-screen-main-return-table-c3095d/run.json), [summary](experiments/formal/agent-sd-method/20261114-234940-method-screen-main-return-table-c3095d/summary.json), [log](logs/profile/formal/20261114-234940-method-screen-main-return-table-c3095d.20261114-234940-0e2522.launcher.log), [status](logs/profile/formal/20261114-234940-method-screen-main-return-table-c3095d.20261114-234940-0e2522.status).
+
+### debug: agent-sd-method `20261115-000118-gemma-c3-check-67e346`
+
+Gemma 4 12B: does the C3 visual-gated rectifier improve ReTurn C1+C2 for dflash, eagle3 on 32 borrowed agent requests? docs/research/gemma-agent-sd-check.md section 9. [run](experiments/debug/agent-sd-method/20261115-000118-gemma-c3-check-67e346/run.json), [summary](experiments/debug/agent-sd-method/20261115-000118-gemma-c3-check-67e346/summary.json), [log](logs/eval/debug/20261115-000118-gemma-c3-check-67e346.20261115-000118-a02dc2.launcher.log), [status](logs/eval/debug/20261115-000118-gemma-c3-check-67e346.20261115-000118-a02dc2.status).
+
+Result: finished, 160/160 records. C1+C2 to C1+C2+C3 per-token decode ratio: EAGLE-3 improved on all four benchmarks (1.07 to 1.11; accepted length 2.57 to 2.88; decode speedup over AR 2.42x to 2.61x); DFlash flat on all four (0.96 to 1.04; accepted length 2.42 to 2.49; 3.00x to 3.19x), BALROG slightly lower.
+
+### formal: agent-sd-method `20261115-023954-method-screen-main-return-table-0aaf7c`
+
+Method screening (main-return-table variants, 50 tasks, trajectory turns): drafter variants for HiViS and MSD on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/formal/agent-sd-method/20261115-023954-method-screen-main-return-table-0aaf7c/run.json), [summary](experiments/formal/agent-sd-method/20261115-023954-method-screen-main-return-table-0aaf7c/summary.json), [log](logs/profile/formal/20261115-023954-method-screen-main-return-table-0aaf7c.20261115-023954-4eaf72.launcher.log), [status](logs/profile/formal/20261115-023954-method-screen-main-return-table-0aaf7c.20261115-023954-4eaf72.status).
+
+### formal: agent-sd-method `20261115-145301-method-screen-main-return-table-5f045b`
+
+Method screening (main-return-table variants, 50 tasks, trajectory turns): drafter variants for HiViS and MSD on Qwen2.5-VL-7B; target unchanged, outputs must equal AR. [run](experiments/formal/agent-sd-method/20261115-145301-method-screen-main-return-table-5f045b/run.json), [summary](experiments/formal/agent-sd-method/20261115-145301-method-screen-main-return-table-5f045b/summary.json), [log](logs/profile/formal/20261115-145301-method-screen-main-return-table-5f045b.20261115-145301-6b5f09.launcher.log), [status](logs/profile/formal/20261115-145301-method-screen-main-return-table-5f045b.20261115-145301-6b5f09.status).
+
+### smoke: agent-sd-method `20261115-153746-gemma-own-main-balrog-4381d5`
+
+Gemma own-history balrog: collect trajectories, freeze them and measure AR, EAGLE-3, DFlash and both complete C1+C2+C3 ReTurn variants. [run](experiments/smoke/agent-sd-method/20261115-153746-gemma-own-main-balrog-4381d5/run.json), [summary](experiments/smoke/agent-sd-method/20261115-153746-gemma-own-main-balrog-4381d5/summary.json), [log](logs/eval/smoke/20261115-153746-gemma-own-main-balrog-4381d5.20261115-153746-3f46f5.launcher.log), [status](logs/eval/smoke/20261115-153746-gemma-own-main-balrog-4381d5.20261115-153746-3f46f5.status).
+
+### smoke: agent-sd-method `20261115-153746-gemma-own-main-sokoban-c81a83`
+
+Gemma own-history sokoban: collect trajectories, freeze them and measure AR, EAGLE-3, DFlash and both complete C1+C2+C3 ReTurn variants. [run](experiments/smoke/agent-sd-method/20261115-153746-gemma-own-main-sokoban-c81a83/run.json), [summary](experiments/smoke/agent-sd-method/20261115-153746-gemma-own-main-sokoban-c81a83/summary.json), [log](logs/eval/smoke/20261115-153746-gemma-own-main-sokoban-c81a83.20261115-153746-f39cd1.launcher.log), [status](logs/eval/smoke/20261115-153746-gemma-own-main-sokoban-c81a83.20261115-153746-f39cd1.status).
+
+### smoke: agent-sd-method `20261115-153747-gemma-own-main-crafter-ebd7dd`
+
+Gemma own-history crafter: collect trajectories, freeze them and measure AR, EAGLE-3, DFlash and both complete C1+C2+C3 ReTurn variants. [run](experiments/smoke/agent-sd-method/20261115-153747-gemma-own-main-crafter-ebd7dd/run.json), [summary](experiments/smoke/agent-sd-method/20261115-153747-gemma-own-main-crafter-ebd7dd/summary.json), [log](logs/eval/smoke/20261115-153747-gemma-own-main-crafter-ebd7dd.20261115-153747-24b30a.launcher.log), [status](logs/eval/smoke/20261115-153747-gemma-own-main-crafter-ebd7dd.20261115-153747-24b30a.status).
+
+### smoke: agent-sd-method `20261115-153747-gemma-own-main-osworld-d34226`
+
+Gemma own-history osworld: collect trajectories, freeze them and measure AR, EAGLE-3, DFlash and both complete C1+C2+C3 ReTurn variants. [run](experiments/smoke/agent-sd-method/20261115-153747-gemma-own-main-osworld-d34226/run.json), [summary](experiments/smoke/agent-sd-method/20261115-153747-gemma-own-main-osworld-d34226/summary.json), [log](logs/eval/smoke/20261115-153747-gemma-own-main-osworld-d34226.20261115-153747-561298.launcher.log), [status](logs/eval/smoke/20261115-153747-gemma-own-main-osworld-d34226.20261115-153747-561298.status).
+
+### formal: agent-sd-method `20261115-153747-gemma-own-main-balrog-517533`
+
+Gemma own-history balrog: collect trajectories, freeze them and measure AR, EAGLE-3, DFlash and both complete C1+C2+C3 ReTurn variants. [run](experiments/formal/agent-sd-method/20261115-153747-gemma-own-main-balrog-517533/run.json), [summary](experiments/formal/agent-sd-method/20261115-153747-gemma-own-main-balrog-517533/summary.json), [log](logs/eval/formal/20261115-153747-gemma-own-main-balrog-517533.20261115-153747-f099dd.launcher.log), [status](logs/eval/formal/20261115-153747-gemma-own-main-balrog-517533.20261115-153747-f099dd.status).
+
+### formal: agent-sd-method `20261115-153748-gemma-own-main-sokoban-6c1058`
+
+Gemma own-history sokoban: collect trajectories, freeze them and measure AR, EAGLE-3, DFlash and both complete C1+C2+C3 ReTurn variants. [run](experiments/formal/agent-sd-method/20261115-153748-gemma-own-main-sokoban-6c1058/run.json), [summary](experiments/formal/agent-sd-method/20261115-153748-gemma-own-main-sokoban-6c1058/summary.json), [log](logs/eval/formal/20261115-153748-gemma-own-main-sokoban-6c1058.20261115-153748-d7d7ec.launcher.log), [status](logs/eval/formal/20261115-153748-gemma-own-main-sokoban-6c1058.20261115-153748-d7d7ec.status).
+
+### formal: agent-sd-method `20261115-153748-gemma-own-main-crafter-1570d4`
+
+Gemma own-history crafter: collect trajectories, freeze them and measure AR, EAGLE-3, DFlash and both complete C1+C2+C3 ReTurn variants. [run](experiments/formal/agent-sd-method/20261115-153748-gemma-own-main-crafter-1570d4/run.json), [summary](experiments/formal/agent-sd-method/20261115-153748-gemma-own-main-crafter-1570d4/summary.json), [log](logs/eval/formal/20261115-153748-gemma-own-main-crafter-1570d4.20261115-153748-694a6c.launcher.log), [status](logs/eval/formal/20261115-153748-gemma-own-main-crafter-1570d4.20261115-153748-694a6c.status).
+
+### formal: agent-sd-method `20261115-153748-gemma-own-main-osworld-2cabf7`
+
+Gemma own-history osworld: collect trajectories, freeze them and measure AR, EAGLE-3, DFlash and both complete C1+C2+C3 ReTurn variants. [run](experiments/formal/agent-sd-method/20261115-153748-gemma-own-main-osworld-2cabf7/run.json), [summary](experiments/formal/agent-sd-method/20261115-153748-gemma-own-main-osworld-2cabf7/summary.json), [log](logs/eval/formal/20261115-153748-gemma-own-main-osworld-2cabf7.20261115-153748-e70c2d.launcher.log), [status](logs/eval/formal/20261115-153748-gemma-own-main-osworld-2cabf7.20261115-153748-e70c2d.status).
+
+### formal: agent-sd-method `20261115-153745-gemma-main-pipeline-a4ed17`
+
+Smoke-gated Gemma own-history main tables: four benchmarks, 50 held-out long trajectories each, 8 midpoint turns, AR and two drafters with/without complete ReTurn. [run](experiments/formal/agent-sd-method/20261115-153745-gemma-main-pipeline-a4ed17/run.json), [summary](experiments/formal/agent-sd-method/20261115-153745-gemma-main-pipeline-a4ed17/summary.json), [log](logs/profile/formal/20261115-153745-gemma-main-pipeline-a4ed17.20261115-153745-b0cc3c.launcher.log), [status](logs/profile/formal/20261115-153745-gemma-main-pipeline-a4ed17.20261115-153745-b0cc3c.status).
+
+- `20261115-153746-gemma-own-main-balrog-4381d5`: completed; [summary](experiments/smoke/agent-sd-method/20261115-153746-gemma-own-main-balrog-4381d5/summary.json).
+
+- `20261115-153746-gemma-own-main-sokoban-c81a83`: completed; [summary](experiments/smoke/agent-sd-method/20261115-153746-gemma-own-main-sokoban-c81a83/summary.json).
+
+- `20261115-153745-gemma-main-pipeline-a4ed17`: failed; [summary](experiments/formal/agent-sd-method/20261115-153745-gemma-main-pipeline-a4ed17/summary.json).
+
+- `20261115-153747-gemma-own-main-crafter-ebd7dd`: completed; [summary](experiments/smoke/agent-sd-method/20261115-153747-gemma-own-main-crafter-ebd7dd/summary.json).
+
+- `20261115-153745-gemma-main-pipeline-a4ed17`: 调度器于 15:44 续跑，子实验未中断；[当前启动日志](logs/profile/formal/20261115-153745-gemma-main-pipeline-a4ed17.20261115-154420-6042cc.launcher.log)、[当前状态文件](logs/profile/formal/20261115-153745-gemma-main-pipeline-a4ed17.20261115-154420-6042cc.status)。修复了模型切换期间的任务级占卡判断，原始启动记录保留在 run.json 的 launches。
+
+- `20261115-153747-gemma-own-main-osworld-d34226`: completed; [summary](experiments/smoke/agent-sd-method/20261115-153747-gemma-own-main-osworld-d34226/summary.json).
+
+- `20261115-153745-gemma-main-pipeline-a4ed17`: 2026-11-15 15:48 四个 smoke、40 条记录全部通过；BALROG formal 517533 已开始采集，其余 formal 排队，自动采集→冻结→测速。[实时状态](experiments/formal/agent-sd-method/20261115-153745-gemma-main-pipeline-a4ed17/results/state.json)。
+
+- `20261115-153748-gemma-own-main-sokoban-6c1058`: failed; [summary](experiments/formal/agent-sd-method/20261115-153748-gemma-own-main-sokoban-6c1058/summary.json).
+
+- `20261115-153748-gemma-own-main-crafter-1570d4`: failed; [summary](experiments/formal/agent-sd-method/20261115-153748-gemma-own-main-crafter-1570d4/summary.json).
+
+- `20261115-153747-gemma-own-main-balrog-517533`: failed; [summary](experiments/formal/agent-sd-method/20261115-153747-gemma-own-main-balrog-517533/summary.json).
+
+### smoke: agent-sd-method `20261116-095214-gemma-paired-long-recovery-e5f2ee`
+
+Validate two-GPU Gemma on all three actual failed long requests and a 57K-token capacity probe; AR, EAGLE-3, DFlash and complete ReTurn share the same split target. [run](experiments/smoke/agent-sd-method/20261116-095214-gemma-paired-long-recovery-e5f2ee/run.json), [summary](experiments/smoke/agent-sd-method/20261116-095214-gemma-paired-long-recovery-e5f2ee/summary.json), [log](logs/profile/smoke/20261116-095214-gemma-paired-long-recovery-e5f2ee.20261116-095214-27fd3c.launcher.log), [status](logs/profile/smoke/20261116-095214-gemma-paired-long-recovery-e5f2ee.20261116-095214-27fd3c.status).
+
+### debug: agent-sd-method `20261116-095732-gemma-prefix-recovery-audit-6e4ea2`
+
+CPU reconstruction of the three interrupted Gemma environments: replay only cached own replies, compare every prompt and image hash, stop at the exact previously failing request. [run](experiments/debug/agent-sd-method/20261116-095732-gemma-prefix-recovery-audit-6e4ea2/run.json), [summary](experiments/debug/agent-sd-method/20261116-095732-gemma-prefix-recovery-audit-6e4ea2/summary.json), [log](logs/data/debug/20261116-095732-gemma-prefix-recovery-audit-6e4ea2.20261116-095732-104ae3.launcher.log), [status](logs/data/debug/20261116-095732-gemma-prefix-recovery-audit-6e4ea2.20261116-095732-104ae3.status).
+
+### debug: agent-sd-method `20261116-100956-gemma-recovery-dispatch-64ce91`
+
+Wait for the 12-record paired long-request smoke, explicitly resume the original Gemma formal runs, and verify the first new formal response. This debug job measures no model performance. [run](experiments/debug/agent-sd-method/20261116-100956-gemma-recovery-dispatch-64ce91/run.json), [summary](experiments/debug/agent-sd-method/20261116-100956-gemma-recovery-dispatch-64ce91/summary.json), [log](logs/profile/debug/20261116-100956-gemma-recovery-dispatch-64ce91.20261116-100956-1900f6.launcher.log), [status](logs/profile/debug/20261116-100956-gemma-recovery-dispatch-64ce91.20261116-100956-1900f6.status).
+
+- `20261115-153747-gemma-own-main-balrog-517533` resumed 20261116-103129-afb770: Recover single-GPU long-prefill OOM with 24/24 target split; retain completed formal histories and replay verified cached prefixes of interrupted tasks. Paired long-request smoke: 20261116-095214-gemma-paired-long-recovery-e5f2ee. [run](experiments/formal/agent-sd-method/20261115-153747-gemma-own-main-balrog-517533/run.json), [log](logs/eval/formal/20261115-153747-gemma-own-main-balrog-517533.20261116-103129-afb770.launcher.log), [status](logs/eval/formal/20261115-153747-gemma-own-main-balrog-517533.20261116-103129-afb770.status).
+
+- `20261115-153748-gemma-own-main-sokoban-6c1058` resumed 20261116-103129-634871: Recover single-GPU long-prefill OOM with 24/24 target split; retain completed formal histories and replay verified cached prefixes of interrupted tasks. Paired long-request smoke: 20261116-095214-gemma-paired-long-recovery-e5f2ee. [run](experiments/formal/agent-sd-method/20261115-153748-gemma-own-main-sokoban-6c1058/run.json), [log](logs/eval/formal/20261115-153748-gemma-own-main-sokoban-6c1058.20261116-103129-634871.launcher.log), [status](logs/eval/formal/20261115-153748-gemma-own-main-sokoban-6c1058.20261116-103129-634871.status).
+
+- `20261115-153748-gemma-own-main-crafter-1570d4` resumed 20261116-103129-36ef27: Recover single-GPU long-prefill OOM with 24/24 target split; retain completed formal histories and replay verified cached prefixes of interrupted tasks. Paired long-request smoke: 20261116-095214-gemma-paired-long-recovery-e5f2ee. [run](experiments/formal/agent-sd-method/20261115-153748-gemma-own-main-crafter-1570d4/run.json), [log](logs/eval/formal/20261115-153748-gemma-own-main-crafter-1570d4.20261116-103129-36ef27.launcher.log), [status](logs/eval/formal/20261115-153748-gemma-own-main-crafter-1570d4.20261116-103129-36ef27.status).
+
+- `20261115-153748-gemma-own-main-osworld-2cabf7` resumed 20261116-103129-bb0350: Recover single-GPU long-prefill OOM with 24/24 target split; retain completed formal histories and replay verified cached prefixes of interrupted tasks. Paired long-request smoke: 20261116-095214-gemma-paired-long-recovery-e5f2ee. [run](experiments/formal/agent-sd-method/20261115-153748-gemma-own-main-osworld-2cabf7/run.json), [log](logs/eval/formal/20261115-153748-gemma-own-main-osworld-2cabf7.20261116-103129-bb0350.launcher.log), [status](logs/eval/formal/20261115-153748-gemma-own-main-osworld-2cabf7.20261116-103129-bb0350.status).
+
+- `20261115-153745-gemma-main-pipeline-a4ed17` resumed 20261116-103129-08cad7: Recover single-GPU long-prefill OOM with 24/24 target split; retain completed formal histories and replay verified cached prefixes of interrupted tasks. Paired long-request smoke: 20261116-095214-gemma-paired-long-recovery-e5f2ee. [run](experiments/formal/agent-sd-method/20261115-153745-gemma-main-pipeline-a4ed17/run.json), [log](logs/profile/formal/20261115-153745-gemma-main-pipeline-a4ed17.20261116-103129-08cad7.launcher.log), [status](logs/profile/formal/20261115-153745-gemma-main-pipeline-a4ed17.20261116-103129-08cad7.status).
+
+- `20261116-100956-gemma-recovery-dispatch-64ce91`: recovery dispatch passed; [summary](experiments/debug/agent-sd-method/20261116-100956-gemma-recovery-dispatch-64ce91/summary.json), [state](experiments/debug/agent-sd-method/20261116-100956-gemma-recovery-dispatch-64ce91/results/state.json).
+
+### debug: agent-sd-method `20261117-084055-gemma-rollout-cost-audit-9e5796`
+
+Explain current Gemma collection latency using existing formal traces: preprocessing, full-history prefill, decoding and cleanup, plus the two-GPU placement mechanism. [run](experiments/debug/agent-sd-method/20261117-084055-gemma-rollout-cost-audit-9e5796/run.json), [summary](experiments/debug/agent-sd-method/20261117-084055-gemma-rollout-cost-audit-9e5796/summary.json), [log](logs/profile/debug/20261117-084055-gemma-rollout-cost-audit-9e5796.20261117-084055-037267.launcher.log), [status](logs/profile/debug/20261117-084055-gemma-rollout-cost-audit-9e5796.20261117-084055-037267.status).
+
+- `20261117-084055-gemma-rollout-cost-audit-9e5796`: completed; [summary](experiments/debug/agent-sd-method/20261117-084055-gemma-rollout-cost-audit-9e5796/summary.json).
+
+### smoke: agent-sd-method `20261117-085253-gemma-round-cache-short-492704`
+
+Validate verified prompt-prefix KV/feature reuse for Gemma plain-DFlash collection; measure cold versus warm requests without changing formal cold-request main-table timing. [run](experiments/smoke/agent-sd-method/20261117-085253-gemma-round-cache-short-492704/run.json), [summary](experiments/smoke/agent-sd-method/20261117-085253-gemma-round-cache-short-492704/summary.json), [log](logs/profile/smoke/20261117-085253-gemma-round-cache-short-492704.20261117-085253-ea18f9.launcher.log), [status](logs/profile/smoke/20261117-085253-gemma-round-cache-short-492704.20261117-085253-ea18f9.status).
+
+- `20261117-085253-gemma-round-cache-short-492704`: failed; [summary](experiments/smoke/agent-sd-method/20261117-085253-gemma-round-cache-short-492704/summary.json).
+
+### smoke: agent-sd-method `20261117-085850-gemma-round-cache-short-a4b7c0`
+
+Validate verified prompt-prefix KV/feature reuse for Gemma plain-DFlash collection; measure cold versus warm requests without changing formal cold-request main-table timing. [run](experiments/smoke/agent-sd-method/20261117-085850-gemma-round-cache-short-a4b7c0/run.json), [summary](experiments/smoke/agent-sd-method/20261117-085850-gemma-round-cache-short-a4b7c0/summary.json), [log](logs/profile/smoke/20261117-085850-gemma-round-cache-short-a4b7c0.20261117-085850-41917b.launcher.log), [status](logs/profile/smoke/20261117-085850-gemma-round-cache-short-a4b7c0.20261117-085850-41917b.status).
+
+- `20261117-085850-gemma-round-cache-short-a4b7c0`: completed; [summary](experiments/smoke/agent-sd-method/20261117-085850-gemma-round-cache-short-a4b7c0/summary.json).
+
+### smoke: agent-sd-method `20261117-090141-gemma-round-cache-float32-short-9b126c`
+
+Validate verified prompt-prefix KV/feature reuse for Gemma plain-DFlash collection; measure cold versus warm requests without changing formal cold-request main-table timing. [run](experiments/smoke/agent-sd-method/20261117-090141-gemma-round-cache-float32-short-9b126c/run.json), [summary](experiments/smoke/agent-sd-method/20261117-090141-gemma-round-cache-float32-short-9b126c/summary.json), [log](logs/profile/smoke/20261117-090141-gemma-round-cache-float32-short-9b126c.20261117-090141-3c7f0d.launcher.log), [status](logs/profile/smoke/20261117-090141-gemma-round-cache-float32-short-9b126c.20261117-090141-3c7f0d.status).
+
+### smoke: agent-sd-method `20261117-090226-gemma-fp32-paired-capacity-2e10d1`
+
+Check two-GPU FP32 memory capacity and all five formal methods before user-requested FP32 continuation. [run](experiments/smoke/agent-sd-method/20261117-090226-gemma-fp32-paired-capacity-2e10d1/run.json), [summary](experiments/smoke/agent-sd-method/20261117-090226-gemma-fp32-paired-capacity-2e10d1/summary.json), [log](logs/profile/smoke/20261117-090226-gemma-fp32-paired-capacity-2e10d1.20261117-090226-f5401d.launcher.log), [status](logs/profile/smoke/20261117-090226-gemma-fp32-paired-capacity-2e10d1.20261117-090226-f5401d.status).
+
+- `20261117-090141-gemma-round-cache-float32-short-9b126c`: completed; [summary](experiments/smoke/agent-sd-method/20261117-090141-gemma-round-cache-float32-short-9b126c/summary.json).
+
+- `20261115-153747-gemma-own-main-balrog-517533` resumed 20261117-090530-a9be06: 2026-11-17 user reverted the FP32 request to BF16 and accepts numerical output differences. Resume unchanged paired BF16 collection after the controlled precision-check pause; preserve and validate saved prefixes.. [run](experiments/formal/agent-sd-method/20261115-153747-gemma-own-main-balrog-517533/run.json), [log](logs/eval/formal/20261115-153747-gemma-own-main-balrog-517533.20261117-090530-a9be06.launcher.log), [status](logs/eval/formal/20261115-153747-gemma-own-main-balrog-517533.20261117-090530-a9be06.status).
+
+- `20261115-153748-gemma-own-main-sokoban-6c1058` resumed 20261117-090530-2ccc66: 2026-11-17 user reverted the FP32 request to BF16 and accepts numerical output differences. Resume unchanged paired BF16 collection after the controlled precision-check pause; preserve and validate saved prefixes.. [run](experiments/formal/agent-sd-method/20261115-153748-gemma-own-main-sokoban-6c1058/run.json), [log](logs/eval/formal/20261115-153748-gemma-own-main-sokoban-6c1058.20261117-090530-2ccc66.launcher.log), [status](logs/eval/formal/20261115-153748-gemma-own-main-sokoban-6c1058.20261117-090530-2ccc66.status).
+
+- `20261115-153748-gemma-own-main-crafter-1570d4` resumed 20261117-090530-c93506: 2026-11-17 user reverted the FP32 request to BF16 and accepts numerical output differences. Resume unchanged paired BF16 collection after the controlled precision-check pause; preserve and validate saved prefixes.. [run](experiments/formal/agent-sd-method/20261115-153748-gemma-own-main-crafter-1570d4/run.json), [log](logs/eval/formal/20261115-153748-gemma-own-main-crafter-1570d4.20261117-090530-c93506.launcher.log), [status](logs/eval/formal/20261115-153748-gemma-own-main-crafter-1570d4.20261117-090530-c93506.status).
+
+- `20261115-153748-gemma-own-main-osworld-2cabf7` resumed 20261117-090531-9d2012: 2026-11-17 user reverted the FP32 request to BF16 and accepts numerical output differences. Resume unchanged paired BF16 collection after the controlled precision-check pause; preserve and validate saved prefixes.. [run](experiments/formal/agent-sd-method/20261115-153748-gemma-own-main-osworld-2cabf7/run.json), [log](logs/eval/formal/20261115-153748-gemma-own-main-osworld-2cabf7.20261117-090531-9d2012.launcher.log), [status](logs/eval/formal/20261115-153748-gemma-own-main-osworld-2cabf7.20261117-090531-9d2012.status).
+
+- `20261115-153745-gemma-main-pipeline-a4ed17` resumed 20261117-090531-ff52cf: 2026-11-17 user reverted the FP32 request to BF16 and accepts numerical output differences. Resume unchanged paired BF16 collection after the controlled precision-check pause; preserve and validate saved prefixes.. [run](experiments/formal/agent-sd-method/20261115-153745-gemma-main-pipeline-a4ed17/run.json), [log](logs/profile/formal/20261115-153745-gemma-main-pipeline-a4ed17.20261117-090531-ff52cf.launcher.log), [status](logs/profile/formal/20261115-153745-gemma-main-pipeline-a4ed17.20261117-090531-ff52cf.status).
+
+### debug: agent-sd-method `20261117-090532-gemma-round-cache-bfloat16-long-d1ea1a`
+
+Validate verified prompt-prefix KV/feature reuse for Gemma plain-DFlash collection; measure cold versus warm requests without changing formal cold-request main-table timing. [run](experiments/debug/agent-sd-method/20261117-090532-gemma-round-cache-bfloat16-long-d1ea1a/run.json), [summary](experiments/debug/agent-sd-method/20261117-090532-gemma-round-cache-bfloat16-long-d1ea1a/summary.json), [log](logs/profile/debug/20261117-090532-gemma-round-cache-bfloat16-long-d1ea1a.20261117-090532-b9cff4.launcher.log), [status](logs/profile/debug/20261117-090532-gemma-round-cache-bfloat16-long-d1ea1a.20261117-090532-b9cff4.status).
+
+### smoke: agent-sd-method `20261117-090839-gemma-cache-stream-trajectory-803228`
+
+Validate complete sequential prefix reuse, process protocol and task reset through the actual cached collection worker; after the four-benchmark long-request gate. [run](experiments/smoke/agent-sd-method/20261117-090839-gemma-cache-stream-trajectory-803228/run.json), [summary](experiments/smoke/agent-sd-method/20261117-090839-gemma-cache-stream-trajectory-803228/summary.json), [log](logs/profile/smoke/20261117-090839-gemma-cache-stream-trajectory-803228.20261117-090839-ab2cb1.launcher.log), [status](logs/profile/smoke/20261117-090839-gemma-cache-stream-trajectory-803228.20261117-090839-ab2cb1.status).
+
+### debug: agent-sd-method `20261117-091113-gemma-cache-handover-aaa457`
+
+After bounded cache validation, resume unfinished formal collections with verified prefix reuse and three GPU pairs; retain original BF16 five-method cold-request measurement. [run](experiments/debug/agent-sd-method/20261117-091113-gemma-cache-handover-aaa457/run.json), [summary](experiments/debug/agent-sd-method/20261117-091113-gemma-cache-handover-aaa457/summary.json), [log](logs/profile/debug/20261117-091113-gemma-cache-handover-aaa457.20261117-091113-93a917.launcher.log), [status](logs/profile/debug/20261117-091113-gemma-cache-handover-aaa457.20261117-091113-93a917.status).
+
+- `20261117-090532-gemma-round-cache-bfloat16-long-d1ea1a`: completed; [summary](experiments/debug/agent-sd-method/20261117-090532-gemma-round-cache-bfloat16-long-d1ea1a/summary.json).
+
+- `20261117-090839-gemma-cache-stream-trajectory-803228`: passed; [summary](experiments/smoke/agent-sd-method/20261117-090839-gemma-cache-stream-trajectory-803228/summary.json).
+
+- `20261115-153747-gemma-own-main-balrog-517533` resumed 20261117-092848-645298: User-authorized BF16 collection prefix reuse after long-cache and stream-trajectory checks; numerical output differences reported only. Extra GPU pair 4/5 authorized 2026-11-17. Five-method cold-request measurement inputs/configs remain unchanged.. [run](experiments/formal/agent-sd-method/20261115-153747-gemma-own-main-balrog-517533/run.json), [log](logs/eval/formal/20261115-153747-gemma-own-main-balrog-517533.20261117-092848-645298.launcher.log), [status](logs/eval/formal/20261115-153747-gemma-own-main-balrog-517533.20261117-092848-645298.status).
+
+- `20261115-153748-gemma-own-main-sokoban-6c1058` resumed 20261117-092850-eb9215: User-authorized BF16 collection prefix reuse after long-cache and stream-trajectory checks; numerical output differences reported only. Extra GPU pair 4/5 authorized 2026-11-17. Five-method cold-request measurement inputs/configs remain unchanged.. [run](experiments/formal/agent-sd-method/20261115-153748-gemma-own-main-sokoban-6c1058/run.json), [log](logs/eval/formal/20261115-153748-gemma-own-main-sokoban-6c1058.20261117-092850-eb9215.launcher.log), [status](logs/eval/formal/20261115-153748-gemma-own-main-sokoban-6c1058.20261117-092850-eb9215.status).
+
+- `20261115-153748-gemma-own-main-crafter-1570d4` resumed 20261117-092850-92ec33: User-authorized BF16 collection prefix reuse after long-cache and stream-trajectory checks; numerical output differences reported only. Extra GPU pair 4/5 authorized 2026-11-17. Five-method cold-request measurement inputs/configs remain unchanged.. [run](experiments/formal/agent-sd-method/20261115-153748-gemma-own-main-crafter-1570d4/run.json), [log](logs/eval/formal/20261115-153748-gemma-own-main-crafter-1570d4.20261117-092850-92ec33.launcher.log), [status](logs/eval/formal/20261115-153748-gemma-own-main-crafter-1570d4.20261117-092850-92ec33.status).
+
+- `20261115-153748-gemma-own-main-osworld-2cabf7` resumed 20261117-092851-4c9016: User-authorized BF16 collection prefix reuse after long-cache and stream-trajectory checks; numerical output differences reported only. Extra GPU pair 4/5 authorized 2026-11-17. Five-method cold-request measurement inputs/configs remain unchanged.. [run](experiments/formal/agent-sd-method/20261115-153748-gemma-own-main-osworld-2cabf7/run.json), [log](logs/eval/formal/20261115-153748-gemma-own-main-osworld-2cabf7.20261117-092851-4c9016.launcher.log), [status](logs/eval/formal/20261115-153748-gemma-own-main-osworld-2cabf7.20261117-092851-4c9016.status).
+
+- `20261115-153745-gemma-main-pipeline-a4ed17` resumed 20261117-092852-ca0f71: User-authorized BF16 collection prefix reuse after long-cache and stream-trajectory checks; numerical output differences reported only. Extra GPU pair 4/5 authorized 2026-11-17. Five-method cold-request measurement inputs/configs remain unchanged.. [run](experiments/formal/agent-sd-method/20261115-153745-gemma-main-pipeline-a4ed17/run.json), [log](logs/profile/formal/20261115-153745-gemma-main-pipeline-a4ed17.20261117-092852-ca0f71.launcher.log), [status](logs/profile/formal/20261115-153745-gemma-main-pipeline-a4ed17.20261117-092852-ca0f71.status).
+
+- `20261117-091113-gemma-cache-handover-aaa457`: completed; [summary](experiments/debug/agent-sd-method/20261117-091113-gemma-cache-handover-aaa457/summary.json).
+
+- `20261117-091113-gemma-cache-handover-aaa457`: three live formal cached workers verified at 2026-11-17T09:37:05.729618+08:00; [evidence](experiments/debug/agent-sd-method/20261117-091113-gemma-cache-handover-aaa457/results/production-verification.json).
+
+### formal: agent-sd-method `20261117-140810-trajectory-summary-qwen25-50-5a5120`
+
+Whole-trajectory main table and per-turn curve across runs: 20261114-234940-method-screen-main-return-table-c3095d, 20261114-022733-method-screen-main-return-table-43fd10, 20261115-023954-method-screen-main-return-table-0aaf7c, 20261115-145301-method-screen-main-return-table-5f045b [run](experiments/formal/agent-sd-method/20261117-140810-trajectory-summary-qwen25-50-5a5120/run.json), [summary](experiments/formal/agent-sd-method/20261117-140810-trajectory-summary-qwen25-50-5a5120/summary.json), [log](logs/eval/formal/20261117-140810-trajectory-summary-qwen25-50-5a5120.20261117-140810-a2d517.launcher.log), [status](logs/eval/formal/20261117-140810-trajectory-summary-qwen25-50-5a5120.20261117-140810-a2d517.status).
+
+### formal: agent-sd-method `20261117-140810-trajectory-summary-qwen3vl-50-71a1d8`
+
+Whole-trajectory main table and per-turn curve across runs: 20261114-191512-method-screen-qwen3vl-main-return-c44dfb, 20261114-015912-method-screen-qwen3vl-main-return-611733 [run](experiments/formal/agent-sd-method/20261117-140810-trajectory-summary-qwen3vl-50-71a1d8/run.json), [summary](experiments/formal/agent-sd-method/20261117-140810-trajectory-summary-qwen3vl-50-71a1d8/summary.json), [log](logs/eval/formal/20261117-140810-trajectory-summary-qwen3vl-50-71a1d8.20261117-140810-2be176.launcher.log), [status](logs/eval/formal/20261117-140810-trajectory-summary-qwen3vl-50-71a1d8.20261117-140810-2be176.status).
+
+- `20261117-140810-trajectory-summary-qwen25-50-5a5120`: completed; [summary](experiments/formal/agent-sd-method/20261117-140810-trajectory-summary-qwen25-50-5a5120/summary.json).
+
+### formal: agent-sd-method `20261117-140811-trajectory-summary-qwen25-24-ablation-07d391`
+
+Whole-trajectory main table and per-turn curve across runs: 20261112-150359-method-screen-main-return-c0bd36, 20261112-221346-method-screen-main-return-676b01, 20261112-150718-method-screen-main-return-c4c483 [run](experiments/formal/agent-sd-method/20261117-140811-trajectory-summary-qwen25-24-ablation-07d391/run.json), [summary](experiments/formal/agent-sd-method/20261117-140811-trajectory-summary-qwen25-24-ablation-07d391/summary.json), [log](logs/eval/formal/20261117-140811-trajectory-summary-qwen25-24-ablation-07d391.20261117-140811-c366d9.launcher.log), [status](logs/eval/formal/20261117-140811-trajectory-summary-qwen25-24-ablation-07d391.20261117-140811-c366d9.status).
+
+- `20261117-140810-trajectory-summary-qwen3vl-50-71a1d8`: completed; [summary](experiments/formal/agent-sd-method/20261117-140810-trajectory-summary-qwen3vl-50-71a1d8/summary.json).
+
+- `20261117-140811-trajectory-summary-qwen25-24-ablation-07d391`: completed; [summary](experiments/formal/agent-sd-method/20261117-140811-trajectory-summary-qwen25-24-ablation-07d391/summary.json).
+
+### formal: paper-figures `20261117-141814-paper-figures-unified-style-2460bb`
+
+All paper figures redrawn in the shared figure style; no model calls. [run](experiments/formal/paper-figures/20261117-141814-paper-figures-unified-style-2460bb/run.json), [summary](experiments/formal/paper-figures/20261117-141814-paper-figures-unified-style-2460bb/summary.json), [figures](experiments/formal/paper-figures/20261117-141814-paper-figures-unified-style-2460bb/figures/README.md), [log](logs/other/formal/20261117-141814-paper-figures-unified-style-2460bb.20261117-141814-5be804.launcher.log), [status](logs/other/formal/20261117-141814-paper-figures-unified-style-2460bb.20261117-141814-5be804.status).
+
+### smoke: agent-sd-method `20261118-105941-gemma-osworld-batch-queue-8a460d`
+
+CPU replay of three scheduling blocks, including delayed pair release, fixed candidate selection, error rejection and exact equality of final metrics. [run](experiments/smoke/agent-sd-method/20261118-105941-gemma-osworld-batch-queue-8a460d/run.json), [summary](experiments/smoke/agent-sd-method/20261118-105941-gemma-osworld-batch-queue-8a460d/summary.json), [log](logs/profile/smoke/20261118-105941-gemma-osworld-batch-queue-8a460d.20261118-105941-ed179e.launcher.log), [status](logs/profile/smoke/20261118-105941-gemma-osworld-batch-queue-8a460d.20261118-105941-ed179e.status).
+
+- `20261118-105941-gemma-osworld-batch-queue-8a460d`: completed; [summary](experiments/smoke/agent-sd-method/20261118-105941-gemma-osworld-batch-queue-8a460d/summary.json).
+
+- `20261115-153748-gemma-own-main-osworld-2cabf7` resumed 20261118-105947-ddf7a1: User requested shorter batch completion on GPUs 0 through 5. Use separate BF16 collection workers after a bounded capacity check and assign intact five-method request blocks to released A40 pairs. Original active benchmark sessions stay in place.. [run](experiments/formal/agent-sd-method/20261115-153748-gemma-own-main-osworld-2cabf7/run.json), [log](logs/eval/formal/20261115-153748-gemma-own-main-osworld-2cabf7.20261118-105947-ddf7a1.launcher.log), [status](logs/eval/formal/20261115-153748-gemma-own-main-osworld-2cabf7.20261118-105947-ddf7a1.status).
+
+- `20261115-153747-gemma-own-main-balrog-517533`: completed; [summary](experiments/formal/agent-sd-method/20261115-153747-gemma-own-main-balrog-517533/summary.json).
+
+### smoke: agent-sd-method `20261118-121230-gemma-osworld-paired-shard-c367dd`
+
+gemma-osworld-paired-shard [run](experiments/smoke/agent-sd-method/20261118-121230-gemma-osworld-paired-shard-c367dd/run.json), [summary](experiments/smoke/agent-sd-method/20261118-121230-gemma-osworld-paired-shard-c367dd/summary.json), [log](logs/eval/smoke/20261118-121230-gemma-osworld-paired-shard-c367dd.20261118-121230-e246b8.launcher.log), [status](logs/eval/smoke/20261118-121230-gemma-osworld-paired-shard-c367dd.20261118-121230-e246b8.status).
+
+- `20261118-121230-gemma-osworld-paired-shard-c367dd`: completed; [summary](experiments/smoke/agent-sd-method/20261118-121230-gemma-osworld-paired-shard-c367dd/summary.json).
+
+### smoke: agent-sd-method `20261118-121311-gemma-osworld-single-cache-4f6436`
+
+gemma-osworld-single-cache [run](experiments/smoke/agent-sd-method/20261118-121311-gemma-osworld-single-cache-4f6436/run.json), [summary](experiments/smoke/agent-sd-method/20261118-121311-gemma-osworld-single-cache-4f6436/summary.json), [log](logs/eval/smoke/20261118-121311-gemma-osworld-single-cache-4f6436.20261118-121311-758509.launcher.log), [status](logs/eval/smoke/20261118-121311-gemma-osworld-single-cache-4f6436.20261118-121311-758509.status).
+
+- `20261118-121311-gemma-osworld-single-cache-4f6436`: completed; [summary](experiments/smoke/agent-sd-method/20261118-121311-gemma-osworld-single-cache-4f6436/summary.json).
+
+### formal: agent-sd-method `20261118-121517-gemma-osworld-collect-a2e4a7`
+
+gemma-osworld-collect [run](experiments/formal/agent-sd-method/20261118-121517-gemma-osworld-collect-a2e4a7/run.json), [summary](experiments/formal/agent-sd-method/20261118-121517-gemma-osworld-collect-a2e4a7/summary.json), [log](logs/eval/formal/20261118-121517-gemma-osworld-collect-a2e4a7.20261118-121517-cf33d4.launcher.log), [status](logs/eval/formal/20261118-121517-gemma-osworld-collect-a2e4a7.20261118-121517-cf33d4.status).
+
+### formal: agent-sd-method `20261118-121517-gemma-osworld-collect-e9deda`
+
+gemma-osworld-collect [run](experiments/formal/agent-sd-method/20261118-121517-gemma-osworld-collect-e9deda/run.json), [summary](experiments/formal/agent-sd-method/20261118-121517-gemma-osworld-collect-e9deda/summary.json), [log](logs/eval/formal/20261118-121517-gemma-osworld-collect-e9deda.20261118-121517-8d345f.launcher.log), [status](logs/eval/formal/20261118-121517-gemma-osworld-collect-e9deda.20261118-121517-8d345f.status).
+
+- `20261118-121517-gemma-osworld-collect-e9deda`: completed; [summary](experiments/formal/agent-sd-method/20261118-121517-gemma-osworld-collect-e9deda/summary.json).
+
+- `20261118-121517-gemma-osworld-collect-a2e4a7`: completed; [summary](experiments/formal/agent-sd-method/20261118-121517-gemma-osworld-collect-a2e4a7/summary.json).
+
+### formal: agent-sd-method `20261118-160854-gemma-osworld-collect-ab60c8`
+
+gemma-osworld-collect [run](experiments/formal/agent-sd-method/20261118-160854-gemma-osworld-collect-ab60c8/run.json), [summary](experiments/formal/agent-sd-method/20261118-160854-gemma-osworld-collect-ab60c8/summary.json), [log](logs/eval/formal/20261118-160854-gemma-osworld-collect-ab60c8.20261118-160854-c075bd.launcher.log), [status](logs/eval/formal/20261118-160854-gemma-osworld-collect-ab60c8.20261118-160854-c075bd.status).
+
+### formal: agent-sd-method `20261118-160855-gemma-osworld-collect-ff293e`
+
+gemma-osworld-collect [run](experiments/formal/agent-sd-method/20261118-160855-gemma-osworld-collect-ff293e/run.json), [summary](experiments/formal/agent-sd-method/20261118-160855-gemma-osworld-collect-ff293e/summary.json), [log](logs/eval/formal/20261118-160855-gemma-osworld-collect-ff293e.20261118-160855-c11f38.launcher.log), [status](logs/eval/formal/20261118-160855-gemma-osworld-collect-ff293e.20261118-160855-c11f38.status).
+
+- `20261118-160855-gemma-osworld-collect-ff293e`: completed; [summary](experiments/formal/agent-sd-method/20261118-160855-gemma-osworld-collect-ff293e/summary.json).
+
+- `20261118-160854-gemma-osworld-collect-ab60c8`: completed; [summary](experiments/formal/agent-sd-method/20261118-160854-gemma-osworld-collect-ab60c8/summary.json).
+
+### formal: agent-sd-method `20261118-165336-gemma-osworld-collect-5567cf`
+
+gemma-osworld-collect [run](experiments/formal/agent-sd-method/20261118-165336-gemma-osworld-collect-5567cf/run.json), [summary](experiments/formal/agent-sd-method/20261118-165336-gemma-osworld-collect-5567cf/summary.json), [log](logs/eval/formal/20261118-165336-gemma-osworld-collect-5567cf.20261118-165337-4054bc.launcher.log), [status](logs/eval/formal/20261118-165336-gemma-osworld-collect-5567cf.20261118-165337-4054bc.status).
+
+### formal: agent-sd-method `20261118-165337-gemma-osworld-collect-02db50`
+
+gemma-osworld-collect [run](experiments/formal/agent-sd-method/20261118-165337-gemma-osworld-collect-02db50/run.json), [summary](experiments/formal/agent-sd-method/20261118-165337-gemma-osworld-collect-02db50/summary.json), [log](logs/eval/formal/20261118-165337-gemma-osworld-collect-02db50.20261118-165337-32d4ae.launcher.log), [status](logs/eval/formal/20261118-165337-gemma-osworld-collect-02db50.20261118-165337-32d4ae.status).
+
+- `20261118-165337-gemma-osworld-collect-02db50`: completed; [summary](experiments/formal/agent-sd-method/20261118-165337-gemma-osworld-collect-02db50/summary.json).
+
+- `20261118-165336-gemma-osworld-collect-5567cf`: completed; [summary](experiments/formal/agent-sd-method/20261118-165336-gemma-osworld-collect-5567cf/summary.json).
+
+### formal: agent-sd-method `20261118-171736-gemma-osworld-collect-f80914`
+
+gemma-osworld-collect [run](experiments/formal/agent-sd-method/20261118-171736-gemma-osworld-collect-f80914/run.json), [summary](experiments/formal/agent-sd-method/20261118-171736-gemma-osworld-collect-f80914/summary.json), [log](logs/eval/formal/20261118-171736-gemma-osworld-collect-f80914.20261118-171736-d34c9a.launcher.log), [status](logs/eval/formal/20261118-171736-gemma-osworld-collect-f80914.20261118-171736-d34c9a.status).
+
+### formal: agent-sd-method `20261118-171736-gemma-osworld-collect-4be946`
+
+gemma-osworld-collect [run](experiments/formal/agent-sd-method/20261118-171736-gemma-osworld-collect-4be946/run.json), [summary](experiments/formal/agent-sd-method/20261118-171736-gemma-osworld-collect-4be946/summary.json), [log](logs/eval/formal/20261118-171736-gemma-osworld-collect-4be946.20261118-171736-6a445c.launcher.log), [status](logs/eval/formal/20261118-171736-gemma-osworld-collect-4be946.20261118-171736-6a445c.status).
+
+- `20261118-171736-gemma-osworld-collect-4be946`: completed; [summary](experiments/formal/agent-sd-method/20261118-171736-gemma-osworld-collect-4be946/summary.json).
+
+- `20261118-171736-gemma-osworld-collect-f80914`: completed; [summary](experiments/formal/agent-sd-method/20261118-171736-gemma-osworld-collect-f80914/summary.json).
+
+### formal: agent-sd-method `20261118-172857-gemma-osworld-requests-000-783376`
+
+gemma-osworld-requests-000 [run](experiments/formal/agent-sd-method/20261118-172857-gemma-osworld-requests-000-783376/run.json), [summary](experiments/formal/agent-sd-method/20261118-172857-gemma-osworld-requests-000-783376/summary.json), [log](logs/eval/formal/20261118-172857-gemma-osworld-requests-000-783376.20261118-172857-dfac29.launcher.log), [status](logs/eval/formal/20261118-172857-gemma-osworld-requests-000-783376.20261118-172857-dfac29.status).
+
+- `20261115-153748-gemma-own-main-sokoban-6c1058`: completed; [summary](experiments/formal/agent-sd-method/20261115-153748-gemma-own-main-sokoban-6c1058/summary.json).
+
+### formal: agent-sd-method `20261118-195155-gemma-osworld-requests-040-eda420`
+
+gemma-osworld-requests-040 [run](experiments/formal/agent-sd-method/20261118-195155-gemma-osworld-requests-040-eda420/run.json), [summary](experiments/formal/agent-sd-method/20261118-195155-gemma-osworld-requests-040-eda420/summary.json), [log](logs/eval/formal/20261118-195155-gemma-osworld-requests-040-eda420.20261118-195155-3fdaa8.launcher.log), [status](logs/eval/formal/20261118-195155-gemma-osworld-requests-040-eda420.20261118-195155-3fdaa8.status).
+
+- `20261118-172857-gemma-osworld-requests-000-783376`: completed; [summary](experiments/formal/agent-sd-method/20261118-172857-gemma-osworld-requests-000-783376/summary.json).
+
+### formal: agent-sd-method `20261118-200409-gemma-osworld-requests-080-1712d1`
+
+gemma-osworld-requests-080 [run](experiments/formal/agent-sd-method/20261118-200409-gemma-osworld-requests-080-1712d1/run.json), [summary](experiments/formal/agent-sd-method/20261118-200409-gemma-osworld-requests-080-1712d1/summary.json), [log](logs/eval/formal/20261118-200409-gemma-osworld-requests-080-1712d1.20261118-200409-d1c29b.launcher.log), [status](logs/eval/formal/20261118-200409-gemma-osworld-requests-080-1712d1.20261118-200409-d1c29b.status).
+
+### debug: agent-sd-method `20261118-204253-fetch-models-e487e8`
+
+Fetch the two pinned Qwen3.5-9B baseline drafts from Hugging Face and verify every file. [run](experiments/debug/agent-sd-method/20261118-204253-fetch-models-e487e8/run.json), [summary](experiments/debug/agent-sd-method/20261118-204253-fetch-models-e487e8/summary.json), [log](logs/data/debug/20261118-204253-fetch-models-e487e8.20261118-204253-36409f.launcher.log), [status](logs/data/debug/20261118-204253-fetch-models-e487e8.20261118-204253-36409f.status).
+
+### smoke: agent-sd-method `20261118-212546-qwen35-fp32-baselines-5b7884`
+
+Check all four FP32 methods on two real multi-image development requests, including a long history, token equality, rejection rollback, precision and memory. [run](experiments/smoke/agent-sd-method/20261118-212546-qwen35-fp32-baselines-5b7884/run.json), [summary](experiments/smoke/agent-sd-method/20261118-212546-qwen35-fp32-baselines-5b7884/summary.json), [log](logs/eval/smoke/20261118-212546-qwen35-fp32-baselines-5b7884.20261118-212546-ef5fb0.launcher.log), [status](logs/eval/smoke/20261118-212546-qwen35-fp32-baselines-5b7884.20261118-212546-ef5fb0.status).
+
+### formal: agent-sd-method `20261118-212546-qwen35-fp32-main-balrog-bf0293`
+
+Qwen3.5-9B FP32 own-history balrog paired AR, EAGLE-3, DFlash, MMFlash. [run](experiments/formal/agent-sd-method/20261118-212546-qwen35-fp32-main-balrog-bf0293/run.json), [summary](experiments/formal/agent-sd-method/20261118-212546-qwen35-fp32-main-balrog-bf0293/summary.json), [log](logs/eval/formal/20261118-212546-qwen35-fp32-main-balrog-bf0293.20261118-212546-66b346.launcher.log), [status](logs/eval/formal/20261118-212546-qwen35-fp32-main-balrog-bf0293.20261118-212546-66b346.status).
+
+### formal: agent-sd-method `20261118-212546-qwen35-fp32-main-sokoban-3db0d6`
+
+Qwen3.5-9B FP32 own-history sokoban paired AR, EAGLE-3, DFlash, MMFlash. [run](experiments/formal/agent-sd-method/20261118-212546-qwen35-fp32-main-sokoban-3db0d6/run.json), [summary](experiments/formal/agent-sd-method/20261118-212546-qwen35-fp32-main-sokoban-3db0d6/summary.json), [log](logs/eval/formal/20261118-212546-qwen35-fp32-main-sokoban-3db0d6.20261118-212546-91cc62.launcher.log), [status](logs/eval/formal/20261118-212546-qwen35-fp32-main-sokoban-3db0d6.20261118-212546-91cc62.status).
+
+### formal: agent-sd-method `20261118-212546-qwen35-fp32-main-crafter-2c96ca`
+
+Qwen3.5-9B FP32 own-history crafter paired AR, EAGLE-3, DFlash, MMFlash. [run](experiments/formal/agent-sd-method/20261118-212546-qwen35-fp32-main-crafter-2c96ca/run.json), [summary](experiments/formal/agent-sd-method/20261118-212546-qwen35-fp32-main-crafter-2c96ca/summary.json), [log](logs/eval/formal/20261118-212546-qwen35-fp32-main-crafter-2c96ca.20261118-212546-2b9ab3.launcher.log), [status](logs/eval/formal/20261118-212546-qwen35-fp32-main-crafter-2c96ca.20261118-212546-2b9ab3.status).
+
+### formal: agent-sd-method `20261118-212546-qwen35-fp32-main-osworld-b64d40`
+
+Qwen3.5-9B FP32 own-history osworld paired AR, EAGLE-3, DFlash, MMFlash. [run](experiments/formal/agent-sd-method/20261118-212546-qwen35-fp32-main-osworld-b64d40/run.json), [summary](experiments/formal/agent-sd-method/20261118-212546-qwen35-fp32-main-osworld-b64d40/summary.json), [log](logs/eval/formal/20261118-212546-qwen35-fp32-main-osworld-b64d40.20261118-212546-e32535.launcher.log), [status](logs/eval/formal/20261118-212546-qwen35-fp32-main-osworld-b64d40.20261118-212546-e32535.status).
+
+### formal: agent-sd-method `20261118-212546-qwen35-fp32-main-queue-051b5f`
+
+Schedule FP32 Qwen3.5-9B held-out trajectories and paired measurements on GPU 0–5. [run](experiments/formal/agent-sd-method/20261118-212546-qwen35-fp32-main-queue-051b5f/run.json), [summary](experiments/formal/agent-sd-method/20261118-212546-qwen35-fp32-main-queue-051b5f/summary.json), [log](logs/eval/formal/20261118-212546-qwen35-fp32-main-queue-051b5f.20261118-212546-33bfe0.launcher.log), [status](logs/eval/formal/20261118-212546-qwen35-fp32-main-queue-051b5f.20261118-212546-33bfe0.status).
+
+- `20261118-204253-fetch-models-e487e8` resumed 20261118-213654-9217f8: HTTP/2 interruption restarted a large weight from byte zero. Preserve the current prefix and resume from bounded HTTP ranges using 6 connections.. [run](experiments/debug/agent-sd-method/20261118-204253-fetch-models-e487e8/run.json), [log](logs/data/debug/20261118-204253-fetch-models-e487e8.20261118-213654-9217f8.launcher.log), [status](logs/data/debug/20261118-204253-fetch-models-e487e8.20261118-213654-9217f8.status).
+
+- `20261118-200409-gemma-osworld-requests-080-1712d1`: completed; [summary](experiments/formal/agent-sd-method/20261118-200409-gemma-osworld-requests-080-1712d1/summary.json).
+
+### formal: agent-sd-method `20261118-223419-gemma-osworld-requests-120-a8eb89`
+
+gemma-osworld-requests-120 [run](experiments/formal/agent-sd-method/20261118-223419-gemma-osworld-requests-120-a8eb89/run.json), [summary](experiments/formal/agent-sd-method/20261118-223419-gemma-osworld-requests-120-a8eb89/summary.json), [log](logs/eval/formal/20261118-223419-gemma-osworld-requests-120-a8eb89.20261118-223419-878c74.launcher.log), [status](logs/eval/formal/20261118-223419-gemma-osworld-requests-120-a8eb89.20261118-223419-878c74.status).
+
+- `20261118-195155-gemma-osworld-requests-040-eda420`: completed; [summary](experiments/formal/agent-sd-method/20261118-195155-gemma-osworld-requests-040-eda420/summary.json).
+
+### formal: agent-sd-method `20261118-223717-gemma-osworld-requests-160-6f1393`
+
+gemma-osworld-requests-160 [run](experiments/formal/agent-sd-method/20261118-223717-gemma-osworld-requests-160-6f1393/run.json), [summary](experiments/formal/agent-sd-method/20261118-223717-gemma-osworld-requests-160-6f1393/summary.json), [log](logs/eval/formal/20261118-223717-gemma-osworld-requests-160-6f1393.20261118-223717-1a969b.launcher.log), [status](logs/eval/formal/20261118-223717-gemma-osworld-requests-160-6f1393.20261118-223717-1a969b.status).
+
+- `20261118-223717-gemma-osworld-requests-160-6f1393`: completed; [summary](experiments/formal/agent-sd-method/20261118-223717-gemma-osworld-requests-160-6f1393/summary.json).
+
+### formal: agent-sd-method `20261119-011305-gemma-osworld-requests-200-4540e1`
+
+gemma-osworld-requests-200 [run](experiments/formal/agent-sd-method/20261119-011305-gemma-osworld-requests-200-4540e1/run.json), [summary](experiments/formal/agent-sd-method/20261119-011305-gemma-osworld-requests-200-4540e1/summary.json), [log](logs/eval/formal/20261119-011305-gemma-osworld-requests-200-4540e1.20261119-011305-8a36fa.launcher.log), [status](logs/eval/formal/20261119-011305-gemma-osworld-requests-200-4540e1.20261119-011305-8a36fa.status).
+
+- `20261118-223419-gemma-osworld-requests-120-a8eb89`: completed; [summary](experiments/formal/agent-sd-method/20261118-223419-gemma-osworld-requests-120-a8eb89/summary.json).
+
+### formal: agent-sd-method `20261119-012749-gemma-osworld-requests-240-c0196c`
+
+gemma-osworld-requests-240 [run](experiments/formal/agent-sd-method/20261119-012749-gemma-osworld-requests-240-c0196c/run.json), [summary](experiments/formal/agent-sd-method/20261119-012749-gemma-osworld-requests-240-c0196c/summary.json), [log](logs/eval/formal/20261119-012749-gemma-osworld-requests-240-c0196c.20261119-012749-984951.launcher.log), [status](logs/eval/formal/20261119-012749-gemma-osworld-requests-240-c0196c.20261119-012749-984951.status).
+
+- `20261119-011305-gemma-osworld-requests-200-4540e1`: completed; [summary](experiments/formal/agent-sd-method/20261119-011305-gemma-osworld-requests-200-4540e1/summary.json).
+
+### formal: agent-sd-method `20261119-034440-gemma-osworld-requests-280-8e6387`
+
+gemma-osworld-requests-280 [run](experiments/formal/agent-sd-method/20261119-034440-gemma-osworld-requests-280-8e6387/run.json), [summary](experiments/formal/agent-sd-method/20261119-034440-gemma-osworld-requests-280-8e6387/summary.json), [log](logs/eval/formal/20261119-034440-gemma-osworld-requests-280-8e6387.20261119-034440-45fbb7.launcher.log), [status](logs/eval/formal/20261119-034440-gemma-osworld-requests-280-8e6387.20261119-034440-45fbb7.status).
+
+- `20261115-153748-gemma-own-main-crafter-1570d4`: completed; [summary](experiments/formal/agent-sd-method/20261115-153748-gemma-own-main-crafter-1570d4/summary.json).
+
+### formal: agent-sd-method `20261119-034532-gemma-osworld-requests-320-de6f23`
+
+gemma-osworld-requests-320 [run](experiments/formal/agent-sd-method/20261119-034532-gemma-osworld-requests-320-de6f23/run.json), [summary](experiments/formal/agent-sd-method/20261119-034532-gemma-osworld-requests-320-de6f23/summary.json), [log](logs/eval/formal/20261119-034532-gemma-osworld-requests-320-de6f23.20261119-034532-ca94d4.launcher.log), [status](logs/eval/formal/20261119-034532-gemma-osworld-requests-320-de6f23.20261119-034532-ca94d4.status).
+
+- `20261119-012749-gemma-osworld-requests-240-c0196c`: completed; [summary](experiments/formal/agent-sd-method/20261119-012749-gemma-osworld-requests-240-c0196c/summary.json).
+
+### formal: agent-sd-method `20261119-035850-gemma-osworld-requests-360-772873`
+
+gemma-osworld-requests-360 [run](experiments/formal/agent-sd-method/20261119-035850-gemma-osworld-requests-360-772873/run.json), [summary](experiments/formal/agent-sd-method/20261119-035850-gemma-osworld-requests-360-772873/summary.json), [log](logs/eval/formal/20261119-035850-gemma-osworld-requests-360-772873.20261119-035850-3ff76e.launcher.log), [status](logs/eval/formal/20261119-035850-gemma-osworld-requests-360-772873.20261119-035850-3ff76e.status).
+
+- `20261119-034532-gemma-osworld-requests-320-de6f23`: completed; [summary](experiments/formal/agent-sd-method/20261119-034532-gemma-osworld-requests-320-de6f23/summary.json).
+
+- `20261119-034440-gemma-osworld-requests-280-8e6387`: completed; [summary](experiments/formal/agent-sd-method/20261119-034440-gemma-osworld-requests-280-8e6387/summary.json).
+
+- `20261119-035850-gemma-osworld-requests-360-772873`: completed; [summary](experiments/formal/agent-sd-method/20261119-035850-gemma-osworld-requests-360-772873/summary.json).
+
+- `20261115-153748-gemma-own-main-osworld-2cabf7`: completed; [summary](experiments/formal/agent-sd-method/20261115-153748-gemma-own-main-osworld-2cabf7/summary.json).
+
+- `20261115-153745-gemma-main-pipeline-a4ed17`: completed; [summary](experiments/formal/agent-sd-method/20261115-153745-gemma-main-pipeline-a4ed17/summary.json).
+
+- `20261118-212546-qwen35-fp32-baselines-5b7884` smoke exit=0. [Summary](experiments/smoke/agent-sd-method/20261118-212546-qwen35-fp32-baselines-5b7884/summary.json).
+
+- `20261118-212546-qwen35-fp32-main-queue-051b5f` paused by user before formal measurement. [Retained non-thinking trajectories and exit state](experiments/formal/agent-sd-method/20261118-212546-qwen35-fp32-main-queue-051b5f/summary.json).
+
+### debug: agent-sd-method `20261119-092319-qwen35-speed-audit-ecfce5`
+
+Identify speed opportunities in Qwen3.5 thinking-mode collection and cold-request measurement using existing traces and CPU-only code checks. [run](experiments/debug/agent-sd-method/20261119-092319-qwen35-speed-audit-ecfce5/run.json), [summary](experiments/debug/agent-sd-method/20261119-092319-qwen35-speed-audit-ecfce5/summary.json), [log](logs/profile/debug/20261119-092319-qwen35-speed-audit-ecfce5.20261119-092319-0ce996.launcher.log), [status](logs/profile/debug/20261119-092319-qwen35-speed-audit-ecfce5.20261119-092319-0ce996.status).
+
+- `20261119-092319-qwen35-speed-audit-ecfce5` debug exit=1. Two worker replies were written after their last committed trajectory turns. [Summary](experiments/debug/agent-sd-method/20261119-092319-qwen35-speed-audit-ecfce5/summary.json).
+
+### debug: agent-sd-method `20261119-092638-qwen35-speed-audit-18c71f`
+
+Identify speed opportunities in Qwen3.5 thinking-mode collection and cold-request measurement using existing traces and CPU-only code checks. [run](experiments/debug/agent-sd-method/20261119-092638-qwen35-speed-audit-18c71f/run.json), [summary](experiments/debug/agent-sd-method/20261119-092638-qwen35-speed-audit-18c71f/summary.json), [log](logs/profile/debug/20261119-092638-qwen35-speed-audit-18c71f.20261119-092638-0feca7.launcher.log), [status](logs/profile/debug/20261119-092638-qwen35-speed-audit-18c71f.20261119-092638-0feca7.status).
+
+- `20261119-092638-qwen35-speed-audit-18c71f` debug exit=0. CPU speed audit of 605 saved rollout turns and 8 smoke measurements. [Summary](experiments/debug/agent-sd-method/20261119-092638-qwen35-speed-audit-18c71f/summary.json).
+
+### smoke: agent-sd-method `20261119-093735-qwen35-thinking-dflash-history-228684`
+
+Compare cached DFlash with cold DFlash and AR on two short and two long thinking-enabled development turns. Check token sequences, stop reasons, environment action, rejection trace, cache hit and reset. [run](experiments/smoke/agent-sd-method/20261119-093735-qwen35-thinking-dflash-history-228684/run.json), [summary](experiments/smoke/agent-sd-method/20261119-093735-qwen35-thinking-dflash-history-228684/summary.json), [log](logs/profile/smoke/20261119-093735-qwen35-thinking-dflash-history-228684.20261119-093735-25d5e4.launcher.log), [status](logs/profile/smoke/20261119-093735-qwen35-thinking-dflash-history-228684.20261119-093735-25d5e4.status).
+
+### smoke: agent-sd-method `20261119-094130-qwen35-thinking-dflash-history-e50395`
+
+Compare cached DFlash with cold DFlash and AR on two short and two long thinking-enabled development turns. Check token sequences, stop reasons, environment action, rejection trace, cache hit and reset. [run](experiments/smoke/agent-sd-method/20261119-094130-qwen35-thinking-dflash-history-e50395/run.json), [summary](experiments/smoke/agent-sd-method/20261119-094130-qwen35-thinking-dflash-history-e50395/summary.json), [log](logs/profile/smoke/20261119-094130-qwen35-thinking-dflash-history-e50395.20261119-094130-347eb2.launcher.log), [status](logs/profile/smoke/20261119-094130-qwen35-thinking-dflash-history-e50395.20261119-094130-347eb2.status).
+
+- `20261119-093735-qwen35-thinking-dflash-history-228684` smoke exit=1. Legacy fixture omitted optional cache_namespace. [Failure](experiments/smoke/agent-sd-method/20261119-093735-qwen35-thinking-dflash-history-228684/summary.json).
+
+### smoke: agent-sd-method `20261119-094857-qwen35-thinking-dflash-history-301ea5`
+
+Compare cached DFlash with cold DFlash and AR on two short and two long thinking-enabled development turns. Check token sequences, stop reasons, environment action, rejection trace, cache hit and reset. [run](experiments/smoke/agent-sd-method/20261119-094857-qwen35-thinking-dflash-history-301ea5/run.json), [summary](experiments/smoke/agent-sd-method/20261119-094857-qwen35-thinking-dflash-history-301ea5/summary.json), [log](logs/profile/smoke/20261119-094857-qwen35-thinking-dflash-history-301ea5.20261119-094857-b3e9a5.launcher.log), [status](logs/profile/smoke/20261119-094857-qwen35-thinking-dflash-history-301ea5.20261119-094857-b3e9a5.status).
+
+### smoke: agent-sd-method `20261119-094857-qwen35-thinking-shard-pipeline-04b5cb`
+
+Collect two excluded development tasks and verify concurrent four-method measurements and weighted merge. [run](experiments/smoke/agent-sd-method/20261119-094857-qwen35-thinking-shard-pipeline-04b5cb/run.json), [summary](experiments/smoke/agent-sd-method/20261119-094857-qwen35-thinking-shard-pipeline-04b5cb/summary.json), [log](logs/eval/smoke/20261119-094857-qwen35-thinking-shard-pipeline-04b5cb.20261119-094857-3d6a2e.launcher.log), [status](logs/eval/smoke/20261119-094857-qwen35-thinking-shard-pipeline-04b5cb.20261119-094857-3d6a2e.status).
+
+### smoke: agent-sd-method `20261119-094857-qwen35-thinking-shard-queue-914d56`
+
+Verify idle pairs take distinct requests of one benchmark; check same-pair comparisons and global rotation with a 12-token smoke cap. [run](experiments/smoke/agent-sd-method/20261119-094857-qwen35-thinking-shard-queue-914d56/run.json), [summary](experiments/smoke/agent-sd-method/20261119-094857-qwen35-thinking-shard-queue-914d56/summary.json), [log](logs/eval/smoke/20261119-094857-qwen35-thinking-shard-queue-914d56.20261119-094857-277d17.launcher.log), [status](logs/eval/smoke/20261119-094857-qwen35-thinking-shard-queue-914d56.20261119-094857-277d17.status).
+
+- `20261119-094857-qwen35-thinking-shard-queue-914d56` smoke exit=1. [Summary](experiments/smoke/agent-sd-method/20261119-094857-qwen35-thinking-shard-queue-914d56/summary.json).
+
+### smoke: agent-sd-method `20261119-094955-qwen35-thinking-shard-pipeline-4fc1a3`
+
+Collect two excluded development tasks and verify concurrent four-method measurements and weighted merge. [run](experiments/smoke/agent-sd-method/20261119-094955-qwen35-thinking-shard-pipeline-4fc1a3/run.json), [summary](experiments/smoke/agent-sd-method/20261119-094955-qwen35-thinking-shard-pipeline-4fc1a3/summary.json), [log](logs/eval/smoke/20261119-094955-qwen35-thinking-shard-pipeline-4fc1a3.20261119-094955-c5d3a5.launcher.log), [status](logs/eval/smoke/20261119-094955-qwen35-thinking-shard-pipeline-4fc1a3.20261119-094955-c5d3a5.status).
+
+### smoke: agent-sd-method `20261119-094955-qwen35-thinking-shard-queue-7d1166`
+
+Verify idle pairs take distinct requests of one benchmark; check same-pair comparisons and global rotation with a 12-token smoke cap. [run](experiments/smoke/agent-sd-method/20261119-094955-qwen35-thinking-shard-queue-7d1166/run.json), [summary](experiments/smoke/agent-sd-method/20261119-094955-qwen35-thinking-shard-queue-7d1166/summary.json), [log](logs/eval/smoke/20261119-094955-qwen35-thinking-shard-queue-7d1166.20261119-094955-9c44fc.launcher.log), [status](logs/eval/smoke/20261119-094955-qwen35-thinking-shard-queue-7d1166.20261119-094955-9c44fc.status).
+
+### smoke: agent-sd-method `20261119-095056-qwen35-sokoban-requests-000-4e94b1`
+
+Cold paired measurements for sokoban requests starting at global offset 0. [run](experiments/smoke/agent-sd-method/20261119-095056-qwen35-sokoban-requests-000-4e94b1/run.json), [summary](experiments/smoke/agent-sd-method/20261119-095056-qwen35-sokoban-requests-000-4e94b1/summary.json), [log](logs/eval/smoke/20261119-095056-qwen35-sokoban-requests-000-4e94b1.20261119-095056-004c80.launcher.log), [status](logs/eval/smoke/20261119-095056-qwen35-sokoban-requests-000-4e94b1.20261119-095056-004c80.status).
+
+### smoke: agent-sd-method `20261119-095056-qwen35-sokoban-requests-001-8e5d65`
+
+Cold paired measurements for sokoban requests starting at global offset 1. [run](experiments/smoke/agent-sd-method/20261119-095056-qwen35-sokoban-requests-001-8e5d65/run.json), [summary](experiments/smoke/agent-sd-method/20261119-095056-qwen35-sokoban-requests-001-8e5d65/summary.json), [log](logs/eval/smoke/20261119-095056-qwen35-sokoban-requests-001-8e5d65.20261119-095056-05fb9f.launcher.log), [status](logs/eval/smoke/20261119-095056-qwen35-sokoban-requests-001-8e5d65.20261119-095056-05fb9f.status).
+
+- `20261119-095056-qwen35-sokoban-requests-001-8e5d65` smoke exit=0. [Summary](experiments/smoke/agent-sd-method/20261119-095056-qwen35-sokoban-requests-001-8e5d65/summary.json).
+
+- `20261119-095056-qwen35-sokoban-requests-000-4e94b1` smoke exit=0. [Summary](experiments/smoke/agent-sd-method/20261119-095056-qwen35-sokoban-requests-000-4e94b1/summary.json).
+
+- `20261119-094955-qwen35-thinking-shard-pipeline-4fc1a3` smoke exit=0. [Summary](experiments/smoke/agent-sd-method/20261119-094955-qwen35-thinking-shard-pipeline-4fc1a3/summary.json).
+
+- `20261119-094955-qwen35-thinking-shard-queue-7d1166` smoke exit=0. [Summary](experiments/smoke/agent-sd-method/20261119-094955-qwen35-thinking-shard-queue-7d1166/summary.json).
+
+### smoke: agent-sd-method `20261119-095849-qwen35-thinking-dflash-history-b0a393`
+
+On two pairs of frozen adjacent development turns compare warm DFlash, cold DFlash and cold AR on the same input; verify token/stop equality, speculative trace, prefix and image hits, and reset on skipped turns. [run](experiments/smoke/agent-sd-method/20261119-095849-qwen35-thinking-dflash-history-b0a393/run.json), [summary](experiments/smoke/agent-sd-method/20261119-095849-qwen35-thinking-dflash-history-b0a393/summary.json), [log](logs/profile/smoke/20261119-095849-qwen35-thinking-dflash-history-b0a393.20261119-095849-63c7a8.launcher.log), [status](logs/profile/smoke/20261119-095849-qwen35-thinking-dflash-history-b0a393.20261119-095849-63c7a8.status).
+
+- `20261119-093735-qwen35-thinking-dflash-history-228684` smoke exit=1. [Summary](experiments/smoke/agent-sd-method/20261119-093735-qwen35-thinking-dflash-history-228684/summary.json).
+
+- `20261119-094130-qwen35-thinking-dflash-history-e50395` smoke exit=1. [Summary](experiments/smoke/agent-sd-method/20261119-094130-qwen35-thinking-dflash-history-e50395/summary.json).
+
+- `20261119-094857-qwen35-thinking-dflash-history-301ea5` smoke exit=1. [Summary](experiments/smoke/agent-sd-method/20261119-094857-qwen35-thinking-dflash-history-301ea5/summary.json).
+
+- `20261119-095849-qwen35-thinking-dflash-history-b0a393` smoke exit=0. [Summary](experiments/smoke/agent-sd-method/20261119-095849-qwen35-thinking-dflash-history-b0a393/summary.json).
+
+### smoke: agent-sd-method `20261119-100701-qwen35-fp32-baselines-bb035d`
+
+Prelaunch check of all four FP32 thinking-enabled methods on the formal protocol’s short and long Sokoban development inputs. [run](experiments/smoke/agent-sd-method/20261119-100701-qwen35-fp32-baselines-bb035d/run.json), [summary](experiments/smoke/agent-sd-method/20261119-100701-qwen35-fp32-baselines-bb035d/summary.json), [log](logs/eval/smoke/20261119-100701-qwen35-fp32-baselines-bb035d.20261119-100701-1b5fd1.launcher.log), [status](logs/eval/smoke/20261119-100701-qwen35-fp32-baselines-bb035d.20261119-100701-1b5fd1.status).
+
+- `20261119-100701-qwen35-fp32-baselines-bb035d` smoke exit=0. [Summary](experiments/smoke/agent-sd-method/20261119-100701-qwen35-fp32-baselines-bb035d/summary.json).
+
+### formal: agent-sd-method `20261119-101320-qwen35-fp32-main-balrog-c1bed9`
+
+Qwen3.5-9B thinking FP32 balrog: collect fresh target-verified trajectories and compare four cold methods on paired requests. [run](experiments/formal/agent-sd-method/20261119-101320-qwen35-fp32-main-balrog-c1bed9/run.json), [summary](experiments/formal/agent-sd-method/20261119-101320-qwen35-fp32-main-balrog-c1bed9/summary.json), [log](logs/eval/formal/20261119-101320-qwen35-fp32-main-balrog-c1bed9.20261119-101320-052919.launcher.log), [status](logs/eval/formal/20261119-101320-qwen35-fp32-main-balrog-c1bed9.20261119-101320-052919.status).
+
+### formal: agent-sd-method `20261119-101320-qwen35-fp32-main-sokoban-05a24a`
+
+Qwen3.5-9B thinking FP32 sokoban: collect fresh target-verified trajectories and compare four cold methods on paired requests. [run](experiments/formal/agent-sd-method/20261119-101320-qwen35-fp32-main-sokoban-05a24a/run.json), [summary](experiments/formal/agent-sd-method/20261119-101320-qwen35-fp32-main-sokoban-05a24a/summary.json), [log](logs/eval/formal/20261119-101320-qwen35-fp32-main-sokoban-05a24a.20261119-101320-53e007.launcher.log), [status](logs/eval/formal/20261119-101320-qwen35-fp32-main-sokoban-05a24a.20261119-101320-53e007.status).
+
+### formal: agent-sd-method `20261119-101320-qwen35-fp32-main-crafter-7b71b9`
+
+Qwen3.5-9B thinking FP32 crafter: collect fresh target-verified trajectories and compare four cold methods on paired requests. [run](experiments/formal/agent-sd-method/20261119-101320-qwen35-fp32-main-crafter-7b71b9/run.json), [summary](experiments/formal/agent-sd-method/20261119-101320-qwen35-fp32-main-crafter-7b71b9/summary.json), [log](logs/eval/formal/20261119-101320-qwen35-fp32-main-crafter-7b71b9.20261119-101320-f923c2.launcher.log), [status](logs/eval/formal/20261119-101320-qwen35-fp32-main-crafter-7b71b9.20261119-101320-f923c2.status).
+
+### formal: agent-sd-method `20261119-101320-qwen35-fp32-main-osworld-f64c13`
+
+Qwen3.5-9B thinking FP32 osworld: collect fresh target-verified trajectories and compare four cold methods on paired requests. [run](experiments/formal/agent-sd-method/20261119-101320-qwen35-fp32-main-osworld-f64c13/run.json), [summary](experiments/formal/agent-sd-method/20261119-101320-qwen35-fp32-main-osworld-f64c13/summary.json), [log](logs/eval/formal/20261119-101320-qwen35-fp32-main-osworld-f64c13.20261119-101320-cb4e24.launcher.log), [status](logs/eval/formal/20261119-101320-qwen35-fp32-main-osworld-f64c13.20261119-101320-cb4e24.status).
+
+### formal: agent-sd-method `20261119-101320-qwen35-fp32-main-queue-25e1b6`
+
+Collect fresh Qwen3.5-9B thinking FP32 trajectories and compare AR, EAGLE-3, DFlash and MMFlash on four held-out benchmarks. [run](experiments/formal/agent-sd-method/20261119-101320-qwen35-fp32-main-queue-25e1b6/run.json), [summary](experiments/formal/agent-sd-method/20261119-101320-qwen35-fp32-main-queue-25e1b6/summary.json), [log](logs/eval/formal/20261119-101320-qwen35-fp32-main-queue-25e1b6.20261119-101320-16b9e2.launcher.log), [status](logs/eval/formal/20261119-101320-qwen35-fp32-main-queue-25e1b6.20261119-101320-16b9e2.status).
+
+- `20261119-101320-qwen35-fp32-main-balrog-c1bed9` formal paused by request. [Pause summary](experiments/formal/agent-sd-method/20261119-101320-qwen35-fp32-main-balrog-c1bed9/summary.json).
+
+- `20261119-101320-qwen35-fp32-main-sokoban-05a24a` formal paused by request. [Pause summary](experiments/formal/agent-sd-method/20261119-101320-qwen35-fp32-main-sokoban-05a24a/summary.json).
+
+- `20261119-101320-qwen35-fp32-main-crafter-7b71b9` formal paused by request. [Pause summary](experiments/formal/agent-sd-method/20261119-101320-qwen35-fp32-main-crafter-7b71b9/summary.json).
+
+- `20261119-101320-qwen35-fp32-main-osworld-f64c13` formal paused by request. [Pause summary](experiments/formal/agent-sd-method/20261119-101320-qwen35-fp32-main-osworld-f64c13/summary.json).
+
+- `20261119-101320-qwen35-fp32-main-queue-25e1b6` formal paused by request. [Pause summary](experiments/formal/agent-sd-method/20261119-101320-qwen35-fp32-main-queue-25e1b6/summary.json).
+
+### smoke: agent-sd-method `20261119-104351-qwen35-task-prompts-2ed51a`
+
+Verify all four task prompts and plain actions on two real development observations per benchmark using scripted replies. Render with the local thinking-enabled processor on CPU. [run](experiments/smoke/agent-sd-method/20261119-104351-qwen35-task-prompts-2ed51a/run.json), [summary](experiments/smoke/agent-sd-method/20261119-104351-qwen35-task-prompts-2ed51a/summary.json), [log](logs/eval/smoke/20261119-104351-qwen35-task-prompts-2ed51a.20261119-104351-797d76.launcher.log), [status](logs/eval/smoke/20261119-104351-qwen35-task-prompts-2ed51a.20261119-104351-797d76.status).
+
+- `20261119-104351-qwen35-task-prompts-2ed51a` smoke passed on CPU, four task prompts and eight controller turns. [Summary](experiments/smoke/agent-sd-method/20261119-104351-qwen35-task-prompts-2ed51a/summary.json).
+
+### smoke: agent-sd-method `20261119-105356-qwen35-native-action-generation-6cf67a`
+
+Check whether Qwen3.5-9B actually returns a directly usable first action for each benchmark with task-only prompts and native thinking enabled. [run](experiments/smoke/agent-sd-method/20261119-105356-qwen35-native-action-generation-6cf67a/run.json), [summary](experiments/smoke/agent-sd-method/20261119-105356-qwen35-native-action-generation-6cf67a/summary.json), [log](logs/eval/smoke/20261119-105356-qwen35-native-action-generation-6cf67a.20261119-105356-ecd8a0.launcher.log), [status](logs/eval/smoke/20261119-105356-qwen35-native-action-generation-6cf67a.20261119-105356-ecd8a0.status).
+
+- `20261119-105356-qwen35-native-action-generation-6cf67a` smoke completed, 2/4 first actions recognized (exit 1). [Summary](experiments/smoke/agent-sd-method/20261119-105356-qwen35-native-action-generation-6cf67a/summary.json).
+
+### smoke: agent-sd-method `20261119-111144-qwen35-final-line-actions-5d1f79`
+
+Verify real first-turn outputs with a single marked final action line on the same four development observations. [run](experiments/smoke/agent-sd-method/20261119-111144-qwen35-final-line-actions-5d1f79/run.json), [summary](experiments/smoke/agent-sd-method/20261119-111144-qwen35-final-line-actions-5d1f79/summary.json), [log](logs/eval/smoke/20261119-111144-qwen35-final-line-actions-5d1f79.20261119-111144-9f4033.launcher.log), [status](logs/eval/smoke/20261119-111144-qwen35-final-line-actions-5d1f79.20261119-111144-9f4033.status).
+
+### smoke: agent-sd-method `20261119-111145-qwen35-fp32-baselines-9e2ed5`
+
+Formal pre-launch four-method FP32 thinking gate with marked action prompts; check cold paired tokens, rejection, and adjacent-turn collection cache. [run](experiments/smoke/agent-sd-method/20261119-111145-qwen35-fp32-baselines-9e2ed5/run.json), [summary](experiments/smoke/agent-sd-method/20261119-111145-qwen35-fp32-baselines-9e2ed5/summary.json), [log](logs/eval/smoke/20261119-111145-qwen35-fp32-baselines-9e2ed5.20261119-111145-29d02a.launcher.log), [status](logs/eval/smoke/20261119-111145-qwen35-fp32-baselines-9e2ed5.20261119-111145-29d02a.status).
+
+### formal: agent-sd-method `20261119-111536-qwen35-fp32-main-balrog-66dc72`
+
+Collect fresh thinking-enabled Qwen3.5 trajectories with marked final actions for balrog, then run all four cold FP32 baselines. [run](experiments/formal/agent-sd-method/20261119-111536-qwen35-fp32-main-balrog-66dc72/run.json), [summary](experiments/formal/agent-sd-method/20261119-111536-qwen35-fp32-main-balrog-66dc72/summary.json), [log](logs/eval/formal/20261119-111536-qwen35-fp32-main-balrog-66dc72.20261119-111536-e4a1e3.launcher.log), [status](logs/eval/formal/20261119-111536-qwen35-fp32-main-balrog-66dc72.20261119-111536-e4a1e3.status).
+
+### formal: agent-sd-method `20261119-111536-qwen35-fp32-main-sokoban-16aa9a`
+
+Collect fresh thinking-enabled Qwen3.5 trajectories with marked final actions for sokoban, then run all four cold FP32 baselines. [run](experiments/formal/agent-sd-method/20261119-111536-qwen35-fp32-main-sokoban-16aa9a/run.json), [summary](experiments/formal/agent-sd-method/20261119-111536-qwen35-fp32-main-sokoban-16aa9a/summary.json), [log](logs/eval/formal/20261119-111536-qwen35-fp32-main-sokoban-16aa9a.20261119-111536-3f74d7.launcher.log), [status](logs/eval/formal/20261119-111536-qwen35-fp32-main-sokoban-16aa9a.20261119-111536-3f74d7.status).
+
+### formal: agent-sd-method `20261119-111536-qwen35-fp32-main-crafter-be303f`
+
+Collect fresh thinking-enabled Qwen3.5 trajectories with marked final actions for crafter, then run all four cold FP32 baselines. [run](experiments/formal/agent-sd-method/20261119-111536-qwen35-fp32-main-crafter-be303f/run.json), [summary](experiments/formal/agent-sd-method/20261119-111536-qwen35-fp32-main-crafter-be303f/summary.json), [log](logs/eval/formal/20261119-111536-qwen35-fp32-main-crafter-be303f.20261119-111536-59a977.launcher.log), [status](logs/eval/formal/20261119-111536-qwen35-fp32-main-crafter-be303f.20261119-111536-59a977.status).
+
+### formal: agent-sd-method `20261119-111536-qwen35-fp32-main-osworld-e09af5`
+
+Collect fresh thinking-enabled Qwen3.5 trajectories with marked final actions for osworld, then run all four cold FP32 baselines. [run](experiments/formal/agent-sd-method/20261119-111536-qwen35-fp32-main-osworld-e09af5/run.json), [summary](experiments/formal/agent-sd-method/20261119-111536-qwen35-fp32-main-osworld-e09af5/summary.json), [log](logs/eval/formal/20261119-111536-qwen35-fp32-main-osworld-e09af5.20261119-111536-5bef9b.launcher.log), [status](logs/eval/formal/20261119-111536-qwen35-fp32-main-osworld-e09af5.20261119-111536-5bef9b.status).
+
+### formal: agent-sd-method `20261119-111536-qwen35-fp32-main-queue-fa8800`
+
+Start the authorized FP32 Qwen3.5 thinking-enabled four-benchmark main queue after prompt, parser and generation checks. Use fresh histories with final-action markers. [run](experiments/formal/agent-sd-method/20261119-111536-qwen35-fp32-main-queue-fa8800/run.json), [summary](experiments/formal/agent-sd-method/20261119-111536-qwen35-fp32-main-queue-fa8800/summary.json), [log](logs/eval/formal/20261119-111536-qwen35-fp32-main-queue-fa8800.20261119-111536-95c796.launcher.log), [status](logs/eval/formal/20261119-111536-qwen35-fp32-main-queue-fa8800.20261119-111536-95c796.status).
+
+- `20261119-111145-qwen35-fp32-baselines-9e2ed5` smoke exit=0. [Summary](experiments/smoke/agent-sd-method/20261119-111145-qwen35-fp32-baselines-9e2ed5/summary.json).
+
+- 动作格式开发检查完成，4 个首轮中有 3 个生成合法末行动作，Sokoban 达到生成上限，四项全通过检查退出码为 1。[检查结果](experiments/smoke/agent-sd-method/20261119-111144-qwen35-final-line-actions-5d1f79/summary.json)
+- Qwen3.5 正式队列于 11 月 19 日 13:59 按用户要求暂停。已保存 179 轮，41 条轨迹已结束，3 条部分轨迹已保留，合格轨迹与正式测速均为零。[暂停汇总](experiments/formal/agent-sd-method/20261119-111536-qwen35-fp32-main-queue-fa8800/summary.json) · [队列状态](experiments/formal/agent-sd-method/20261119-111536-qwen35-fp32-main-queue-fa8800/results/state.json)
+
+### smoke: agent-sd-method `20261119-141654-qwen35-restored-prompts-f1bc1a`
+
+Compare the restored task prompts against archived development inputs on the first two turns of all four controllers and check Qwen non-thinking rendering on CPU. [run](experiments/smoke/agent-sd-method/20261119-141654-qwen35-restored-prompts-f1bc1a/run.json), [summary](experiments/smoke/agent-sd-method/20261119-141654-qwen35-restored-prompts-f1bc1a/summary.json), [log](logs/eval/smoke/20261119-141654-qwen35-restored-prompts-f1bc1a.20261119-141654-e1a647.launcher.log), [status](logs/eval/smoke/20261119-141654-qwen35-restored-prompts-f1bc1a.20261119-141654-e1a647.status).
+
+- `20261119-141654-qwen35-restored-prompts-f1bc1a` 通过 CPU 检查，四个基准各两轮的系统和用户提示、截图均与历史样本一致，生成模板已关闭原生思考，预设或回放的动作均已解析。[汇总](experiments/smoke/agent-sd-method/20261119-141654-qwen35-restored-prompts-f1bc1a/summary.json)
+
+### smoke: agent-sd-method `20261119-142022-qwen35-fp32-baselines-399f4f`
+
+Check all four FP32 methods on two real multi-image development requests, including a long history, token equality, rejection rollback, precision and memory. [run](experiments/smoke/agent-sd-method/20261119-142022-qwen35-fp32-baselines-399f4f/run.json), [summary](experiments/smoke/agent-sd-method/20261119-142022-qwen35-fp32-baselines-399f4f/summary.json), [log](logs/eval/smoke/20261119-142022-qwen35-fp32-baselines-399f4f.20261119-142022-9e9aa5.launcher.log), [status](logs/eval/smoke/20261119-142022-qwen35-fp32-baselines-399f4f.20261119-142022-9e9aa5.status).
+
+### formal: agent-sd-method `20261119-142022-qwen35-fp32-main-balrog-deeb4b`
+
+Qwen3.5-9B FP32 balrog: verified-prefix collection and sharded cold paired measurements. [run](experiments/formal/agent-sd-method/20261119-142022-qwen35-fp32-main-balrog-deeb4b/run.json), [summary](experiments/formal/agent-sd-method/20261119-142022-qwen35-fp32-main-balrog-deeb4b/summary.json), [log](logs/eval/formal/20261119-142022-qwen35-fp32-main-balrog-deeb4b.20261119-142022-1b79b3.launcher.log), [status](logs/eval/formal/20261119-142022-qwen35-fp32-main-balrog-deeb4b.20261119-142022-1b79b3.status).
+
+### formal: agent-sd-method `20261119-142022-qwen35-fp32-main-sokoban-996c08`
+
+Qwen3.5-9B FP32 sokoban: verified-prefix collection and sharded cold paired measurements. [run](experiments/formal/agent-sd-method/20261119-142022-qwen35-fp32-main-sokoban-996c08/run.json), [summary](experiments/formal/agent-sd-method/20261119-142022-qwen35-fp32-main-sokoban-996c08/summary.json), [log](logs/eval/formal/20261119-142022-qwen35-fp32-main-sokoban-996c08.20261119-142022-034d2d.launcher.log), [status](logs/eval/formal/20261119-142022-qwen35-fp32-main-sokoban-996c08.20261119-142022-034d2d.status).
+
+### formal: agent-sd-method `20261119-142022-qwen35-fp32-main-crafter-1a3c43`
+
+Qwen3.5-9B FP32 crafter: verified-prefix collection and sharded cold paired measurements. [run](experiments/formal/agent-sd-method/20261119-142022-qwen35-fp32-main-crafter-1a3c43/run.json), [summary](experiments/formal/agent-sd-method/20261119-142022-qwen35-fp32-main-crafter-1a3c43/summary.json), [log](logs/eval/formal/20261119-142022-qwen35-fp32-main-crafter-1a3c43.20261119-142022-91010b.launcher.log), [status](logs/eval/formal/20261119-142022-qwen35-fp32-main-crafter-1a3c43.20261119-142022-91010b.status).
+
+### formal: agent-sd-method `20261119-142022-qwen35-fp32-main-osworld-6c41aa`
+
+Qwen3.5-9B FP32 osworld: verified-prefix collection and sharded cold paired measurements. [run](experiments/formal/agent-sd-method/20261119-142022-qwen35-fp32-main-osworld-6c41aa/run.json), [summary](experiments/formal/agent-sd-method/20261119-142022-qwen35-fp32-main-osworld-6c41aa/summary.json), [log](logs/eval/formal/20261119-142022-qwen35-fp32-main-osworld-6c41aa.20261119-142022-b8778d.launcher.log), [status](logs/eval/formal/20261119-142022-qwen35-fp32-main-osworld-6c41aa.20261119-142022-b8778d.status).
+
+### formal: agent-sd-method `20261119-142022-qwen35-fp32-main-queue-0003b2`
+
+Schedule FP32 Qwen3.5-9B held-out trajectories and paired measurements on GPU 0–5. [run](experiments/formal/agent-sd-method/20261119-142022-qwen35-fp32-main-queue-0003b2/run.json), [summary](experiments/formal/agent-sd-method/20261119-142022-qwen35-fp32-main-queue-0003b2/summary.json), [log](logs/eval/formal/20261119-142022-qwen35-fp32-main-queue-0003b2.20261119-142022-ca9fc5.launcher.log), [status](logs/eval/formal/20261119-142022-qwen35-fp32-main-queue-0003b2.20261119-142022-ca9fc5.status).
+
+- `20261119-142022-qwen35-fp32-baselines-399f4f` smoke exit=0. [Summary](experiments/smoke/agent-sd-method/20261119-142022-qwen35-fp32-baselines-399f4f/summary.json).
+
+### debug: paper-build `20261119-214912-paper-draft-preview-1d10e4`
+
+Manuscript preview; no model calls. [run](experiments/debug/paper-build/20261119-214912-paper-draft-preview-1d10e4/run.json), [summary](experiments/debug/paper-build/20261119-214912-paper-draft-preview-1d10e4/summary.json), [PDF](experiments/debug/paper-build/20261119-214912-paper-draft-preview-1d10e4/results/draft-preview.pdf), [log](logs/other/debug/20261119-214912-paper-draft-preview-1d10e4.20261119-214912-dff706.launcher.log), [status](logs/other/debug/20261119-214912-paper-draft-preview-1d10e4.20261119-214912-dff706.status).
+
+### formal: agent-sd-method `20261119-215042-fig7-benchmark-names-eacad0`
+
+Refresh the four benchmark panel names in Figure 7 using the archived turn curves. [run](experiments/formal/paper-figures/20261119-215042-fig7-benchmark-names-eacad0/run.json), [summary](experiments/formal/paper-figures/20261119-215042-fig7-benchmark-names-eacad0/summary.json), [log](logs/other/formal/20261119-215042-fig7-benchmark-names-eacad0.20261119-215042-a3b00b.launcher.log), [status](logs/other/formal/20261119-215042-fig7-benchmark-names-eacad0.20261119-215042-a3b00b.status).
+
+### formal: agent-sd-method `20261119-232215-qwen35-balrog-requests-000-8564e3`
+
+Cold paired measurements for balrog requests starting at global offset 0. [run](experiments/formal/agent-sd-method/20261119-232215-qwen35-balrog-requests-000-8564e3/run.json), [summary](experiments/formal/agent-sd-method/20261119-232215-qwen35-balrog-requests-000-8564e3/summary.json), [log](logs/eval/formal/20261119-232215-qwen35-balrog-requests-000-8564e3.20261119-232215-b6ace1.launcher.log), [status](logs/eval/formal/20261119-232215-qwen35-balrog-requests-000-8564e3.20261119-232215-b6ace1.status).
+
+- `20261119-232215-qwen35-balrog-requests-000-8564e3` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261119-232215-qwen35-balrog-requests-000-8564e3/summary.json).
+
+### formal: agent-sd-method `20261120-000825-qwen35-sokoban-requests-000-1d24cc`
+
+Cold paired measurements for sokoban requests starting at global offset 0. [run](experiments/formal/agent-sd-method/20261120-000825-qwen35-sokoban-requests-000-1d24cc/run.json), [summary](experiments/formal/agent-sd-method/20261120-000825-qwen35-sokoban-requests-000-1d24cc/summary.json), [log](logs/eval/formal/20261120-000825-qwen35-sokoban-requests-000-1d24cc.20261120-000825-b516ea.launcher.log), [status](logs/eval/formal/20261120-000825-qwen35-sokoban-requests-000-1d24cc.20261120-000825-b516ea.status).
+
+- `20261120-000825-qwen35-sokoban-requests-000-1d24cc` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261120-000825-qwen35-sokoban-requests-000-1d24cc/summary.json).
+
+### formal: agent-sd-method `20261120-015424-qwen35-crafter-requests-000-420ff1`
+
+Cold paired measurements for crafter requests starting at global offset 0. [run](experiments/formal/agent-sd-method/20261120-015424-qwen35-crafter-requests-000-420ff1/run.json), [summary](experiments/formal/agent-sd-method/20261120-015424-qwen35-crafter-requests-000-420ff1/summary.json), [log](logs/eval/formal/20261120-015424-qwen35-crafter-requests-000-420ff1.20261120-015424-72e5a4.launcher.log), [status](logs/eval/formal/20261120-015424-qwen35-crafter-requests-000-420ff1.20261120-015424-72e5a4.status).
+
+- `20261120-015424-qwen35-crafter-requests-000-420ff1` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261120-015424-qwen35-crafter-requests-000-420ff1/summary.json).
+
+### formal: agent-sd-method `20261120-031733-qwen35-balrog-requests-040-2e42d3`
+
+Cold paired measurements for balrog requests starting at global offset 40. [run](experiments/formal/agent-sd-method/20261120-031733-qwen35-balrog-requests-040-2e42d3/run.json), [summary](experiments/formal/agent-sd-method/20261120-031733-qwen35-balrog-requests-040-2e42d3/summary.json), [log](logs/eval/formal/20261120-031733-qwen35-balrog-requests-040-2e42d3.20261120-031733-6f3d86.launcher.log), [status](logs/eval/formal/20261120-031733-qwen35-balrog-requests-040-2e42d3.20261120-031733-6f3d86.status).
+
+### formal: agent-sd-method `20261120-035806-qwen35-osworld-requests-000-260117`
+
+Cold paired measurements for osworld requests starting at global offset 0. [run](experiments/formal/agent-sd-method/20261120-035806-qwen35-osworld-requests-000-260117/run.json), [summary](experiments/formal/agent-sd-method/20261120-035806-qwen35-osworld-requests-000-260117/summary.json), [log](logs/eval/formal/20261120-035806-qwen35-osworld-requests-000-260117.20261120-035806-42a4f7.launcher.log), [status](logs/eval/formal/20261120-035806-qwen35-osworld-requests-000-260117.20261120-035806-42a4f7.status).
+
+- `20261120-031733-qwen35-balrog-requests-040-2e42d3` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261120-031733-qwen35-balrog-requests-040-2e42d3/summary.json).
+
+### formal: agent-sd-method `20261120-040208-qwen35-sokoban-requests-040-9d0b35`
+
+Cold paired measurements for sokoban requests starting at global offset 40. [run](experiments/formal/agent-sd-method/20261120-040208-qwen35-sokoban-requests-040-9d0b35/run.json), [summary](experiments/formal/agent-sd-method/20261120-040208-qwen35-sokoban-requests-040-9d0b35/summary.json), [log](logs/eval/formal/20261120-040208-qwen35-sokoban-requests-040-9d0b35.20261120-040208-77676e.launcher.log), [status](logs/eval/formal/20261120-040208-qwen35-sokoban-requests-040-9d0b35.20261120-040208-77676e.status).
+
+- `20261120-035806-qwen35-osworld-requests-000-260117` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261120-035806-qwen35-osworld-requests-000-260117/summary.json).
+
+### formal: agent-sd-method `20261120-053247-qwen35-crafter-requests-040-3b468f`
+
+Cold paired measurements for crafter requests starting at global offset 40. [run](experiments/formal/agent-sd-method/20261120-053247-qwen35-crafter-requests-040-3b468f/run.json), [summary](experiments/formal/agent-sd-method/20261120-053247-qwen35-crafter-requests-040-3b468f/summary.json), [log](logs/eval/formal/20261120-053247-qwen35-crafter-requests-040-3b468f.20261120-053247-3c7cb0.launcher.log), [status](logs/eval/formal/20261120-053247-qwen35-crafter-requests-040-3b468f.20261120-053247-3c7cb0.status).
+
+- `20261120-040208-qwen35-sokoban-requests-040-9d0b35` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261120-040208-qwen35-sokoban-requests-040-9d0b35/summary.json).
+
+### formal: agent-sd-method `20261120-054122-qwen35-osworld-requests-040-d6b8b5`
+
+Cold paired measurements for osworld requests starting at global offset 40. [run](experiments/formal/agent-sd-method/20261120-054122-qwen35-osworld-requests-040-d6b8b5/run.json), [summary](experiments/formal/agent-sd-method/20261120-054122-qwen35-osworld-requests-040-d6b8b5/summary.json), [log](logs/eval/formal/20261120-054122-qwen35-osworld-requests-040-d6b8b5.20261120-054122-611e0b.launcher.log), [status](logs/eval/formal/20261120-054122-qwen35-osworld-requests-040-d6b8b5.20261120-054122-611e0b.status).
+
+- `20261120-053247-qwen35-crafter-requests-040-3b468f` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261120-053247-qwen35-crafter-requests-040-3b468f/summary.json).
+
+### formal: agent-sd-method `20261120-065340-qwen35-balrog-requests-080-788c50`
+
+Cold paired measurements for balrog requests starting at global offset 80. [run](experiments/formal/agent-sd-method/20261120-065340-qwen35-balrog-requests-080-788c50/run.json), [summary](experiments/formal/agent-sd-method/20261120-065340-qwen35-balrog-requests-080-788c50/summary.json), [log](logs/eval/formal/20261120-065340-qwen35-balrog-requests-080-788c50.20261120-065340-659ec3.launcher.log), [status](logs/eval/formal/20261120-065340-qwen35-balrog-requests-080-788c50.20261120-065340-659ec3.status).
+
+- `20261120-054122-qwen35-osworld-requests-040-d6b8b5` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261120-054122-qwen35-osworld-requests-040-d6b8b5/summary.json).
+
+### formal: agent-sd-method `20261120-073340-qwen35-sokoban-requests-080-46eb77`
+
+Cold paired measurements for sokoban requests starting at global offset 80. [run](experiments/formal/agent-sd-method/20261120-073340-qwen35-sokoban-requests-080-46eb77/run.json), [summary](experiments/formal/agent-sd-method/20261120-073340-qwen35-sokoban-requests-080-46eb77/summary.json), [log](logs/eval/formal/20261120-073340-qwen35-sokoban-requests-080-46eb77.20261120-073340-15fb4d.launcher.log), [status](logs/eval/formal/20261120-073340-qwen35-sokoban-requests-080-46eb77.20261120-073340-15fb4d.status).
+
+- `20261120-065340-qwen35-balrog-requests-080-788c50` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261120-065340-qwen35-balrog-requests-080-788c50/summary.json).
+
+### formal: agent-sd-method `20261120-073914-qwen35-crafter-requests-080-10df78`
+
+Cold paired measurements for crafter requests starting at global offset 80. [run](experiments/formal/agent-sd-method/20261120-073914-qwen35-crafter-requests-080-10df78/run.json), [summary](experiments/formal/agent-sd-method/20261120-073914-qwen35-crafter-requests-080-10df78/summary.json), [log](logs/eval/formal/20261120-073914-qwen35-crafter-requests-080-10df78.20261120-073914-b4eaae.launcher.log), [status](logs/eval/formal/20261120-073914-qwen35-crafter-requests-080-10df78.20261120-073914-b4eaae.status).
+
+- `20261120-073914-qwen35-crafter-requests-080-10df78` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261120-073914-qwen35-crafter-requests-080-10df78/summary.json).
+
+### formal: agent-sd-method `20261120-090742-qwen35-osworld-requests-080-c7fa4b`
+
+Cold paired measurements for osworld requests starting at global offset 80. [run](experiments/formal/agent-sd-method/20261120-090742-qwen35-osworld-requests-080-c7fa4b/run.json), [summary](experiments/formal/agent-sd-method/20261120-090742-qwen35-osworld-requests-080-c7fa4b/summary.json), [log](logs/eval/formal/20261120-090742-qwen35-osworld-requests-080-c7fa4b.20261120-090742-1e7d55.launcher.log), [status](logs/eval/formal/20261120-090742-qwen35-osworld-requests-080-c7fa4b.20261120-090742-1e7d55.status).
+
+- `20261120-073340-qwen35-sokoban-requests-080-46eb77` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261120-073340-qwen35-sokoban-requests-080-46eb77/summary.json).
+
+### formal: agent-sd-method `20261120-091024-qwen35-balrog-requests-120-36909b`
+
+Cold paired measurements for balrog requests starting at global offset 120. [run](experiments/formal/agent-sd-method/20261120-091024-qwen35-balrog-requests-120-36909b/run.json), [summary](experiments/formal/agent-sd-method/20261120-091024-qwen35-balrog-requests-120-36909b/summary.json), [log](logs/eval/formal/20261120-091024-qwen35-balrog-requests-120-36909b.20261120-091024-5ba9fd.launcher.log), [status](logs/eval/formal/20261120-091024-qwen35-balrog-requests-120-36909b.20261120-091024-5ba9fd.status).
+
+- `20261120-091024-qwen35-balrog-requests-120-36909b` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261120-091024-qwen35-balrog-requests-120-36909b/summary.json).
+
+### formal: agent-sd-method `20261120-095626-qwen35-sokoban-requests-120-cd002f`
+
+Cold paired measurements for sokoban requests starting at global offset 120. [run](experiments/formal/agent-sd-method/20261120-095626-qwen35-sokoban-requests-120-cd002f/run.json), [summary](experiments/formal/agent-sd-method/20261120-095626-qwen35-sokoban-requests-120-cd002f/summary.json), [log](logs/eval/formal/20261120-095626-qwen35-sokoban-requests-120-cd002f.20261120-095626-bb0475.launcher.log), [status](logs/eval/formal/20261120-095626-qwen35-sokoban-requests-120-cd002f.20261120-095626-bb0475.status).
+
+- `20261120-090742-qwen35-osworld-requests-080-c7fa4b` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261120-090742-qwen35-osworld-requests-080-c7fa4b/summary.json).
+
+### formal: agent-sd-method `20261120-105740-qwen35-crafter-requests-120-dc53b4`
+
+Cold paired measurements for crafter requests starting at global offset 120. [run](experiments/formal/agent-sd-method/20261120-105740-qwen35-crafter-requests-120-dc53b4/run.json), [summary](experiments/formal/agent-sd-method/20261120-105740-qwen35-crafter-requests-120-dc53b4/summary.json), [log](logs/eval/formal/20261120-105740-qwen35-crafter-requests-120-dc53b4.20261120-105740-70de14.launcher.log), [status](logs/eval/formal/20261120-105740-qwen35-crafter-requests-120-dc53b4.20261120-105740-70de14.status).
+
+- `20261120-095626-qwen35-sokoban-requests-120-cd002f` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261120-095626-qwen35-sokoban-requests-120-cd002f/summary.json).
+
+### formal: agent-sd-method `20261120-114150-qwen35-osworld-requests-120-2e4cd6`
+
+Cold paired measurements for osworld requests starting at global offset 120. [run](experiments/formal/agent-sd-method/20261120-114150-qwen35-osworld-requests-120-2e4cd6/run.json), [summary](experiments/formal/agent-sd-method/20261120-114150-qwen35-osworld-requests-120-2e4cd6/summary.json), [log](logs/eval/formal/20261120-114150-qwen35-osworld-requests-120-2e4cd6.20261120-114150-62f022.launcher.log), [status](logs/eval/formal/20261120-114150-qwen35-osworld-requests-120-2e4cd6.20261120-114150-62f022.status).
+
+- `20261120-105740-qwen35-crafter-requests-120-dc53b4` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261120-105740-qwen35-crafter-requests-120-dc53b4/summary.json).
+
+### formal: agent-sd-method `20261120-121957-qwen35-balrog-requests-160-e4a334`
+
+Cold paired measurements for balrog requests starting at global offset 160. [run](experiments/formal/agent-sd-method/20261120-121957-qwen35-balrog-requests-160-e4a334/run.json), [summary](experiments/formal/agent-sd-method/20261120-121957-qwen35-balrog-requests-160-e4a334/summary.json), [log](logs/eval/formal/20261120-121957-qwen35-balrog-requests-160-e4a334.20261120-121957-867db7.launcher.log), [status](logs/eval/formal/20261120-121957-qwen35-balrog-requests-160-e4a334.20261120-121957-867db7.status).
+
+- `20261120-121957-qwen35-balrog-requests-160-e4a334` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261120-121957-qwen35-balrog-requests-160-e4a334/summary.json).
+
+### formal: agent-sd-method `20261120-130634-qwen35-sokoban-requests-160-56c0de`
+
+Cold paired measurements for sokoban requests starting at global offset 160. [run](experiments/formal/agent-sd-method/20261120-130634-qwen35-sokoban-requests-160-56c0de/run.json), [summary](experiments/formal/agent-sd-method/20261120-130634-qwen35-sokoban-requests-160-56c0de/summary.json), [log](logs/eval/formal/20261120-130634-qwen35-sokoban-requests-160-56c0de.20261120-130634-0d6b06.launcher.log), [status](logs/eval/formal/20261120-130634-qwen35-sokoban-requests-160-56c0de.20261120-130634-0d6b06.status).
+
+- `20261120-114150-qwen35-osworld-requests-120-2e4cd6` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261120-114150-qwen35-osworld-requests-120-2e4cd6/summary.json).
+
+### formal: agent-sd-method `20261120-132950-qwen35-crafter-requests-160-ae7b84`
+
+Cold paired measurements for crafter requests starting at global offset 160. [run](experiments/formal/agent-sd-method/20261120-132950-qwen35-crafter-requests-160-ae7b84/run.json), [summary](experiments/formal/agent-sd-method/20261120-132950-qwen35-crafter-requests-160-ae7b84/summary.json), [log](logs/eval/formal/20261120-132950-qwen35-crafter-requests-160-ae7b84.20261120-132950-68570b.launcher.log), [status](logs/eval/formal/20261120-132950-qwen35-crafter-requests-160-ae7b84.20261120-132950-68570b.status).
+
+### formal: agent-sd-method `20261120-133625-qwen35-osworld-requests-160-ce8959`
+
+Cold paired measurements for osworld requests starting at global offset 160. [run](experiments/formal/agent-sd-method/20261120-133625-qwen35-osworld-requests-160-ce8959/run.json), [summary](experiments/formal/agent-sd-method/20261120-133625-qwen35-osworld-requests-160-ce8959/summary.json), [log](logs/eval/formal/20261120-133625-qwen35-osworld-requests-160-ce8959.20261120-133625-ae48de.launcher.log), [status](logs/eval/formal/20261120-133625-qwen35-osworld-requests-160-ce8959.20261120-133625-ae48de.status).
+
+- `20261120-133625-qwen35-osworld-requests-160-ce8959` formal exit=1. [Summary](experiments/formal/agent-sd-method/20261120-133625-qwen35-osworld-requests-160-ce8959/summary.json).
+
+- `20261119-142022-qwen35-fp32-main-osworld-6c41aa` formal exit=1. [Summary](experiments/formal/agent-sd-method/20261119-142022-qwen35-fp32-main-osworld-6c41aa/summary.json).
+
+- `20261119-142022-qwen35-fp32-main-queue-0003b2` formal exit=1. [Summary](experiments/formal/agent-sd-method/20261119-142022-qwen35-fp32-main-queue-0003b2/summary.json).
+
+- `20261119-142022-qwen35-fp32-main-balrog-deeb4b` formal exit=1. [Summary](experiments/formal/agent-sd-method/20261119-142022-qwen35-fp32-main-balrog-deeb4b/summary.json).
+
+- `20261119-142022-qwen35-fp32-main-crafter-1a3c43` formal exit=1. [Summary](experiments/formal/agent-sd-method/20261119-142022-qwen35-fp32-main-crafter-1a3c43/summary.json).
+
+- `20261119-142022-qwen35-fp32-main-sokoban-996c08` formal exit=1. [Summary](experiments/formal/agent-sd-method/20261119-142022-qwen35-fp32-main-sokoban-996c08/summary.json).
+
+- `20261120-130634-qwen35-sokoban-requests-160-56c0de` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261120-130634-qwen35-sokoban-requests-160-56c0de/summary.json).
+
+- `20261120-132950-qwen35-crafter-requests-160-ae7b84` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261120-132950-qwen35-crafter-requests-160-ae7b84/summary.json).
+
+### formal: agent-sd-method `20261120-154737-qwen35-fp32-resume-gpu2-5-8e8af4`
+
+Resume cold Qwen3.5 FP32 measurements on physical GPUs 2–5 using 200 frozen trajectories and 19 completed formal shards. Remeasure the interrupted OSWorld shard on an exclusive pair, preserve its old rows separately, and merge the four benchmarks. [run](experiments/formal/agent-sd-method/20261120-154737-qwen35-fp32-resume-gpu2-5-8e8af4/run.json), [summary](experiments/formal/agent-sd-method/20261120-154737-qwen35-fp32-resume-gpu2-5-8e8af4/summary.json), [log](logs/eval/formal/20261120-154737-qwen35-fp32-resume-gpu2-5-8e8af4.20261120-154737-a496aa.launcher.log), [status](logs/eval/formal/20261120-154737-qwen35-fp32-resume-gpu2-5-8e8af4.20261120-154737-a496aa.status).
+
+### formal: agent-sd-method `20261120-154853-qwen35-fp32-resume-gpu2-5-ba6528`
+
+Resume cold Qwen3.5 FP32 measurements on physical GPUs 2–5 using 200 frozen trajectories and 19 completed formal shards. Remeasure the interrupted OSWorld shard on an exclusive pair, preserve its old rows separately, and merge the four benchmarks. [run](experiments/formal/agent-sd-method/20261120-154853-qwen35-fp32-resume-gpu2-5-ba6528/run.json), [summary](experiments/formal/agent-sd-method/20261120-154853-qwen35-fp32-resume-gpu2-5-ba6528/summary.json), [log](logs/eval/formal/20261120-154853-qwen35-fp32-resume-gpu2-5-ba6528.20261120-154853-7d54ce.launcher.log), [status](logs/eval/formal/20261120-154853-qwen35-fp32-resume-gpu2-5-ba6528.20261120-154853-7d54ce.status).
+
+### formal: agent-sd-method `20261120-154857-qwen35-osworld-requests-160-9cc93f`
+
+Cold paired measurements for osworld requests starting at global offset 160. [run](experiments/formal/agent-sd-method/20261120-154857-qwen35-osworld-requests-160-9cc93f/run.json), [summary](experiments/formal/agent-sd-method/20261120-154857-qwen35-osworld-requests-160-9cc93f/summary.json), [log](logs/eval/formal/20261120-154857-qwen35-osworld-requests-160-9cc93f.20261120-154857-051762.launcher.log), [status](logs/eval/formal/20261120-154857-qwen35-osworld-requests-160-9cc93f.20261120-154857-051762.status).
+
+### formal: agent-sd-method `20261120-154857-qwen35-balrog-requests-200-8a05c7`
+
+Cold paired measurements for balrog requests starting at global offset 200. [run](experiments/formal/agent-sd-method/20261120-154857-qwen35-balrog-requests-200-8a05c7/run.json), [summary](experiments/formal/agent-sd-method/20261120-154857-qwen35-balrog-requests-200-8a05c7/summary.json), [log](logs/eval/formal/20261120-154857-qwen35-balrog-requests-200-8a05c7.20261120-154857-d68c6e.launcher.log), [status](logs/eval/formal/20261120-154857-qwen35-balrog-requests-200-8a05c7.20261120-154857-d68c6e.status).
+
+- `20261120-154737-qwen35-fp32-resume-gpu2-5-8e8af4` 仅 CPU 调度入口导入失败，未派发 GPU。修正入口后于 15:48 续跑。[原启动记录](experiments/formal/agent-sd-method/20261120-154737-qwen35-fp32-resume-gpu2-5-8e8af4/summary.json) · [有效续跑状态](experiments/formal/agent-sd-method/20261120-154853-qwen35-fp32-resume-gpu2-5-ba6528/results/state.json)
+
+- `20261120-154857-qwen35-balrog-requests-200-8a05c7` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261120-154857-qwen35-balrog-requests-200-8a05c7/summary.json).
+
+### formal: agent-sd-method `20261120-165808-qwen35-sokoban-requests-200-76b05e`
+
+Cold paired measurements for sokoban requests starting at global offset 200. [run](experiments/formal/agent-sd-method/20261120-165808-qwen35-sokoban-requests-200-76b05e/run.json), [summary](experiments/formal/agent-sd-method/20261120-165808-qwen35-sokoban-requests-200-76b05e/summary.json), [log](logs/eval/formal/20261120-165808-qwen35-sokoban-requests-200-76b05e.20261120-165808-1dcf9e.launcher.log), [status](logs/eval/formal/20261120-165808-qwen35-sokoban-requests-200-76b05e.20261120-165808-1dcf9e.status).
+
+- `20261120-154857-qwen35-osworld-requests-160-9cc93f` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261120-154857-qwen35-osworld-requests-160-9cc93f/summary.json).
+
+### formal: agent-sd-method `20261120-174147-qwen35-crafter-requests-200-e21b20`
+
+Cold paired measurements for crafter requests starting at global offset 200. [run](experiments/formal/agent-sd-method/20261120-174147-qwen35-crafter-requests-200-e21b20/run.json), [summary](experiments/formal/agent-sd-method/20261120-174147-qwen35-crafter-requests-200-e21b20/summary.json), [log](logs/eval/formal/20261120-174147-qwen35-crafter-requests-200-e21b20.20261120-174147-f99c0d.launcher.log), [status](logs/eval/formal/20261120-174147-qwen35-crafter-requests-200-e21b20.20261120-174147-f99c0d.status).
+
+- `20261120-165808-qwen35-sokoban-requests-200-76b05e` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261120-165808-qwen35-sokoban-requests-200-76b05e/summary.json).
+
+### formal: agent-sd-method `20261120-182816-qwen35-osworld-requests-200-1398e2`
+
+Cold paired measurements for osworld requests starting at global offset 200. [run](experiments/formal/agent-sd-method/20261120-182816-qwen35-osworld-requests-200-1398e2/run.json), [summary](experiments/formal/agent-sd-method/20261120-182816-qwen35-osworld-requests-200-1398e2/summary.json), [log](logs/eval/formal/20261120-182816-qwen35-osworld-requests-200-1398e2.20261120-182816-987c67.launcher.log), [status](logs/eval/formal/20261120-182816-qwen35-osworld-requests-200-1398e2.20261120-182816-987c67.status).
+
+- `20261120-174147-qwen35-crafter-requests-200-e21b20` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261120-174147-qwen35-crafter-requests-200-e21b20/summary.json).
+
+### formal: agent-sd-method `20261120-190830-qwen35-balrog-requests-240-15d867`
+
+Cold paired measurements for balrog requests starting at global offset 240. [run](experiments/formal/agent-sd-method/20261120-190830-qwen35-balrog-requests-240-15d867/run.json), [summary](experiments/formal/agent-sd-method/20261120-190830-qwen35-balrog-requests-240-15d867/summary.json), [log](logs/eval/formal/20261120-190830-qwen35-balrog-requests-240-15d867.20261120-190830-18c289.launcher.log), [status](logs/eval/formal/20261120-190830-qwen35-balrog-requests-240-15d867.20261120-190830-18c289.status).
+
+- `20261120-190830-qwen35-balrog-requests-240-15d867` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261120-190830-qwen35-balrog-requests-240-15d867/summary.json).
+
+### formal: agent-sd-method `20261120-200257-qwen35-sokoban-requests-240-a05128`
+
+Cold paired measurements for sokoban requests starting at global offset 240. [run](experiments/formal/agent-sd-method/20261120-200257-qwen35-sokoban-requests-240-a05128/run.json), [summary](experiments/formal/agent-sd-method/20261120-200257-qwen35-sokoban-requests-240-a05128/summary.json), [log](logs/eval/formal/20261120-200257-qwen35-sokoban-requests-240-a05128.20261120-200257-cb9224.launcher.log), [status](logs/eval/formal/20261120-200257-qwen35-sokoban-requests-240-a05128.20261120-200257-cb9224.status).
+
+- `20261120-182816-qwen35-osworld-requests-200-1398e2` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261120-182816-qwen35-osworld-requests-200-1398e2/summary.json).
+
+### formal: agent-sd-method `20261120-202439-qwen35-crafter-requests-240-5c6e6a`
+
+Cold paired measurements for crafter requests starting at global offset 240. [run](experiments/formal/agent-sd-method/20261120-202439-qwen35-crafter-requests-240-5c6e6a/run.json), [summary](experiments/formal/agent-sd-method/20261120-202439-qwen35-crafter-requests-240-5c6e6a/summary.json), [log](logs/eval/formal/20261120-202439-qwen35-crafter-requests-240-5c6e6a.20261120-202439-265a54.launcher.log), [status](logs/eval/formal/20261120-202439-qwen35-crafter-requests-240-5c6e6a.20261120-202439-265a54.status).
+
+### debug: agent-sd-method `20261120-204146-qwen35-interim-paired-results-d91266`
+
+Interim comparison from the running Qwen3.5 formal queue. [Run](experiments/debug/agent-sd-method/20261120-204146-qwen35-interim-paired-results-d91266/run.json), [summary](experiments/debug/agent-sd-method/20261120-204146-qwen35-interim-paired-results-d91266/summary.json), [results](experiments/debug/agent-sd-method/20261120-204146-qwen35-interim-paired-results-d91266/results/metrics.json), [log](logs/eval/debug/20261120-204146-qwen35-interim-paired-results-d91266.20261120-204146-73e8de.launcher.log), [status](logs/eval/debug/20261120-204146-qwen35-interim-paired-results-d91266.20261120-204146-73e8de.status).
+
+### smoke: agent-sd-method `20261120-205844-qwen35-return-cpu-f1c1b1`
+
+Validate three-drafter Qwen3.5 ReTurn on tiny CPU models before queuing GPU work. [run](experiments/smoke/agent-sd-method/20261120-205844-qwen35-return-cpu-f1c1b1/run.json), [summary](experiments/smoke/agent-sd-method/20261120-205844-qwen35-return-cpu-f1c1b1/summary.json), [log](logs/eval/smoke/20261120-205844-qwen35-return-cpu-f1c1b1.20261120-205844-915de9.launcher.log), [status](logs/eval/smoke/20261120-205844-qwen35-return-cpu-f1c1b1.20261120-205844-915de9.status).
+
+### formal: agent-sd-method `20261120-205856-qwen35-return-queue-838e1e`
+
+Measure full ReTurn on all three Qwen3.5 drafters on the 1,600 existing cold requests. [run](experiments/formal/agent-sd-method/20261120-205856-qwen35-return-queue-838e1e/run.json), [summary](experiments/formal/agent-sd-method/20261120-205856-qwen35-return-queue-838e1e/summary.json), [log](logs/eval/formal/20261120-205856-qwen35-return-queue-838e1e.20261120-205856-71a1ec.launcher.log), [status](logs/eval/formal/20261120-205856-qwen35-return-queue-838e1e.20261120-205856-71a1ec.status).
+
+### smoke: agent-sd-method `20261120-205924-qwen35-return-cpu-d803eb`
+
+Validate three-drafter Qwen3.5 ReTurn on tiny CPU models before queuing GPU work. [run](experiments/smoke/agent-sd-method/20261120-205924-qwen35-return-cpu-d803eb/run.json), [summary](experiments/smoke/agent-sd-method/20261120-205924-qwen35-return-cpu-d803eb/summary.json), [log](logs/eval/smoke/20261120-205924-qwen35-return-cpu-d803eb.20261120-205924-0e3cde.launcher.log), [status](logs/eval/smoke/20261120-205924-qwen35-return-cpu-d803eb.20261120-205924-0e3cde.status).
+
+### formal: agent-sd-method `20261120-205942-qwen35-return-queue-4dc136`
+
+Measure full ReTurn on all three Qwen3.5 drafters on the 1,600 existing cold requests. [run](experiments/formal/agent-sd-method/20261120-205942-qwen35-return-queue-4dc136/run.json), [summary](experiments/formal/agent-sd-method/20261120-205942-qwen35-return-queue-4dc136/summary.json), [log](logs/eval/formal/20261120-205942-qwen35-return-queue-4dc136.20261120-205942-29afd4.launcher.log), [status](logs/eval/formal/20261120-205942-qwen35-return-queue-4dc136.20261120-205942-29afd4.status).
+
+- `20261120-202439-qwen35-crafter-requests-240-5c6e6a` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261120-202439-qwen35-crafter-requests-240-5c6e6a/summary.json).
+
+### formal: agent-sd-method `20261120-215443-qwen35-osworld-requests-240-d61296`
+
+Cold paired measurements for osworld requests starting at global offset 240. [run](experiments/formal/agent-sd-method/20261120-215443-qwen35-osworld-requests-240-d61296/run.json), [summary](experiments/formal/agent-sd-method/20261120-215443-qwen35-osworld-requests-240-d61296/summary.json), [log](logs/eval/formal/20261120-215443-qwen35-osworld-requests-240-d61296.20261120-215443-37010a.launcher.log), [status](logs/eval/formal/20261120-215443-qwen35-osworld-requests-240-d61296.20261120-215443-37010a.status).
+
+- `20261120-200257-qwen35-sokoban-requests-240-a05128` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261120-200257-qwen35-sokoban-requests-240-a05128/summary.json).
+
+### formal: agent-sd-method `20261120-220250-qwen35-balrog-requests-280-c7f372`
+
+Cold paired measurements for balrog requests starting at global offset 280. [run](experiments/formal/agent-sd-method/20261120-220250-qwen35-balrog-requests-280-c7f372/run.json), [summary](experiments/formal/agent-sd-method/20261120-220250-qwen35-balrog-requests-280-c7f372/summary.json), [log](logs/eval/formal/20261120-220250-qwen35-balrog-requests-280-c7f372.20261120-220250-25a7c5.launcher.log), [status](logs/eval/formal/20261120-220250-qwen35-balrog-requests-280-c7f372.20261120-220250-25a7c5.status).
+
+- `20261120-220250-qwen35-balrog-requests-280-c7f372` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261120-220250-qwen35-balrog-requests-280-c7f372/summary.json).
+
+### formal: agent-sd-method `20261120-230234-qwen35-sokoban-requests-280-61db86`
+
+Cold paired measurements for sokoban requests starting at global offset 280. [run](experiments/formal/agent-sd-method/20261120-230234-qwen35-sokoban-requests-280-61db86/run.json), [summary](experiments/formal/agent-sd-method/20261120-230234-qwen35-sokoban-requests-280-61db86/summary.json), [log](logs/eval/formal/20261120-230234-qwen35-sokoban-requests-280-61db86.20261120-230234-1811d4.launcher.log), [status](logs/eval/formal/20261120-230234-qwen35-sokoban-requests-280-61db86.20261120-230234-1811d4.status).
+
+- `20261120-215443-qwen35-osworld-requests-240-d61296` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261120-215443-qwen35-osworld-requests-240-d61296/summary.json).
+
+### formal: agent-sd-method `20261120-235025-qwen35-crafter-requests-280-430d90`
+
+Cold paired measurements for crafter requests starting at global offset 280. [run](experiments/formal/agent-sd-method/20261120-235025-qwen35-crafter-requests-280-430d90/run.json), [summary](experiments/formal/agent-sd-method/20261120-235025-qwen35-crafter-requests-280-430d90/summary.json), [log](logs/eval/formal/20261120-235025-qwen35-crafter-requests-280-430d90.20261120-235025-1a1ef4.launcher.log), [status](logs/eval/formal/20261120-235025-qwen35-crafter-requests-280-430d90.20261120-235025-1a1ef4.status).
+
+- `20261120-230234-qwen35-sokoban-requests-280-61db86` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261120-230234-qwen35-sokoban-requests-280-61db86/summary.json).
+
+### formal: agent-sd-method `20261121-004120-qwen35-osworld-requests-280-f6f9e3`
+
+Cold paired measurements for osworld requests starting at global offset 280. [run](experiments/formal/agent-sd-method/20261121-004120-qwen35-osworld-requests-280-f6f9e3/run.json), [summary](experiments/formal/agent-sd-method/20261121-004120-qwen35-osworld-requests-280-f6f9e3/summary.json), [log](logs/eval/formal/20261121-004120-qwen35-osworld-requests-280-f6f9e3.20261121-004120-2474e2.launcher.log), [status](logs/eval/formal/20261121-004120-qwen35-osworld-requests-280-f6f9e3.20261121-004120-2474e2.status).
+
+- `20261120-235025-qwen35-crafter-requests-280-430d90` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261120-235025-qwen35-crafter-requests-280-430d90/summary.json).
+
+### formal: agent-sd-method `20261121-011025-qwen35-balrog-requests-320-e126f3`
+
+Cold paired measurements for balrog requests starting at global offset 320. [run](experiments/formal/agent-sd-method/20261121-011025-qwen35-balrog-requests-320-e126f3/run.json), [summary](experiments/formal/agent-sd-method/20261121-011025-qwen35-balrog-requests-320-e126f3/summary.json), [log](logs/eval/formal/20261121-011025-qwen35-balrog-requests-320-e126f3.20261121-011025-2d5acc.launcher.log), [status](logs/eval/formal/20261121-011025-qwen35-balrog-requests-320-e126f3.20261121-011025-2d5acc.status).
+
+- `20261121-011025-qwen35-balrog-requests-320-e126f3` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261121-011025-qwen35-balrog-requests-320-e126f3/summary.json).
+
+### formal: agent-sd-method `20261121-015101-qwen35-sokoban-requests-320-6889c0`
+
+Cold paired measurements for sokoban requests starting at global offset 320. [run](experiments/formal/agent-sd-method/20261121-015101-qwen35-sokoban-requests-320-6889c0/run.json), [summary](experiments/formal/agent-sd-method/20261121-015101-qwen35-sokoban-requests-320-6889c0/summary.json), [log](logs/eval/formal/20261121-015101-qwen35-sokoban-requests-320-6889c0.20261121-015101-2e07e1.launcher.log), [status](logs/eval/formal/20261121-015101-qwen35-sokoban-requests-320-6889c0.20261121-015101-2e07e1.status).
+
+- `20261121-004120-qwen35-osworld-requests-280-f6f9e3` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261121-004120-qwen35-osworld-requests-280-f6f9e3/summary.json).
+
+### formal: agent-sd-method `20261121-022739-qwen35-crafter-requests-320-25aed5`
+
+Cold paired measurements for crafter requests starting at global offset 320. [run](experiments/formal/agent-sd-method/20261121-022739-qwen35-crafter-requests-320-25aed5/run.json), [summary](experiments/formal/agent-sd-method/20261121-022739-qwen35-crafter-requests-320-25aed5/summary.json), [log](logs/eval/formal/20261121-022739-qwen35-crafter-requests-320-25aed5.20261121-022739-0abb75.launcher.log), [status](logs/eval/formal/20261121-022739-qwen35-crafter-requests-320-25aed5.20261121-022739-0abb75.status).
+
+- `20261121-022739-qwen35-crafter-requests-320-25aed5` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261121-022739-qwen35-crafter-requests-320-25aed5/summary.json).
+
+### formal: agent-sd-method `20261121-035044-qwen35-osworld-requests-320-2e5092`
+
+Cold paired measurements for osworld requests starting at global offset 320. [run](experiments/formal/agent-sd-method/20261121-035044-qwen35-osworld-requests-320-2e5092/run.json), [summary](experiments/formal/agent-sd-method/20261121-035044-qwen35-osworld-requests-320-2e5092/summary.json), [log](logs/eval/formal/20261121-035044-qwen35-osworld-requests-320-2e5092.20261121-035044-719757.launcher.log), [status](logs/eval/formal/20261121-035044-qwen35-osworld-requests-320-2e5092.20261121-035044-719757.status).
+
+- `20261121-015101-qwen35-sokoban-requests-320-6889c0` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261121-015101-qwen35-sokoban-requests-320-6889c0/summary.json).
+
+### formal: agent-sd-method `20261121-040514-qwen35-balrog-requests-360-6dd097`
+
+Cold paired measurements for balrog requests starting at global offset 360. [run](experiments/formal/agent-sd-method/20261121-040514-qwen35-balrog-requests-360-6dd097/run.json), [summary](experiments/formal/agent-sd-method/20261121-040514-qwen35-balrog-requests-360-6dd097/summary.json), [log](logs/eval/formal/20261121-040514-qwen35-balrog-requests-360-6dd097.20261121-040514-4381e8.launcher.log), [status](logs/eval/formal/20261121-040514-qwen35-balrog-requests-360-6dd097.20261121-040514-4381e8.status).
+
+- `20261121-040514-qwen35-balrog-requests-360-6dd097` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261121-040514-qwen35-balrog-requests-360-6dd097/summary.json).
+
+### formal: agent-sd-method `20261121-044845-qwen35-sokoban-requests-360-e24221`
+
+Cold paired measurements for sokoban requests starting at global offset 360. [run](experiments/formal/agent-sd-method/20261121-044845-qwen35-sokoban-requests-360-e24221/run.json), [summary](experiments/formal/agent-sd-method/20261121-044845-qwen35-sokoban-requests-360-e24221/summary.json), [log](logs/eval/formal/20261121-044845-qwen35-sokoban-requests-360-e24221.20261121-044845-e0ce81.launcher.log), [status](logs/eval/formal/20261121-044845-qwen35-sokoban-requests-360-e24221.20261121-044845-e0ce81.status).
+
+- `20261121-035044-qwen35-osworld-requests-320-2e5092` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261121-035044-qwen35-osworld-requests-320-2e5092/summary.json).
+
+### formal: agent-sd-method `20261121-053932-qwen35-crafter-requests-360-a2d0aa`
+
+Cold paired measurements for crafter requests starting at global offset 360. [run](experiments/formal/agent-sd-method/20261121-053932-qwen35-crafter-requests-360-a2d0aa/run.json), [summary](experiments/formal/agent-sd-method/20261121-053932-qwen35-crafter-requests-360-a2d0aa/summary.json), [log](logs/eval/formal/20261121-053932-qwen35-crafter-requests-360-a2d0aa.20261121-053932-fdc3b5.launcher.log), [status](logs/eval/formal/20261121-053932-qwen35-crafter-requests-360-a2d0aa.20261121-053932-fdc3b5.status).
+
+- `20261121-044845-qwen35-sokoban-requests-360-e24221` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261121-044845-qwen35-sokoban-requests-360-e24221/summary.json).
+
+### formal: agent-sd-method `20261121-063556-qwen35-osworld-requests-360-c6dd32`
+
+Cold paired measurements for osworld requests starting at global offset 360. [run](experiments/formal/agent-sd-method/20261121-063556-qwen35-osworld-requests-360-c6dd32/run.json), [summary](experiments/formal/agent-sd-method/20261121-063556-qwen35-osworld-requests-360-c6dd32/summary.json), [log](logs/eval/formal/20261121-063556-qwen35-osworld-requests-360-c6dd32.20261121-063556-3965cc.launcher.log), [status](logs/eval/formal/20261121-063556-qwen35-osworld-requests-360-c6dd32.20261121-063556-3965cc.status).
+
+- `20261121-053932-qwen35-crafter-requests-360-a2d0aa` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261121-053932-qwen35-crafter-requests-360-a2d0aa/summary.json).
+
+- `20261121-063556-qwen35-osworld-requests-360-c6dd32` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261121-063556-qwen35-osworld-requests-360-c6dd32/summary.json).
+
+- `20261120-154853-qwen35-fp32-resume-gpu2-5-ba6528` formal exit=0. [Summary](experiments/formal/agent-sd-method/20261120-154853-qwen35-fp32-resume-gpu2-5-ba6528/summary.json).
+
+### smoke: agent-sd-method `20261121-084457-qwen35-return-pipeline-smoke-1eca89`
+
+Qwen3.5 ReTurn pipeline-smoke on reserved pair (2, 3). [run](experiments/smoke/agent-sd-method/20261121-084457-qwen35-return-pipeline-smoke-1eca89/run.json), [summary](experiments/smoke/agent-sd-method/20261121-084457-qwen35-return-pipeline-smoke-1eca89/summary.json), [log](logs/eval/smoke/20261121-084457-qwen35-return-pipeline-smoke-1eca89.20261121-084457-99ae14.launcher.log), [status](logs/eval/smoke/20261121-084457-qwen35-return-pipeline-smoke-1eca89.20261121-084457-99ae14.status).
+
+- `20261121-084457-qwen35-return-pipeline-smoke-1eca89` smoke finished. [Summary](experiments/smoke/agent-sd-method/20261121-084457-qwen35-return-pipeline-smoke-1eca89/summary.json).
+
+### debug: agent-sd-method `20261121-085351-qwen35-return-features-000-dcf0fc`
+
+Qwen3.5 ReTurn features-000 on reserved pair (2, 3). [run](experiments/debug/agent-sd-method/20261121-085351-qwen35-return-features-000-dcf0fc/run.json), [summary](experiments/debug/agent-sd-method/20261121-085351-qwen35-return-features-000-dcf0fc/summary.json), [log](logs/data/debug/20261121-085351-qwen35-return-features-000-dcf0fc.20261121-085351-ecd77b.launcher.log), [status](logs/data/debug/20261121-085351-qwen35-return-features-000-dcf0fc.20261121-085351-ecd77b.status).
+
+### debug: agent-sd-method `20261121-085351-qwen35-return-features-020-51cc75`
+
+Qwen3.5 ReTurn features-020 on reserved pair (4, 5). [run](experiments/debug/agent-sd-method/20261121-085351-qwen35-return-features-020-51cc75/run.json), [summary](experiments/debug/agent-sd-method/20261121-085351-qwen35-return-features-020-51cc75/summary.json), [log](logs/data/debug/20261121-085351-qwen35-return-features-020-51cc75.20261121-085351-ff7b47.launcher.log), [status](logs/data/debug/20261121-085351-qwen35-return-features-020-51cc75.20261121-085351-ff7b47.status).
+
+- `20261121-085351-qwen35-return-features-000-dcf0fc` debug finished. [Summary](experiments/debug/agent-sd-method/20261121-085351-qwen35-return-features-000-dcf0fc/summary.json).
+
+### debug: agent-sd-method `20261121-090428-qwen35-return-features-040-346180`
+
+Qwen3.5 ReTurn features-040 on reserved pair (2, 3). [run](experiments/debug/agent-sd-method/20261121-090428-qwen35-return-features-040-346180/run.json), [summary](experiments/debug/agent-sd-method/20261121-090428-qwen35-return-features-040-346180/summary.json), [log](logs/data/debug/20261121-090428-qwen35-return-features-040-346180.20261121-090428-957be1.launcher.log), [status](logs/data/debug/20261121-090428-qwen35-return-features-040-346180.20261121-090428-957be1.status).
+
+- `20261121-085351-qwen35-return-features-020-51cc75` debug finished. [Summary](experiments/debug/agent-sd-method/20261121-085351-qwen35-return-features-020-51cc75/summary.json).
+
+### debug: agent-sd-method `20261121-090448-qwen35-return-features-060-08d2ee`
+
+Qwen3.5 ReTurn features-060 on reserved pair (4, 5). [run](experiments/debug/agent-sd-method/20261121-090448-qwen35-return-features-060-08d2ee/run.json), [summary](experiments/debug/agent-sd-method/20261121-090448-qwen35-return-features-060-08d2ee/summary.json), [log](logs/data/debug/20261121-090448-qwen35-return-features-060-08d2ee.20261121-090448-0c9dfd.launcher.log), [status](logs/data/debug/20261121-090448-qwen35-return-features-060-08d2ee.20261121-090448-0c9dfd.status).
+
+- `20261121-090428-qwen35-return-features-040-346180` debug finished. [Summary](experiments/debug/agent-sd-method/20261121-090428-qwen35-return-features-040-346180/summary.json).
+
+### debug: agent-sd-method `20261121-091601-qwen35-return-features-080-fc9d5b`
+
+Qwen3.5 ReTurn features-080 on reserved pair (2, 3). [run](experiments/debug/agent-sd-method/20261121-091601-qwen35-return-features-080-fc9d5b/run.json), [summary](experiments/debug/agent-sd-method/20261121-091601-qwen35-return-features-080-fc9d5b/summary.json), [log](logs/data/debug/20261121-091601-qwen35-return-features-080-fc9d5b.20261121-091601-46810b.launcher.log), [status](logs/data/debug/20261121-091601-qwen35-return-features-080-fc9d5b.20261121-091601-46810b.status).
+
+- `20261121-090448-qwen35-return-features-060-08d2ee` debug finished. [Summary](experiments/debug/agent-sd-method/20261121-090448-qwen35-return-features-060-08d2ee/summary.json).
+
+### debug: agent-sd-method `20261121-092536-qwen35-return-features-100-ecb57e`
+
+Qwen3.5 ReTurn features-100 on reserved pair (4, 5). [run](experiments/debug/agent-sd-method/20261121-092536-qwen35-return-features-100-ecb57e/run.json), [summary](experiments/debug/agent-sd-method/20261121-092536-qwen35-return-features-100-ecb57e/summary.json), [log](logs/data/debug/20261121-092536-qwen35-return-features-100-ecb57e.20261121-092536-e6767b.launcher.log), [status](logs/data/debug/20261121-092536-qwen35-return-features-100-ecb57e.20261121-092536-e6767b.status).
+
+- `20261121-091601-qwen35-return-features-080-fc9d5b` debug finished. [Summary](experiments/debug/agent-sd-method/20261121-091601-qwen35-return-features-080-fc9d5b/summary.json).
+
+### debug: agent-sd-method `20261121-093845-qwen35-return-features-120-d870b5`
+
+Qwen3.5 ReTurn features-120 on reserved pair (2, 3). [run](experiments/debug/agent-sd-method/20261121-093845-qwen35-return-features-120-d870b5/run.json), [summary](experiments/debug/agent-sd-method/20261121-093845-qwen35-return-features-120-d870b5/summary.json), [log](logs/data/debug/20261121-093845-qwen35-return-features-120-d870b5.20261121-093845-e26017.launcher.log), [status](logs/data/debug/20261121-093845-qwen35-return-features-120-d870b5.20261121-093845-e26017.status).
+
+- `20261121-092536-qwen35-return-features-100-ecb57e` debug finished. [Summary](experiments/debug/agent-sd-method/20261121-092536-qwen35-return-features-100-ecb57e/summary.json).
+
+### debug: agent-sd-method `20261121-095001-qwen35-return-features-140-743ab2`
+
+Qwen3.5 ReTurn features-140 on reserved pair (4, 5). [run](experiments/debug/agent-sd-method/20261121-095001-qwen35-return-features-140-743ab2/run.json), [summary](experiments/debug/agent-sd-method/20261121-095001-qwen35-return-features-140-743ab2/summary.json), [log](logs/data/debug/20261121-095001-qwen35-return-features-140-743ab2.20261121-095001-a99a24.launcher.log), [status](logs/data/debug/20261121-095001-qwen35-return-features-140-743ab2.20261121-095001-a99a24.status).
+
+- `20261121-093845-qwen35-return-features-120-d870b5` debug finished. [Summary](experiments/debug/agent-sd-method/20261121-093845-qwen35-return-features-120-d870b5/summary.json).
+
+### debug: agent-sd-method `20261121-095844-qwen35-return-features-160-768953`
+
+Qwen3.5 ReTurn features-160 on reserved pair (2, 3). [run](experiments/debug/agent-sd-method/20261121-095844-qwen35-return-features-160-768953/run.json), [summary](experiments/debug/agent-sd-method/20261121-095844-qwen35-return-features-160-768953/summary.json), [log](logs/data/debug/20261121-095844-qwen35-return-features-160-768953.20261121-095844-fe85d1.launcher.log), [status](logs/data/debug/20261121-095844-qwen35-return-features-160-768953.20261121-095844-fe85d1.status).
+
+- `20261121-095001-qwen35-return-features-140-743ab2` debug finished. [Summary](experiments/debug/agent-sd-method/20261121-095001-qwen35-return-features-140-743ab2/summary.json).
+
+### debug: agent-sd-method `20261121-101029-qwen35-return-features-180-d04df2`
+
+Qwen3.5 ReTurn features-180 on reserved pair (4, 5). [run](experiments/debug/agent-sd-method/20261121-101029-qwen35-return-features-180-d04df2/run.json), [summary](experiments/debug/agent-sd-method/20261121-101029-qwen35-return-features-180-d04df2/summary.json), [log](logs/data/debug/20261121-101029-qwen35-return-features-180-d04df2.20261121-101029-ef4af4.launcher.log), [status](logs/data/debug/20261121-101029-qwen35-return-features-180-d04df2.20261121-101029-ef4af4.status).
+
+- `20261121-095844-qwen35-return-features-160-768953` debug finished. [Summary](experiments/debug/agent-sd-method/20261121-095844-qwen35-return-features-160-768953/summary.json).
+
+### debug: agent-sd-method `20261121-102043-qwen35-return-features-200-c7fc7e`
+
+Qwen3.5 ReTurn features-200 on reserved pair (2, 3). [run](experiments/debug/agent-sd-method/20261121-102043-qwen35-return-features-200-c7fc7e/run.json), [summary](experiments/debug/agent-sd-method/20261121-102043-qwen35-return-features-200-c7fc7e/summary.json), [log](logs/data/debug/20261121-102043-qwen35-return-features-200-c7fc7e.20261121-102043-553251.launcher.log), [status](logs/data/debug/20261121-102043-qwen35-return-features-200-c7fc7e.20261121-102043-553251.status).
+
+- `20261121-101029-qwen35-return-features-180-d04df2` debug finished. [Summary](experiments/debug/agent-sd-method/20261121-101029-qwen35-return-features-180-d04df2/summary.json).
+
+### debug: agent-sd-method `20261121-102813-qwen35-return-features-220-fb9564`
+
+Qwen3.5 ReTurn features-220 on reserved pair (4, 5). [run](experiments/debug/agent-sd-method/20261121-102813-qwen35-return-features-220-fb9564/run.json), [summary](experiments/debug/agent-sd-method/20261121-102813-qwen35-return-features-220-fb9564/summary.json), [log](logs/data/debug/20261121-102813-qwen35-return-features-220-fb9564.20261121-102813-ca6990.launcher.log), [status](logs/data/debug/20261121-102813-qwen35-return-features-220-fb9564.20261121-102813-ca6990.status).
+
+- `20261121-102043-qwen35-return-features-200-c7fc7e` debug finished. [Summary](experiments/debug/agent-sd-method/20261121-102043-qwen35-return-features-200-c7fc7e/summary.json).
+
+- `20261121-102813-qwen35-return-features-220-fb9564` debug finished. [Summary](experiments/debug/agent-sd-method/20261121-102813-qwen35-return-features-220-fb9564/summary.json).
+
+### debug: agent-sd-method `20261121-104717-qwen35-return-fit-eagle3-25203f`
+
+Qwen3.5 ReTurn fit-eagle3 on reserved pair (2,). [run](experiments/debug/agent-sd-method/20261121-104717-qwen35-return-fit-eagle3-25203f/run.json), [summary](experiments/debug/agent-sd-method/20261121-104717-qwen35-return-fit-eagle3-25203f/summary.json), [log](logs/train/debug/20261121-104717-qwen35-return-fit-eagle3-25203f.20261121-104717-f622ba.launcher.log), [status](logs/train/debug/20261121-104717-qwen35-return-fit-eagle3-25203f.20261121-104717-f622ba.status).
+
+### debug: agent-sd-method `20261121-104717-qwen35-return-fit-dflash-d624c2`
+
+Qwen3.5 ReTurn fit-dflash on reserved pair (3,). [run](experiments/debug/agent-sd-method/20261121-104717-qwen35-return-fit-dflash-d624c2/run.json), [summary](experiments/debug/agent-sd-method/20261121-104717-qwen35-return-fit-dflash-d624c2/summary.json), [log](logs/train/debug/20261121-104717-qwen35-return-fit-dflash-d624c2.20261121-104717-0ae891.launcher.log), [status](logs/train/debug/20261121-104717-qwen35-return-fit-dflash-d624c2.20261121-104717-0ae891.status).
+
+### debug: agent-sd-method `20261121-104718-qwen35-return-fit-mmflash-20811e`
+
+Qwen3.5 ReTurn fit-mmflash on reserved pair (4,). [run](experiments/debug/agent-sd-method/20261121-104718-qwen35-return-fit-mmflash-20811e/run.json), [summary](experiments/debug/agent-sd-method/20261121-104718-qwen35-return-fit-mmflash-20811e/summary.json), [log](logs/train/debug/20261121-104718-qwen35-return-fit-mmflash-20811e.20261121-104718-530944.launcher.log), [status](logs/train/debug/20261121-104718-qwen35-return-fit-mmflash-20811e.20261121-104718-530944.status).
+
+- `20261121-104718-qwen35-return-fit-mmflash-20811e` debug finished. [Summary](experiments/debug/agent-sd-method/20261121-104718-qwen35-return-fit-mmflash-20811e/summary.json).
+
+- `20261121-104717-qwen35-return-fit-dflash-d624c2` debug finished. [Summary](experiments/debug/agent-sd-method/20261121-104717-qwen35-return-fit-dflash-d624c2/summary.json).
+
+- `20261121-104717-qwen35-return-fit-eagle3-25203f` debug finished. [Summary](experiments/debug/agent-sd-method/20261121-104717-qwen35-return-fit-eagle3-25203f/summary.json).
+
+### smoke: agent-sd-method `20261121-105540-qwen35-return-learned-checkpoint-smoke-1e8a0b`
+
+Qwen3.5 ReTurn learned-checkpoint-smoke on reserved pair (2, 3). [run](experiments/smoke/agent-sd-method/20261121-105540-qwen35-return-learned-checkpoint-smoke-1e8a0b/run.json), [summary](experiments/smoke/agent-sd-method/20261121-105540-qwen35-return-learned-checkpoint-smoke-1e8a0b/summary.json), [log](logs/eval/smoke/20261121-105540-qwen35-return-learned-checkpoint-smoke-1e8a0b.20261121-105540-1bf47b.launcher.log), [status](logs/eval/smoke/20261121-105540-qwen35-return-learned-checkpoint-smoke-1e8a0b.20261121-105540-1bf47b.status).
+
+- `20261121-105540-qwen35-return-learned-checkpoint-smoke-1e8a0b` smoke finished. [Summary](experiments/smoke/agent-sd-method/20261121-105540-qwen35-return-learned-checkpoint-smoke-1e8a0b/summary.json).
+
+### formal: agent-sd-method `20261121-111044-qwen35-return-balrog-000-3bd878`
+
+Qwen3.5 ReTurn balrog-000 on reserved pair (2, 3). [run](experiments/formal/agent-sd-method/20261121-111044-qwen35-return-balrog-000-3bd878/run.json), [summary](experiments/formal/agent-sd-method/20261121-111044-qwen35-return-balrog-000-3bd878/summary.json), [log](logs/eval/formal/20261121-111044-qwen35-return-balrog-000-3bd878.20261121-111044-c87873.launcher.log), [status](logs/eval/formal/20261121-111044-qwen35-return-balrog-000-3bd878.20261121-111044-c87873.status).
+
+### formal: agent-sd-method `20261121-111044-qwen35-return-osworld-000-96282e`
+
+Qwen3.5 ReTurn osworld-000 on reserved pair (4, 5). [run](experiments/formal/agent-sd-method/20261121-111044-qwen35-return-osworld-000-96282e/run.json), [summary](experiments/formal/agent-sd-method/20261121-111044-qwen35-return-osworld-000-96282e/summary.json), [log](logs/eval/formal/20261121-111044-qwen35-return-osworld-000-96282e.20261121-111044-0076d3.launcher.log), [status](logs/eval/formal/20261121-111044-qwen35-return-osworld-000-96282e.20261121-111044-0076d3.status).
+
+- `20261121-111044-qwen35-return-balrog-000-3bd878` formal finished. [Summary](experiments/formal/agent-sd-method/20261121-111044-qwen35-return-balrog-000-3bd878/summary.json).
+
+### formal: agent-sd-method `20261121-114146-qwen35-return-sokoban-000-4ccf74`
+
+Qwen3.5 ReTurn sokoban-000 on reserved pair (2, 3). [run](experiments/formal/agent-sd-method/20261121-114146-qwen35-return-sokoban-000-4ccf74/run.json), [summary](experiments/formal/agent-sd-method/20261121-114146-qwen35-return-sokoban-000-4ccf74/summary.json), [log](logs/eval/formal/20261121-114146-qwen35-return-sokoban-000-4ccf74.20261121-114146-108136.launcher.log), [status](logs/eval/formal/20261121-114146-qwen35-return-sokoban-000-4ccf74.20261121-114146-108136.status).
+
+- `20261121-111044-qwen35-return-osworld-000-96282e` formal finished. [Summary](experiments/formal/agent-sd-method/20261121-111044-qwen35-return-osworld-000-96282e/summary.json).
+
+### formal: agent-sd-method `20261121-121408-qwen35-return-crafter-040-e8b660`
+
+Qwen3.5 ReTurn crafter-040 on reserved pair (4, 5). [run](experiments/formal/agent-sd-method/20261121-121408-qwen35-return-crafter-040-e8b660/run.json), [summary](experiments/formal/agent-sd-method/20261121-121408-qwen35-return-crafter-040-e8b660/summary.json), [log](logs/eval/formal/20261121-121408-qwen35-return-crafter-040-e8b660.20261121-121408-e1f6ab.launcher.log), [status](logs/eval/formal/20261121-121408-qwen35-return-crafter-040-e8b660.20261121-121408-e1f6ab.status).
+
+- `20261121-114146-qwen35-return-sokoban-000-4ccf74` formal finished. [Summary](experiments/formal/agent-sd-method/20261121-114146-qwen35-return-sokoban-000-4ccf74/summary.json).
+
+### formal: agent-sd-method `20261121-125902-qwen35-return-crafter-000-7d32fc`
+
+Qwen3.5 ReTurn crafter-000 on reserved pair (2, 3). [run](experiments/formal/agent-sd-method/20261121-125902-qwen35-return-crafter-000-7d32fc/run.json), [summary](experiments/formal/agent-sd-method/20261121-125902-qwen35-return-crafter-000-7d32fc/summary.json), [log](logs/eval/formal/20261121-125902-qwen35-return-crafter-000-7d32fc.20261121-125902-e9e3dd.launcher.log), [status](logs/eval/formal/20261121-125902-qwen35-return-crafter-000-7d32fc.20261121-125902-e9e3dd.status).
+
+- `20261121-121408-qwen35-return-crafter-040-e8b660` formal finished. [Summary](experiments/formal/agent-sd-method/20261121-121408-qwen35-return-crafter-040-e8b660/summary.json).
+
+### formal: agent-sd-method `20261121-130948-qwen35-return-balrog-080-33b35d`
+
+Qwen3.5 ReTurn balrog-080 on reserved pair (4, 5). [run](experiments/formal/agent-sd-method/20261121-130948-qwen35-return-balrog-080-33b35d/run.json), [summary](experiments/formal/agent-sd-method/20261121-130948-qwen35-return-balrog-080-33b35d/summary.json), [log](logs/eval/formal/20261121-130948-qwen35-return-balrog-080-33b35d.20261121-130948-018efd.launcher.log), [status](logs/eval/formal/20261121-130948-qwen35-return-balrog-080-33b35d.20261121-130948-018efd.status).
+
+- `20261121-130948-qwen35-return-balrog-080-33b35d` formal finished. [Summary](experiments/formal/agent-sd-method/20261121-130948-qwen35-return-balrog-080-33b35d/summary.json).
+
+### formal: agent-sd-method `20261121-134031-qwen35-return-crafter-080-ee3ffb`
+
+Qwen3.5 ReTurn crafter-080 on reserved pair (4, 5). [run](experiments/formal/agent-sd-method/20261121-134031-qwen35-return-crafter-080-ee3ffb/run.json), [summary](experiments/formal/agent-sd-method/20261121-134031-qwen35-return-crafter-080-ee3ffb/summary.json), [log](logs/eval/formal/20261121-134031-qwen35-return-crafter-080-ee3ffb.20261121-134031-c62b8d.launcher.log), [status](logs/eval/formal/20261121-134031-qwen35-return-crafter-080-ee3ffb.20261121-134031-c62b8d.status).
+
+- `20261121-125902-qwen35-return-crafter-000-7d32fc` formal finished. [Summary](experiments/formal/agent-sd-method/20261121-125902-qwen35-return-crafter-000-7d32fc/summary.json).
+
+### formal: agent-sd-method `20261121-135703-qwen35-return-balrog-040-05fae4`
+
+Qwen3.5 ReTurn balrog-040 on reserved pair (2, 3). [run](experiments/formal/agent-sd-method/20261121-135703-qwen35-return-balrog-040-05fae4/run.json), [summary](experiments/formal/agent-sd-method/20261121-135703-qwen35-return-balrog-040-05fae4/summary.json), [log](logs/eval/formal/20261121-135703-qwen35-return-balrog-040-05fae4.20261121-135703-12c05a.launcher.log), [status](logs/eval/formal/20261121-135703-qwen35-return-balrog-040-05fae4.20261121-135703-12c05a.status).
+
+- `20261121-135703-qwen35-return-balrog-040-05fae4` formal finished. [Summary](experiments/formal/agent-sd-method/20261121-135703-qwen35-return-balrog-040-05fae4/summary.json).
+
+### formal: agent-sd-method `20261121-142723-qwen35-return-sokoban-040-213dfb`
+
+Qwen3.5 ReTurn sokoban-040 on reserved pair (2, 3). [run](experiments/formal/agent-sd-method/20261121-142723-qwen35-return-sokoban-040-213dfb/run.json), [summary](experiments/formal/agent-sd-method/20261121-142723-qwen35-return-sokoban-040-213dfb/summary.json), [log](logs/eval/formal/20261121-142723-qwen35-return-sokoban-040-213dfb.20261121-142723-e9967d.launcher.log), [status](logs/eval/formal/20261121-142723-qwen35-return-sokoban-040-213dfb.20261121-142723-e9967d.status).
+
+- `20261121-134031-qwen35-return-crafter-080-ee3ffb` formal finished. [Summary](experiments/formal/agent-sd-method/20261121-134031-qwen35-return-crafter-080-ee3ffb/summary.json).
+
+### formal: agent-sd-method `20261121-144031-qwen35-return-osworld-080-6f2ad4`
+
+Qwen3.5 ReTurn osworld-080 on reserved pair (4, 5). [run](experiments/formal/agent-sd-method/20261121-144031-qwen35-return-osworld-080-6f2ad4/run.json), [summary](experiments/formal/agent-sd-method/20261121-144031-qwen35-return-osworld-080-6f2ad4/summary.json), [log](logs/eval/formal/20261121-144031-qwen35-return-osworld-080-6f2ad4.20261121-144031-13a724.launcher.log), [status](logs/eval/formal/20261121-144031-qwen35-return-osworld-080-6f2ad4.20261121-144031-13a724.status).
+
+- `20261121-142723-qwen35-return-sokoban-040-213dfb` formal finished. [Summary](experiments/formal/agent-sd-method/20261121-142723-qwen35-return-sokoban-040-213dfb/summary.json).
+
+### formal: agent-sd-method `20261121-153456-qwen35-return-osworld-040-c66c00`
+
+Qwen3.5 ReTurn osworld-040 on reserved pair (2, 3). [run](experiments/formal/agent-sd-method/20261121-153456-qwen35-return-osworld-040-c66c00/run.json), [summary](experiments/formal/agent-sd-method/20261121-153456-qwen35-return-osworld-040-c66c00/summary.json), [log](logs/eval/formal/20261121-153456-qwen35-return-osworld-040-c66c00.20261121-153457-de7282.launcher.log), [status](logs/eval/formal/20261121-153456-qwen35-return-osworld-040-c66c00.20261121-153457-de7282.status).
+
+- `20261121-144031-qwen35-return-osworld-080-6f2ad4` formal finished. [Summary](experiments/formal/agent-sd-method/20261121-144031-qwen35-return-osworld-080-6f2ad4/summary.json).
+
+### formal: agent-sd-method `20261121-154523-qwen35-return-crafter-120-4b14ff`
+
+Qwen3.5 ReTurn crafter-120 on reserved pair (4, 5). [run](experiments/formal/agent-sd-method/20261121-154523-qwen35-return-crafter-120-4b14ff/run.json), [summary](experiments/formal/agent-sd-method/20261121-154523-qwen35-return-crafter-120-4b14ff/summary.json), [log](logs/eval/formal/20261121-154523-qwen35-return-crafter-120-4b14ff.20261121-154523-e2a218.launcher.log), [status](logs/eval/formal/20261121-154523-qwen35-return-crafter-120-4b14ff.20261121-154523-e2a218.status).
+
+### debug: agent-sd-method `20261121-162354-qwen35-return-interim-effects-0ea1a2`
+
+Compare Qwen3.5 ReTurn to each native drafter on identical requests that have measurements for all seven methods. [run](experiments/debug/agent-sd-method/20261121-162354-qwen35-return-interim-effects-0ea1a2/run.json), [summary](experiments/debug/agent-sd-method/20261121-162354-qwen35-return-interim-effects-0ea1a2/summary.json), [log](logs/eval/debug/20261121-162354-qwen35-return-interim-effects-0ea1a2.20261121-162354-d2f872.launcher.log), [status](logs/eval/debug/20261121-162354-qwen35-return-interim-effects-0ea1a2.20261121-162354-d2f872.status).
+
+- `20261121-154523-qwen35-return-crafter-120-4b14ff` formal finished. [Summary](experiments/formal/agent-sd-method/20261121-154523-qwen35-return-crafter-120-4b14ff/summary.json).
+
+### formal: agent-sd-method `20261121-164303-qwen35-return-balrog-160-e8c9f6`
+
+Qwen3.5 ReTurn balrog-160 on reserved pair (4, 5). [run](experiments/formal/agent-sd-method/20261121-164303-qwen35-return-balrog-160-e8c9f6/run.json), [summary](experiments/formal/agent-sd-method/20261121-164303-qwen35-return-balrog-160-e8c9f6/summary.json), [log](logs/eval/formal/20261121-164303-qwen35-return-balrog-160-e8c9f6.20261121-164303-d2bc81.launcher.log), [status](logs/eval/formal/20261121-164303-qwen35-return-balrog-160-e8c9f6.20261121-164303-d2bc81.status).
+
+- `20261121-153456-qwen35-return-osworld-040-c66c00` formal finished. [Summary](experiments/formal/agent-sd-method/20261121-153456-qwen35-return-osworld-040-c66c00/summary.json).
+
+### formal: agent-sd-method `20261121-164646-qwen35-return-sokoban-080-a482da`
+
+Qwen3.5 ReTurn sokoban-080 on reserved pair (2, 3). [run](experiments/formal/agent-sd-method/20261121-164646-qwen35-return-sokoban-080-a482da/run.json), [summary](experiments/formal/agent-sd-method/20261121-164646-qwen35-return-sokoban-080-a482da/summary.json), [log](logs/eval/formal/20261121-164646-qwen35-return-sokoban-080-a482da.20261121-164646-b99c0a.launcher.log), [status](logs/eval/formal/20261121-164646-qwen35-return-sokoban-080-a482da.20261121-164646-b99c0a.status).
+
+- `20261121-164303-qwen35-return-balrog-160-e8c9f6` formal finished. [Summary](experiments/formal/agent-sd-method/20261121-164303-qwen35-return-balrog-160-e8c9f6/summary.json).
+
+### formal: agent-sd-method `20261121-171406-qwen35-return-sokoban-160-69f5ce`
+
+Qwen3.5 ReTurn sokoban-160 on reserved pair (4, 5). [run](experiments/formal/agent-sd-method/20261121-171406-qwen35-return-sokoban-160-69f5ce/run.json), [summary](experiments/formal/agent-sd-method/20261121-171406-qwen35-return-sokoban-160-69f5ce/summary.json), [log](logs/eval/formal/20261121-171406-qwen35-return-sokoban-160-69f5ce.20261121-171406-7b4b36.launcher.log), [status](logs/eval/formal/20261121-171406-qwen35-return-sokoban-160-69f5ce.20261121-171406-7b4b36.status).
+
+- `20261121-164646-qwen35-return-sokoban-080-a482da` formal finished. [Summary](experiments/formal/agent-sd-method/20261121-164646-qwen35-return-sokoban-080-a482da/summary.json).
+
+### formal: agent-sd-method `20261121-175357-qwen35-return-balrog-120-7f4605`
+
+Qwen3.5 ReTurn balrog-120 on reserved pair (2, 3). [run](experiments/formal/agent-sd-method/20261121-175357-qwen35-return-balrog-120-7f4605/run.json), [summary](experiments/formal/agent-sd-method/20261121-175357-qwen35-return-balrog-120-7f4605/summary.json), [log](logs/eval/formal/20261121-175357-qwen35-return-balrog-120-7f4605.20261121-175357-fb74ef.launcher.log), [status](logs/eval/formal/20261121-175357-qwen35-return-balrog-120-7f4605.20261121-175357-fb74ef.status).
+
+- `20261121-171406-qwen35-return-sokoban-160-69f5ce` formal finished. [Summary](experiments/formal/agent-sd-method/20261121-171406-qwen35-return-sokoban-160-69f5ce/summary.json).
+
+### formal: agent-sd-method `20261121-181915-qwen35-return-balrog-200-047c18`
+
+Qwen3.5 ReTurn balrog-200 on reserved pair (4, 5). [run](experiments/formal/agent-sd-method/20261121-181915-qwen35-return-balrog-200-047c18/run.json), [summary](experiments/formal/agent-sd-method/20261121-181915-qwen35-return-balrog-200-047c18/summary.json), [log](logs/eval/formal/20261121-181915-qwen35-return-balrog-200-047c18.20261121-181915-51a116.launcher.log), [status](logs/eval/formal/20261121-181915-qwen35-return-balrog-200-047c18.20261121-181915-51a116.status).
+
+- `20261121-175357-qwen35-return-balrog-120-7f4605` formal finished. [Summary](experiments/formal/agent-sd-method/20261121-175357-qwen35-return-balrog-120-7f4605/summary.json).
+
+### formal: agent-sd-method `20261121-182500-qwen35-return-sokoban-120-537b1e`
+
+Qwen3.5 ReTurn sokoban-120 on reserved pair (2, 3). [run](experiments/formal/agent-sd-method/20261121-182500-qwen35-return-sokoban-120-537b1e/run.json), [summary](experiments/formal/agent-sd-method/20261121-182500-qwen35-return-sokoban-120-537b1e/summary.json), [log](logs/eval/formal/20261121-182500-qwen35-return-sokoban-120-537b1e.20261121-182500-4e76f2.launcher.log), [status](logs/eval/formal/20261121-182500-qwen35-return-sokoban-120-537b1e.20261121-182500-4e76f2.status).
+
+- `20261121-181915-qwen35-return-balrog-200-047c18` formal finished. [Summary](experiments/formal/agent-sd-method/20261121-181915-qwen35-return-balrog-200-047c18/summary.json).
+
+### formal: agent-sd-method `20261121-190408-qwen35-return-sokoban-200-964a8f`
+
+Qwen3.5 ReTurn sokoban-200 on reserved pair (4, 5). [run](experiments/formal/agent-sd-method/20261121-190408-qwen35-return-sokoban-200-964a8f/run.json), [summary](experiments/formal/agent-sd-method/20261121-190408-qwen35-return-sokoban-200-964a8f/summary.json), [log](logs/eval/formal/20261121-190408-qwen35-return-sokoban-200-964a8f.20261121-190408-23fde6.launcher.log), [status](logs/eval/formal/20261121-190408-qwen35-return-sokoban-200-964a8f.20261121-190408-23fde6.status).
+
+- `20261121-182500-qwen35-return-sokoban-120-537b1e` formal finished. [Summary](experiments/formal/agent-sd-method/20261121-182500-qwen35-return-sokoban-120-537b1e/summary.json).
+
+### formal: agent-sd-method `20261121-194540-qwen35-return-osworld-120-b7f263`
+
+Qwen3.5 ReTurn osworld-120 on reserved pair (2, 3). [run](experiments/formal/agent-sd-method/20261121-194540-qwen35-return-osworld-120-b7f263/run.json), [summary](experiments/formal/agent-sd-method/20261121-194540-qwen35-return-osworld-120-b7f263/summary.json), [log](logs/eval/formal/20261121-194540-qwen35-return-osworld-120-b7f263.20261121-194540-2aa6b0.launcher.log), [status](logs/eval/formal/20261121-194540-qwen35-return-osworld-120-b7f263.20261121-194540-2aa6b0.status).
+
+- `20261121-190408-qwen35-return-sokoban-200-964a8f` formal finished. [Summary](experiments/formal/agent-sd-method/20261121-190408-qwen35-return-sokoban-200-964a8f/summary.json).
+
+### formal: agent-sd-method `20261121-200817-qwen35-return-osworld-200-239cd5`
+
+Qwen3.5 ReTurn osworld-200 on reserved pair (4, 5). [run](experiments/formal/agent-sd-method/20261121-200817-qwen35-return-osworld-200-239cd5/run.json), [summary](experiments/formal/agent-sd-method/20261121-200817-qwen35-return-osworld-200-239cd5/summary.json), [log](logs/eval/formal/20261121-200817-qwen35-return-osworld-200-239cd5.20261121-200817-917222.launcher.log), [status](logs/eval/formal/20261121-200817-qwen35-return-osworld-200-239cd5.20261121-200817-917222.status).
+
+- `20261121-194540-qwen35-return-osworld-120-b7f263` formal finished. [Summary](experiments/formal/agent-sd-method/20261121-194540-qwen35-return-osworld-120-b7f263/summary.json).
+
+### formal: agent-sd-method `20261121-205517-qwen35-return-crafter-160-b097b1`
+
+Qwen3.5 ReTurn crafter-160 on reserved pair (2, 3). [run](experiments/formal/agent-sd-method/20261121-205517-qwen35-return-crafter-160-b097b1/run.json), [summary](experiments/formal/agent-sd-method/20261121-205517-qwen35-return-crafter-160-b097b1/summary.json), [log](logs/eval/formal/20261121-205517-qwen35-return-crafter-160-b097b1.20261121-205517-c20d67.launcher.log), [status](logs/eval/formal/20261121-205517-qwen35-return-crafter-160-b097b1.20261121-205517-c20d67.status).
+
+- `20261121-200817-qwen35-return-osworld-200-239cd5` formal finished. [Summary](experiments/formal/agent-sd-method/20261121-200817-qwen35-return-osworld-200-239cd5/summary.json).
+
+### formal: agent-sd-method `20261121-212202-qwen35-return-crafter-240-57021d`
+
+Qwen3.5 ReTurn crafter-240 on reserved pair (4, 5). [run](experiments/formal/agent-sd-method/20261121-212202-qwen35-return-crafter-240-57021d/run.json), [summary](experiments/formal/agent-sd-method/20261121-212202-qwen35-return-crafter-240-57021d/summary.json), [log](logs/eval/formal/20261121-212202-qwen35-return-crafter-240-57021d.20261121-212202-aea22a.launcher.log), [status](logs/eval/formal/20261121-212202-qwen35-return-crafter-240-57021d.20261121-212202-aea22a.status).
+
+- `20261121-205517-qwen35-return-crafter-160-b097b1` formal finished. [Summary](experiments/formal/agent-sd-method/20261121-205517-qwen35-return-crafter-160-b097b1/summary.json).
+
+### formal: agent-sd-method `20261121-215242-qwen35-return-osworld-160-75abd3`
+
+Qwen3.5 ReTurn osworld-160 on reserved pair (2, 3). [run](experiments/formal/agent-sd-method/20261121-215242-qwen35-return-osworld-160-75abd3/run.json), [summary](experiments/formal/agent-sd-method/20261121-215242-qwen35-return-osworld-160-75abd3/summary.json), [log](logs/eval/formal/20261121-215242-qwen35-return-osworld-160-75abd3.20261121-215242-2adfe8.launcher.log), [status](logs/eval/formal/20261121-215242-qwen35-return-osworld-160-75abd3.20261121-215242-2adfe8.status).
+
+- `20261121-212202-qwen35-return-crafter-240-57021d` formal finished. [Summary](experiments/formal/agent-sd-method/20261121-212202-qwen35-return-crafter-240-57021d/summary.json).
+
+### formal: agent-sd-method `20261121-222244-qwen35-return-osworld-240-238e6f`
+
+Qwen3.5 ReTurn osworld-240 on reserved pair (4, 5). [run](experiments/formal/agent-sd-method/20261121-222244-qwen35-return-osworld-240-238e6f/run.json), [summary](experiments/formal/agent-sd-method/20261121-222244-qwen35-return-osworld-240-238e6f/summary.json), [log](logs/eval/formal/20261121-222244-qwen35-return-osworld-240-238e6f.20261121-222244-bd6e9e.launcher.log), [status](logs/eval/formal/20261121-222244-qwen35-return-osworld-240-238e6f.20261121-222244-bd6e9e.status).
+
+- `20261121-215242-qwen35-return-osworld-160-75abd3` formal finished. [Summary](experiments/formal/agent-sd-method/20261121-215242-qwen35-return-osworld-160-75abd3/summary.json).
+
+### formal: agent-sd-method `20261121-225928-qwen35-return-crafter-200-93b933`
+
+Qwen3.5 ReTurn crafter-200 on reserved pair (2, 3). [run](experiments/formal/agent-sd-method/20261121-225928-qwen35-return-crafter-200-93b933/run.json), [summary](experiments/formal/agent-sd-method/20261121-225928-qwen35-return-crafter-200-93b933/summary.json), [log](logs/eval/formal/20261121-225928-qwen35-return-crafter-200-93b933.20261121-225928-f65671.launcher.log), [status](logs/eval/formal/20261121-225928-qwen35-return-crafter-200-93b933.20261121-225928-f65671.status).
+
+- `20261121-222244-qwen35-return-osworld-240-238e6f` formal finished. [Summary](experiments/formal/agent-sd-method/20261121-222244-qwen35-return-osworld-240-238e6f/summary.json).
+
+### formal: agent-sd-method `20261121-233732-qwen35-return-crafter-280-b7e5a0`
+
+Qwen3.5 ReTurn crafter-280 on reserved pair (4, 5). [run](experiments/formal/agent-sd-method/20261121-233732-qwen35-return-crafter-280-b7e5a0/run.json), [summary](experiments/formal/agent-sd-method/20261121-233732-qwen35-return-crafter-280-b7e5a0/summary.json), [log](logs/eval/formal/20261121-233732-qwen35-return-crafter-280-b7e5a0.20261121-233732-10aaed.launcher.log), [status](logs/eval/formal/20261121-233732-qwen35-return-crafter-280-b7e5a0.20261121-233732-10aaed.status).
+
+- `20261121-225928-qwen35-return-crafter-200-93b933` formal finished. [Summary](experiments/formal/agent-sd-method/20261121-225928-qwen35-return-crafter-200-93b933/summary.json).
+
+### formal: agent-sd-method `20261121-235930-qwen35-return-balrog-240-a6948d`
+
+Qwen3.5 ReTurn balrog-240 on reserved pair (2, 3). [run](experiments/formal/agent-sd-method/20261121-235930-qwen35-return-balrog-240-a6948d/run.json), [summary](experiments/formal/agent-sd-method/20261121-235930-qwen35-return-balrog-240-a6948d/summary.json), [log](logs/eval/formal/20261121-235930-qwen35-return-balrog-240-a6948d.20261121-235930-46cfd5.launcher.log), [status](logs/eval/formal/20261121-235930-qwen35-return-balrog-240-a6948d.20261121-235930-46cfd5.status).
+
+- `20261121-233732-qwen35-return-crafter-280-b7e5a0` formal finished. [Summary](experiments/formal/agent-sd-method/20261121-233732-qwen35-return-crafter-280-b7e5a0/summary.json).
+
+### formal: agent-sd-method `20261122-003341-qwen35-return-balrog-320-e3dd12`
+
+Qwen3.5 ReTurn balrog-320 on reserved pair (4, 5). [run](experiments/formal/agent-sd-method/20261122-003341-qwen35-return-balrog-320-e3dd12/run.json), [summary](experiments/formal/agent-sd-method/20261122-003341-qwen35-return-balrog-320-e3dd12/summary.json), [log](logs/eval/formal/20261122-003341-qwen35-return-balrog-320-e3dd12.20261122-003341-c3c1a3.launcher.log), [status](logs/eval/formal/20261122-003341-qwen35-return-balrog-320-e3dd12.20261122-003341-c3c1a3.status).
+
+- `20261121-235930-qwen35-return-balrog-240-a6948d` formal finished. [Summary](experiments/formal/agent-sd-method/20261121-235930-qwen35-return-balrog-240-a6948d/summary.json).
+
+### formal: agent-sd-method `20261122-003644-qwen35-return-sokoban-240-18ac1b`
+
+Qwen3.5 ReTurn sokoban-240 on reserved pair (2, 3). [run](experiments/formal/agent-sd-method/20261122-003644-qwen35-return-sokoban-240-18ac1b/run.json), [summary](experiments/formal/agent-sd-method/20261122-003644-qwen35-return-sokoban-240-18ac1b/summary.json), [log](logs/eval/formal/20261122-003644-qwen35-return-sokoban-240-18ac1b.20261122-003644-898e2a.launcher.log), [status](logs/eval/formal/20261122-003644-qwen35-return-sokoban-240-18ac1b.20261122-003644-898e2a.status).
+
+- `20261122-003341-qwen35-return-balrog-320-e3dd12` formal finished. [Summary](experiments/formal/agent-sd-method/20261122-003341-qwen35-return-balrog-320-e3dd12/summary.json).
+
+### formal: agent-sd-method `20261122-010130-qwen35-return-sokoban-320-34d71e`
+
+Qwen3.5 ReTurn sokoban-320 on reserved pair (4, 5). [run](experiments/formal/agent-sd-method/20261122-010130-qwen35-return-sokoban-320-34d71e/run.json), [summary](experiments/formal/agent-sd-method/20261122-010130-qwen35-return-sokoban-320-34d71e/summary.json), [log](logs/eval/formal/20261122-010130-qwen35-return-sokoban-320-34d71e.20261122-010130-8e5b9d.launcher.log), [status](logs/eval/formal/20261122-010130-qwen35-return-sokoban-320-34d71e.20261122-010130-8e5b9d.status).
+
+- `20261122-003644-qwen35-return-sokoban-240-18ac1b` formal finished. [Summary](experiments/formal/agent-sd-method/20261122-003644-qwen35-return-sokoban-240-18ac1b/summary.json).
+
+### formal: agent-sd-method `20261122-015514-qwen35-return-balrog-280-e40f30`
+
+Qwen3.5 ReTurn balrog-280 on reserved pair (2, 3). [run](experiments/formal/agent-sd-method/20261122-015514-qwen35-return-balrog-280-e40f30/run.json), [summary](experiments/formal/agent-sd-method/20261122-015514-qwen35-return-balrog-280-e40f30/summary.json), [log](logs/eval/formal/20261122-015514-qwen35-return-balrog-280-e40f30.20261122-015514-0e1d34.launcher.log), [status](logs/eval/formal/20261122-015514-qwen35-return-balrog-280-e40f30.20261122-015514-0e1d34.status).
+
+- `20261122-015514-qwen35-return-balrog-280-e40f30` formal finished. [Summary](experiments/formal/agent-sd-method/20261122-015514-qwen35-return-balrog-280-e40f30/summary.json).
+
+### formal: agent-sd-method `20261122-023424-qwen35-return-sokoban-280-b1a961`
+
+Qwen3.5 ReTurn sokoban-280 on reserved pair (2, 3). [run](experiments/formal/agent-sd-method/20261122-023424-qwen35-return-sokoban-280-b1a961/run.json), [summary](experiments/formal/agent-sd-method/20261122-023424-qwen35-return-sokoban-280-b1a961/summary.json), [log](logs/eval/formal/20261122-023424-qwen35-return-sokoban-280-b1a961.20261122-023424-53b4a6.launcher.log), [status](logs/eval/formal/20261122-023424-qwen35-return-sokoban-280-b1a961.20261122-023424-53b4a6.status).
+
+- `20261122-010130-qwen35-return-sokoban-320-34d71e` formal finished. [Summary](experiments/formal/agent-sd-method/20261122-010130-qwen35-return-sokoban-320-34d71e/summary.json).
+
+### formal: agent-sd-method `20261122-024108-qwen35-return-balrog-360-6d1c40`
+
+Qwen3.5 ReTurn balrog-360 on reserved pair (4, 5). [run](experiments/formal/agent-sd-method/20261122-024108-qwen35-return-balrog-360-6d1c40/run.json), [summary](experiments/formal/agent-sd-method/20261122-024108-qwen35-return-balrog-360-6d1c40/summary.json), [log](logs/eval/formal/20261122-024108-qwen35-return-balrog-360-6d1c40.20261122-024108-4809f1.launcher.log), [status](logs/eval/formal/20261122-024108-qwen35-return-balrog-360-6d1c40.20261122-024108-4809f1.status).
+
+- `20261122-024108-qwen35-return-balrog-360-6d1c40` formal finished. [Summary](experiments/formal/agent-sd-method/20261122-024108-qwen35-return-balrog-360-6d1c40/summary.json).
+
+### formal: agent-sd-method `20261122-031030-qwen35-return-sokoban-360-9118e3`
+
+Qwen3.5 ReTurn sokoban-360 on reserved pair (4, 5). [run](experiments/formal/agent-sd-method/20261122-031030-qwen35-return-sokoban-360-9118e3/run.json), [summary](experiments/formal/agent-sd-method/20261122-031030-qwen35-return-sokoban-360-9118e3/summary.json), [log](logs/eval/formal/20261122-031030-qwen35-return-sokoban-360-9118e3.20261122-031030-c382d3.launcher.log), [status](logs/eval/formal/20261122-031030-qwen35-return-sokoban-360-9118e3.20261122-031030-c382d3.status).
+
+- `20261122-023424-qwen35-return-sokoban-280-b1a961` formal finished. [Summary](experiments/formal/agent-sd-method/20261122-023424-qwen35-return-sokoban-280-b1a961/summary.json).
+
+### formal: agent-sd-method `20261122-034704-qwen35-return-osworld-280-4bbbc7`
+
+Qwen3.5 ReTurn osworld-280 on reserved pair (2, 3). [run](experiments/formal/agent-sd-method/20261122-034704-qwen35-return-osworld-280-4bbbc7/run.json), [summary](experiments/formal/agent-sd-method/20261122-034704-qwen35-return-osworld-280-4bbbc7/summary.json), [log](logs/eval/formal/20261122-034704-qwen35-return-osworld-280-4bbbc7.20261122-034704-96daf4.launcher.log), [status](logs/eval/formal/20261122-034704-qwen35-return-osworld-280-4bbbc7.20261122-034704-96daf4.status).
+
+- `20261122-031030-qwen35-return-sokoban-360-9118e3` formal finished. [Summary](experiments/formal/agent-sd-method/20261122-031030-qwen35-return-sokoban-360-9118e3/summary.json).
+
+### formal: agent-sd-method `20261122-042452-qwen35-return-osworld-360-c10a18`
+
+Qwen3.5 ReTurn osworld-360 on reserved pair (4, 5). [run](experiments/formal/agent-sd-method/20261122-042452-qwen35-return-osworld-360-c10a18/run.json), [summary](experiments/formal/agent-sd-method/20261122-042452-qwen35-return-osworld-360-c10a18/summary.json), [log](logs/eval/formal/20261122-042452-qwen35-return-osworld-360-c10a18.20261122-042452-21b109.launcher.log), [status](logs/eval/formal/20261122-042452-qwen35-return-osworld-360-c10a18.20261122-042452-21b109.status).
+
+- `20261122-034704-qwen35-return-osworld-280-4bbbc7` formal finished. [Summary](experiments/formal/agent-sd-method/20261122-034704-qwen35-return-osworld-280-4bbbc7/summary.json).
+
+### formal: agent-sd-method `20261122-045032-qwen35-return-crafter-320-177831`
+
+Qwen3.5 ReTurn crafter-320 on reserved pair (2, 3). [run](experiments/formal/agent-sd-method/20261122-045032-qwen35-return-crafter-320-177831/run.json), [summary](experiments/formal/agent-sd-method/20261122-045032-qwen35-return-crafter-320-177831/summary.json), [log](logs/eval/formal/20261122-045032-qwen35-return-crafter-320-177831.20261122-045032-0ea7c4.launcher.log), [status](logs/eval/formal/20261122-045032-qwen35-return-crafter-320-177831.20261122-045032-0ea7c4.status).
+
+- `20261122-042452-qwen35-return-osworld-360-c10a18` formal finished. [Summary](experiments/formal/agent-sd-method/20261122-042452-qwen35-return-osworld-360-c10a18/summary.json).
+
+### formal: agent-sd-method `20261122-054645-qwen35-return-osworld-320-2c3e26`
+
+Qwen3.5 ReTurn osworld-320 on reserved pair (4, 5). [run](experiments/formal/agent-sd-method/20261122-054645-qwen35-return-osworld-320-2c3e26/run.json), [summary](experiments/formal/agent-sd-method/20261122-054645-qwen35-return-osworld-320-2c3e26/summary.json), [log](logs/eval/formal/20261122-054645-qwen35-return-osworld-320-2c3e26.20261122-054645-9f301f.launcher.log), [status](logs/eval/formal/20261122-054645-qwen35-return-osworld-320-2c3e26.20261122-054645-9f301f.status).
+
+- `20261122-045032-qwen35-return-crafter-320-177831` formal finished. [Summary](experiments/formal/agent-sd-method/20261122-045032-qwen35-return-crafter-320-177831/summary.json).
+
+### formal: agent-sd-method `20261122-054946-qwen35-return-crafter-360-2a514b`
+
+Qwen3.5 ReTurn crafter-360 on reserved pair (2, 3). [run](experiments/formal/agent-sd-method/20261122-054946-qwen35-return-crafter-360-2a514b/run.json), [summary](experiments/formal/agent-sd-method/20261122-054946-qwen35-return-crafter-360-2a514b/summary.json), [log](logs/eval/formal/20261122-054946-qwen35-return-crafter-360-2a514b.20261122-054946-022da5.launcher.log), [status](logs/eval/formal/20261122-054946-qwen35-return-crafter-360-2a514b.20261122-054946-022da5.status).
+
+- `20261122-054946-qwen35-return-crafter-360-2a514b` formal finished. [Summary](experiments/formal/agent-sd-method/20261122-054946-qwen35-return-crafter-360-2a514b/summary.json).
+
+- `20261122-054645-qwen35-return-osworld-320-2c3e26` formal finished. [Summary](experiments/formal/agent-sd-method/20261122-054645-qwen35-return-osworld-320-2c3e26/summary.json).
+
+- `20261120-205942-qwen35-return-queue-4dc136` formal finished. [Summary](experiments/formal/agent-sd-method/20261120-205942-qwen35-return-queue-4dc136/summary.json).
+
+### smoke: agent-sd-method `20261123-160544-qwen35-sokoban-ablation-fbc610`
+
+GPU smoke check for Qwen3.5 Sokoban C1/C1+C2/C1+C2+C3 breakdown and K={4,8,16} sweep (verifying AR equality and cold-vs-shared-prefill exact equivalence). [run](experiments/smoke/agent-sd-method/20261123-160544-qwen35-sokoban-ablation-fbc610/run.json), [summary](experiments/smoke/agent-sd-method/20261123-160544-qwen35-sokoban-ablation-fbc610/summary.json), [log](logs/eval/smoke/20261123-160544-qwen35-sokoban-ablation-fbc610.20261123-160544-e753ec.launcher.log), [status](logs/eval/smoke/20261123-160544-qwen35-sokoban-ablation-fbc610.20261123-160544-e753ec.status).
+
+### smoke: agent-sd-method `20261123-160547-visual-rectifier-qwen25-lobo-no-balrog-7948a4`
+
+LOBO zero-shot C3 multi-depth (1..6) training on Qwen2.5-VL + HiViS excluding balrog from both training and epoch selection. [run](experiments/smoke/agent-sd-method/20261123-160547-visual-rectifier-qwen25-lobo-no-balrog-7948a4/run.json), [summary](experiments/smoke/agent-sd-method/20261123-160547-visual-rectifier-qwen25-lobo-no-balrog-7948a4/summary.json), [log](logs/train/smoke/20261123-160547-visual-rectifier-qwen25-lobo-no-balrog-7948a4.20261123-160547-851a9c.launcher.log), [status](logs/train/smoke/20261123-160547-visual-rectifier-qwen25-lobo-no-balrog-7948a4.20261123-160547-851a9c.status).
+
+### smoke: agent-sd-method `20261123-160735-single-turn-safety-sqa-ai2d-4-7d1f53`
+
+Single-turn zero-hidden-history safety evaluation (smoke, 4 ScienceQA + AI2D requests): verify AR / HiViS / C1+C2 / full ReTurn token-exact equivalence and zero hidden attention. [run](experiments/smoke/agent-sd-method/20261123-160735-single-turn-safety-sqa-ai2d-4-7d1f53/run.json), [summary](experiments/smoke/agent-sd-method/20261123-160735-single-turn-safety-sqa-ai2d-4-7d1f53/summary.json), [log](logs/eval/smoke/20261123-160735-single-turn-safety-sqa-ai2d-4-7d1f53.20261123-160735-7b59fc.launcher.log), [status](logs/eval/smoke/20261123-160735-single-turn-safety-sqa-ai2d-4-7d1f53.20261123-160735-7b59fc.status).
+
+### smoke: agent-sd-method `20261123-161051-qwen35-sokoban-ablation-0ce80b`
+
+GPU smoke check for Qwen3.5 Sokoban C1/C1+C2/C1+C2+C3 breakdown and K={4,8,16} sweep (verifying AR equality and cold-vs-shared-prefill exact equivalence). [run](experiments/smoke/agent-sd-method/20261123-161051-qwen35-sokoban-ablation-0ce80b/run.json), [summary](experiments/smoke/agent-sd-method/20261123-161051-qwen35-sokoban-ablation-0ce80b/summary.json), [log](logs/eval/smoke/20261123-161051-qwen35-sokoban-ablation-0ce80b.20261123-161051-dd48fb.launcher.log), [status](logs/eval/smoke/20261123-161051-qwen35-sokoban-ablation-0ce80b.20261123-161051-dd48fb.status).
+
+- `20261123-160735-single-turn-safety-sqa-ai2d-4-7d1f53`: completed; [summary](experiments/smoke/agent-sd-method/20261123-160735-single-turn-safety-sqa-ai2d-4-7d1f53/summary.json).
+
+### smoke: agent-sd-method `20261123-161624-qwen35-sokoban-ablation-b3c6c2`
+
+GPU smoke check for Qwen3.5 Sokoban C1/C1+C2/C1+C2+C3 breakdown and K={4,8,16} sweep (verifying AR equality and cold-vs-shared-prefill exact equivalence). [run](experiments/smoke/agent-sd-method/20261123-161624-qwen35-sokoban-ablation-b3c6c2/run.json), [summary](experiments/smoke/agent-sd-method/20261123-161624-qwen35-sokoban-ablation-b3c6c2/summary.json), [log](logs/eval/smoke/20261123-161624-qwen35-sokoban-ablation-b3c6c2.20261123-161624-fef90b.launcher.log), [status](logs/eval/smoke/20261123-161624-qwen35-sokoban-ablation-b3c6c2.20261123-161624-fef90b.status).
+
+- `20261123-160547-visual-rectifier-qwen25-lobo-no-balrog-7948a4`: completed; [summary](experiments/smoke/agent-sd-method/20261123-160547-visual-rectifier-qwen25-lobo-no-balrog-7948a4/summary.json).
+
+- `20261123-161624-qwen35-sokoban-ablation-b3c6c2` smoke finished. [Summary](experiments/smoke/agent-sd-method/20261123-161624-qwen35-sokoban-ablation-b3c6c2/summary.json).
+
+### smoke: agent-sd-method `20261123-204038-c3-closure-ablation-qwen25-675194`
+
+C3 closure decoding evaluation (smoke, 1 tasks, 2 requests): MSE delta-fit (68f179), Depth-1 CE (415752), and 4-fold zero-shot LOBO vs C1+C2 and Multi-Depth CE (070f36). [run](experiments/smoke/agent-sd-method/20261123-204038-c3-closure-ablation-qwen25-675194/run.json), [summary](experiments/smoke/agent-sd-method/20261123-204038-c3-closure-ablation-qwen25-675194/summary.json), [log](logs/eval/smoke/20261123-204038-c3-closure-ablation-qwen25-675194.20261123-204038-b9c8ea.launcher.log), [status](logs/eval/smoke/20261123-204038-c3-closure-ablation-qwen25-675194.20261123-204038-b9c8ea.status).
+
+- `20261123-204038-c3-closure-ablation-qwen25-675194`: completed; [summary](experiments/smoke/agent-sd-method/20261123-204038-c3-closure-ablation-qwen25-675194/summary.json).
+
+### formal: agent-sd-method `20261123-204927-visual-rectifier-qwen25-lobo-no-balrog-d60a6a`
+
+LOBO zero-shot C3 multi-depth (1..6) training on Qwen2.5-VL + HiViS excluding balrog from both training and epoch selection. [run](experiments/formal/agent-sd-method/20261123-204927-visual-rectifier-qwen25-lobo-no-balrog-d60a6a/run.json), [summary](experiments/formal/agent-sd-method/20261123-204927-visual-rectifier-qwen25-lobo-no-balrog-d60a6a/summary.json), [log](logs/train/formal/20261123-204927-visual-rectifier-qwen25-lobo-no-balrog-d60a6a.20261123-204927-e350cd.launcher.log), [status](logs/train/formal/20261123-204927-visual-rectifier-qwen25-lobo-no-balrog-d60a6a.20261123-204927-e350cd.status).
+
+### formal: agent-sd-method `20261123-204928-visual-rectifier-qwen25-lobo-no-sokoban-e66857`
+
+LOBO zero-shot C3 multi-depth (1..6) training on Qwen2.5-VL + HiViS excluding sokoban from both training and epoch selection. [run](experiments/formal/agent-sd-method/20261123-204928-visual-rectifier-qwen25-lobo-no-sokoban-e66857/run.json), [summary](experiments/formal/agent-sd-method/20261123-204928-visual-rectifier-qwen25-lobo-no-sokoban-e66857/summary.json), [log](logs/train/formal/20261123-204928-visual-rectifier-qwen25-lobo-no-sokoban-e66857.20261123-204928-019634.launcher.log), [status](logs/train/formal/20261123-204928-visual-rectifier-qwen25-lobo-no-sokoban-e66857.20261123-204928-019634.status).
+
+### formal: agent-sd-method `20261123-204928-visual-rectifier-qwen25-lobo-no-crafter-3b8303`
+
+LOBO zero-shot C3 multi-depth (1..6) training on Qwen2.5-VL + HiViS excluding crafter from both training and epoch selection. [run](experiments/formal/agent-sd-method/20261123-204928-visual-rectifier-qwen25-lobo-no-crafter-3b8303/run.json), [summary](experiments/formal/agent-sd-method/20261123-204928-visual-rectifier-qwen25-lobo-no-crafter-3b8303/summary.json), [log](logs/train/formal/20261123-204928-visual-rectifier-qwen25-lobo-no-crafter-3b8303.20261123-204928-8f00dd.launcher.log), [status](logs/train/formal/20261123-204928-visual-rectifier-qwen25-lobo-no-crafter-3b8303.20261123-204928-8f00dd.status).
+
+### formal: agent-sd-method `20261123-204929-visual-rectifier-qwen25-lobo-no-osworld-0ebeb0`
+
+LOBO zero-shot C3 multi-depth (1..6) training on Qwen2.5-VL + HiViS excluding osworld from both training and epoch selection. [run](experiments/formal/agent-sd-method/20261123-204929-visual-rectifier-qwen25-lobo-no-osworld-0ebeb0/run.json), [summary](experiments/formal/agent-sd-method/20261123-204929-visual-rectifier-qwen25-lobo-no-osworld-0ebeb0/summary.json), [log](logs/train/formal/20261123-204929-visual-rectifier-qwen25-lobo-no-osworld-0ebeb0.20261123-204929-81477d.launcher.log), [status](logs/train/formal/20261123-204929-visual-rectifier-qwen25-lobo-no-osworld-0ebeb0.20261123-204929-81477d.status).
+
+### formal: agent-sd-method `20261123-204943-rectifier-headroom-qwen25-3707e1`
+
+Rectifier headroom on qwen25: drafter teacher-forced top-1 with full history, with the rectifier, and with past images replaced by gray images, under the full and the recent-2-turn drafter context. No decoding. [run](experiments/formal/agent-sd-method/20261123-204943-rectifier-headroom-qwen25-3707e1/run.json), [summary](experiments/formal/agent-sd-method/20261123-204943-rectifier-headroom-qwen25-3707e1/summary.json), [log](logs/profile/formal/20261123-204943-rectifier-headroom-qwen25-3707e1.20261123-204943-35b549.launcher.log), [status](logs/profile/formal/20261123-204943-rectifier-headroom-qwen25-3707e1.20261123-204943-35b549.status).
+
+- `20261123-204929-visual-rectifier-qwen25-lobo-no-osworld-0ebeb0`: completed; [summary](experiments/formal/agent-sd-method/20261123-204929-visual-rectifier-qwen25-lobo-no-osworld-0ebeb0/summary.json).
+
+- `20261123-204928-visual-rectifier-qwen25-lobo-no-sokoban-e66857`: completed; [summary](experiments/formal/agent-sd-method/20261123-204928-visual-rectifier-qwen25-lobo-no-sokoban-e66857/summary.json).
+
+- `20261123-204928-visual-rectifier-qwen25-lobo-no-crafter-3b8303`: completed; [summary](experiments/formal/agent-sd-method/20261123-204928-visual-rectifier-qwen25-lobo-no-crafter-3b8303/summary.json).
+
+- `20261123-204927-visual-rectifier-qwen25-lobo-no-balrog-d60a6a`: completed; [summary](experiments/formal/agent-sd-method/20261123-204927-visual-rectifier-qwen25-lobo-no-balrog-d60a6a/summary.json).
+
+### formal: agent-sd-method `20261123-211011-single-turn-safety-sqa-ai2d-200-130940`
+
+Single-turn zero-hidden-history safety evaluation (formal, 200 ScienceQA + AI2D requests): verify AR / HiViS / C1+C2 / full ReTurn token-exact equivalence and zero hidden attention. [run](experiments/formal/agent-sd-method/20261123-211011-single-turn-safety-sqa-ai2d-200-130940/run.json), [summary](experiments/formal/agent-sd-method/20261123-211011-single-turn-safety-sqa-ai2d-200-130940/summary.json), [log](logs/eval/formal/20261123-211011-single-turn-safety-sqa-ai2d-200-130940.20261123-211011-e4b018.launcher.log), [status](logs/eval/formal/20261123-211011-single-turn-safety-sqa-ai2d-200-130940.20261123-211011-e4b018.status).
+
+- `20261123-211011-single-turn-safety-sqa-ai2d-200-130940`: completed; [summary](experiments/formal/agent-sd-method/20261123-211011-single-turn-safety-sqa-ai2d-200-130940/summary.json).
+
+### formal: agent-sd-method `20261123-213722-c3-closure-ablation-qwen25-71c237`
+
+C3 closure decoding evaluation (formal, 95 tasks, 760 requests): MSE delta-fit (68f179), Depth-1 CE (415752), and 4-fold zero-shot LOBO vs C1+C2 and Multi-Depth CE (070f36). [run](experiments/formal/agent-sd-method/20261123-213722-c3-closure-ablation-qwen25-71c237/run.json), [summary](experiments/formal/agent-sd-method/20261123-213722-c3-closure-ablation-qwen25-71c237/summary.json), [log](logs/eval/formal/20261123-213722-c3-closure-ablation-qwen25-71c237.20261123-213722-c531d8.launcher.log), [status](logs/eval/formal/20261123-213722-c3-closure-ablation-qwen25-71c237.20261123-213722-c531d8.status).
+
+### formal: agent-sd-method `20261123-220904-position-compaction-qwen25-5c0f90`
+
+Visual position compaction: HiViS drafter top-1 with its rows renumbered to close the position gaps left by pruned past images and dropped turns, against original positions, with and without the rectifier. [run](experiments/formal/agent-sd-method/20261123-220904-position-compaction-qwen25-5c0f90/run.json), [summary](experiments/formal/agent-sd-method/20261123-220904-position-compaction-qwen25-5c0f90/summary.json), [log](logs/profile/formal/20261123-220904-position-compaction-qwen25-5c0f90.20261123-220904-922c56.launcher.log), [status](logs/profile/formal/20261123-220904-position-compaction-qwen25-5c0f90.20261123-220904-922c56.status).
+
+### formal: agent-sd-method `20261124-090735-c3-closure-ablation-qwen25-230a3f`
+
+C3 closure decoding evaluation (formal, 95 tasks, 760 requests): MSE delta-fit (68f179), Depth-1 CE (415752), and 4-fold zero-shot LOBO vs C1+C2 and Multi-Depth CE (070f36). [run](experiments/formal/agent-sd-method/20261124-090735-c3-closure-ablation-qwen25-230a3f/run.json), [summary](experiments/formal/agent-sd-method/20261124-090735-c3-closure-ablation-qwen25-230a3f/summary.json), [log](logs/eval/formal/20261124-090735-c3-closure-ablation-qwen25-230a3f.20261124-090735-67ee2a.launcher.log), [status](logs/eval/formal/20261124-090735-c3-closure-ablation-qwen25-230a3f.20261124-090735-67ee2a.status).
+
+### formal: agent-sd-method `20261124-144438-c3-closure-ablation-qwen25-c39e4f`
+
+C3 closure decoding evaluation (formal, 95 tasks, 760 requests): MSE delta-fit (68f179), Depth-1 CE (415752), and 4-fold zero-shot LOBO vs C1+C2 and Multi-Depth CE (070f36). [run](experiments/formal/agent-sd-method/20261124-144438-c3-closure-ablation-qwen25-c39e4f/run.json), [summary](experiments/formal/agent-sd-method/20261124-144438-c3-closure-ablation-qwen25-c39e4f/summary.json), [log](logs/eval/formal/20261124-144438-c3-closure-ablation-qwen25-c39e4f.20261124-144438-0a67fb.launcher.log), [status](logs/eval/formal/20261124-144438-c3-closure-ablation-qwen25-c39e4f.20261124-144438-0a67fb.status).
+
+- `20261124-144438-c3-closure-ablation-qwen25-c39e4f`: completed; [summary](experiments/formal/agent-sd-method/20261124-144438-c3-closure-ablation-qwen25-c39e4f/summary.json).
+
+### formal: agent-sd-method `20261124-191908-qwen35-sokoban-ablation-5822fd`
+
+Formal Qwen3.5-9B Sokoban 50-task (400-request) component breakdown (C1 / C1+C2 / C1+C2+C3 at K=2) and retention horizon sweep (K in {4, 8, 16}) across EAGLE-3, DFlash, and MMFlash. [run](experiments/formal/agent-sd-method/20261124-191908-qwen35-sokoban-ablation-5822fd/run.json), [summary](experiments/formal/agent-sd-method/20261124-191908-qwen35-sokoban-ablation-5822fd/summary.json), [log](logs/eval/formal/20261124-191908-qwen35-sokoban-ablation-5822fd.20261124-191908-c87e56.launcher.log), [status](logs/eval/formal/20261124-191908-qwen35-sokoban-ablation-5822fd.20261124-191908-c87e56.status).
+
+### formal: agent-sd-method `20261124-191921-qwen35-sokoban-ablation-000-209669`
+
+Qwen3.5 Sokoban ablation shard 000..033 on pair (0, 1). [run](experiments/formal/agent-sd-method/20261124-191921-qwen35-sokoban-ablation-000-209669/run.json), [summary](experiments/formal/agent-sd-method/20261124-191921-qwen35-sokoban-ablation-000-209669/summary.json), [log](logs/eval/formal/20261124-191921-qwen35-sokoban-ablation-000-209669.20261124-191921-feff22.launcher.log), [status](logs/eval/formal/20261124-191921-qwen35-sokoban-ablation-000-209669.20261124-191921-feff22.status).
+
+### formal: agent-sd-method `20261124-191925-qwen35-sokoban-ablation-034-27a671`
+
+Qwen3.5 Sokoban ablation shard 034..067 on pair (2, 3). [run](experiments/formal/agent-sd-method/20261124-191925-qwen35-sokoban-ablation-034-27a671/run.json), [summary](experiments/formal/agent-sd-method/20261124-191925-qwen35-sokoban-ablation-034-27a671/summary.json), [log](logs/eval/formal/20261124-191925-qwen35-sokoban-ablation-034-27a671.20261124-191925-f0d60e.launcher.log), [status](logs/eval/formal/20261124-191925-qwen35-sokoban-ablation-034-27a671.20261124-191925-f0d60e.status).
+
+### formal: agent-sd-method `20261124-191928-qwen35-sokoban-ablation-068-b13bba`
+
+Qwen3.5 Sokoban ablation shard 068..101 on pair (4, 5). [run](experiments/formal/agent-sd-method/20261124-191928-qwen35-sokoban-ablation-068-b13bba/run.json), [summary](experiments/formal/agent-sd-method/20261124-191928-qwen35-sokoban-ablation-068-b13bba/summary.json), [log](logs/eval/formal/20261124-191928-qwen35-sokoban-ablation-068-b13bba.20261124-191928-dc9ed7.launcher.log), [status](logs/eval/formal/20261124-191928-qwen35-sokoban-ablation-068-b13bba.20261124-191928-dc9ed7.status).
+
+- `20261124-191928-qwen35-sokoban-ablation-068-b13bba` formal finished. [Summary](experiments/formal/agent-sd-method/20261124-191928-qwen35-sokoban-ablation-068-b13bba/summary.json).
+
+### smoke: agent-sd-method `20261130-093622-qwen35-sokoban-ablation-d1f794`
+
+GPU smoke check for Qwen3.5 Sokoban C1/C1+C2/C1+C2+C3 breakdown and K={4,8,16} sweep (verifying AR equality and cold-vs-shared-prefill exact equivalence). [run](experiments/smoke/agent-sd-method/20261130-093622-qwen35-sokoban-ablation-d1f794/run.json), [summary](experiments/smoke/agent-sd-method/20261130-093622-qwen35-sokoban-ablation-d1f794/summary.json), [log](logs/eval/smoke/20261130-093622-qwen35-sokoban-ablation-d1f794.20261130-093622-f97061.launcher.log), [status](logs/eval/smoke/20261130-093622-qwen35-sokoban-ablation-d1f794.20261130-093622-f97061.status).
+
+- `20261130-093622-qwen35-sokoban-ablation-d1f794` smoke finished. [Summary](experiments/smoke/agent-sd-method/20261130-093622-qwen35-sokoban-ablation-d1f794/summary.json).
+
+### formal: agent-sd-method `20261130-095337-qwen35-sokoban-ablation-0cc6b3`
+
+Formal Qwen3.5-9B Sokoban 50-task (400-request) component breakdown (C1 / C1+C2 / C1+C2+C3 at K=2) and retention horizon sweep (K in {4, 8, 16}) across EAGLE-3, DFlash, and MMFlash. [run](experiments/formal/agent-sd-method/20261130-095337-qwen35-sokoban-ablation-0cc6b3/run.json), [summary](experiments/formal/agent-sd-method/20261130-095337-qwen35-sokoban-ablation-0cc6b3/summary.json), [log](logs/eval/formal/20261130-095337-qwen35-sokoban-ablation-0cc6b3.20261130-095337-b2723e.launcher.log), [status](logs/eval/formal/20261130-095337-qwen35-sokoban-ablation-0cc6b3.20261130-095337-b2723e.status).
+
+### formal: agent-sd-method `20261130-095345-qwen35-sokoban-ablation-000-98dbcc`
+
+Qwen3.5 Sokoban ablation shard 000..034 on pair (0, 1). [run](experiments/formal/agent-sd-method/20261130-095345-qwen35-sokoban-ablation-000-98dbcc/run.json), [summary](experiments/formal/agent-sd-method/20261130-095345-qwen35-sokoban-ablation-000-98dbcc/summary.json), [log](logs/eval/formal/20261130-095345-qwen35-sokoban-ablation-000-98dbcc.20261130-095345-72ecb2.launcher.log), [status](logs/eval/formal/20261130-095345-qwen35-sokoban-ablation-000-98dbcc.20261130-095345-72ecb2.status).
+
+### formal: agent-sd-method `20261130-095348-qwen35-sokoban-ablation-035-41413d`
+
+Qwen3.5 Sokoban ablation shard 035..069 on pair (2, 3). [run](experiments/formal/agent-sd-method/20261130-095348-qwen35-sokoban-ablation-035-41413d/run.json), [summary](experiments/formal/agent-sd-method/20261130-095348-qwen35-sokoban-ablation-035-41413d/summary.json), [log](logs/eval/formal/20261130-095348-qwen35-sokoban-ablation-035-41413d.20261130-095348-810fad.launcher.log), [status](logs/eval/formal/20261130-095348-qwen35-sokoban-ablation-035-41413d.20261130-095348-810fad.status).
+
+### formal: agent-sd-method `20261130-095351-qwen35-sokoban-ablation-070-daebee`
+
+Qwen3.5 Sokoban ablation shard 070..104 on pair (4, 5). [run](experiments/formal/agent-sd-method/20261130-095351-qwen35-sokoban-ablation-070-daebee/run.json), [summary](experiments/formal/agent-sd-method/20261130-095351-qwen35-sokoban-ablation-070-daebee/summary.json), [log](logs/eval/formal/20261130-095351-qwen35-sokoban-ablation-070-daebee.20261130-095351-1231f6.launcher.log), [status](logs/eval/formal/20261130-095351-qwen35-sokoban-ablation-070-daebee.20261130-095351-1231f6.status).
+
+- `20261130-095345-qwen35-sokoban-ablation-000-98dbcc` formal finished. [Summary](experiments/formal/agent-sd-method/20261130-095345-qwen35-sokoban-ablation-000-98dbcc/summary.json).
+
+### formal: agent-sd-method `20261130-112232-qwen35-sokoban-ablation-105-bdd2f5`
+
+Qwen3.5 Sokoban ablation shard 105..139 on pair (0, 1). [run](experiments/formal/agent-sd-method/20261130-112232-qwen35-sokoban-ablation-105-bdd2f5/run.json), [summary](experiments/formal/agent-sd-method/20261130-112232-qwen35-sokoban-ablation-105-bdd2f5/summary.json), [log](logs/eval/formal/20261130-112232-qwen35-sokoban-ablation-105-bdd2f5.20261130-112232-d891aa.launcher.log), [status](logs/eval/formal/20261130-112232-qwen35-sokoban-ablation-105-bdd2f5.20261130-112232-d891aa.status).
+
+- `20261130-095351-qwen35-sokoban-ablation-070-daebee` formal finished. [Summary](experiments/formal/agent-sd-method/20261130-095351-qwen35-sokoban-ablation-070-daebee/summary.json).
+
+### formal: agent-sd-method `20261130-112734-qwen35-sokoban-ablation-140-f56b49`
+
+Qwen3.5 Sokoban ablation shard 140..174 on pair (4, 5). [run](experiments/formal/agent-sd-method/20261130-112734-qwen35-sokoban-ablation-140-f56b49/run.json), [summary](experiments/formal/agent-sd-method/20261130-112734-qwen35-sokoban-ablation-140-f56b49/summary.json), [log](logs/eval/formal/20261130-112734-qwen35-sokoban-ablation-140-f56b49.20261130-112734-40c867.launcher.log), [status](logs/eval/formal/20261130-112734-qwen35-sokoban-ablation-140-f56b49.20261130-112734-40c867.status).
+
+- `20261130-095348-qwen35-sokoban-ablation-035-41413d` formal finished. [Summary](experiments/formal/agent-sd-method/20261130-095348-qwen35-sokoban-ablation-035-41413d/summary.json).
+
+### formal: agent-sd-method `20261130-114723-qwen35-sokoban-ablation-175-56f2cb`
+
+Qwen3.5 Sokoban ablation shard 175..209 on pair (2, 3). [run](experiments/formal/agent-sd-method/20261130-114723-qwen35-sokoban-ablation-175-56f2cb/run.json), [summary](experiments/formal/agent-sd-method/20261130-114723-qwen35-sokoban-ablation-175-56f2cb/summary.json), [log](logs/eval/formal/20261130-114723-qwen35-sokoban-ablation-175-56f2cb.20261130-114723-8ae558.launcher.log), [status](logs/eval/formal/20261130-114723-qwen35-sokoban-ablation-175-56f2cb.20261130-114723-8ae558.status).
+
+- `20261130-112232-qwen35-sokoban-ablation-105-bdd2f5` formal finished. [Summary](experiments/formal/agent-sd-method/20261130-112232-qwen35-sokoban-ablation-105-bdd2f5/summary.json).
+
+### formal: agent-sd-method `20261130-123626-qwen35-sokoban-ablation-210-4dccdc`
+
+Qwen3.5 Sokoban ablation shard 210..244 on pair (0, 1). [run](experiments/formal/agent-sd-method/20261130-123626-qwen35-sokoban-ablation-210-4dccdc/run.json), [summary](experiments/formal/agent-sd-method/20261130-123626-qwen35-sokoban-ablation-210-4dccdc/summary.json), [log](logs/eval/formal/20261130-123626-qwen35-sokoban-ablation-210-4dccdc.20261130-123626-36b8f0.launcher.log), [status](logs/eval/formal/20261130-123626-qwen35-sokoban-ablation-210-4dccdc.20261130-123626-36b8f0.status).
+
+- `20261130-114723-qwen35-sokoban-ablation-175-56f2cb` formal finished. [Summary](experiments/formal/agent-sd-method/20261130-114723-qwen35-sokoban-ablation-175-56f2cb/summary.json).
+
+### formal: agent-sd-method `20261130-132448-qwen35-sokoban-ablation-245-3aa646`
+
+Qwen3.5 Sokoban ablation shard 245..279 on pair (2, 3). [run](experiments/formal/agent-sd-method/20261130-132448-qwen35-sokoban-ablation-245-3aa646/run.json), [summary](experiments/formal/agent-sd-method/20261130-132448-qwen35-sokoban-ablation-245-3aa646/summary.json), [log](logs/eval/formal/20261130-132448-qwen35-sokoban-ablation-245-3aa646.20261130-132448-18e6f6.launcher.log), [status](logs/eval/formal/20261130-132448-qwen35-sokoban-ablation-245-3aa646.20261130-132448-18e6f6.status).
+
+- `20261130-112734-qwen35-sokoban-ablation-140-f56b49` formal finished. [Summary](experiments/formal/agent-sd-method/20261130-112734-qwen35-sokoban-ablation-140-f56b49/summary.json).
+
+### formal: agent-sd-method `20261130-134016-qwen35-sokoban-ablation-280-53bcc6`
+
+Qwen3.5 Sokoban ablation shard 280..313 on pair (4, 5). [run](experiments/formal/agent-sd-method/20261130-134016-qwen35-sokoban-ablation-280-53bcc6/run.json), [summary](experiments/formal/agent-sd-method/20261130-134016-qwen35-sokoban-ablation-280-53bcc6/summary.json), [log](logs/eval/formal/20261130-134016-qwen35-sokoban-ablation-280-53bcc6.20261130-134016-d602fd.launcher.log), [status](logs/eval/formal/20261130-134016-qwen35-sokoban-ablation-280-53bcc6.20261130-134016-d602fd.status).
+
+- `20261130-123626-qwen35-sokoban-ablation-210-4dccdc` formal finished. [Summary](experiments/formal/agent-sd-method/20261130-123626-qwen35-sokoban-ablation-210-4dccdc/summary.json).
+
+- `20261130-134016-qwen35-sokoban-ablation-280-53bcc6` formal finished. [Summary](experiments/formal/agent-sd-method/20261130-134016-qwen35-sokoban-ablation-280-53bcc6/summary.json).
+
+- `20261130-132448-qwen35-sokoban-ablation-245-3aa646` formal finished. [Summary](experiments/formal/agent-sd-method/20261130-132448-qwen35-sokoban-ablation-245-3aa646/summary.json).
+
+- `20261130-095337-qwen35-sokoban-ablation-0cc6b3` formal finished. [Summary](experiments/formal/agent-sd-method/20261130-095337-qwen35-sokoban-ablation-0cc6b3/summary.json).
+
+### debug: paper-build `20261201-180352-paper-full-manuscript-290c83`
+
+Full ACL manuscript build (9.0p main body + back matter + Appendices A-D); no model calls. [run](experiments/debug/paper-build/20261201-180352-paper-full-manuscript-290c83/run.json), [summary](experiments/debug/paper-build/20261201-180352-paper-full-manuscript-290c83/summary.json), [PDF](experiments/debug/paper-build/20261201-180352-paper-full-manuscript-290c83/results/draft-preview.pdf), [log](logs/other/debug/20261201-180352-paper-full-manuscript-290c83.20261201-180352-820fad.launcher.log), [status](logs/other/debug/20261201-180352-paper-full-manuscript-290c83.20261201-180352-820fad.status).
+
+### debug: paper-build `20261201-180434-paper-full-manuscript-6d33ce`
+
+Full ACL manuscript build (9.0p main body + back matter + Appendices A-D); no model calls. [run](experiments/debug/paper-build/20261201-180434-paper-full-manuscript-6d33ce/run.json), [summary](experiments/debug/paper-build/20261201-180434-paper-full-manuscript-6d33ce/summary.json), [PDF](experiments/debug/paper-build/20261201-180434-paper-full-manuscript-6d33ce/results/draft-preview.pdf), [log](logs/other/debug/20261201-180434-paper-full-manuscript-6d33ce.20261201-180434-3bbf8f.launcher.log), [status](logs/other/debug/20261201-180434-paper-full-manuscript-6d33ce.20261201-180434-3bbf8f.status).
+
+### debug: paper-build `20261201-180520-paper-full-manuscript-af44ea`
+
+Full ACL manuscript build (9.0p main body + back matter + Appendices A-D); no model calls. [run](experiments/debug/paper-build/20261201-180520-paper-full-manuscript-af44ea/run.json), [summary](experiments/debug/paper-build/20261201-180520-paper-full-manuscript-af44ea/summary.json), [PDF](experiments/debug/paper-build/20261201-180520-paper-full-manuscript-af44ea/results/draft-preview.pdf), [log](logs/other/debug/20261201-180520-paper-full-manuscript-af44ea.20261201-180520-30bd3d.launcher.log), [status](logs/other/debug/20261201-180520-paper-full-manuscript-af44ea.20261201-180520-30bd3d.status).

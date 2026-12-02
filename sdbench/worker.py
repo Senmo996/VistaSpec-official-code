@@ -40,6 +40,9 @@ def build_backend(config):
     if name == "qwen-agent-return":
         from .backends.agent_return import AgentReturnBackend
         return AgentReturnBackend(config)
+    if name == "qwen-agent-return-mse":
+        from .backends.agent_return_mse import AgentReturnMseBackend
+        return AgentReturnMseBackend(config)
     if name == "qwen-agent-msd-return":
         from .backends.agent_return import AgentMsdReturnBackend
         return AgentMsdReturnBackend(config)

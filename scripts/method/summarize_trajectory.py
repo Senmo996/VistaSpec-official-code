@@ -22,7 +22,7 @@ import traceback
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from scripts.common.alfworld_runs import digest, directory, now, write
+from scripts.common.alfworld_runs import append_once, digest, directory, now, write
 from scripts.method.runs import archive, launch, seal
 
 MSD_POSITIONS = 32768
@@ -79,10 +79,20 @@ def analyze(sources):
             if ar and r:
                 lossless[v]['compared'] += 1
                 lossless[v]['identical'] += r['output_token_ids'] == ar['output_token_ids'] and r['stop_reason'] == ar['stop_reason']
-    table, curve, extrap = {}, {}, {}
+    ar_baseline, table, curve, extrap = {}, {}, {}, {}
     for bench in sorted({m['benchmark'] for m in meta.values()}):
         keys = [k for k in requests if meta[k]['benchmark'] == bench and all(k + (v,) in cells for v in variants + ['ar'])]
         missing = sum(1 for k in requests if meta[k]['benchmark'] == bench) - len(keys)
+        w_all = [meta[k]['weight'] for k in keys]
+        ar_all = [cells[k + ('ar',)] for k in keys]
+        ar_toks = math.fsum(w * len(a['output_token_ids']) for a, w in zip(ar_all, w_all))
+        ar_secs = math.fsum(w * a['decode_seconds'] for a, w in zip(ar_all, w_all))
+        ar_baseline[bench] = dict(
+            requests=len(keys), tasks=len({k[0] for k in keys}),
+            decode_tokens_per_second=ratio(ar_toks, ar_secs),
+            mean_input_tokens=sum(a['input_tokens'] for a in ar_all) / len(keys) if keys else None,
+            mean_output_tokens=sum(len(a['output_token_ids']) for a in ar_all) / len(keys) if keys else None,
+            missing_requests=missing)
         over = [k for k in keys if cells[k + ('ar',)]['input_tokens'] + len(cells[k + ('ar',)]['output_token_ids']) > MSD_POSITIONS]
         extrap[bench] = dict(requests=len(keys), beyond_msd_positions=len(over),
                              weighted_share=ratio(sum(meta[k]['weight'] for k in over), sum(meta[k]['weight'] for k in keys)))
@@ -92,13 +102,17 @@ def analyze(sources):
             tasks = defaultdict(list)
             for k in keys:
                 tasks[k[0]].append(k)
-            per_task = {t: summarize(*sel(ks))[1] for t, ks in tasks.items()}
+            per_task_both = {t: summarize(*sel(ks)) for t, ks in tasks.items()}
+            per_task = {t: x[1] for t, x in per_task_both.items()}
+            per_task_acc = {t: x[0] for t, x in per_task_both.items()}
             ref = refs.get(v) if refs.get(v) != v else None
-            ref_task = {t: summarize([cells[k + (ref,)] for k in ks], [meta[k]['weight'] for k in ks], [cells[k + ('ar',)] for k in ks])[1]
+            ref_both = {t: summarize([cells[k + (ref,)] for k in ks], [meta[k]['weight'] for k in ks], [cells[k + ('ar',)] for k in ks])
                         for t, ks in tasks.items()} if ref else {}
             entry = dict(requests=len(keys), tasks=len(tasks), accepted_length=acc, decode_speedup=speed,
                          mean_task_speedup=sum(per_task.values()) / len(per_task),
-                         reference=ref, tasks_faster_than_reference=sum(per_task[t] > ref_task[t] for t in tasks) if ref else None,
+                         reference=ref,
+                         tasks_faster_than_reference=sum(per_task[t] > ref_both[t][1] for t in tasks) if ref else None,
+                         tasks_higher_acceptance_than_reference=sum(per_task_acc[t] > ref_both[t][0] for t in tasks) if ref else None,
                          mean_input_tokens=sum(cells[k + ('ar',)]['input_tokens'] for k in keys) / len(keys), missing_requests=missing)
             if v.startswith('msd'):
                 inside = [k for k in keys if k not in over]
@@ -111,7 +125,8 @@ def analyze(sources):
                 curve.setdefault(bench, {}).setdefault(str(s), dict(mean_turn=sum(k[1] for k in ks) / len(ks),
                     mean_input_tokens=sum(cells[k + ('ar',)]['input_tokens'] for k in ks) / len(ks), requests=len(ks)))[v] = \
                     dict(accepted_length=a, decode_speedup=sp)
-    return dict(sources=[str(Path(s)) for s in sources], lossless=lossless, main_table=table, turn_curve=curve, msd_extrapolation=extrap)
+    return dict(sources=[str(Path(s)) for s in sources], lossless=lossless, ar_baseline=ar_baseline,
+                main_table=table, turn_curve=curve, msd_extrapolation=extrap)
 
 
 def execute(out):
@@ -129,13 +144,18 @@ def execute(out):
         error = dict(type=type(exc).__name__, message=str(exc))
     write(out / 'summary.json', dict(run_tag=out.name, run_type=run['run_type'], state='completed' if code == 0 else 'failed',
           check_passed=code == 0, exit_code=code, finished_at=now(), logs=run['logs'], error=error,
-          main_table=result.get('main_table'), lossless=result.get('lossless'), raw_results=str(out / 'results')))
+          ar_baseline=result.get('ar_baseline'), main_table=result.get('main_table'),
+          msd_extrapolation=result.get('msd_extrapolation'), lossless=result.get('lossless'),
+          raw_results=str(out / 'results')))
+    if code == 0:
+        rel = out.relative_to(ROOT / 'outputs')
+        append_once(ROOT / 'outputs/README.md', f'- `{out.name}`: completed; [summary]({rel}/summary.json).')
     return code
 
 
-def prepare(run_type, sources):
-    out, run = archive(run_type, 'trajectory-summary', 'eval')
-    directory(out / 'results', '# results\n\ntrajectory-summary.json: main table, per-turn curve, lossless check and MSD extrapolation shares. No subdirectories.')
+def prepare(run_type, sources, label='trajectory-summary'):
+    out, run = archive(run_type, label, 'eval')
+    directory(out / 'results', '# results\n\ntrajectory-summary.json: main table, AR baseline throughput, per-turn curve, lossless check and MSD extrapolation shares. No subdirectories.')
     for s in sources:
         if json.loads((Path(s) / 'run.json').read_text())['run_type'] != run_type:
             raise ValueError('An analysis only combines runs of its own type')
@@ -153,10 +173,11 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['prepare', 'execute', 'check'])
     parser.add_argument('--run-type', choices=['smoke', 'debug', 'formal'], default='formal')
+    parser.add_argument('--label', default='trajectory-summary')
     parser.add_argument('--source', action='append', type=Path, default=[])
     parser.add_argument('--run-dir', type=Path)
     args = parser.parse_args()
     if args.action == 'check':
         print(json.dumps(analyze(args.source), indent=1))
         raise SystemExit(0)
-    raise SystemExit(prepare(args.run_type, args.source) if args.action == 'prepare' else execute(args.run_dir))
+    raise SystemExit(prepare(args.run_type, args.source, args.label) if args.action == 'prepare' else execute(args.run_dir))

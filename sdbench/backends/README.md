@@ -18,6 +18,7 @@
 | `qwen-agent-msd` | `ar`、`msd` | [agent_msd.py](agent_msd.py)：MSD（Qwen2.5-VL）用于长 Agent 历史：目标分块 prefill、逐图视觉编码、按图像 span 对齐的草稿分块 prefill；可选 `draft_turn_policy` 与 `draft_feature_rectifier`（复用 Qwen2.5 校正器）。不用 ViSkip |
 | `qwen-agent-rectifier-crop`、`qwen-agent-msd-crop` | `hivis`、`msd` | [agent_crop.py](agent_crop.py)：与 `qwen-agent-rectifier`、`qwen-agent-msd` 相同的选项，但 `draft_turn_policy`（必填）按裁剪实现：被隐藏的提示行不进入草稿缓存，保留行沿用原位置号，草稿每步只对保留行做注意力。单层草稿下与掩码实现给出相同的树（[test_agent_crop.py](../../tests/test_agent_crop.py)），原掩码后端与文件不变，其测量可复用 |
 | `qwen-agent-return`、`qwen-agent-msd-return` | `hivis`、`msd` | [agent_return.py](agent_return.py)：ReTurn。在裁剪后端之上加两项：`draft_position_compaction`，把草稿保留行按 0..n−1 连续编号，合拢剪掉的历史图像和旧轮次留下的位置空洞；`draft_visual_rectifier`（`{"path", "variant": "visual" \| "constant"}`，只用于 HiViS），目标预填充时用注意力钩子取最后一个提示行对草稿看不到的图像和文字键的注意力质量，作为门控，校正生成行的草稿输入特征。MSD 版只做裁剪加压缩。测试见 [test_agent_return.py](../../tests/test_agent_return.py) |
+| `qwen-agent-return-mse` | `hivis` | [agent_return_mse.py](agent_return_mse.py)：C3 训练目标消融后端。在 `qwen-agent-return` 的轮次裁剪（C1）与位置压缩（C2）基础上接入 MSE 特征差校正器 `draft_feature_rectifier`（`scope="generated"`），保持 `agent_return.py` 与 `agent_rectifier.py` 源码不变以复用既有测量。测试见 [test_c3_closure.py](../../tests/test_c3_closure.py) |
 | `qwen3vl-eagle3` | `ar`、`eagle3` | [qwen3vl_eagle3.py](qwen3vl_eagle3.py)：Qwen3-VL-8B 目标，沿用 `QwenBackend` 的树形解码循环、接受规则、周期记录和 AR 基线（树 59/5/10，FP32）。目标前向为项目内逐层实现：预分配 KV、加性树掩码、分组 eager 注意力、交错 mRoPE、DeepStack 视觉注入，按层切分到两张卡；草稿为 [eagle3_draft.py](eagle3_draft.py) 的 EAGLE-3（读取目标第 2、18、33 层隐状态，选树算法移植自 MMSpec）。需 `envs/gemma`（transformers ≥ 4.57）；方法选项 `draft_turn_policy`、`draft_feature_rectifier`，`draft_turn_crop: true` 时轮次上下文按裁剪实现（默认 false 为掩码） |
 | `qwen-agent-draft` | `hivis` | [agent_draft.py](agent_draft.py)：在 `qwen-hivis-long` 基础上增加 `draft_feature_offset`，草稿读取目标特征前减去校准得到的视觉历史偏移；方法设计见 [agent-sd-method](../../docs/research/agent-sd-method.md) |
 
@@ -72,6 +73,7 @@ Gemma现另支持 `dtype=float32, vision_dtype=bfloat16` 正确性模式：目�
 该模式由MMBC真实八请求回放中的FP16分歧触发；同前缀32token诊断通过，75项CPU回归及独立规格、质量复核通过。真实MMBC八请求的完整FP32矩阵已通过24/24项逐token对照，实际TF32状态与逐周期指标独立复算通过；SWE四请求12/12、文本/单图/历史图片三类fixture 9/9补验也已通过，结果以[产物索引](../../outputs/README.md)为准。先前FP16通过的基础与SWE请求不构成所有请求均一致的保证。
 
 - [gemma_memory.py](gemma_memory.py)：保留7 token回滚空间的滑窗KV及指定层隐藏状态捕获；Gemma配置显式开启，默认旧路径保留。
+- [gemma_return.py](gemma_return.py)：ReTurn 的 C1（草稿只看最近 2 轮，裁剪）与 C2（保留行连续编号）用于 DeepSpec 的 Gemma EAGLE-3、DFlash 草稿；配置 `draft_turn_crop`、`draft_position_compaction`、`draft_turn_policy` 启用，同一草稿的原版与 ReTurn 共用一份权重；单测 [test_gemma_return.py](../../tests/test_gemma_return.py)。C3 视觉门控校正器另加配置 `draft_rectifier`（校正器 .pt 路径，需同时开 C1+C2）：EAGLE-3 校正 fc 输出，DFlash 校正 hidden_norm(fc(·)) 输出，只改生成行；门控信号由 `GemmaHiddenAttentionMass` 在预填充时从 8 个全注意力层取得；单测 [test_gemma_rectifier.py](../../tests/test_gemma_rectifier.py)。
 
 Gemma的`generation.repetition_penalty`现支持有限且不小于1的系数，保持temperature=0。原生generate与公共AR/SD目标校验按完整因果前缀应用相同惩罚，草稿提议策略不变；惩罚处理计入原有prefill/verify计时。具体诊断与适用范围见贪心重复修复。Qwen路径仍只接受rep=1。
 
@@ -88,3 +90,6 @@ MSD/ViSkip当前[完整7B接入验收](../../outputs/experiments/smoke/multimoda
 - [hivis.py](hivis.py)：官方HiViS草稿、共同Qwen目标、ViSkip开关和FP32分块预填充；65535为授权上限。视觉编码按独立图片顺序执行，避免eager注意力跨图屏蔽矩阵平方增长，保留全部图像及原单图调用；实测验收见实验二专题。
 
 - [round_cache.py](round_cache.py)：轨迹/条件隔离、图像与位置校验的跨轮前缀缓存；HiViS显式开启并保存已提交目标/草稿KV，默认关闭。规则、计时与验收见[缓存专题](../../docs/research/cross-turn-cache.md)。
+
+
+Gemma 的 `sibling` 也支持共享已按 `target_split_layer` 部署到两卡的同一目标；只允许切换草稿与方法选项，不允许改变目标切分、精度或权重。双卡正式恢复检查和数据沿用规则见 [Gemma 专题第 11 节](../../docs/research/gemma-agent-sd-check.md)。

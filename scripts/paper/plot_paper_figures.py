@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Redraw all paper figures (1-4) in the shared style and refresh paper/figures/ (no model calls).
+"""Redraw all paper figures (1-7) in the shared style and refresh paper/figures/ (no model calls).
 
 python3 -B scripts/paper/plot_paper_figures.py [--run-type formal|smoke|debug]
 
@@ -31,14 +31,22 @@ FIG2_SOURCE = FORMAL / 'multimodal-agent-transfer/20261106-123001-pilot2-cycle-p
 CAUSE = FORMAL / 'agent-sd-cause-analysis'
 FIG34_SOURCES = [CAUSE / '20261106-224509-existing-data-analyses-794263', CAUSE / '20261106-141918-draft-window-late-balrog-047410',
                  CAUSE / '20261106-191248-draft-window-sokoban-268739', CAUSE / '20261106-213839-sokoban-past-images-removed-055777']
+FIG56_SOURCES = [CAUSE / '20261112-202104-method-links-ec6721', CAUSE / '20261113-003825-root-cause-probes-628008']
+METHOD = FORMAL / 'agent-sd-method'
+FIG7_SOURCES = [METHOD / '20261117-140810-trajectory-summary-qwen25-50-5a5120',
+                METHOD / '20261117-140810-trajectory-summary-qwen3vl-50-71a1d8']
 FIGURES = {  # name: printed width as typeset in LaTeX
     'fig1-pilot1-image-ablation': ('SINGLE_COLUMN', r'\columnwidth'),  # panels stacked vertically
     'fig2-pilot2-acceptance-progress': ('DOUBLE_COLUMN', r'\textwidth'),
     'fig3-token-sources': ('SINGLE_COLUMN', r'\columnwidth'),
     'fig4-history-and-window': ('DOUBLE_COLUMN', r'\textwidth'),
+    'fig5-c1-root-cause': ('DOUBLE_COLUMN', r'\textwidth'),
+    'fig6-c3-root-cause': ('DOUBLE_COLUMN', r'\textwidth'),
+    'fig7-turn-curve': ('DOUBLE_COLUMN', r'\textwidth'),
 }
 CODE = ['scripts/paper/plot_paper_figures.py', 'scripts/common/figures.py', 'scripts/image_ablation/plot_image_ablation_rich.py',
-        'scripts/multimodal_transfer/plot_cycle_progress_dual_axis.py', 'scripts/cause_analysis/plot_cause_figures.py']
+        'scripts/multimodal_transfer/plot_cycle_progress_dual_axis.py', 'scripts/cause_analysis/plot_cause_figures.py',
+        'scripts/cause_analysis/plot_root_cause_figures.py', 'scripts/method/plot_turn_curve.py']
 WIDTH_TOLERANCE_PT = 1.0
 
 
@@ -48,6 +56,8 @@ def render(out):
     from scripts.image_ablation.plot_image_ablation_rich import render as render_fig1
     from scripts.multimodal_transfer.plot_cycle_progress_dual_axis import plot as render_fig2
     from scripts.cause_analysis.plot_cause_figures import render as render_fig34, window_metrics
+    from scripts.cause_analysis import plot_root_cause_figures as fig56_module
+    from scripts.method import plot_turn_curve as fig7_module
     figdir = out / 'figures'
     fig1 = json.loads((FIG1_SOURCE / 'results/plot-data.json').read_text())
     fig2 = json.loads((FIG2_SOURCE / 'results/trends.json').read_text())
@@ -57,10 +67,16 @@ def render(out):
     balrog, sokoban, past = (window_metrics(p) for p in FIG34_SOURCES[1:])
     fig34 = dict(token_sources=tokens, history_ablation=history, draft_window_balrog=balrog,
                  draft_window_sokoban=sokoban, sokoban_past_images=past)
+    sources, shift, probes = fig56_module.load(*FIG56_SOURCES)
+    fig7 = fig7_module.plot_data(fig7_module.load_curve([FIG7_SOURCES[0]]), fig7_module.load_curve([FIG7_SOURCES[1]]))
     checks = {
         'fig1_data_equals_paper_copy': fig1 == json.loads((ROOT / 'paper/data/fig1/plot-data.json').read_text()),
         'fig2_data_equals_paper_copy': fig2 == json.loads((ROOT / 'paper/data/fig2/trends.json').read_text()),
         'fig34_data_equals_paper_copy': fig34 == json.loads((ROOT / 'paper/data/fig4/plot-data.json').read_text()),
+        'fig56_data_equals_paper_copy': json.loads(json.dumps(fig56_module.plot_data(sources, shift, probes)))
+                                        == json.loads((ROOT / 'paper/data/fig6/plot-data.json').read_text()),
+        'fig7_data_equals_paper_copy': json.loads(json.dumps(fig7))
+                                       == json.loads((ROOT / 'paper/data/fig7/plot-data.json').read_text()),
     }
     if not all(checks.values()):
         raise ValueError(f'Plot data differ from the accepted copies: {checks}')
@@ -69,6 +85,8 @@ def render(out):
     if audit['zero_alignment_pixels'] > 1e-8:
         raise ValueError('Figure 2 axis zeros are not aligned')
     render_fig34(tokens, history, balrog, sokoban, past, figdir)
+    fig56_module.render(sources, shift, probes, figdir)
+    fig7_module.render(fig7, figdir / 'fig7-turn-curve')
     return checks
 
 
@@ -98,31 +116,36 @@ def main(run_type):
     append_once(topic.parent / 'README.md', '- [paper-figures/](paper-figures/README.md): all paper figures redrawn in the shared style.')
     out = topic / tag
     out.mkdir()
-    directory(out / 'figures', '# figures\n\nPaper figures 1-4 as PDF (vector, printed width) and PNG (preview); the same files are copied to '
+    directory(out / 'figures', '# figures\n\nPaper figures 1-7 as PDF (vector, printed width) and PNG (preview); the same files are copied to '
         '[paper/figures/](../../../../../../paper/figures/README.md). No SVG. No subdirectories.')
     logs = directory(ROOT / 'outputs/logs/other' / run_type,
         '# Other ' + run_type + ' logs\n\nRUN_TAG.LAUNCH_ID identifies each unique launch, log and terminal status.')
     launch = datetime.now().strftime('%Y%m%d-%H%M%S') + '-' + uuid.uuid4().hex[:6]
     prefix = logs / (tag + '.' + launch)
     run = dict(run_tag=tag, run_type=run_type, launch_id=launch, created_at=now(),
-        purpose='Redraw paper figures 1-4 in one shared style: one typeface (' + style.FONT_FAMILY + ') with one size per text role at printed width, panel titles '
+        purpose='Redraw paper figures 1-7 in one shared style: one typeface (' + style.FONT_FAMILY + ') with one size per text role at printed width, panel titles '
                 'below panels, compact cropped layout, PDF and PNG only. Plotted values must equal the accepted data in paper/data/.',
         command=[sys.executable, '-B', str(Path(__file__).resolve()), '--run-type', run_type],
         figure_guidelines='docs/writing/figure-guidelines.md',
         style=dict(font_family=style.FONT_FAMILY, font_sizes_pt=dict(style.FONT_SIZES), single_column_in=round(style.SINGLE_COLUMN, 4),
                    double_column_in=round(style.DOUBLE_COLUMN, 4), export_pad_in=style.EXPORT_PAD_INCHES, formats=list(style.FIGURE_FORMATS)),
         sources={'fig1': str(FIG1_SOURCE.relative_to(ROOT)), 'fig2': str(FIG2_SOURCE.relative_to(ROOT)),
-                 'fig3_fig4': [str(p.relative_to(ROOT)) for p in FIG34_SOURCES]},
+                 'fig3_fig4': [str(p.relative_to(ROOT)) for p in FIG34_SOURCES],
+                 'fig5_fig6': [str(p.relative_to(ROOT)) for p in FIG56_SOURCES],
+                 'fig7': [str(p.relative_to(ROOT)) for p in FIG7_SOURCES]},
         input_hashes={str(p.relative_to(ROOT)): digest(p) for p in [FIG1_SOURCE / 'results/plot-data.json', FIG2_SOURCE / 'results/trends.json',
                       *(FIG34_SOURCES[0] / 'results' / n for n in ('token_sources.json', 'history_ablation.json')),
-                      *(p / 'results/comparison.json' for p in FIG34_SOURCES[1:])]},
+                      *(p / 'results/comparison.json' for p in FIG34_SOURCES[1:]),
+                      *(FIG56_SOURCES[0] / 'results' / n for n in ('turn-sources.json', 'attention-shift.json')),
+                      FIG56_SOURCES[1] / 'results/root-cause.json',
+                      *(p / 'results/trajectory-summary.json' for p in FIG7_SOURCES)]},
         code_hashes={p: digest(ROOT / p) for p in CODE},
         code_version=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
         budget=dict(gpu_count=0, model_calls=0),
         logs={'launcher': str(prefix) + '.launcher.log', 'status': str(prefix) + '.status'})
     write(out / 'run.json', run, exclusive=True)
     (out / 'README.md').write_text(f'# {tag}\n\n{run["purpose"]}\n\n[Run](run.json), [summary](summary.json), [figures](figures/README.md).\n')
-    append_once(topic / 'README.md', f'- [{tag}/]({tag}/README.md): paper figures 1-4 in the shared style.')
+    append_once(topic / 'README.md', f'- [{tag}/]({tag}/README.md): paper figures 1-7 in the shared style.')
     rel = out.relative_to(ROOT / 'outputs')
     append_once(ROOT / 'outputs/README.md', f'### {run_type}: paper-figures `{tag}`\n\n'
         f'All paper figures redrawn in the shared figure style; no model calls. [run]({rel}/run.json), [summary]({rel}/summary.json), '

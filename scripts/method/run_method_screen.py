@@ -106,16 +106,31 @@ def gui_trajectory(rows):
     return out
 
 
-def freeze_sources(out, sources, n_tasks, skip=0, exclude=(), phase='late', samples=TRAJECTORY_SAMPLES, prior_tasks=None):
+def freeze_sources(out, sources, n_tasks, skip=0, exclude=(), phase='late', samples=TRAJECTORY_SAMPLES, prior_tasks=None, caps=None):
     """Inputs from other frozen data: rollout manifests (scripts/method/rollout_agent.py freeze) for balrog,
     crafter, sokoban and osworld, or GUI-Odyssey evaluation.jsonl (scripts/method/build_gui_odyssey.py). Per benchmark:
     the first n_tasks eligible tasks in rank order after skipping `skip` eligible ones and any id in `exclude`.
     Eligibility is that of the late turns in every phase, so all phases measure the same tasks.
-    prior_tasks: tasks already frozen into this run (inputs.jsonl is then appended to)."""
-    tasks, items, exclude = list(prior_tasks or []), [], set(exclude)
+    sources: {benchmark: path} or a list of (benchmark, path) pairs. A benchmark may have several sources (main tables
+    grow to 50 tasks, user 2026-11-12): they fill its n_tasks in the given order. Only its first source holds the
+    screening tasks, so `skip` applies to that source alone; caps[benchmark] limits the tasks taken from the first source.
+    prior_tasks: tasks already frozen into this run (inputs.jsonl is then appended to); their benchmarks count as having
+    used their first source."""
+    tasks, items, exclude, caps = list(prior_tasks or []), [], set(exclude), caps or {}
+    taken = Counter(t['benchmark'] for t in tasks)
+    started = set(taken)  # benchmarks whose first source is used
+    pairs = list(sources.items()) if isinstance(sources, dict) else list(sources)
     with (out / 'inputs.jsonl').open('x' if prior_tasks is None else 'a') as stream:
-        for bench, path in sources.items():
+        for bench, path in pairs:
             path = Path(path)
+            first = bench not in started
+            started.add(bench)
+            want = n_tasks - taken[bench]
+            if first and bench in caps:
+                want = min(want, caps[bench])
+            bskip = skip if first else 0
+            if want <= 0:
+                continue
             if bench == 'gui-odyssey':
                 if phase == 'early':
                     raise ValueError('GUI-Odyssey has no early-phase inputs')
@@ -123,7 +138,8 @@ def freeze_sources(out, sources, n_tasks, skip=0, exclude=(), phase='late', samp
                 for line in path.open():
                     r = json.loads(line)
                     by_task.setdefault(r['task_id'], []).append(r)
-                chosen = [t for t in by_task if t not in exclude][skip:skip + n_tasks]
+                chosen = [t for t in by_task if t not in exclude][bskip:bskip + want]
+                taken[bench] += len(chosen)
                 for rank, task_id in enumerate(chosen):
                     key = 'gui-odyssey/' + task_id
                     tasks.append(dict(key=key, benchmark=bench, rank=rank, task_id=task_id, game='gui-odyssey', allowed_actions=[],
@@ -144,8 +160,10 @@ def freeze_sources(out, sources, n_tasks, skip=0, exclude=(), phase='late', samp
                 continue
             manifest = json.loads(path.read_text())
             turns = MEASURED_TURNS[bench]
-            eligible = [t for t in sorted(manifest['tasks'], key=lambda t: t['rank']) if t['turns'] > max(turns)][skip:]
-            for t in [t for t in eligible if t['task_id'] not in exclude][:n_tasks]:
+            eligible = [t for t in sorted(manifest['tasks'], key=lambda t: t['rank']) if t['turns'] > max(turns)][bskip:]
+            known = {t['key'] for t in tasks}
+            for t in [t for t in eligible if t['task_id'] not in exclude and f'{bench}/' + t['task_id'] not in known][:want]:
+                taken[bench] += 1
                 key = f'{bench}/' + t['task_id']
                 tasks.append(dict(t, key=key, benchmark=bench, rank=len(tasks), game=t.get('game', bench)))  # sokoban manifests have no game field
                 lines = [json.loads(l) for l in open(t['task_file'])]
@@ -217,6 +235,13 @@ def variant_sets(offsets, rectifier=None, visual_rectifier=None, msd_visual_rect
             'msd': ('msd', AGENT_MSD, {}),
             # MSD is not the main configuration: original and the full method only (C2 kept after debug 024a2a; the
             # 7cd941 drop came from a since-fixed tree-position bug)
+            'msd_return': ('msd', MSD_RETURN, msd_full),
+        },
+        'main-return-table': {  # tasks added for the 50-task main table (user 2026-11-12): main rows only, configs equal 'main-return'
+            'ar': ('ar', HIVIS, {}),
+            'hivis': ('hivis', HIVIS, {}),
+            'return': ('hivis', RETURN, vcr('visual')),
+            'msd': ('msd', AGENT_MSD, {}),
             'msd_return': ('msd', MSD_RETURN, msd_full),
         },
         'msd-return-check': {  # smoke/debug: MSD with C1+C2 and with the full method (visual rectifier code path)
@@ -356,13 +381,14 @@ def variant_sets(offsets, rectifier=None, visual_rectifier=None, msd_visual_rect
 
 
 def find_reusable(out, run, sources):
-    """Rows of earlier runs that this run would reproduce exactly: same request, same worker config, unchanged
-    execution code of that backend, and the same GPU pair for the task. They are copied, not run again."""
+    """Rows of earlier runs that this run would reproduce exactly: same request, same worker config and unchanged
+    execution code of that backend. They are copied, not run again. The GPU pair may differ (user 2026-11-12): all
+    GPUs are A40, and the same request timed on another pair differs no more than on the same pair across runs
+    (median 0.1% vs 0.2%); the source pair is kept in reused_from."""
     import hashlib
     def key_of(item):
         return hashlib.sha256(json.dumps(item, sort_keys=True).encode()).hexdigest()
     mine = {(r['key'], r['turn']): key_of(r['item']) for r in map(json.loads, (out / 'inputs.jsonl').open())}
-    pairs, order = run['gpu_pairs'], run['task_order']
     rows, record = [], []
     taken = set()
     for src in sources:
@@ -382,10 +408,9 @@ def find_reusable(out, run, sources):
                 k = (r['key'], r['turn'])
                 if r['variant'] not in same or (variant,) + k in taken or k not in mine or theirs.get(k) != mine[k]:
                     continue
-                if srun['gpu_pairs'][r['lane']] != pairs[order.index(r['key']) % len(pairs)]:
-                    continue  # timed on another GPU pair: run it again
                 taken.add((variant,) + k)
-                rows.append(dict(r, variant=variant, reused_from=dict(run=str(src.relative_to(ROOT)), variant=r['variant'])))
+                rows.append(dict(r, variant=variant, reused_from=dict(run=str(src.relative_to(ROOT)), variant=r['variant'],
+                                                                       gpu_pair=srun['gpu_pairs'][r['lane']])))
                 n += 1
             if n:
                 record.append(dict(run=str(src.relative_to(ROOT)), variant=variant, source_variants=same, rows=n, checked_files=files))
@@ -582,7 +607,7 @@ def execute(out):
 
 
 def prepare(run_type, variant_set, n_tasks, offsets, max_pairs, rectifier=None, pair_indices=None, sources=None, phase='late', reuse=(),
-            samples=TRAJECTORY_SAMPLES, q25_games=False, visual_rectifier=None, msd_visual_rectifier=None):
+            samples=TRAJECTORY_SAMPLES, q25_games=False, visual_rectifier=None, msd_visual_rectifier=None, caps=None):
     base = json.loads((BALROG_RUN / 'run.json').read_text())
     usage = subprocess.check_output(['nvidia-smi', '--query-gpu=uuid,memory.used', '--format=csv,noheader,nounits'], text=True)
     busy = {u for u, m in (l.split(', ') for l in usage.strip().splitlines()) if int(m) > 500}
@@ -591,11 +616,11 @@ def prepare(run_type, variant_set, n_tasks, offsets, max_pairs, rectifier=None, 
     if not pairs:
         raise RuntimeError('No free GPU pair')
     variants = variant_sets(offsets, rectifier, visual_rectifier, msd_visual_rectifier)[variant_set]
-    if variant_set in ('return-check', 'main-return', 'qwen3vl-main-return') and visual_rectifier is None:
+    if variant_set in ('return-check', 'main-return', 'main-return-table', 'qwen3vl-main-return') and visual_rectifier is None:
         raise ValueError('--visual-rectifier is required for the ReTurn variant sets')
-    if variant_set in ('main-return', 'msd-return-check') and msd_visual_rectifier is None:
+    if variant_set in ('main-return', 'main-return-table', 'msd-return-check') and msd_visual_rectifier is None:
         raise ValueError('--msd-visual-rectifier is required for the MSD ReTurn variants')
-    if variant_set in ('rectifier', 'final', 'msd', 'msd-main', 'main', 'main-crop', 'main-return', 'qwen3vl-method', 'qwen3vl-mnn-method', 'qwen3vl-mnn-main') and rectifier is None:
+    if variant_set in ('rectifier', 'final', 'msd', 'msd-main', 'main', 'main-crop', 'main-return', 'main-return-table', 'qwen3vl-method', 'qwen3vl-mnn-method', 'qwen3vl-mnn-main') and rectifier is None:
         raise ValueError('--rectifier is required for the rectifier variant set')
     out, run = archive(run_type, f'method-screen-{variant_set}', 'profile')
     directory(out / 'workers', '# workers\n\nOne worker config per variant: experiment-two AR/HiViS settings plus the variant options.')
@@ -620,9 +645,18 @@ def prepare(run_type, variant_set, n_tasks, offsets, max_pairs, rectifier=None, 
     if offset_files:
         import torch
         calibration_tasks = sorted({task for f in offset_files for _, task, _, _ in torch.load(f, map_location='cpu')['per_request']})
-    # Formal runs skip the screening tasks (first SCREEN_TASKS of each benchmark) and the calibration tasks.
+    vcr_files = [f for f in (visual_rectifier, msd_visual_rectifier) if f]
+    vcr_tasks = set()  # training and selection tasks of the visual rectifiers
+    if vcr_files:
+        import torch
+        for f in vcr_files:
+            saved = torch.load(f, map_location='cpu')
+            vcr_tasks |= {t.split('/', 1)[1] for t in list(saved['train_tasks']) + list(saved['val_tasks'])}
+    # Formal runs skip the screening tasks (first SCREEN_TASKS of each benchmark), the calibration tasks and the visual
+    # rectifier tasks. Skipping the latter (earlier runs refused them) leaves the first 24 tasks unchanged: none of them was one.
     skip = SCREEN_TASKS if run_type == 'formal' else 0
-    exclude = calibration_tasks if run_type == 'formal' else ()
+    exclude = sorted(set(calibration_tasks) | vcr_tasks) if run_type == 'formal' else ()
+    caps = caps or {}
     if phase == 'early' and not sources:
         raise ValueError('--phase early needs --inputs rollout manifests')
     if q25_games and not sources:
@@ -630,12 +664,13 @@ def prepare(run_type, variant_set, n_tasks, offsets, max_pairs, rectifier=None, 
     greedy = dict(turns_of=(lambda n: trajectory_turns(n, samples)), phase=phase) if phase == 'trajectory' else {}
     tasks, items = [], []
     if q25_games or not sources:
-        tasks, items = freeze_greedy(out, n_tasks, skip=skip, exclude=exclude, **greedy)
+        tasks, items = freeze_greedy(out, {b: min(n_tasks, caps.get(b, n_tasks)) for b in ('balrog', 'sokoban')},
+                                     skip=skip, exclude=exclude, **greedy)
     if sources:
         if tasks:
             (out / 'tasks.json').unlink()  # rewritten below with the tasks of both sources
         tasks, more = freeze_sources(out, sources, n_tasks, skip=skip, exclude=exclude, phase=phase, samples=samples,
-                                     prior_tasks=tasks if tasks else None)
+                                     prior_tasks=tasks if tasks else None, caps=caps)
         items = items + more
     if offset_files:
         overlap = sorted({t['task_id'] for t in tasks} & set(calibration_tasks))
@@ -643,14 +678,8 @@ def prepare(run_type, variant_set, n_tasks, offsets, max_pairs, rectifier=None, 
             raise ValueError(f'Evaluation tasks overlap the offset calibration tasks: {overlap}')
         # smoke/debug only check code paths and screening behaviour; an overlap is recorded, never reported as a result
         run['calibration_overlap_tasks'] = overlap
-    vcr_files = [f for f in (visual_rectifier, msd_visual_rectifier) if f]
     if vcr_files:  # their training and selection tasks must not be evaluation tasks of a formal run
-        import torch
-        used = set()
-        for f in vcr_files:
-            saved = torch.load(f, map_location='cpu')
-            used |= {t.split('/', 1)[1] for t in list(saved['train_tasks']) + list(saved['val_tasks'])}
-        overlap = sorted({t['task_id'] for t in tasks} & used)
+        overlap = sorted({t['task_id'] for t in tasks} & vcr_tasks)
         if overlap and run_type == 'formal':
             raise ValueError(f'Evaluation tasks overlap the visual rectifier training/selection tasks: {overlap}')
         run['visual_rectifier_overlap_tasks'] = overlap
@@ -679,7 +708,7 @@ def prepare(run_type, variant_set, n_tasks, offsets, max_pairs, rectifier=None, 
     target = 'Qwen3-VL-8B with EAGLE-3' if variant_set.startswith('qwen3vl') else \
         ('MSD on Qwen2.5-VL-7B' if variant_set in ('msd', 'msd-main') else
          'MSD on Qwen2.5-VL-7B' if variant_set in ('msd-compact-check', 'msd-return-check') else
-         'HiViS and MSD on Qwen2.5-VL-7B' if variant_set in ('main', 'main-baselines', 'main-crop', 'main-crop-context', 'crop-check', 'return-check', 'main-return') else 'HiViS on Qwen2.5-VL-7B')
+         'HiViS and MSD on Qwen2.5-VL-7B' if variant_set in ('main', 'main-baselines', 'main-crop', 'main-crop-context', 'crop-check', 'return-check', 'main-return', 'main-return-table') else 'HiViS on Qwen2.5-VL-7B')
     run['phase'] = phase
     if variant_set in DECISIONS:
         run['decision_rule'] = DECISIONS[variant_set]
@@ -694,7 +723,7 @@ def prepare(run_type, variant_set, n_tasks, offsets, max_pairs, rectifier=None, 
                offsets=str(offsets) if offsets else None, calibration_offsets=[str(f) for f in offset_files],
                rectifier=str(rectifier) if rectifier else None, visual_rectifier=str(visual_rectifier) if visual_rectifier else None,
                msd_visual_rectifier=str(msd_visual_rectifier) if msd_visual_rectifier else None,
-               input_sources=dict({k: str(v) for k, v in (sources or {}).items()},
+               input_sources=dict({k: ', '.join(str(p) for b, p in (sources or []) if b == k) for k, _ in (sources or [])},
                                   **({'balrog, sokoban': 'Qwen2.5-VL BALROG and Sokoban trajectories'} if q25_games else {}))
                              or 'Qwen2.5-VL BALROG and Sokoban trajectories',
                calibration_tasks=calibration_tasks, calibration_overlap=('checked: none' if not run.get('calibration_overlap_tasks') else 'smoke/debug only: see calibration_overlap_tasks') if offset_files else None,
@@ -712,7 +741,9 @@ def prepare(run_type, variant_set, n_tasks, offsets, max_pairs, rectifier=None, 
                              **{str(f): digest(f) for f in offset_files},
                              **({str(rectifier): digest(rectifier)} if rectifier else {}),
                              **{str(f): digest(f) for f in vcr_files},
-                             **{str(v): digest(Path(v)) for v in (sources or {}).values()}})
+                             **{str(v): digest(Path(v)) for _, v in (sources or [])}})
+    if caps:
+        run['first_source_caps'] = caps
     if reuse:
         if any(json.loads((Path(s) / 'run.json').read_text())['run_type'] != run_type for s in reuse):
             raise ValueError('Rows are reused only from runs of the same run type')
@@ -730,7 +761,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['prepare', 'execute'])
     parser.add_argument('--run-type', choices=['smoke', 'debug', 'formal'], default='debug')
-    parser.add_argument('--variants', choices=['offset', 'rectifier', 'final', 'msd', 'qwen3vl', 'qwen3vl-method', 'qwen3vl-diag', 'qwen3vl-context', 'qwen3vl-drafters', 'msd-main', 'main', 'main-baselines', 'main-crop', 'main-crop-context', 'crop-check', 'qwen3vl-crop-check', 'qwen3vl-mnn-method', 'qwen3vl-mnn-main', 'return-check', 'main-return', 'msd-compact-check', 'qwen3vl-compact-check', 'msd-return-check', 'qwen3vl-main-return'], default='offset')
+    parser.add_argument('--variants', choices=['offset', 'rectifier', 'final', 'msd', 'qwen3vl', 'qwen3vl-method', 'qwen3vl-diag', 'qwen3vl-context', 'qwen3vl-drafters', 'msd-main', 'main', 'main-baselines', 'main-crop', 'main-crop-context', 'crop-check', 'qwen3vl-crop-check', 'qwen3vl-mnn-method', 'qwen3vl-mnn-main', 'return-check', 'main-return', 'msd-compact-check', 'qwen3vl-compact-check', 'msd-return-check', 'qwen3vl-main-return', 'main-return-table'], default='offset')
     parser.add_argument('--tasks', type=int, default=12)
     parser.add_argument('--offsets', type=Path)
     parser.add_argument('--rectifier', type=Path)
@@ -747,12 +778,15 @@ if __name__ == '__main__':
     parser.add_argument('--q25-games', action='store_true', help='also measure the Qwen2.5-VL BALROG and Sokoban trajectories next to --inputs')
     parser.add_argument('--reuse', action='append', default=[], type=Path, metavar='RUN_DIR',
                         help='copy rows this run would reproduce exactly from an earlier run of the same type (same request, '
-                             'worker config, execution code and GPU pair); repeatable')
+                             'worker config and execution code; the GPU pair may differ); repeatable')
+    parser.add_argument('--cap', action='append', default=[], metavar='BENCH=N',
+                        help='take at most N tasks from the first source of BENCH (the rest of --tasks come from its later --inputs)')
     parser.add_argument('--run-dir', type=Path)
     args = parser.parse_args()
     if args.action == 'prepare':
         raise SystemExit(prepare(args.run_type, args.variants, args.tasks, args.offsets, args.max_pairs, args.rectifier,
                                  None if args.pair_indices is None else [int(x) for x in args.pair_indices.split(',')],
-                                 dict(x.split('=', 1) for x in args.inputs), args.phase, args.reuse, args.samples, args.q25_games,
-                                 args.visual_rectifier, args.msd_visual_rectifier))
+                                 [tuple(x.split('=', 1)) for x in args.inputs], args.phase, args.reuse, args.samples, args.q25_games,
+                                 args.visual_rectifier, args.msd_visual_rectifier,
+                                 {b: int(n) for b, n in (x.split('=', 1) for x in args.cap)}))
     raise SystemExit(execute(args.run_dir))

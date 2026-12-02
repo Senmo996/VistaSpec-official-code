@@ -58,6 +58,14 @@ def open_game(key, *, seed=42, max_steps=None, profiles_path=PROFILE):
     if profile['family'] == 'babyai':
         config = OmegaConf.create({'envs': {'babyai_kwargs': kwargs}})
         env = make_env('babyai', profile['task'], config, render_mode=None)
+    elif profile['family'] in ('nle', 'minihack'):
+        # BALROG's own NetHack/MiniHack builders; max_image_history > 0 makes the
+        # language wrapper render the tile image (BALROG's VLM mode).
+        if max_steps is not None:
+            kwargs['max_episode_steps'] = kwargs.pop('max_steps')
+        config = OmegaConf.create({'envs': {f"{profile['family']}_kwargs": kwargs},
+                                   'agent': {'max_image_history': 1}})
+        env = make_env(profile['family'], profile['task'], config, render_mode=None)
     else:
         from balrog.environments.env_wrapper import EnvWrapper
         if profile['family'] == 'babaisai':
@@ -83,6 +91,20 @@ def open_game(key, *, seed=42, max_steps=None, profiles_path=PROFILE):
             observation, info = env.env.gym_env.reset(seed=seed), {}
         elif profile['family'] == 'crafter':
             observation, info = env.reset()
+        elif profile['family'] in ('nle', 'minihack'):
+            # Seed both NetHack RNGs (core and display) and turn off reseeding so
+            # an episode is fully reproducible; the shim's seed() would leave the
+            # display RNG random. The seeds take effect at the next reset.
+            # MiniHack Boxoban draws its level with Python's global random at
+            # reset; seed it for that call only and restore the caller's state.
+            import random
+            env.env.gym_env.unwrapped.seed(seed, seed, False)
+            state = random.getstate()
+            random.seed(seed)
+            try:
+                observation, info = env.reset()
+            finally:
+                random.setstate(state)
         else:
             observation, info = env.reset(seed=seed)
         metadata = {'profile': profile, 'seed': seed, 'max_steps': int(env.max_steps),

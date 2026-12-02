@@ -1,0 +1,40 @@
+{
+  "target": "models/Qwen3.5-9B",
+  "methods": {
+    "ar": null,
+    "eagle3": "models/Qwen3.5-9B-Eagle3",
+    "dflash": "models/Qwen3.5-9B-DFlash",
+    "mmflash": "models/Qwen3.5-9B-MMFlash"
+  },
+  "dtype": "float32",
+  "vision_dtype": "float32",
+  "draft_dtype": "float32",
+  "allow_tf32": false,
+  "eagle3_draft_tokens": 7,
+  "enable_thinking": false,
+  "task_prompt_only": false,
+  "final_action_line": false,
+  "temperature": 0,
+  "max_new_tokens": 8192,
+  "max_context_tokens": 65536,
+  "benchmarks": ["balrog", "sokoban", "crafter", "osworld"],
+  "heldout_tasks_per_benchmark": 50,
+  "midpoint_turns_per_trajectory": 8,
+  "trajectory_source": "qwen35_own",
+  "collection_method": "dflash",
+  "collection_prefix_cache": true,
+  "measurement_shard_requests": 40,
+  "allowed_gpu_indices": [0, 1, 2, 3, 4, 5],
+  "draft_downloads": {
+    "eagle3": {
+      "repo_id": "yuyijiong/Qwen3.5-9B-Eagle3",
+      "revision": "714ce5fc15d0f67c2cda74ca5d692865c49f5374",
+      "weight_sha256": "ed6476c11742118c17883bf7546b80356674e222a48c319b5d2ade15d450f262"
+    },
+    "mmflash": {
+      "repo_id": "FSCCS/Qwen3.5-9B-MMFlash",
+      "revision": "d41c2801c3dde5656f266f8c25489698f975cbbd",
+      "weight_sha256": "b2c47162245735da9a2d32ec61ec2bd7798737d4902a56368b5f4922f5614493"
+    }
+  }
+}

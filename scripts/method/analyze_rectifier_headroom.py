@@ -306,7 +306,7 @@ def prepare(run_type, model, tasks, gpus):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['prepare', 'execute'])
-    parser.add_argument('--run-type', choices=['smoke', 'debug'], default='debug')
+    parser.add_argument('--run-type', choices=['smoke', 'debug', 'formal'], default='debug')
     parser.add_argument('--model', choices=list(SETUPS), default='qwen25')
     parser.add_argument('--tasks', type=int, default=3, help='validation tasks per benchmark (the rectifiers hold out 3)')
     parser.add_argument('--gpus', default='4')

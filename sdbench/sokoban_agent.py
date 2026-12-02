@@ -5,28 +5,66 @@ from pathlib import Path
 
 from .contracts import validate_request
 from .client import WorkerResponseError
-from .multimodal_stage2 import OUTPUT_INSTRUCTION, final_line_reminder, parse_visible_answer
+from .multimodal_stage2 import ACTION_LINE_INSTRUCTION, OUTPUT_INSTRUCTION, final_line_reminder, parse_plain_action, parse_visible_answer
 
 PROMPT_VERSION = 'sokoban-visible-explanation-v1'
 ACTIONS = ('up', 'down', 'left', 'right')
 ENV_ACTIONS = dict(zip(ACTIONS, (1, 2, 3, 4)))
 ROOT = Path(__file__).resolve().parents[1]
-INSTRUCTION = """You are a Sokoban solver. Push the box onto the target. In the image, the green figure is you, the yellow/brown crate is the box, the red outlined square is the target, brown bricks are walls, and black cells are floor. You can move up, down, left or right by one grid cell per turn. If a box is in that direction, you push it if the cell beyond is empty. You cannot pull boxes or move through walls. Avoid pushing a box into an unrecoverable corner. The task ends automatically when the box is on its target. All past screenshots and your previous replies remain in the conversation.
-""" + OUTPUT_INSTRUCTION + """
+TASK_INSTRUCTION = """You are a Sokoban solver. Push the box onto the target. In the image, the green figure is you, the yellow/brown crate is the box, the red outlined square is the target, brown bricks are walls, and black cells are floor. You can move up, down, left or right by one grid cell per turn. If a box is in that direction, you push it if the cell beyond is empty. You cannot pull boxes or move through walls. Avoid pushing a box into an unrecoverable corner. The task ends automatically when the box is on its target. All past screenshots and your previous replies remain in the conversation."""
+INSTRUCTION = TASK_INSTRUCTION + "\n" + OUTPUT_INSTRUCTION + """
 Before the final action, make your decision explanation visible: describe the player, box, target and relevant obstacles in the image, consider the effect of the preceding action if any, and explain why your next move advances the task. There is no minimum token count or fixed response length. The final action must be exactly one of up, down, left, right.
 """
 
 
-def parse_action(text):
+def parse_action(text, *, task_prompt_only=False, final_action_line=False):
+    if task_prompt_only:
+        return parse_plain_action(text, ACTIONS, final_action_line=final_action_line)
     return parse_visible_answer(text, ACTIONS).final
 
 
-def observation_message(image, feedback='', turn=0):
-    return {'role':'user','content':[
+def observation_message(image, feedback='', turn=0, *, task_prompt_only=False, final_action_line=False):
+    observation = [
         {'type':'text','text':'Goal: Push the box onto the target. Current screenshot:'},
-        {'type':'image','path':str(image)},
-        {'type':'text','text':INSTRUCTION+'\n'+('This is the first observation; no previous action has occurred.\n' if turn==0 else '')
-         +('Previous action feedback: '+feedback+'\n' if feedback else '')+final_line_reminder(ACTIONS)}]}
+        {'type':'image','path':str(image)}]
+    status = 'This is the first observation; no previous action has occurred.\n' if turn==0 else ''
+    if feedback:
+        status += 'Previous action feedback: '+feedback+'\n'
+    if task_prompt_only:
+        text = (TASK_INSTRUCTION+'\n'+status).rstrip()
+    else:
+        text = INSTRUCTION+'\n'+status+final_line_reminder(ACTIONS)
+    observation.append({'type':'text', 'text':text})
+    if final_action_line:
+        observation.append({'type':'text', 'text':ACTION_LINE_INSTRUCTION + ' Allowed actions: ' + ', '.join(ACTIONS) + '.'})
+    return {'role':'user','content':observation}
+
+
+def task_only_fixture(request, *, final_action_line=False):
+    """Rebuild a legacy Sokoban development prompt from its frozen actions and observations."""
+    original = request['messages']
+    if original[0] != {'role':'system', 'content':INSTRUCTION}:
+        raise ValueError('Unexpected Sokoban development fixture system prompt')
+    messages = [{'role':'system', 'content':TASK_INSTRUCTION}]
+    for index, message in enumerate(original[1:]):
+        turn = index // 2
+        if index % 2:
+            if message['role'] != 'assistant':
+                raise ValueError('Expected a recorded assistant action')
+            action = parse_action(message['content'])
+            messages.append({'role':'assistant', 'content':f'<|FINAL|>{action}<|END|>' if final_action_line else action})
+            continue
+        blocks = message['content']
+        image = blocks[1]['path']
+        text = blocks[-1]['text']
+        feedback = ''
+        marker = 'Previous action feedback: '
+        if marker in text:
+            feedback = text.split(marker, 1)[1].removesuffix(final_line_reminder(ACTIONS)).rstrip('\n')
+        if message != observation_message(image, feedback, turn):
+            raise ValueError('Unexpected Sokoban development observation')
+        messages.append(observation_message(image, feedback, turn, task_prompt_only=True, final_action_line=final_action_line))
+    return dict(request, messages=messages)
 
 
 def upstream():
@@ -72,13 +110,13 @@ def save_image(obs,path):
     Image.fromarray(obs).resize((384,384),Image.Resampling.NEAREST).save(path)
 
 
-def run_episode(sample, infer, out, max_turns=64, max_new_tokens=8192, progress=lambda **kw: None, stop_on_protocol_failure=False):
+def run_episode(sample, infer, out, max_turns=64, max_new_tokens=8192, progress=lambda **kw: None, stop_on_protocol_failure=False, task_prompt_only=False, final_action_line=False):
     from PIL import Image
     from scripts.common.alfworld_runs import directory, write, digest
     directory(out, '# Sokoban episode\n\nComplete requests, events and outcome; images/ contains raw observations. Hidden state snapshots are audit-only and never part of model messages.')
     directory(out/'images', '# Sokoban images\n\n*.raw.png are unmodified official96x96renders; matching PNGs are fixed4x nearest-neighbor enlargements used by models. terminal.png records the last state.')
     env, obs, info = open_environment(sample)
-    messages = [dict(role='system', content=INSTRUCTION)]
+    messages = [dict(role='system', content=TASK_INSTRUCTION if task_prompt_only else INSTRUCTION)]
     termination, success, reward, invalid, steps, moved = 'running', False, 0., 0, 0, 0
     requests, records, events = [], [], []
     def summary():
@@ -91,7 +129,8 @@ def run_episode(sample, infer, out, max_turns=64, max_new_tokens=8192, progress=
         with (out/'requests.jsonl').open('x') as qf, (out/'events.jsonl').open('x') as ef:
             for turn in range(max_turns):
                 image = out/'images'/f'{turn:03d}.png'; save_image(obs,image)
-                messages.append(observation_message(image, feedback, turn))
+                messages.append(observation_message(image, feedback, turn, task_prompt_only=task_prompt_only,
+                                                    final_action_line=final_action_line))
                 q = validate_request(dict(request_id=f"{sample['task_id']}/turn-{turn:03d}/full_history",
                     benchmark='vagen-sokoban-stage2', task_id=sample['task_id'], turn_id=turn,
                     cache_namespace='sokoban_full', messages=deepcopy(messages),
@@ -112,7 +151,7 @@ def run_episode(sample, infer, out, max_turns=64, max_new_tokens=8192, progress=
                 if r['stop_reason']!='eos':
                     termination='token_limit' if r['stop_reason']=='length' else 'generation_stop'
                 else:
-                    try: action=parse_action(r['output_text'])
+                    try: action=parse_action(r['output_text'], task_prompt_only=task_prompt_only, final_action_line=final_action_line)
                     except ValueError as exc:
                         invalid+=1;invalid_streak+=1;feedback='No action executed: '+str(exc);event['parse_error']=feedback
                         if stop_on_protocol_failure and invalid_streak>=3:termination='protocol_failure'

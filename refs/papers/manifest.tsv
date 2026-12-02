@@ -101,3 +101,4 @@ text-sd	2605.20104	draft-less-retrieve-more	Draft Less, Retrieve More: Hybrid Tr
 text-sd	2609.24150	acceptance-aware-draft-training	Acceptance-Aware Draft Model Training for Speculative Decoding
 agent-bench	2508.09123	opencua-agentnet	OpenCUA: Open Foundations for Computer-Use Agents
 agent-bench	2511.04307	gui-360	GUI-360: A Comprehensive Dataset and Benchmark for Computer-Using Agents
+diffusion-draft	2606.02091	dflare	DFlare: Scaling Up Draft Capacity for Block Diffusion Speculative Decoding

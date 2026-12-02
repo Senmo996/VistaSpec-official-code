@@ -1,5 +1,7 @@
 # 纯 CPU 验收测试
 
+- [test_gemma_formal.py](test_gemma_formal.py)：Gemma 正式主表的轨迹权重、输出长度归一化、缺失/重复测量拒绝、开发任务排除、任务占卡及完整 GPU 对分配、双卡目标共享、续跑时旧历史/图片一致性；`python3 -B -m unittest tests.test_gemma_formal -v`。
+
 - [test_multimodal_stage2.py](test_multimodal_stage2.py)：第二组最终动作解析的拒绝边界、历史输入隔离、当前目标/图像保留及ScienceQA评分字段隔离；`python3 -B -m unittest tests.test_multimodal_stage2 -v`，无需模型和GPU。
 
 本目录按被测模块组织标准库 `unittest` 测试，当前公共协议测试在本层，尚无手工维护子目录。Python 自动管理的 `__pycache__/` 是可再生缓存；使用 `-B` 可避免生成。新增相同模块用例补入对应文件，独立功能建立 `test_<module>.py`。
@@ -16,6 +18,8 @@
 | [test_decode_launcher.py](test_decode_launcher.py) | 进程清理失败仍保存状态，清理期间停止信号延迟处理后阻止继续运行；实际矩阵入口读取Unicode请求及完整输出/trace |
 | [test_gemma_precision.py](test_gemma_precision.py) | 目标/两种草稿的显式精度、CPU转换顺序、BF16视觉保留、FP32与TF32状态、默认配置及非法精度拒绝 |
 | [test_gemma_decode.py](test_gemma_decode.py)、[test_gemma_messages.py](test_gemma_messages.py) | Gemma 接受/纠正/EOS/cache/中途失败及工具历史；解码检查需要 Torch |
+| [test_gemma_rectifier.py](test_gemma_rectifier.py) | Gemma C3：校正器为零时与 C1+C2 逐位相同；随机校正器下训练用前向与解码的草稿 logits 一致（EAGLE-3 深度 1–7、DFlash 整块）；门控信号钩子与 eager 注意力权重一致 |
+| [test_gemma_return.py](test_gemma_return.py) | Gemma ReTurn C1+C2：轮次保留规则；小草稿上 ReTurn 在完整请求上的提议与原版在只含保留行的短请求上逐位相同（EAGLE-3、DFlash，多周期） |
 | [test_qwen_backend.py](test_qwen_backend.py)、[test_qwen_patches.py](test_qwen_patches.py)、[test_qwen_tiny_models.py](test_qwen_tiny_models.py) | Qwen 多图/树 trace/上游补丁与真实小模型 CPU 一致性；按后端环境运行 |
 | [test_turn_policy.py](test_turn_policy.py) | HiViS 草稿的轮次感知上下文策略：对话段切分、保留全部即恒等、只保留回复 / 最近 K 轮 / 只保留观察的可见范围，以及缺少用户轮时报错；纯 CPU，无需模型 |
 | [test_agent_draft.py](test_agent_draft.py)、[test_agent_rectifier.py](test_agent_rectifier.py) | 视觉历史特征校正：历史图像计数不含当前图、基准名到校准向量的映射与未知基准报错；解码时的校正器公式与训练网络逐元素一致。运行校正器测试需 `PYTHONPATH=.` |
@@ -100,3 +104,20 @@ MSD小模型检查另覆盖原版单图隐藏状态/KV的逐元素兼容，以�
 - [test_sokoban_agent.py](test_sokoban_agent.py)：推箱动作/标记边界、公开输入、自动通关、完整历史、原始/放大图尺寸；使用envs/sokoban解释器执行unittest。
 
 - [test_sokoban_resume.py](test_sokoban_resume.py)：断点矩阵缺口选择、重复/非连续记录检测、逐轮缓存恢复保持原始提示、输出差异继续与输入/配置/设备变化硬失败。
+
+- [test_gemma_cached_backend.py](test_gemma_cached_backend.py)：真实小模型连续前缀与冷计算的 logits/特征核对、长回复后滑窗恢复、图片/位置变化回退及任务隔离。用 `env CUDA_VISIBLE_DEVICES='' envs/gemma/bin/python -B -m unittest tests.test_gemma_cached_backend -v` 在 CPU 运行。
+
+
+- [test_gemma_vision_prefix.py](test_gemma_vision_prefix.py)：真实微型多模态 Gemma 的图像双向注意力、全局位置与跨轮滑窗恢复检查。
+
+
+- [test_gemma_batch_queue.py](test_gemma_batch_queue.py) 用既有正式记录检查候选顺序、空闲卡领取、五方法轮换与合并结果。
+
+- [test_qwen35_history.py](test_qwen35_history.py) 在 CPU 检查 Qwen3.5 混合缓存的卷积、递归及注意力状态，核对截图、位置、token 和轨迹边界。运行 `env CUDA_VISIBLE_DEVICES='' envs/qwen35/bin/python -B -m unittest tests.test_qwen35_history -v`。
+- [test_qwen35_shards.py](test_qwen35_shards.py) 模拟已有分片正在测速、其余两组卡随后释放的过程，核对每个剩余请求只分配一次。
+- [test_qwen35_task_prompts.py](test_qwen35_task_prompts.py) 核对任务提示、跨轮反馈、直接动作解析及四种方法的冻结输入，覆盖旧提示的隔离。
+
+[test_qwen35_return.py](test_qwen35_return.py) 在 CPU 上用小型混合注意力目标检查三种草稿的裁剪、分块预填充、接受与回滚、训练梯度及推理 logits。在 Qwen3.5 环境中运行 `python -B -m unittest tests.test_qwen35_return -v`。
+
+- [test_c3_closure.py](test_c3_closure.py)：检查四折 LOBO 校正器训练子集与目标基准零重叠、`qwen-agent-return-mse` 后端配置边界与小型随机 HiViS 模型上零校正器同 `C1+C2` 逐位等价及非零校正器修改生成行草稿树，以及单轮静态图文请求构造不含隐藏历史轮次且保留当前轮图像（`env CUDA_VISIBLE_DEVICES='' PYTHONPATH=. envs/qwen-msd/bin/python -B -m unittest tests.test_c3_closure -v`）。
+- [test_qwen35_sokoban_ablation.py](test_qwen35_sokoban_ablation.py)：在 CPU 小型混合注意力目标与三种草稿（EAGLE-3、DFlash、MMFlash）上检查 `MultiHorizonQueryMass` 四窗口（$K \in \{2,4,8,16\}$）门控信号与逐窗口钩子逐位一致、完整窗口退化到基线，以及 `run_shared_variants` 共用预填充缓存克隆与 `run_single_variant` 独立冷预填充逐位等价且与 AR 完全无损一致（`env CUDA_VISIBLE_DEVICES='' PYTHONPATH=. envs/qwen35/bin/python -B -m unittest tests.test_qwen35_sokoban_ablation -v`）。

@@ -133,12 +133,17 @@ assert comparison["matched"]
 
 Gemma 原生工具输入在 `gemma_agent.py` 中派生工具图片边界模板，`backends/gemma.py` 对所有方法统一应用。原模型文件保持只读；结果记录源模板、有效模板哈希和 `tool_image_boundary_policy`。验收边界见重复问题诊断。
 
+`GemmaBackend.sibling(config)` 在同一份已加载的目标模型上派生另一种方法（AR、EAGLE-3 或 DFlash），只允许改方法、草稿和 ReTurn 选项（`draft_turn_crop`、`draft_turn_policy`、`draft_position_compaction`、`draft_rectifier`，见 [backends/README.md](backends/README.md)），用于同卡轮换计时。配置项 `share_draft_vocab: true` 让草稿的 `embed_tokens`、`lm_head` 直接使用目标模型的词嵌入：加载时先逐字节核对两者相同，不同则报错。发布的两个草稿都满足这一点，每个草稿省约 4 GB 显存，计算结果不变。
+
 
 - [balrog_sglang.py](balrog_sglang.py)：本地SGLang请求、thinking与原生投机计数留存，以及有限Crafter循环；接受统计与旧周期trace分开。
 
 - [crafter_worker.py](crafter_worker.py)：将Crafter归档图片与原生Gemma思考输出接入已有持久worker，保留原始token与周期证据。
 
-- [balrog_games.py](balrog_games.py)：独立打开离线游戏，返回BALROG标准图片/文本观察和五元组step接口，按seed初始化。
+- [balrog_games.py](balrog_games.py)：独立打开离线游戏，返回 BALROG 标准图片/文本观察和五元组 step 接口，按 seed 初始化。
+  - **游戏家族：** babyai、babaisai、crafter、nle、minihack。nle 和 minihack 用 BALROG 自己的构造函数，并打开图像观察（`max_image_history: 1`）。
+  - **NetHack 的 seed：** core 和 disp 两个随机数生成器都设为 seed，并关闭重播种。
+  - **MiniHack Boxoban 的选关：** 选关依赖 Python 全局 random，所以只在 reset 时临时设为 seed，之后恢复原状态。
 
 - [balrog_formal.py](balrog_formal.py)：五类游戏交叉的正式控制器，持久worker、64轮上限、截断/失败指标保留与分方法汇总。
 

@@ -13,9 +13,11 @@ outputs/data/gui-odyssey/<revision>/raw/ (screenshots are fetched later, per sel
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
+import http.client
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import time
@@ -136,6 +138,65 @@ def fetch_file(urls, dest, expected):
     raise ValueError(f'No source matched the pinned file {dest}')
 
 
+def fetch_hub_weight(url, dest, expected, parallel, chunk_bytes=8 << 20):
+    """Keep a prior contiguous prefix and resume each missing byte range independently."""
+    size = expected['size']
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    prefix = dest.stat().st_size if dest.exists() else 0
+    if prefix > size:
+        raise ValueError(f'Invalid partial weight size: {dest}')
+    chunks = []
+    for start in range(prefix, size, chunk_bytes):
+        end = min(start + chunk_bytes, size)
+        chunks.append((start, end, dest.with_name(f'{dest.name}.{start}-{end}.range')))
+
+    def transfer(chunk):
+        start, end, piece = chunk
+        for attempt in range(4):
+            offset = start + (piece.stat().st_size if piece.exists() else 0)
+            if offset == end:
+                return
+            if offset > end:
+                raise ValueError(f'Oversized range: {piece}')
+            req = urllib.request.Request(url, headers={'Range': f'bytes={offset}-{end-1}', 'Accept-Encoding': 'identity'})
+            try:
+                with urllib.request.urlopen(req, timeout=60) as resp:
+                    if resp.status != 206 or resp.headers.get('Content-Range') != f'bytes {offset}-{end-1}/{size}':
+                        raise ValueError(f'Incorrect Content-Range for {piece.name}')
+                    with piece.open('ab') as f:
+                        shutil.copyfileobj(resp, f, length=128 << 10)
+                if piece.stat().st_size == end - start:
+                    print(now(), 'range_complete', dest.parent.name, start, end, flush=True)
+                    return
+                raise IOError(f'Short response for {piece.name}')
+            except (OSError, http.client.IncompleteRead) as exc:
+                print(now(), 'range_retry', dest.parent.name, offset, type(exc).__name__, flush=True)
+                if attempt == 3:
+                    raise
+                time.sleep(2 ** attempt)
+
+    print(now(), 'resuming_weight', dest.parent.name, 'verified_after_assembly', 'prefix_bytes', prefix,
+          'total_bytes', size, 'connections', parallel, flush=True)
+    with ThreadPoolExecutor(max_workers=parallel) as pool:
+        list(pool.map(transfer, chunks))
+    if chunks:
+        assembled = dest.with_name(dest.name + '.assembled')
+        with assembled.open('wb') as out_file:
+            for p in ([dest] if prefix else []) + [c[2] for c in chunks]:
+                with p.open('rb') as inp:
+                    shutil.copyfileobj(inp, out_file, length=1 << 20)
+    else:
+        assembled = dest
+    valid, checksum = verify(assembled, expected)
+    if not valid:
+        raise ValueError(f'Assembled weight differs from the pinned revision: {dest}')
+    if chunks:
+        os.replace(assembled, dest)
+        for _, _, piece in chunks:
+            piece.unlink()
+    return dict(size=size, sha256=checksum, source='huggingface.co')
+
+
 def fetch(out, run):
     records = []
     for m in run['models']:
@@ -143,6 +204,22 @@ def fetch(out, run):
         local = ROOT / 'models' / m['name']
 
         def one(path):
+            if m.get('hub_download'):
+                url = f'https://huggingface.co/{m["repo_id"]}/resolve/{m["revision"]}/{path}'
+                staging = Path(run['tmp_dir']) / m['name'] / path
+                dest = local / path
+                if dest.is_file():
+                    ok, checksum = verify(dest, expected[path])
+                    if not ok:
+                        raise ValueError(f'Existing model file differs from pinned revision: {dest}')
+                    return path, dict(size=expected[path]['size'], sha256=checksum, source='local')
+                if expected[path]['size'] > (100 << 20):
+                    info = fetch_hub_weight(url, staging, expected[path], run['parallel'])
+                else:
+                    info = fetch_file([url], staging, expected[path])
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                os.replace(staging, dest)
+                return path, info
             urls = [f'{MIRROR}/{m["repo_id"]}/resolve/{m["revision"]}/{path}']
             if m.get('modelscope'):
                 urls.insert(0, f'https://www.modelscope.cn/models/{m["modelscope"]}/resolve/master/{path}')
@@ -153,6 +230,10 @@ def fetch(out, run):
         records.append(dict({k: v for k, v in m.items() if k != 'modelscope'}, local_path=str(local.relative_to(ROOT)),
                             status='verified', files=files, downloaded_at=now()))
         write(out / 'results' / 'live.json', dict(at=now(), done=m['name']))
+    if run.get('receipt_only'):
+        # Active Gemma jobs pin the entire shared manifest. Keep a separate verified inventory.
+        write(out / 'results' / 'models.json', records, exclusive=True)
+        return dict(models=records, receipt='results/models.json')
     manifest_path = ROOT / 'models' / 'manifest.json'
     manifest = json.loads(manifest_path.read_text())
     known = {m['name'] for m in manifest['models']}
@@ -193,10 +274,17 @@ def execute(out):
     return code
 
 
-def prepare(run_type, only=()):
+def prepare(run_type, only=(), qwen35=False):
     models = [m for m in MODELS + EXTRA_MODELS if m['name'] in only] if only else MODELS
     if only and len(models) != len(set(only)):
         raise ValueError('Unknown model name in --only')
+    if qwen35:
+        if only:
+            raise ValueError('--qwen35 and --only select alternative sets of models')
+        matrix = json.loads((ROOT / 'configs/qwen35-9b-main.json').read_text())
+        models = [dict(name=Path(matrix['methods'][method]).name, role='draft', hub_download=True,
+                       **spec) for method, spec in matrix['draft_downloads'].items()]
+        only = [m['name'] for m in models]
     out, run = archive(run_type, 'fetch-models' if only else 'fetch-models-and-gui-data', 'data')
     directory(out / 'results', '# results\n\nlive.json tracks the download; files live in models/ and outputs/data/gui-odyssey/.')
     run.update(purpose=('Download ' + ', '.join(m['name'] for m in models) + ' (hf-mirror), each file verified against the pinned Hugging Face revision.') if only else
@@ -204,6 +292,9 @@ def prepare(run_type, only=()):
                '(hf-mirror) over parallel direct connections, each file verified against the pinned Hugging Face revision.',
                models=models, gui_odyssey=None if only else GUI_ODYSSEY, parallel=6, budget=dict(gpu_count=0, download_gb='about 20', wall_clock_limit=None),
                source_hashes={str(Path(__file__).relative_to(ROOT)): digest(Path(__file__))})
+    if qwen35:
+        run.update(purpose='Fetch the two pinned Qwen3.5-9B baseline drafts from Hugging Face and verify every file.',
+                   receipt_only=True, budget=dict(gpu_count=0, download_gb=3.1, wall_clock_limit=None))
     seal(out, run, ['env', 'HF_HUB_OFFLINE=0', str(ROOT / 'envs/gemma/bin/python'), '-B', '-u', __file__, 'execute', '--run-dir', out])
     launch(out, run)
     print(json.dumps(dict(run_dir=str(out), tmux_session=run['tmux_session'], logs=run['logs'])))
@@ -215,6 +306,7 @@ if __name__ == '__main__':
     parser.add_argument('action', choices=['prepare', 'execute'])
     parser.add_argument('--run-type', choices=['debug', 'smoke'], default='debug')
     parser.add_argument('--only', action='append', default=[], help='fetch only these model names (no GUI-Odyssey data)')
+    parser.add_argument('--qwen35', action='store_true', help='fetch the missing drafts for the FP32 Qwen3.5-9B main table')
     parser.add_argument('--run-dir', type=Path)
     args = parser.parse_args()
-    raise SystemExit(prepare(args.run_type, args.only) if args.action == 'prepare' else execute(args.run_dir))
+    raise SystemExit(prepare(args.run_type, args.only, args.qwen35) if args.action == 'prepare' else execute(args.run_dir))

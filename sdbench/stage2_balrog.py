@@ -12,7 +12,7 @@ import time
 from .balrog_games import open_game
 from .client import WorkerResponseError
 from .contracts import validate_request
-from .multimodal_stage2 import OUTPUT_INSTRUCTION, make_observation, parse_visible_answer, final_line_reminder
+from .multimodal_stage2 import OUTPUT_INSTRUCTION, make_observation, parse_plain_action, parse_visible_answer, final_line_reminder
 
 
 GAMES = ("babyai-goto", "babyai-pickup", "babyai-open", "baba-goto", "baba-make-win")
@@ -27,7 +27,7 @@ def observation_signature(observation):
 
 def run_episode(*, sample, infer, output_dir, run_tag, run_type, method,
                 max_turns, max_new_tokens, opener=open_game, progress=lambda **kw: None,
-                repeat_final_lines=False):
+                repeat_final_lines=False, task_prompt_only=False, final_action_line=False):
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=False)
     (out / "images").mkdir()
@@ -56,17 +56,23 @@ def run_episode(*, sample, infer, output_dir, run_tag, run_type, method,
     try:
         env, obs, metadata = opener(sample["game"], seed=sample["seed"])
         goal = obs.get("mission") or "Reach the winning state using the visible rules and the environment instructions."
-        messages = [{"role": "system", "content": metadata["instructions"] + "\n\n" + OUTPUT_INSTRUCTION}]
+        instructions = metadata["instructions"]
+        if not task_prompt_only:
+            instructions += "\n\n" + OUTPUT_INSTRUCTION
+        messages = [{"role": "system", "content": instructions}]
         with (out / "requests.jsonl").open("x") as request_file, (out / "events.jsonl").open("x") as event_file:
             for turn in range(max_turns):
                 image = out / "images" / f"{turn:03d}.png"
                 obs["image"].convert("RGB").save(image)
                 text = "\n".join(str(v) for v in obs.get("text", {}).values() if v)
                 if feedback:
-                    text += "\nPrevious response format error: " + feedback + ". No action was executed. " + OUTPUT_INSTRUCTION
+                    text += "\nPrevious response format error: " + feedback + ". No action was executed."
+                    if not task_prompt_only:
+                        text += " " + OUTPUT_INSTRUCTION
                 messages.append(make_observation(goal=goal, text=text, image_path=str(image.absolute()),
-                                                 allowed_actions=metadata["actions"]))
-                if repeat_final_lines:
+                                                 allowed_actions=metadata["actions"], task_prompt_only=task_prompt_only,
+                                                 final_action_line=final_action_line))
+                if repeat_final_lines and not task_prompt_only:
                     messages[-1]["content"][0]["text"] += final_line_reminder(metadata["actions"])
                 request = validate_request(dict(request_id=f"{sample['task_id']}/turn-{turn:03d}",
                     benchmark="balrog-stage2", task_id=sample["task_id"], turn_id=turn,
@@ -102,14 +108,20 @@ def run_episode(*, sample, infer, output_dir, run_tag, run_type, method,
                     termination = "token_limit" if response["stop_reason"] == "length" else "generation_stop"
                 else:
                     try:
-                        answer = parse_visible_answer(response["output_text"], metadata["actions"])
+                        if task_prompt_only:
+                            action = parse_plain_action(response["output_text"], metadata["actions"],
+                                                        final_action_line=final_action_line)
+                        else:
+                            answer = parse_visible_answer(response["output_text"], metadata["actions"])
+                            action = answer.final
+                            event["explanation"] = answer.explanation
                     except ValueError as exc:
                         invalid += 1
                         feedback = str(exc)
                         event["parse_error"] = feedback
                     else:
-                        event.update(action=answer.final, explanation=answer.explanation)
-                        obs, reward, done, truncated, info = env.step(answer.final)
+                        event["action"] = action
+                        obs, reward, done, truncated, info = env.step(action)
                         steps += 1
                         event.update(reward=float(reward), done=bool(done), truncated=bool(truncated),
                             next_observation_signature=observation_signature(obs))

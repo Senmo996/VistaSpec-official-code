@@ -9,6 +9,10 @@ import re
 
 
 PROTOCOL_VERSION = "visible-explanation-final-v1"
+ACTION_LINE_INSTRUCTION = (
+    "On the final line, write exactly one allowed action as <|FINAL|>ACTION<|END|>. "
+    "Replace ACTION with the exact action name or command."
+)
 OUTPUT_INSTRUCTION = (
     "Explain your decision using the provided information, then give your final "
     "answer or next action. Start with 'Explanation:' followed by a nonempty "
@@ -57,7 +61,31 @@ def parse_visible_answer(text, allowed_values):
     return VisibleAnswer(explanation, final)
 
 
-def make_observation(*, goal, text, image_path, allowed_actions):
+def action_value(text, *, final_action_line=False):
+    """Accept a bare command or, when enabled, a single marked final line."""
+    reply = text.strip()
+    if not final_action_line or ('<|FINAL|>' not in reply and '<|END|>' not in reply):
+        return reply
+    if reply.count('<|FINAL|>') != 1 or reply.count('<|END|>') != 1:
+        return None
+    match = re.fullmatch(r'<\|FINAL\|>(.+?)<\|END\|>', reply.splitlines()[-1].strip())
+    return match[1].strip() if match else None
+
+
+def parse_plain_action(text, allowed_values, *, final_action_line=False):
+    """Match the action to one environment command, preserving its spelling."""
+    value = action_value(text, final_action_line=final_action_line)
+    if not value:
+        raise ValueError("expected one allowed action")
+    if value in allowed_values:
+        return value
+    matches = [action for action in allowed_values if action.casefold() == value.casefold()]
+    if len(matches) == 1:
+        return matches[0]
+    raise ValueError("expected one allowed action")
+
+
+def make_observation(*, goal, text, image_path, allowed_actions, task_prompt_only=False, final_action_line=False):
     """Every BALROG observation carries the public goal, including in full history."""
     if not isinstance(goal, str) or not goal.strip():
         raise ValueError("a public goal is required for paired history ablation")
@@ -66,11 +94,15 @@ def make_observation(*, goal, text, image_path, allowed_actions):
     actions = tuple(allowed_actions)
     if not actions or any(not isinstance(x, str) or not x.strip() for x in actions):
         raise ValueError("allowed_actions must contain nonempty strings")
-    return {"role": "user", "content": [
+    action_label = "\nAllowed actions: " if task_prompt_only else "\nAllowed final values: "
+    content = [
         {"type": "text", "text": "Goal: " + goal + "\nCurrent observation:\n" + text
-         + "\nAllowed final values: " + ", ".join(actions)},
+         + action_label + ", ".join(actions)},
         {"type": "image", "path": image_path},
-    ]}
+    ]
+    if final_action_line:
+        content.append({"type": "text", "text": ACTION_LINE_INSTRUCTION})
+    return {"role": "user", "content": content}
 
 
 def replay_conditions(request, *, public_goal):
