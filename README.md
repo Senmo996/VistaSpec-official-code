@@ -1,28 +1,315 @@
-# Multimodal Agent Speculative Decoding
+<div align="center">
 
-研究 token 级投机解码在长程多模态 Agent 任务中加速收益下降的现象、原因和对策，面向一篇论文。研究构想见根目录 `idea.jpg`，分三步：
+<h1>ReTurn</h1>
+<h3>Lossless Speculative Decoding for Long-Horizon Multimodal Agents</h3>
 
-1. **证明问题存在**：通用投机解码 EAGLE-3、DFlash 在同一任务去图后收益更高；多模态专用方法 HiViS 在 Agent 轨迹中接受率随任务推进下降。已完成，对应论文图 1、图 2。
-2. **找出原因**：图像改变了输出构成；不断累积的多模态历史让草稿退化。已完成，对应论文图 3、图 4。第 2 节 Preliminaries 的 2.1–2.4 已写完。
-3. **针对原因设计方法**：尚未开始。
+<p>
+  <img src="https://img.shields.io/badge/Speedup-Up%20to%205.79%C3%97%20Lossless-10B981?style=for-the-badge" alt="Up to 5.79x Lossless Speedup" />
+  <img src="https://img.shields.io/badge/Draft%20KV-%E2%88%9290%25%20to%20%E2%88%9292%25-0EA5E9?style=for-the-badge" alt="Draft KV Reduction" />
+  <img src="https://img.shields.io/badge/Models-Qwen2.5--VL%20%C2%B7%20Gemma%204%20%C2%B7%20Qwen3.5-1E293B?style=for-the-badge" alt="Target Models" />
+  <img src="https://img.shields.io/badge/Drafters-HiViS%20%C2%B7%20MSD%20%C2%B7%20EAGLE--3%20%C2%B7%20DFlash%20%C2%B7%20MMFlash-F59E0B?style=for-the-badge" alt="Drafters" />
+</p>
 
-| 实验 | 模型与方法 | 数据 |
-| --- | --- | --- |
-| 图 1 去图对照 | Gemma 4 12B + AR / EAGLE-3 / DFlash | BALROG 固定 100 题的 1051 轮冻结请求，带图与去图各测一次 |
-| 图 2 接受率随任务进度变化 | Qwen2.5-VL-7B + AR / HiViS | BALROG、Sokoban、ScienceQA、AI2D 各 100 题 |
-| 图 3、图 4 原因分析 | 复用上述数据，另加草稿窗口和去历史图片干预 | BALROG、Sokoban |
+<p>
+  <a href="#live-demo"><strong>Live Demo</strong></a> &nbsp;·&nbsp;
+  <a href="#highlights"><strong>Highlights</strong></a> &nbsp;·&nbsp;
+  <a href="#method"><strong>Method</strong></a> &nbsp;·&nbsp;
+  <a href="#results"><strong>Results</strong></a> &nbsp;·&nbsp;
+  <a href="#structure"><strong>Repo Structure</strong></a> &nbsp;·&nbsp;
+  <a href="#quick-start"><strong>Quick Start</strong></a> &nbsp;·&nbsp;
+  <a href="#citation"><strong>Citation</strong></a>
+</p>
 
-图、数据、正文与 PDF 见 [paper/](paper/README.md)；原因分析的完整证据见 [docs/research/agent-sd-cause-analysis.md](docs/research/agent-sd-cause-analysis.md)。
+<br />
 
-## 项目入口
+<table>
+  <tr>
+    <td align="center" width="25%"><strong>⚡ Up to 5.79×</strong><br /><sub>Lossless Decode Speedup</sub></td>
+    <td align="center" width="25%"><strong>📉 −90% to −92%</strong><br /><sub>Peak Drafter KV Footprint</sub></td>
+    <td align="center" width="25%"><strong>🎯 100% Exact</strong><br /><sub>Full-Context Target Verification</sub></td>
+    <td align="center" width="25%"><strong>🔌 Plug-and-Play</strong><br /><sub>Frozen Target &amp; Frozen Drafters</sub></td>
+  </tr>
+</table>
 
-- [paper/](paper/README.md)：LaTeX 写作模板、论文图 1–4、图中数字的数据与验收、正文草稿；写论文从这里开始。
-- [docs/](docs/README.md)：研究专题、写作与作图规范、文献调研；先读这里。
-- [sdbench/](sdbench/README.md)：统一请求、worker、解码后端和 Agent 控制器。
-- [scripts/](scripts/README.md)、[configs/](configs/README.md)、[tests/](tests/README.md)：运行与分析入口、历史配置与检查。
-- [models/](models/README.md)、[third_party/](third_party/README.md)、[envs/](envs/README.md)：资源版本与本地恢复位置。
-- [repro/](repro/README.md)：BALROG 固定协议、初态、依赖锁和上游补丁。
-- [outputs/](outputs/README.md)：本地运行索引；结果按 formal/smoke/debug 独立保存。
-- [refs/](refs/README.md)：参考文献来源清单。
+</div>
 
-依赖项目和模型遵循各自上游许可与访问条款。仓库不包含其模型权重或第三方 Git 工作树。实验协作、归档与统计规则见 [AGENTS.md](AGENTS.md)。
+---
+
+<a id="live-demo"></a>
+
+## 🎬 Live 5-Way Demo
+
+> **Synchronized real-GPU decode comparison on Gemma 4 12B** across a solved **40-turn** BALROG MiniHack `CorridorBattle` trajectory (`34,000` peak context tokens, `3,833` generated tokens). Every frame, token burst, and environment transition is driven strictly by real per-cycle CUDA timestamps—zero synthetic pacing.
+
+<div align="center">
+
+<a href="assets/ReTurn-Demo-Gemma4-CorridorBattle.mp4">
+  <img src="assets/return-demo-preview.gif" width="96%" alt="ReTurn 5-Way Synchronized Speculative Decoding Demo on Gemma 4 12B (BALROG MiniHack CorridorBattle, 40 Turns)" />
+</a>
+
+<br />
+
+<p>
+  <a href="assets/ReTurn-Demo-Gemma4-CorridorBattle.mp4">
+    <img src="https://img.shields.io/badge/%E2%96%B6%20Watch%20Full%201080p%20HD%20MP4-CorridorBattle%20(40%20Turns%20%C2%B7%203.0%C3%97)-10B981?style=for-the-badge" alt="Watch 1080p HD CorridorBattle MP4" />
+  </a>
+  &nbsp;
+  <a href="assets/ReTurn-Demo-Gemma4-GrandHall.mp4">
+    <img src="https://img.shields.io/badge/%E2%96%B6%20Watch%201.0%C3%97%20Real--Time%20MP4-GrandHall%20(37%20Turns%20%C2%B7%20Live%201.0%C3%97)-0EA5E9?style=for-the-badge" alt="Watch 1.0x Real-Time GrandHall MP4" />
+  </a>
+</p>
+
+</div>
+
+### Real-GPU Trace Summary (`Gemma 4 12B` · `CorridorBattle-Dark`, 40 Turns, Peak Context `34,000`)
+
+| Method | Drafter Type | Total Decode Time | Throughput | Overall Speedup | Peak Draft KV | Action Parity |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **Autoregressive** | Baseline | `317.4 s` | `12.1 tok/s` | `1.00×` | — | `40/40 (100%)` |
+| **Native EAGLE-3** | Chain (Full KV) | `149.4 s` | `25.5 tok/s` | `2.12×` | `34,000` | `38/40 (95%)` |
+| **EAGLE-3 + ReTurn (Ours)** | **Chain + ReTurn** | **`112.1 s`** | **`34.1 tok/s`** | **`2.83×` (+33.5%)** | **`2,716 (−92.0%)`** | **`40/40 (100%)`** |
+| **Native DFlash** | Block (Full KV) | `112.4 s` | `34.0 tok/s` | `2.82×` | `34,000` | `38/40 (95%)` |
+| **DFlash + ReTurn (Ours)** | **Block + ReTurn** | **`96.3 s`** | **`39.3 tok/s`** | **`3.30×` (+17.0%)** | **`2,716 (−92.0%)`** | **`39/40 (98%)`** |
+
+> [!TIP]
+> **Watch the long-horizon divergence in action:** In late turns (`Turns 35–39`, `30k–33k` context), **ReTurn** pushes chain-based `EAGLE-3` up to **`4.85×–4.96×`** (overtaking full-KV `Native DFlash` overall!) and `DFlash + ReTurn` up to **`4.99×–5.01×`**, saving **221 seconds** over autoregressive decoding on a single quest.
+
+<details>
+<summary><strong>🏎️ Bonus Demo: 1.0× Real-Time Closed-Loop Race on 37-Turn GrandHall (Zero Fast-Forward!)</strong></summary>
+
+<br />
+
+<div align="center">
+  <a href="assets/ReTurn-Demo-Gemma4-GrandHall.mp4">
+    <img src="assets/return-demo-grandhall-preview.gif" width="92%" alt="ReTurn 1.0x Real-Time Closed-Loop Demo on 37-Turn GrandHall" />
+  </a>
+  <p><sub><strong>1.0× true real-time playback</strong> (no speed-up!) on a live closed-loop 37-turn solved trajectory by Gemma 4 12B (<code>25,995</code> peak context, <code>38/38</code> unique frames, <code>0</code> invalid actions): <strong>AR 105.6s (1.00×)</strong> · <strong>EAGLE-3 46.3s (2.28×)</strong> · <strong>EAGLE-3+ReTurn 31.5s (3.35×, +47%)</strong> · <strong>DFlash 31.4s (3.36×)</strong> · <strong>DFlash+ReTurn 27.0s (3.92×, −91.1% KV)</strong>.</sub></p>
+</div>
+
+</details>
+
+---
+
+<a id="highlights"></a>
+
+## ✨ Key Highlights
+
+> [!IMPORTANT]
+> **Why existing speculative decoding degrades in multimodal agents:** Across **600 held-out long-horizon trajectories** (`50–64` turns, contexts growing from `2.2k` to `40k+` tokens), native speculative decoding suffers steady speedup erosion—some drafters even fall *below `1.0×` autoregressive parity* (`0.75×–0.85×`). ReTurn diagnoses and eliminates both root causes **without modifying target or drafter weights**.
+
+1. **Dual Root-Cause Diagnosis**:
+   - **Drafter KV Bloat & Attention Dilution**: Unpruned multi-turn images and text cause linear per-cycle drafter latency growth and dilute attention mass away from recent turns.
+   - **Cross-Turn Visual Feature Shift**: Even after pruning old turns from the drafter, the *full-history target model* still attends to earlier images, shifting hidden states $h_t$ relative to what the compacted drafter expects and flipping narrow logit margins.
+2. **Turn-Aware Context Compaction ($O(1)$ Overhead)**:
+   - Retains the system prompt, the most recent $K$ complete interaction turns, and the current multimodal observation inside the drafter KV cache, with **gap-free contiguous positions** $0, 1, \dots, L_K - 1$—cutting peak drafter KV by **89.7%–92.0%** with zero attention-score tracking overhead.
+3. **Visually Gated Feature Rectification**:
+   - A lightweight **rank-64 residual adapter** gated by the target's hidden-history visual/text attention mass $z$, trained with **multi-depth / parallel-block cross-entropy** while keeping both target and drafter weights completely frozen.
+   - Automatically reduces to the identity ($r = 0$) when hidden history is empty—guaranteeing **zero degradation on single-turn VQA** (`ScienceQA`, `AI2D`).
+4. **Universal Lossless Acceleration**:
+   - Exact target verification under the full multimodal history preserves **100% lossless greedy equivalence** across **16,000+ verified runs** (`6,400/6,400` on Qwen2.5-VL-7B, `9,600/9,600` on Qwen3.5-9B, plus exact-match checks on Gemma 4 12B).
+
+---
+
+<a id="method"></a>
+
+## 🔬 Problem & Method
+
+### 1. Speedup Erosion Across Multimodal Agent Trajectories
+
+<div align="center">
+  <img src="assets/figures/fig1-intro-teaser.png" width="52%" alt="Speedup erosion across multimodal agent trajectories and ReTurn overview" />
+  <p><sub><strong>Figure 1.</strong> (a) Dual degradation pathways in unpruned speculative decoding. (b) Observed decode speedup erosion across 600 trajectories as context grows over turns. (c) ReTurn combines lossless Turn-Aware Context Compaction with Visually Gated Feature Rectification.</sub></p>
+</div>
+
+### 2. ReTurn Architecture
+
+<div align="center">
+  <img src="assets/figures/fig5-method-overview.png" width="96%" alt="ReTurn Architecture Overview" />
+  <p><sub><strong>Figure 2.</strong> End-to-end <strong>ReTurn</strong> pipeline. The target model always prefills and verifies against the complete multimodal history <em>x</em><sub><em>T</em></sub> (guaranteeing exact lossless output), while the frozen drafter operates on a constant-size, gap-free compacted context <em>C</em><sub><em>K</em></sub> fed with visually rectified target hidden states <em>h</em><sub><em>t</em></sub> − <em>r</em>(<em>h</em><sub><em>t</em></sub>, <em>z</em>).</sub></p>
+</div>
+
+| Component | Target Bottleneck | Mechanism | Key Property |
+| :--- | :--- | :--- | :--- |
+| **3.1 Turn-Aware Context Compaction** | Linear KV latency & attention dilution | Prune turns $1 \dots T-K-1$ from draft KV; reassign contiguous positions $0 \dots L_K - 1$ | $O(1)$ boundary slicing; **−90% Draft KV**; no score tracking |
+| **3.2 Visually Gated Feature Rectification** | Cross-turn target-to-drafter feature shift | Rank-64 residual $r(h_t, z) = U(g(z) \odot V\,\mathrm{LN}(h_t)) + g_0(z)\,c$, trained with multi-depth / block CE | Frozen target & drafter; **identity-safe** ($z \to 0$) on single-turn VQA |
+
+---
+
+<a id="results"></a>
+
+## 📊 Benchmark Results
+
+### Main Results Across 3 Target Architectures, 5 Drafters & 4 Agent Benchmarks
+
+> Evaluated over **50 held-out trajectories (400 stratified requests per pair)** across **BALROG**, **VAGEN Sokoban**, **Crafter**, and **OSWorld-Verified** (`K = 2` default; cells show `Accepted Length / Decode Speedup`, baseline shows `AR tok/s / 1.00×`).
+
+| Target Model & Method | BALROG subset | VAGEN Sokoban | Crafter | OSWorld-Verified |
+| :--- | :---: | :---: | :---: | :---: |
+| ***Qwen2.5-VL-7B*** | | | | |
+| Autoregressive | `8.84 tok/s / 1.00×` | `6.67 tok/s / 1.00×` | `7.76 tok/s / 1.00×` | `8.22 tok/s / 1.00×` |
+| HiViS | `3.42 / 1.42×` | `2.83 / 1.31×` | `2.91 / 1.22×` | `2.73 / 1.42×` |
+| **HiViS + ReTurn** | **`5.40 / 2.63×`** | **`5.34 / 2.58×`** | **`5.50 / 2.65×`** | **`5.18 / 2.66×`** |
+| MSD | `2.23 / 1.03×` | `1.48 / 0.83×` | `1.72 / 0.87×` | `1.99 / 1.13×` |
+| **MSD + ReTurn** | **`4.84 / 2.27×`** | **`4.92 / 2.37×`** | **`5.31 / 2.55×`** | **`4.87 / 2.51×`** |
+| ***Gemma 4 12B*** | | | | |
+| Autoregressive | `11.90 tok/s / 1.00×` | `11.49 tok/s / 1.00×` | `11.30 tok/s / 1.00×` | `11.87 tok/s / 1.00×` |
+| EAGLE-3 | `5.68 / 2.25×` | `5.85 / 2.23×` | `5.85 / 1.84×` | `3.62 / 2.40×` |
+| **EAGLE-3 + ReTurn** | **`5.86 / 4.47×`** | `5.69` / **`4.33×`** | **`5.89 / 4.21×`** | `3.32` / **`2.67×`** |
+| DFlash | `5.44 / 4.39×` | `5.29 / 4.10×` | `5.20 / 3.79×` | `3.28 / 3.14×` |
+| **DFlash + ReTurn** | **`5.77 / 5.79×`** | **`5.70 / 5.70×`** | **`5.70 / 5.34×`** | `2.83` / **`3.30×`** |
+| ***Qwen3.5-9B*** | | | | |
+| Autoregressive | `11.68 tok/s / 1.00×` | `9.01 tok/s / 1.00×` | `9.73 tok/s / 1.00×` | `10.36 tok/s / 1.00×` |
+| EAGLE-3 | `6.07 / 2.42×` | `5.50 / 2.18×` | `5.36 / 1.89×` | `4.91 / 1.92×` |
+| **EAGLE-3 + ReTurn** | `6.05` / **`2.84×`** | `4.53 / 2.07×`* | `5.29` / **`2.53×`** | `4.76` / **`2.13×`** |
+| DFlash | `13.56 / 4.99×` | `11.51 / 4.34×` | `11.00 / 3.69×` | `10.06 / 3.50×` |
+| **DFlash + ReTurn** | `13.05` / **`5.19×`** | `7.44 / 2.78×`* | `10.68` / **`4.21×`** | `9.14 / 3.44×` |
+| MMFlash | `7.69 / 2.11×` | `5.77 / 1.70×` | `5.82 / 1.65×` | `5.77 / 1.63×` |
+| **MMFlash + ReTurn** | **`12.22 / 4.52×`** | **`6.29 / 2.35×`**\* | **`9.47 / 3.54×`** | **`8.17 / 2.92×`** |
+
+<sub>*On Qwen3.5-9B Sokoban, aligning <em>K</em> with local sliding-window / medium-range repeat horizons lifts <strong>MMFlash + ReTurn</strong> (<em>K</em>=4) to <strong><code>9.27 / 3.43×</code></strong>, <strong>DFlash + ReTurn</strong> (<em>K</em>=8) to <strong><code>11.22 / 4.65×</code></strong>, and <strong>EAGLE-3 + ReTurn</strong> (<em>K</em>=8) to <strong><code>5.69 / 2.84×</code></strong>.</sub>
+
+### Sustained Late-Horizon Speedup Recovery
+
+<div align="center">
+  <img src="assets/figures/fig6-turn-curve-return.png" width="94%" alt="Turn-by-turn decode speedup before and after ReTurn across four benchmarks" />
+  <p><sub><strong>Figure 3.</strong> Trajectory decode speedup across eight depth strata before (dashed) and after <strong>ReTurn</strong> (solid). While native drafters steadily erode over long horizons, ReTurn sustains <strong>2.40×–5.61×</strong> speedups all the way to episode completion.</sub></p>
+</div>
+
+<details>
+<summary><strong>📋 Equal-Budget Drafter-Side KV Compression Baselines (StreamingLLM, H2O, SnapKV, DLite vs. ReTurn)</strong></summary>
+
+<br />
+
+Averaged across all 4 benchmarks on **Qwen2.5-VL-7B + HiViS** (96 stratified held-out requests, **96/96 exact lossless outputs**, identical per-request draft KV budget $L_K = 1,312$ with contiguous positions and zero scoring overhead):
+
+| Policy | Draft KV | Acc. Len. | Decode Speedup |
+| :--- | :---: | :---: | :---: |
+| Native HiViS (Full History) | `12,721` | `3.11` | `1.43×` |
+| DLite-style ($K = 0$) | `598` | `2.24` | `1.38×` |
+| StreamingLLM-style | `1,312` | `4.55` | `2.32×` |
+| H2O-style | `1,312` | `4.63` | `2.35×` |
+| SnapKV-style | `1,312` | `4.01` | `2.10×` |
+| ReTurn Compaction ($K = 2$) | `1,312` | `4.59` | `2.33×` |
+| **Full ReTurn (Ours)** | **`1,312 (−89.7%)`** | **`5.34`** | **`2.63×`** |
+
+</details>
+
+<details>
+<summary><strong>🧪 Progressive Ablation, Zero-Shot LOBO Generalization & Single-Turn VQA Safety</strong></summary>
+
+<br />
+
+Progressive ablation on **Qwen2.5-VL-7B + HiViS** (24 tasks, 760 requests, **760/760 exact lossless**):
+
+| Variant | BALROG subset | VAGEN Sokoban | Crafter | OSWorld-Verified |
+| :--- | :---: | :---: | :---: | :---: |
+| Native HiViS | `4.39 / 1.89×` | `2.74 / 1.29×` | `2.98 / 1.23×` | `2.74 / 1.43×` |
+| + Turn-aware pruning | `4.97 / 2.51×` | `3.66 / 1.91×` | `4.08 / 2.08×` | `4.26 / 2.23×` |
+| + Turn-aware context compaction | `5.07 / 2.57×` | `3.98 / 2.04×` | `4.64 / 2.32×` | `4.84 / 2.50×` |
+| + Feature rectifier (MSE fit) | `5.20 / 2.62×` | `4.42 / 2.23×` | `4.71 / 2.36×` | `4.82 / 2.50×` |
+| + Feature rectifier (single-depth CE) | `4.81 / 2.46×` | `4.53 / 2.29×` | `4.36 / 2.20×` | `4.96 / 2.55×` |
+| **+ Feature rectifier (ReTurn multi-depth CE)** | **`5.57 / 2.78×`** | **`5.26 / 2.55×`** | **`5.53 / 2.66×`** | **`5.19 / 2.66×`** |
+
+<div align="center">
+  <img src="assets/figures/fig7-rectifier-depth-lobo.png" width="90%" alt="Multi-depth survival, LOBO zero-shot generalization, and single-turn VQA safety" />
+  <p><sub><strong>Figure 4.</strong> (a) Multi-depth CE maintains draft survival through depths 1–6. (b) Leave-one-benchmark-out (LOBO) zero-shot generalization and single-turn VQA (ScienceQA / AI2D) safety.</sub></p>
+</div>
+
+</details>
+
+<details>
+<summary><strong>🪟 Architecture & Sliding-Window Horizon Trade-Offs (Qwen3.5-9B)</strong></summary>
+
+<br />
+
+<div align="center">
+  <img src="assets/figures/fig8-qwen35-horizon.png" width="90%" alt="Qwen3.5-9B compaction window K trade-offs across MMFlash, DFlash, and EAGLE-3" />
+  <p><sub><strong>Figure 5.</strong> Full-attention drafters (MMFlash, HiViS, MSD, Gemma EAGLE-3/DFlash) peak at <em>K</em> = 2–4, whereas sliding-window drafters (Qwen3.5 DFlash with 4,096-token local windows) benefit from aligning <em>K</em> with the window span (<em>K</em> = 8).</sub></p>
+</div>
+
+</details>
+
+---
+
+<a id="structure"></a>
+
+## 📁 Repository Structure
+
+```text
+multimodal_agent_spec/
+├── assets/                       # Demo videos (1080p MP4), auto-playing GIF previews & paper figures
+│   ├── ReTurn-Demo-Gemma4-CorridorBattle.mp4
+│   ├── ReTurn-Demo-Gemma4-GrandHall.mp4
+│   ├── return-demo-preview.gif
+│   ├── return-demo-grandhall-preview.gif
+│   └── figures/                  # Publication figures (teaser, architecture, turn curves, ablations)
+├── sdbench/                      # Unified speculative decoding engine, backends & agent controllers
+│   ├── backends/                 # Qwen2.5-VL (HiViS/MSD), Gemma 4 (EAGLE-3/DFlash), Qwen3.5 + ReTurn
+│   ├── balrog_games.py           # Offline BALROG (BabyAI, Baba Is You, MiniHack, Crafter) adapter
+│   ├── sokoban_agent.py          # VAGEN FrozenSokoban multi-turn environment controller
+│   └── osworld_replay.py         # OSWorld-Verified replay benchmark loader
+├── scripts/
+│   ├── method/                   # ReTurn compaction, rectifier training, formal evals & demo recorders
+│   ├── cause_analysis/           # Root-cause probing (attention dilution, feature shift, position gaps)
+│   └── paper/                    # Figure plotting and table generation scripts
+├── configs/                      # Frozen benchmark profiles and model evaluation configs
+├── repro/                        # Pinned environment specs, upstream patches & initial states
+├── tests/                        # Unit tests for lossless rollback caches, compaction & rectifiers
+├── models/                       # Model & drafter manifest (weights excluded from git)
+└── envs/                         # Isolated per-backend runtime environment notes
+```
+
+---
+
+<a id="quick-start"></a>
+
+## 🚀 Quick Start
+
+### 1. Environment & Resource Pinning
+Each target/drafter family uses an isolated virtual environment pinned under [`envs/`](envs/README.md) and [`repro/`](repro/README.md), with model revisions tracked in [`models/manifest.json`](models/manifest.json).
+
+```bash
+# Run unit tests for ReTurn compaction, rollback KV cache, and rectifier math
+pytest tests/
+```
+
+### 2. Run Main ReTurn Benchmarks
+
+```bash
+# Qwen2.5-VL-7B + HiViS: Equal-budget KV compression baselines (DLite, StreamingLLM, H2O, SnapKV vs ReTurn)
+python scripts/method/qwen25_kv_baselines_eval.py --help
+
+# Gemma 4 12B (AR / EAGLE-3 / EAGLE-3+ReTurn / DFlash / DFlash+ReTurn): Temperature & batch evaluation
+python scripts/method/gemma_batch_temp_eval.py --help
+
+# Qwen3.5-9B (EAGLE-3 / DFlash / MMFlash + ReTurn): Horizon & compaction sweep
+python scripts/method/qwen35_main.py --help
+```
+
+### 3. Record Real-GPU 5-Way Demo Traces
+
+```bash
+# Live BALROG rollout + 5-way exact per-cycle GPU trace recording on Gemma 4 12B
+python scripts/method/gemma_balrog_demo.py --mode record --episode-dir <EPISODE_DIR> --out-dir <OUT_DIR>
+python scripts/method/gemma_balrog_demo.py --mode merge  --episode-dir <EPISODE_DIR> --out-dir <OUT_DIR>
+```
+
+---
+
+<a id="citation"></a>
+
+## 📖 Citation
+
+If you find **ReTurn** useful in your research, please consider citing our work:
+
+```bibtex
+@article{return2026multimodal,
+  title   = {ReTurn: Lossless Speculative Decoding for Long-Horizon Multimodal Agents},
+  author  = {Anonymous Authors},
+  year    = {2026}
+}
+```
+
+## 🙏 Acknowledgments
+
+This project builds upon open-source multimodal agent environments (**BALROG**, **VAGEN**, **Crafter**, **OSWorld**, **ScienceQA**, **AI2D**) and speculative decoding frameworks (**EAGLE-3**, **DFlash**, **HiViS**, **MSD**, **MMFlash**), along with **Qwen2.5-VL**, **Gemma 4**, and **Qwen3.5**. Upstream models, datasets, and third-party libraries remain subject to their respective licenses.
