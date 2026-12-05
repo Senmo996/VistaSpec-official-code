@@ -141,7 +141,7 @@
 
 ### Main Results Across 3 Target Architectures, 5 Drafters & 4 Agent Benchmarks
 
-> Evaluated over **50 held-out trajectories (400 stratified requests per pair)** across **BALROG**, **VAGEN Sokoban**, **Crafter**, and **OSWorld-Verified** (`K = 2` default; cells show `Accepted Length / Decode Speedup`, baseline shows `AR tok/s / 1.00×`).
+> Evaluated over **50 held-out trajectories (400 stratified requests per pair)** across **BALROG**, **VAGEN Sokoban**, **Crafter**, and **OSWorld-Verified** (`K = 2` for full-attention drafters and `K = 8` for 4k sliding-window Qwen3.5 DFlash; cells show `Accepted Length / Decode Speedup`, baseline shows `AR tok/s / 1.00×`, bold marks the higher metric per pair).
 
 | Target Model & Method | BALROG subset | VAGEN Sokoban | Crafter | OSWorld-Verified |
 | :--- | :---: | :---: | :---: | :---: |
@@ -153,20 +153,20 @@
 | **MSD + ReTurn** | **`4.84 / 2.27×`** | **`4.92 / 2.37×`** | **`5.31 / 2.55×`** | **`4.87 / 2.51×`** |
 | ***Gemma 4 12B*** | | | | |
 | Autoregressive | `11.90 tok/s / 1.00×` | `11.49 tok/s / 1.00×` | `11.30 tok/s / 1.00×` | `11.87 tok/s / 1.00×` |
-| EAGLE-3 | `5.68 / 2.25×` | `5.85 / 2.23×` | `5.85 / 1.84×` | `3.62 / 2.40×` |
+| EAGLE-3 | `5.68 / 2.25×` | **`5.85`** / `2.23×` | `5.85 / 1.84×` | **`3.62`** / `2.40×` |
 | **EAGLE-3 + ReTurn** | **`5.86 / 4.47×`** | `5.69` / **`4.33×`** | **`5.89 / 4.21×`** | `3.32` / **`2.67×`** |
-| DFlash | `5.44 / 4.39×` | `5.29 / 4.10×` | `5.20 / 3.79×` | `3.28 / 3.14×` |
+| DFlash | `5.44 / 4.39×` | `5.29 / 4.10×` | `5.20 / 3.79×` | **`3.28`** / `3.14×` |
 | **DFlash + ReTurn** | **`5.77 / 5.79×`** | **`5.70 / 5.70×`** | **`5.70 / 5.34×`** | `2.83` / **`3.30×`** |
 | ***Qwen3.5-9B*** | | | | |
 | Autoregressive | `11.68 tok/s / 1.00×` | `9.01 tok/s / 1.00×` | `9.73 tok/s / 1.00×` | `10.36 tok/s / 1.00×` |
-| EAGLE-3 | `6.07 / 2.42×` | `5.50 / 2.18×` | `5.36 / 1.89×` | `4.91 / 1.92×` |
+| EAGLE-3 | **`6.07`** / `2.42×` | **`5.50 / 2.18×`** | **`5.36`** / `1.89×` | **`4.91`** / `1.92×` |
 | **EAGLE-3 + ReTurn** | `6.05` / **`2.84×`** | `4.53 / 2.07×`* | `5.29` / **`2.53×`** | `4.76` / **`2.13×`** |
-| DFlash | `13.56 / 4.99×` | `11.51 / 4.34×` | `11.00 / 3.69×` | `10.06 / 3.50×` |
-| **DFlash + ReTurn** | `13.05` / **`5.19×`** | `7.44 / 2.78×`* | `10.68` / **`4.21×`** | `9.14 / 3.44×` |
+| DFlash | **`13.56`** / `4.99×` | **`11.51`** / `4.34×` | `11.00 / 3.69×` | `10.06 / 3.50×` |
+| **DFlash + ReTurn** | `13.53` / **`5.52×`** | `11.22` / **`4.65×`** | **`11.26 / 4.38×`** | **`10.07 / 3.94×`** |
 | MMFlash | `7.69 / 2.11×` | `5.77 / 1.70×` | `5.82 / 1.65×` | `5.77 / 1.63×` |
 | **MMFlash + ReTurn** | **`12.22 / 4.52×`** | **`6.29 / 2.35×`**\* | **`9.47 / 3.54×`** | **`8.17 / 2.92×`** |
 
-<sub>*On Qwen3.5-9B Sokoban, aligning <em>K</em> with local sliding-window / medium-range repeat horizons lifts <strong>MMFlash + ReTurn</strong> (<em>K</em>=4) to <strong><code>9.27 / 3.43×</code></strong>, <strong>DFlash + ReTurn</strong> (<em>K</em>=8) to <strong><code>11.22 / 4.65×</code></strong>, and <strong>EAGLE-3 + ReTurn</strong> (<em>K</em>=8) to <strong><code>5.69 / 2.84×</code></strong>.</sub>
+<sub>*On Qwen3.5-9B Sokoban, expanding retention to cover 3–7-turn repeats lifts <strong>MMFlash + ReTurn</strong> (<em>K</em>=4) to <strong><code>9.27 / 3.43×</code></strong> and <strong>EAGLE-3 + ReTurn</strong> (<em>K</em>=8) to <strong><code>5.69 / 2.84×</code></strong>; DFlash uses <em>K</em>=8 aligned to its 4,096-token sliding window across all four benchmarks, beating native decode speedup on <strong>27 of 28</strong> pairs overall.</sub>
 
 ### Sustained Late-Horizon Speedup Recovery
 
