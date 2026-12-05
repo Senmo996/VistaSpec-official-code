@@ -103,10 +103,10 @@
 2. **Turn-Aware Context Compaction ($O(1)$ Overhead)**:
    - Retains the system prompt, the most recent $K$ complete interaction turns, and the current multimodal observation inside the drafter KV cache, with **gap-free contiguous positions** $0, 1, \dots, L_K - 1$—cutting peak drafter KV by **89.7%–92.0%** with zero attention-score tracking overhead.
 3. **Visually Gated Feature Rectification**:
-   - A lightweight **rank-64 residual adapter** gated by the target's hidden-history visual/text attention mass $z$, trained with **multi-depth / parallel-block cross-entropy** while keeping both target and drafter weights completely frozen.
-   - Automatically reduces to the identity ($r = 0$) when hidden history is empty—guaranteeing **zero degradation on single-turn VQA** (`ScienceQA`, `AI2D`).
+   - A lightweight **rank-64 residual adapter** (`0.47M–0.53M` parameters) gated by the target's standardized hidden-history image/text attention log-masses $z$, trained offline with **multi-depth / parallel-block cross-entropy** while keeping both target and drafter weights completely frozen.
+   - Both raw hidden-history attention masses equal zero identically when no history is hidden—preserving single-turn VQA (`ScienceQA`, `AI2D`) performance with zero degradation.
 4. **Universal Lossless Acceleration**:
-   - Exact target verification under the full multimodal history preserves **100% lossless greedy equivalence** across **16,000+ verified runs** (`6,400/6,400` on Qwen2.5-VL-7B, `9,600/9,600` on Qwen3.5-9B, plus exact-match checks on Gemma 4 12B).
+   - Because ReTurn modifies only drafter inputs while the target model verifies every candidate under the full multimodal history $x_T$, greedy verification remains **strictly token-for-token lossless** across all evaluated target architectures and drafters.
 
 ---
 
@@ -114,24 +114,24 @@
 
 ## 🔬 Problem & Method
 
-### 1. Speedup Erosion Across Multimodal Agent Trajectories
+### 1. Problem Overview & ReTurn Solution
 
 <div align="center">
-  <img src="assets/figures/fig1-intro-teaser.png" width="52%" alt="Speedup erosion across multimodal agent trajectories and ReTurn overview" />
-  <p><sub><strong>Figure 1.</strong> (a) Dual degradation pathways in unpruned speculative decoding. (b) Observed decode speedup erosion across 600 trajectories as context grows over turns. (c) ReTurn combines lossless Turn-Aware Context Compaction with Visually Gated Feature Rectification.</sub></p>
+  <img src="assets/figures/fig1-intro-teaser.png" width="520" alt="ReTurn problem overview, speedup erosion across agent turns, and compaction plus rectification solution" />
+  <p><sub><strong>Figure 1.</strong> <strong>(a) Current Paradigm:</strong> standard multi-turn speculative decoding carries an unpruned draft KV cache with rotary gaps while reading past-image-shifted target features. <strong>(b) Problem:</strong> across 50 held-out trajectories per benchmark on Qwen2.5-VL-7B, native MSD falls below 1× parity on 3/4 tasks in late turns and native HiViS drops 47% to 1.14×. <strong>(c) Our Solution:</strong> ReTurn compacts recent turns contiguously (<em>K</em> = 2) and gates feature rectification on omitted-history attention <em>z</em>, verifying losslessly against the full trajectory.</sub></p>
 </div>
 
 ### 2. ReTurn Architecture
 
 <div align="center">
-  <img src="assets/figures/fig5-method-overview.png" width="96%" alt="ReTurn Architecture Overview" />
-  <p><sub><strong>Figure 2.</strong> End-to-end <strong>ReTurn</strong> pipeline. The target model always prefills and verifies against the complete multimodal history <em>x</em><sub><em>T</em></sub> (guaranteeing exact lossless output), while the frozen drafter operates on a constant-size, gap-free compacted context <em>C</em><sub><em>K</em></sub> fed with visually rectified target hidden states <em>h</em><sub><em>t</em></sub> − <em>r</em>(<em>h</em><sub><em>t</em></sub>, <em>z</em>).</sub></p>
+  <img src="assets/figures/fig5-method-overview.png" width="98%" alt="ReTurn Architecture Overview across chain, tree, and parallel block drafters" />
+  <p><sub><strong>Figure 2.</strong> End-to-end <strong>ReTurn</strong> pipeline across chain, tree, and parallel block drafters. The frozen target model (snowflake) always prefills and verifies against the complete multimodal history <em>x</em><sub><em>T</em></sub>, exposing target features <em>h</em><sub><em>t</em></sub> and hidden-history attention log-masses <em>z</em>. <strong>(a)</strong> Visually gated feature rectification trains only a lightweight rank-64 residual adapter <em>r</em>(<em>h</em><sub><em>t</em></sub>, <em>z</em>) (flame) under multi-step cross-entropy ℒ<sub>CE</sub>. <strong>(b)</strong> Turn-aware context compaction prunes older turns into a gap-free contiguous cache <em>C</em><sub><em>K</em></sub> at positions 0, …, <em>L</em><sub><em>K</em></sub> − 1 for frozen chain, tree, or block drafters while keeping verified output <em>y</em><sub><em>t</em></sub> strictly lossless.</sub></p>
 </div>
 
 | Component | Target Bottleneck | Mechanism | Key Property |
 | :--- | :--- | :--- | :--- |
-| **3.1 Turn-Aware Context Compaction** | Linear KV latency & attention dilution | Prune turns $1 \dots T-K-1$ from draft KV; reassign contiguous positions $0 \dots L_K - 1$ | $O(1)$ boundary slicing; **−90% Draft KV**; no score tracking |
-| **3.2 Visually Gated Feature Rectification** | Cross-turn target-to-drafter feature shift | Rank-64 residual $r(h_t, z) = U(g(z) \odot V\,\mathrm{LN}(h_t)) + g_0(z)\,c$, trained with multi-depth / block CE | Frozen target & drafter; **identity-safe** ($z \to 0$) on single-turn VQA |
+| **3.1 Turn-Aware Context Compaction** | Linear KV latency & attention dilution | Prune turns $1 \dots T-K-1$ from draft KV; reassign contiguous positions $0 \dots L_K - 1$ | $O(1)$ boundary slicing; **−90% Draft KV**; zero score tracking |
+| **3.2 Visually Gated Feature Rectification** | Cross-turn target-to-drafter feature shift | Rank-64 residual $r_\theta(h_t, z) = U(g(z) \odot V\,\mathrm{LN}(h_t)) + g_0(z)\,c$, $\tilde{h}_t = h_t - r_\theta(h_t, z)$, trained with multi-depth / block CE | `0.47M–0.53M` params; frozen target & drafter; **zero-mass safe** on single-turn VQA |
 
 ---
 
@@ -180,7 +180,7 @@
 
 <br />
 
-Averaged across all 4 benchmarks on **Qwen2.5-VL-7B + HiViS** (96 stratified held-out requests, **96/96 exact lossless outputs**, identical per-request draft KV budget $L_K = 1,312$ with contiguous positions and zero scoring overhead):
+Averaged across all 4 benchmarks on **Qwen2.5-VL-7B + HiViS** (96 stratified held-out requests, identical per-request draft KV budget $L_K = 1,312$ with contiguous positions and zero scoring overhead):
 
 | Policy | Draft KV | Acc. Len. | Decode Speedup |
 | :--- | :---: | :---: | :---: |
@@ -199,7 +199,7 @@ Averaged across all 4 benchmarks on **Qwen2.5-VL-7B + HiViS** (96 stratified hel
 
 <br />
 
-Progressive ablation on **Qwen2.5-VL-7B + HiViS** (24 tasks, 760 requests, **760/760 exact lossless**):
+Progressive ablation on **Qwen2.5-VL-7B + HiViS** (24 tasks, 760 requests):
 
 | Variant | BALROG subset | VAGEN Sokoban | Crafter | OSWorld-Verified |
 | :--- | :---: | :---: | :---: | :---: |
@@ -211,8 +211,8 @@ Progressive ablation on **Qwen2.5-VL-7B + HiViS** (24 tasks, 760 requests, **760
 | **+ Feature rectifier (ReTurn multi-depth CE)** | **`5.57 / 2.78×`** | **`5.26 / 2.55×`** | **`5.53 / 2.66×`** | **`5.19 / 2.66×`** |
 
 <div align="center">
-  <img src="assets/figures/fig7-rectifier-depth-lobo.png" width="90%" alt="Multi-depth survival, LOBO zero-shot generalization, and single-turn VQA safety" />
-  <p><sub><strong>Figure 4.</strong> (a) Multi-depth CE maintains draft survival through depths 1–6. (b) Leave-one-benchmark-out (LOBO) zero-shot generalization and single-turn VQA (ScienceQA / AI2D) safety.</sub></p>
+  <img src="assets/figures/fig7-rectifier-depth-lobo.png" width="540" alt="Multi-depth survival, LOBO zero-shot generalization, and single-turn VQA safety" />
+  <p><sub><strong>Figure 4.</strong> (a) Multi-depth CE sustains draft survival through depths 1–6 over 760 requests. (b) Four-fold leave-one-benchmark-out (LOBO) zero-shot generalization and 200-request single-turn VQA (ScienceQA / AI2D) safety.</sub></p>
 </div>
 
 </details>
@@ -223,7 +223,7 @@ Progressive ablation on **Qwen2.5-VL-7B + HiViS** (24 tasks, 760 requests, **760
 <br />
 
 <div align="center">
-  <img src="assets/figures/fig8-qwen35-horizon.png" width="90%" alt="Qwen3.5-9B compaction window K trade-offs across MMFlash, DFlash, and EAGLE-3" />
+  <img src="assets/figures/fig8-qwen35-horizon.png" width="580" alt="Qwen3.5-9B compaction window K trade-offs across MMFlash, DFlash, and EAGLE-3" />
   <p><sub><strong>Figure 5.</strong> Full-attention drafters (MMFlash, HiViS, MSD, Gemma EAGLE-3/DFlash) peak at <em>K</em> = 2–4, whereas sliding-window drafters (Qwen3.5 DFlash with 4,096-token local windows) benefit from aligning <em>K</em> with the window span (<em>K</em> = 8).</sub></p>
 </div>
 
