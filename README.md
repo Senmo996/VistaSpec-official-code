@@ -20,17 +20,6 @@
   <a href="#citation"><strong>Citation</strong></a>
 </p>
 
-<br />
-
-<table>
-  <tr>
-    <td align="center" width="25%"><strong>⚡ Up to 5.79×</strong><br /><sub>Lossless Decode Speedup</sub></td>
-    <td align="center" width="25%"><strong>📉 −90% to −92%</strong><br /><sub>Peak Drafter KV Footprint</sub></td>
-    <td align="center" width="25%"><strong>🎯 100% Exact</strong><br /><sub>Full-Context Target Verification</sub></td>
-    <td align="center" width="25%"><strong>🔌 Plug-and-Play</strong><br /><sub>Frozen Target &amp; Frozen Drafters</sub></td>
-  </tr>
-</table>
-
 </div>
 
 ---
@@ -53,10 +42,6 @@
   <a href="assets/ReTurn-Demo-Gemma4-CorridorBattle.mp4">
     <img src="https://img.shields.io/badge/%E2%96%B6%20Watch%20Full%201080p%20HD%20MP4-CorridorBattle%20(40%20Turns%20%C2%B7%203.0%C3%97)-10B981?style=for-the-badge" alt="Watch 1080p HD CorridorBattle MP4" />
   </a>
-  &nbsp;
-  <a href="assets/ReTurn-Demo-Gemma4-GrandHall.mp4">
-    <img src="https://img.shields.io/badge/%E2%96%B6%20Watch%201.0%C3%97%20Real--Time%20MP4-GrandHall%20(37%20Turns%20%C2%B7%20Live%201.0%C3%97)-0EA5E9?style=for-the-badge" alt="Watch 1.0x Real-Time GrandHall MP4" />
-  </a>
 </p>
 
 </div>
@@ -73,20 +58,6 @@
 
 > [!TIP]
 > **Watch the long-horizon divergence in action:** In late turns (`Turns 35–39`, `30k–33k` context), **VistaSpec** pushes chain-based `EAGLE-3` up to **`4.85×–4.96×`** (overtaking full-KV `Native DFlash` overall!) and `DFlash + VistaSpec` up to **`4.99×–5.01×`**, saving **221 seconds** over autoregressive decoding on a single quest.
-
-<details>
-<summary><strong>🏎️ Bonus Demo: 1.0× Real-Time Closed-Loop Race on 37-Turn GrandHall (Zero Fast-Forward!)</strong></summary>
-
-<br />
-
-<div align="center">
-  <a href="assets/ReTurn-Demo-Gemma4-GrandHall.mp4">
-    <img src="assets/return-demo-grandhall-preview.gif" width="92%" alt="VistaSpec 1.0x Real-Time Closed-Loop Demo on 37-Turn GrandHall" />
-  </a>
-  <p><sub><strong>1.0× true real-time playback</strong> (no speed-up!) on a live closed-loop 37-turn solved trajectory by Gemma 4 12B (<code>25,995</code> peak context, <code>38/38</code> unique frames, <code>0</code> invalid actions): <strong>AR 105.6s (1.00×)</strong> · <strong>EAGLE-3 46.3s (2.28×)</strong> · <strong>EAGLE-3+VistaSpec 31.5s (3.35×, +47%)</strong> · <strong>DFlash 31.4s (3.36×)</strong> · <strong>DFlash+VistaSpec 27.0s (3.92×, −91.1% KV)</strong>.</sub></p>
-</div>
-
-</details>
 
 ---
 
@@ -237,11 +208,9 @@ Progressive ablation on **Qwen2.5-VL-7B + HiViS** (24 tasks, 760 requests):
 
 ```text
 multimodal_agent_spec/
-├── assets/                       # Demo videos (1080p MP4), auto-playing GIF previews & paper figures
+├── assets/                       # Demo video (1080p MP4), auto-playing GIF preview & paper figures
 │   ├── ReTurn-Demo-Gemma4-CorridorBattle.mp4
-│   ├── ReTurn-Demo-Gemma4-GrandHall.mp4
 │   ├── return-demo-preview.gif
-│   ├── return-demo-grandhall-preview.gif
 │   └── figures/                  # Publication figures (teaser, architecture, turn curves, ablations)
 ├── sdbench/                      # Unified speculative decoding engine, backends & agent controllers
 │   ├── backends/                 # Qwen2.5-VL (HiViS/MSD), Gemma 4 (EAGLE-3/DFlash), Qwen3.5 + VistaSpec
