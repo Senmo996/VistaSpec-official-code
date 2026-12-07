@@ -1,6 +1,13 @@
 <div align="center">
 
-<h1>VistaSpec</h1>
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/vistaspec-logo-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/vistaspec-logo.png" />
+    <img src="assets/vistaspec-logo.png" width="380" alt="VistaSpec" />
+  </picture>
+</p>
+
 <h3>Preventing Speculative Decoding Degradation in Long-Horizon Multimodal Agents</h3>
 
 <p>
@@ -208,7 +215,8 @@ Progressive ablation on **Qwen2.5-VL-7B + HiViS** (24 tasks, 760 requests):
 
 ```text
 multimodal_agent_spec/
-├── assets/                       # Demo video (1080p MP4), auto-playing GIF preview & paper figures
+├── assets/                       # Logo, demo video (1080p MP4), GIF preview & paper figures
+│   ├── vistaspec-logo.png
 │   ├── ReTurn-Demo-Gemma4-CorridorBattle.mp4
 │   ├── return-demo-preview.gif
 │   └── figures/                  # Publication figures (teaser, architecture, turn curves, ablations)
