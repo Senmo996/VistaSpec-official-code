@@ -225,26 +225,26 @@ Progressive ablation on **Qwen2.5-VL-7B + HiViS** (24 tasks, 760 requests):
 ## 📁 Repository Structure
 
 ```text
-multimodal_agent_spec/
+VistaSpec-official-code/
 ├── assets/                       # Logo, demo video (1080p MP4), GIF preview & paper figures
 │   ├── vistaspec-logo.png
+│   ├── vistaspec-logo-dark.png
 │   ├── ReTurn-Demo-Gemma4-CorridorBattle.mp4
 │   ├── return-demo-preview.gif
 │   └── figures/                  # Publication figures (teaser, architecture, turn curves, ablations)
 ├── sdbench/                      # Unified speculative decoding engine, backends & agent controllers
-│   ├── backends/                 # Qwen2.5-VL (HiViS/MSD), Gemma 4 (EAGLE-3/DFlash), Qwen3.5 + VistaSpec
-│   ├── balrog_games.py           # Offline BALROG (BabyAI, Baba Is You, MiniHack, Crafter) adapter
+│   ├── backends/                 # Qwen2.5-VL (HiViS/MSD), Qwen3-VL, Gemma 4, Qwen3.5 + VistaSpec
+│   ├── balrog_games.py           # BALROG (BabyAI, Baba Is You, MiniHack, Crafter) adapter
 │   ├── sokoban_agent.py          # VAGEN FrozenSokoban multi-turn environment controller
 │   └── osworld_replay.py         # OSWorld-Verified replay benchmark loader
 ├── scripts/
 │   ├── method/                   # VistaSpec compaction, rectifier training, formal evals & demo recorders
-│   ├── cause_analysis/           # Root-cause probing (attention dilution, feature shift, position gaps)
-│   └── paper/                    # Figure plotting and table generation scripts
+│   └── cause_analysis/           # Root-cause probing (attention dilution, feature shift, position gaps)
 ├── configs/                      # Frozen benchmark profiles and model evaluation configs
-├── repro/                        # Pinned environment specs, upstream patches & initial states
-├── tests/                        # Unit tests for lossless rollback caches, compaction & rectifiers
-├── models/                       # Model & drafter manifest (weights excluded from git)
-└── envs/                         # Isolated per-backend runtime environment notes
+├── repro/                        # Pinned dependency locks and upstream drafter patches
+├── models/manifest.json          # Upstream target & drafter model revisions (weights on Hugging Face)
+├── third_party/manifest.json     # Upstream speculative decoding repository revisions
+└── tests/                        # Unit tests for lossless rollback caches, compaction & rectifiers
 ```
 
 ---
@@ -286,7 +286,7 @@ local_dir = snapshot_download(repo_id="HengjieZhu/VistaSpec")
 ## 🚀 Quick Start
 
 ### 1. Environment & Resource Pinning
-Each target/drafter family uses an isolated virtual environment pinned under [`envs/`](envs/README.md) and [`repro/`](repro/README.md), with model revisions tracked in [`models/manifest.json`](models/manifest.json).
+Dependency locks and upstream drafter patches are pinned under [`repro/`](repro/), upstream codebase revisions in [`third_party/manifest.json`](third_party/manifest.json), and base target/drafter model revisions in [`models/manifest.json`](models/manifest.json). Pretrained VistaSpec rectifier checkpoints are hosted at [`HengjieZhu/VistaSpec`](https://huggingface.co/HengjieZhu/VistaSpec).
 
 ```bash
 # Run unit tests for VistaSpec compaction, rollback KV cache, and rectifier math

@@ -1,4 +1,4 @@
-# Local credentials and editor state
+# Credentials & local IDE/editor state
 .env
 .env.*
 !.env.example
@@ -14,26 +14,22 @@ __pycache__/
 .pytest_cache/
 *.egg-info/
 
-# Rebuilt runtime resources: keep descriptions and pinned manifests only.
-/envs/*
-!/envs/README.md
+# Local runtime environments, model weights & third-party clones
+/envs/
 /models/*
-!/models/README.md
 !/models/manifest.json
 /third_party/*
-!/third_party/README.md
 !/third_party/manifest.json
 
-# Results and private/raw benchmark data stay on the experiment server.
-/outputs/*
-!/outputs/README.md
+# Experiment outputs, datasets, internal notes & paper drafts
+/outputs/
+/refs/
+/paper/
+/docs/
+/AGENTS.md
+/idea.jpg
 
-# Bibliographic inventory is tracked; external article copies are not.
-/refs/papers/*
-!/refs/papers/README.md
-!/refs/papers/manifest.tsv
-
-# Downloads, model checkpoints, generated distributions
+# Binary artifacts & checkpoints (hosted on Hugging Face: HengjieZhu/VistaSpec)
 *.safetensors
 *.pt
 *.pth
@@ -41,11 +37,5 @@ __pycache__/
 *.tar
 *.tar.gz
 *.zip
-!/paper/template/写作模板.zip
 dist/
 build/
-paper/presentations/20261110-动机与预实验汇报.pptx
-paper/presentations/蓝白学术汇报_可编辑模板.potx
-refs/
-paper/
-docs/

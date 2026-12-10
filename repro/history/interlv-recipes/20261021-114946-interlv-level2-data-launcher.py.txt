@@ -1,9 +1,0 @@
-from pathlib import Path
-import subprocess,sys,json
-root=Path.cwd();run=Path(sys.argv[1]);out=Path('outputs/data/interlv-search/307187ff12ce-level2-dev-v1')
-subprocess.run([sys.executable,'-B','scripts/prepare_interlv_data.py','--source-root','third_party/InterLV-Search-Bench','--output-dir',str(out)],check=True)
-m=json.loads((out/'manifest.json').read_text())
-(out/'README.md').write_text('# Frozen Level2 development data\n\n[manifest.json](manifest.json) records pinned inputs, hashes, deterministic one-task dev split and 224 reserved holdout IDs. [private/](private/README.md) stores private original plaintext, model input and separate scoring data; never publish contents. Image assets were absent at preparation; this manifest does not declare index readiness. Subsequent image snapshots and audit belong to a separate version.\n')
-(out/'private/README.md').write_text('# Private benchmark data\n\nlevel2.original.json preserves original decrypted bytes. dev_inputs.jsonl contains only id/question for the frozen single dev task. scoring.jsonl is controller/judge-only and never a model input. Files are 0600; this directory is 0700. No subdirectories.\n');(out/'private/README.md').chmod(0o600)
-s={'run_tag':run.name,'run_type':'smoke','status':'data_preparation_passed_assets_pending','exit_code':0,'dataset':str(out),'counts':m['counts'],'split':m['split'],'ready_for_index':m['ready_for_index'],'assets':m['assets'],'cpu_tests':{'passed':6,'spec_review':'PASS','quality_review':'APPROVE'},'scope':'data preparation only; no Level2 model trajectory'}
-(run/'summary.json').write_text(json.dumps(s,indent=2)+'\n');print(json.dumps({'counts':m['counts'],'dev_ids':m['split']['dev_ids'],'ready_for_index':m['ready_for_index']}))
