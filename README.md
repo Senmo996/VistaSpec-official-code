@@ -11,6 +11,13 @@
 <h3>Preventing Speculative Decoding Degradation in Long-Horizon Multimodal Agents</h3>
 
 <p>
+  <strong>Hengjie Zhu</strong>, Bo Wang, Dayan Wu, Xinze Liu, Peng Xu, Peng Fu, Zheng Lin, Weiping Wang
+</p>
+
+<p>
+  <a href="https://arxiv.org/abs/2612.14598">
+    <img src="https://img.shields.io/badge/arXiv-2612.14598-B31B1B?style=for-the-badge" alt="arXiv 2612.14598" />
+  </a>
   <a href="https://huggingface.co/HengjieZhu/VistaSpec">
     <img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-VistaSpec%20Checkpoints-FFD21E?style=for-the-badge" alt="Hugging Face VistaSpec Checkpoints" />
   </a>
@@ -316,10 +323,14 @@ python scripts/method/gemma_balrog_demo.py --mode merge  --episode-dir <EPISODE_
 If you find **VistaSpec** useful in your research, please consider citing our work:
 
 ```bibtex
-@article{vistaspec2026multimodal,
-  title   = {VistaSpec: Preventing Speculative Decoding Degradation in Long-Horizon Multimodal Agents},
-  author  = {Anonymous Authors},
-  year    = {2026}
+@misc{zhu2026vistaspecpreventingspeculativedecoding,
+  title         = {VistaSpec: Preventing Speculative Decoding Degradation in Long-Horizon Multimodal Agents},
+  author        = {Hengjie Zhu and Bo Wang and Dayan Wu and Xinze Liu and Peng Xu and Peng Fu and Zheng Lin and Weiping Wang},
+  year          = {2026},
+  eprint        = {2612.14598},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  url           = {https://arxiv.org/abs/2612.14598},
 }
 ```
 
