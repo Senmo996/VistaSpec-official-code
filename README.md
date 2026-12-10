@@ -11,9 +11,12 @@
 <h3>Preventing Speculative Decoding Degradation in Long-Horizon Multimodal Agents</h3>
 
 <p>
+  <a href="https://huggingface.co/HengjieZhu/VistaSpec">
+    <img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-VistaSpec%20Checkpoints-FFD21E?style=for-the-badge" alt="Hugging Face VistaSpec Checkpoints" />
+  </a>
   <img src="https://img.shields.io/badge/Speedup-Up%20to%205.79%C3%97%20Lossless-10B981?style=for-the-badge" alt="Up to 5.79x Lossless Speedup" />
   <img src="https://img.shields.io/badge/Draft%20KV-%E2%88%9290%25%20to%20%E2%88%9292%25-0EA5E9?style=for-the-badge" alt="Draft KV Reduction" />
-  <img src="https://img.shields.io/badge/Models-Qwen2.5--VL%20%C2%B7%20Gemma%204%20%C2%B7%20Qwen3.5-1E293B?style=for-the-badge" alt="Target Models" />
+  <img src="https://img.shields.io/badge/Models-Qwen2.5--VL%20%C2%B7%20Qwen3--VL%20%C2%B7%20Gemma%204%20%C2%B7%20Qwen3.5-1E293B?style=for-the-badge" alt="Target Models" />
   <img src="https://img.shields.io/badge/Drafters-HiViS%20%C2%B7%20MSD%20%C2%B7%20EAGLE--3%20%C2%B7%20DFlash%20%C2%B7%20MMFlash-F59E0B?style=for-the-badge" alt="Drafters" />
 </p>
 
@@ -23,6 +26,7 @@
   <a href="#method"><strong>Method</strong></a> &nbsp;·&nbsp;
   <a href="#results"><strong>Results</strong></a> &nbsp;·&nbsp;
   <a href="#structure"><strong>Repo Structure</strong></a> &nbsp;·&nbsp;
+  <a href="#checkpoints"><strong>Checkpoints</strong></a> &nbsp;·&nbsp;
   <a href="#quick-start"><strong>Quick Start</strong></a> &nbsp;·&nbsp;
   <a href="#citation"><strong>Citation</strong></a>
 </p>
@@ -234,6 +238,38 @@ multimodal_agent_spec/
 ├── tests/                        # Unit tests for lossless rollback caches, compaction & rectifiers
 ├── models/                       # Model & drafter manifest (weights excluded from git)
 └── envs/                         # Isolated per-backend runtime environment notes
+```
+
+---
+
+<a id="checkpoints"></a>
+
+## 🤗 Pretrained Rectifier Checkpoints
+
+All **8 official main-table visually gated rank-64 feature rectifier checkpoints** (`0.47M–0.53M` parameters each, `16.2 MB` total, SHA-256 verified) are hosted on Hugging Face at **[`HengjieZhu/VistaSpec`](https://huggingface.co/HengjieZhu/VistaSpec)**:
+
+| Target Model | Drafter | Checkpoint Path on [`HengjieZhu/VistaSpec`](https://huggingface.co/HengjieZhu/VistaSpec) | Params (Size) |
+| :--- | :--- | :--- | :---: |
+| `Qwen/Qwen2.5-VL-7B-Instruct` | `HiViS` | `qwen2.5-vl-7b/hivis/visual-rectifier.pt` | `466K` (1.87 MB) |
+| `Qwen/Qwen2.5-VL-7B-Instruct` | `MSD` | `qwen2.5-vl-7b/msd/visual-rectifier.pt` | `466K` (1.87 MB) |
+| `Qwen/Qwen3-VL-8B-Instruct` | `EAGLE-3 (MNN)` | `qwen3-vl-8b/eagle3-mnn/visual-rectifier.pt` | `533K` (2.14 MB) |
+| `google/gemma-4-12B-it` | `EAGLE-3` | `gemma-4-12b-it/eagle3/visual-rectifier.pt` | `496K` (1.99 MB) |
+| `google/gemma-4-12B-it` | `DFlash` | `gemma-4-12b-it/dflash/visual-rectifier.pt` | `496K` (1.99 MB) |
+| `Qwen/Qwen3.5-9B` | `EAGLE-3` | `qwen3.5-9b/eagle3/visual-rectifier.pt` | `530K` (2.12 MB) |
+| `Qwen/Qwen3.5-9B` | `DFlash` | `qwen3.5-9b/dflash/visual-rectifier.pt` | `530K` (2.12 MB) |
+| `Qwen/Qwen3.5-9B` | `MMFlash` | `qwen3.5-9b/mmflash/visual-rectifier.pt` | `530K` (2.12 MB) |
+
+```python
+from huggingface_hub import hf_hub_download, snapshot_download
+
+# Download a single rectifier checkpoint
+ckpt_path = hf_hub_download(
+    repo_id="HengjieZhu/VistaSpec",
+    filename="gemma-4-12b-it/dflash/visual-rectifier.pt",
+)
+
+# Or download all 8 main-table checkpoints + manifest.json
+local_dir = snapshot_download(repo_id="HengjieZhu/VistaSpec")
 ```
 
 ---
