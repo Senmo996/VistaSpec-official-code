@@ -11,10 +11,6 @@
 <h3>Preventing Speculative Decoding Degradation in Long-Horizon Multimodal Agents</h3>
 
 <p>
-  <strong>Hengjie Zhu</strong>, Bo Wang, Dayan Wu, Xinze Liu, Peng Xu, Peng Fu, Zheng Lin, Weiping Wang
-</p>
-
-<p>
   <a href="https://arxiv.org/abs/2612.14598">
     <img src="https://img.shields.io/badge/arXiv-2612.14598-B31B1B?style=for-the-badge" alt="arXiv 2612.14598" />
   </a>
